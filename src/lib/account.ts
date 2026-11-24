@@ -1,0 +1,23 @@
+import "server-only";
+
+import { cookies } from "next/headers";
+import { prisma } from "@/lib/db";
+import { ACCOUNT_COOKIE, verifySessionToken } from "@/lib/session-token";
+
+export async function getAccount() {
+  const token = (await cookies()).get(ACCOUNT_COOKIE)?.value;
+  if (!token) return null;
+  const session = await verifySessionToken(token);
+  if (!session) return null;
+  const user = await prisma.user.findUnique({
+    where: { id: session.sub },
+    select: { id: true, email: true, name: true, passwordHash: true },
+  });
+  if (!user?.passwordHash) return null;
+  return { id: user.id, email: user.email, name: user.name };
+}
+
+export function safeReturnPath(value: FormDataEntryValue | string | null, fallback = "/account") {
+  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/admin")) return fallback;
+  return value;
+}

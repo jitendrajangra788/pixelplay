@@ -1,6 +1,7 @@
 import { SignJWT, jwtVerify } from "jose";
 
 export const SESSION_COOKIE = "nexora_session";
+export const ACCOUNT_COOKIE = "nexora_account";
 
 export type SessionPayload = {
   sub: string;

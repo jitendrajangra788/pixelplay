@@ -1,204 +1,126 @@
 import Link from "next/link";
-import { BlogCard, CategoryCard, VideoCard } from "@/components/site/cards";
-import { Container, SectionTitle } from "@/components/site/chrome";
+import { NewsletterForm } from "@/components/site/newsletter";
+import { ProductCard } from "@/components/site/product-card";
 import { Cover } from "@/components/site/cover";
-import { FaqList } from "@/components/site/faq-list";
-import { GalleryGrid } from "@/components/site/gallery";
+import type { CatalogCard } from "@/lib/catalog";
 import { getHomePage } from "@/lib/queries";
-import { accentButtonClass, buttonClass, ghostButtonClass } from "@/lib/styles";
-import { formatDate, tally } from "@/lib/utils";
+import { storeButtonClass } from "@/lib/styles";
 
 export default async function HomePage() {
-  const { settings, categories, videos, photos, puzzlePhotos, blogs, faqs, counts, feed } = await getHomePage();
-  const frames = puzzlePhotos.length ? puzzlePhotos : photos;
-  const lead = frames[0];
-  const companion = frames[3] ?? frames[1];
-  const puzzleHref = puzzlePhotos[0] ? `/categories/${puzzlePhotos[0].category.slug}` : "/gallery";
+  const { categories, featured, arrivals, heroImage, heroAlt, solution } = await getHomePage();
 
   return (
     <>
-      <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute -left-24 top-8 h-72 w-72 rounded-full bg-accent/25 blur-3xl" />
-        <Container className="relative grid items-center gap-6 py-8 sm:gap-10 sm:py-12 lg:grid-cols-[0.95fr_1.05fr] lg:py-24">
-          <div className="fade-up order-2 lg:order-1">
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-accent-soft">{settings.heroEyebrow}</p>
-            <h1 className="mt-3 font-display text-4xl font-semibold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">{settings.heroTitle}</h1>
-            <p className="mt-4 max-w-xl text-base leading-7 text-slate-200 sm:text-lg sm:leading-8">{settings.heroSubtitle}</p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href={puzzleHref} className={buttonClass}>
-                See the puzzles
-              </Link>
-              <Link href="/gallery" className={ghostButtonClass}>
-                Open gallery
-              </Link>
-            </div>
-            <dl className="mt-8 grid max-w-md grid-cols-3 gap-3 border-t border-white/15 pt-5">
-              {[
-                ["Categories", counts.categories],
-                ["Photos", counts.photos],
-                ["Stories", counts.blogs],
-              ].map(([label, value]) => (
-                <div key={label}>
-                  <dt className="text-[10px] uppercase tracking-[0.14em] text-muted sm:text-xs sm:tracking-[0.16em]">{label}</dt>
-                  <dd className="mt-1 font-display text-2xl text-white sm:text-3xl">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <div className="order-1 lg:order-2">
-            <Link href={puzzleHref} className="group relative block aspect-[4/3] overflow-hidden rounded-3xl border border-white/10 bg-navy-800">
-              <Cover src={lead?.imageUrl || settings.heroImage} alt={lead?.title || ""} priority sizes="(min-width: 1024px) 46vw, 100vw" className="transition duration-700 group-hover:scale-[1.03]" />
-              {companion ? (
-                <span className="absolute bottom-3 left-3 w-[4.5rem] overflow-hidden rounded-xl border-2 border-navy-950 shadow-xl sm:bottom-4 sm:left-4 sm:w-32 md:w-40">
-                  <span className="relative block aspect-square">
-                    <Cover src={companion.imageUrl} alt="" sizes="160px" />
-                  </span>
-                </span>
-              ) : null}
+      <section className="bg-[linear-gradient(180deg,#fbfbfe_0%,#f3f0ff_100%)]">
+        <div className="mx-auto grid w-full max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-16">
+          <div>
+            <h1 className="max-w-xl font-display text-4xl font-semibold leading-[1.08] tracking-tight text-[#172044] sm:text-5xl lg:text-6xl">
+              Challenge Your Mind with Amazing <span className="text-[#5125D5]">Puzzles!</span>
+            </h1>
+            <p className="mt-4 max-w-lg text-base leading-7 text-[#5d6b88] sm:text-lg">
+              Shop premium puzzles and find easy solutions for every brain teaser.
+            </p>
+            <Link href="/puzzles" className={`${storeButtonClass} mt-6`}>
+              Explore Puzzles
             </Link>
           </div>
-        </Container>
-      </section>
-
-      <section className="py-12 md:py-24">
-        <Container>
-          <SectionTitle eyebrow="Categories" title="Popular categories" text="Each shelf collects the footage, stills, and notes that belong together." href="/categories" action="All categories" />
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {categories.map((category) => (
-              <CategoryCard
-                key={category.id}
-                href={`/categories/${category.slug}`}
-                name={category.name}
-                description={category.description}
-                image={category.coverImage}
-                meta={`${tally(category._count.videos, "video", "videos")} · ${tally(category._count.photos, "photo", "photos")}`}
-              />
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      <section className="border-y border-white/10 bg-navy-900 py-12 md:py-24">
-        <Container>
-          <SectionTitle eyebrow="Latest" title="New on the desk" text="Fresh videos and stories, in the order they were published." />
-          <div className="grid gap-4 md:grid-cols-2">
-            {feed.map((item) => (
-              <Link key={item.id} href={item.href} className="group flex gap-4 rounded-2xl border border-white/10 bg-navy-950 p-3 transition hover:border-violet-300/40">
-                <div className="relative h-24 w-32 shrink-0 overflow-hidden rounded-xl">
-                  <Cover src={item.image} alt="" />
-                </div>
-                <div className="min-w-0 py-1">
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-soft">
-                    {item.kind} · {item.meta}
-                  </p>
-                  <h3 className="mt-1 line-clamp-2 font-display text-base font-semibold text-white group-hover:text-accent-soft sm:text-lg">{item.title}</h3>
-                  <p className="mt-1 text-xs text-muted">{formatDate(item.date)}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      <section className="py-12 md:py-24">
-        <Container>
-          <SectionTitle eyebrow="Videos" title="Featured footage" text="Trailers and desk pieces worth a full watch." href="/videos" action="All videos" />
-          <div className="grid gap-5 lg:grid-cols-3">
-            {videos.map((video, index) => (
-              <div key={video.id} className={index === 0 ? "lg:col-span-2" : ""}>
-                <VideoCard
-                  href={`/videos/${video.slug}`}
-                  title={video.title}
-                  category={video.category.name}
-                  image={video.thumbnail}
-                  videoUrl={video.videoUrl}
-                  large={index === 0}
-                />
-              </div>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      <section className="bg-navy-900 py-12 md:py-24">
-        <Container>
-          <SectionTitle
-            eyebrow="The set"
-            title={puzzlePhotos.length ? "Five frames from the table" : "Stills from the floor"}
-            text={puzzlePhotos.length ? "Shift Lock from the side, overhead, and underneath. The letter wheel from above and tipped onto its edge." : undefined}
-            href={puzzleHref}
-            action={puzzlePhotos.length ? "Open this shelf" : "Open gallery"}
-          />
-          <GalleryGrid
-            items={frames.map((photo) => ({
-              id: photo.id,
-              title: photo.title,
-              description: photo.description,
-              imageUrl: photo.imageUrl,
-              category: photo.category.name,
-            }))}
-          />
-        </Container>
-      </section>
-
-      <section className="py-12 md:py-24">
-        <Container>
-          <SectionTitle eyebrow="Journal" title="Latest from the blog" href="/blog" action="All posts" />
-          <div className="grid gap-5 md:grid-cols-3">
-            {blogs.map((blog) => (
-              <BlogCard
-                key={blog.id}
-                href={`/blog/${blog.slug}`}
-                title={blog.title}
-                excerpt={blog.excerpt}
-                category={blog.category.name}
-                image={blog.featuredImage}
-                date={blog.createdAt}
-              />
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      <section className="border-y border-white/10 bg-navy-900 py-12 md:py-24">
-        <Container>
-          <div className="grid items-center gap-10 lg:grid-cols-2">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-white/10">
-              <Cover src={settings.aboutImage} alt="" />
+          <div className="relative">
+            <div className="relative mx-auto aspect-[5/4] max-w-xl overflow-hidden rounded-[2rem] bg-[#efeafc]">
+              <Cover src={heroImage} alt={heroAlt} priority sizes="(min-width: 1024px) 42vw, 100vw" />
             </div>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent-soft">About</p>
-              <h2 className="mt-2 font-display text-3xl font-semibold text-white sm:text-4xl">{settings.aboutTitle}</h2>
-              <div className="mt-4 space-y-4 leading-7 text-muted">
-                {settings.aboutBody.split(/\n\n+/).map((paragraph) => (
-                  <p key={paragraph.slice(0, 32)}>{paragraph}</p>
-                ))}
-              </div>
-              <Link href="/about" className={`${ghostButtonClass} mt-6`}>
-                More about the studio
-              </Link>
-            </div>
+            <p className="absolute -right-1 top-6 grid h-24 w-24 place-items-center rounded-full bg-[#5125D5] px-3 text-center text-sm font-semibold leading-5 text-white shadow-sm sm:right-2">
+              Think Solve Enjoy
+            </p>
           </div>
-        </Container>
+        </div>
       </section>
 
-      <section className="py-12 md:py-24">
-        <Container>
-          <SectionTitle eyebrow="FAQ" title="Questions, answered" href="/faq" action="All questions" />
-          <FaqList items={faqs} />
-        </Container>
+      <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+          {categories.map((category) => (
+            <Link key={category.id} href={`/categories/${category.slug}`} className="flex items-center gap-3 rounded-2xl border border-[#e7e9f2] bg-white px-3 py-3 hover:border-[#5125D5]">
+              <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[#f4f1ff]">
+                <Cover src={category.coverImage} alt="" sizes="48px" />
+              </span>
+              <span className="line-clamp-2 text-sm font-semibold text-[#172044]">{category.name}</span>
+            </Link>
+          ))}
+        </div>
       </section>
 
-      <section className="px-5 pb-20">
-        <div className="mx-auto max-w-6xl overflow-hidden rounded-[1.5rem] border border-white/10 bg-[radial-gradient(circle_at_top_left,rgba(139,92,246,0.38),transparent_36%),linear-gradient(160deg,#17132d,#0b1220)] px-5 py-10 sm:rounded-[2rem] sm:px-8 sm:py-12 md:px-14">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent-soft">Contact</p>
-          <h2 className="mt-3 max-w-xl font-display text-3xl font-semibold leading-tight text-white sm:text-4xl md:text-5xl">Have a game, a roster, or a story to put in front of players?</h2>
-          <p className="mt-4 max-w-xl leading-7 text-slate-300">Send a note. The studio reads every enquiry and replies with the next useful step.</p>
-          <Link href="/contact" className={`${accentButtonClass} mt-8`}>
-            Contact the studio
-          </Link>
+      <ProductSection title="Featured Puzzles" href="/puzzles" action="View all" items={featured} />
+
+      <section className="mx-auto grid w-full max-w-7xl gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[1.15fr_0.85fr]">
+        <div className="grid items-center gap-6 overflow-hidden rounded-[1.75rem] bg-[#f3efff] p-6 sm:grid-cols-[1fr_0.8fr] sm:p-8">
+          <div>
+            <h2 className="font-display text-3xl font-semibold text-[#172044]">Popular Solutions</h2>
+            <p className="mt-2 text-[#5d6b88]">Step-by-step guides, videos and more!</p>
+            <Link href={solution?.href || "/videos"} className={`${storeButtonClass} mt-5`}>
+              View Solutions
+            </Link>
+          </div>
+          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-white">
+            <Cover src={solution?.image || heroImage} alt={solution?.title || ""} sizes="(min-width: 1024px) 30vw, 100vw" />
+          </div>
+        </div>
+        <div className="rounded-[1.75rem] border border-[#e7e9f2] bg-white p-6 sm:p-8">
+          <h2 className="font-display text-3xl font-semibold text-[#172044]">How It Works?</h2>
+          <ol className="mt-6 space-y-5">
+            {[
+              ["1. Browse Puzzles", "Find a puzzle from the shop.", "/puzzles"],
+              ["2. Learn Solutions", "Open the matching guide or video.", "/solutions"],
+              ["3. Have Fun!", "Keep the ones you want and come back for more.", "/how-to-play"],
+            ].map(([title, text, href]) => (
+              <li key={title}>
+                <Link href={href} className="block hover:text-[#5125D5]">
+                  <p className="font-semibold text-[#172044]">{title}</p>
+                  <p className="mt-1 text-sm text-[#5d6b88]">{text}</p>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <ProductSection title="New Arrivals" href="/puzzles" action="View all" items={arrivals} />
+
+      <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
+        <div className="rounded-[1.75rem] bg-[#f3efff] px-6 py-10 sm:px-10">
+          <h2 className="font-display text-3xl font-semibold text-[#172044]">Get New Puzzles & Brain Challenges</h2>
+          <p className="mt-2 max-w-lg text-sm text-[#5d6b88]">One email when a new puzzle or solution is published. Unsubscribe any time by writing to the studio.</p>
+          <NewsletterForm />
         </div>
       </section>
     </>
+  );
+}
+
+function ProductSection({
+  title,
+  href,
+  action,
+  items,
+}: {
+  title: string;
+  href: string;
+  action: string;
+  items: CatalogCard[];
+}) {
+  return (
+    <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">
+      <div className="mb-5 flex items-end justify-between gap-3">
+        <h2 className="font-display text-2xl font-semibold text-[#172044] sm:text-3xl">{title}</h2>
+        <Link href={href} className="text-sm font-semibold text-[#5125D5]">{action}</Link>
+      </div>
+      {items.length ? (
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+          {items.map((item) => (
+            <ProductCard key={`${item.kind}-${item.id}`} item={item} />
+          ))}
+        </div>
+      ) : (
+        <p className="rounded-2xl border border-dashed border-[#e1e4ef] bg-white px-5 py-8 text-sm text-[#5d6b88]">No puzzles have been published yet.</p>
+      )}
+    </section>
   );
 }

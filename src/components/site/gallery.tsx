@@ -41,7 +41,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
               onClick={() => setIndex(itemIndex)}
             >
               <Cover src={item.imageUrl} alt={item.title} className="transition duration-500 group-hover:scale-105" />
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/90 to-transparent p-2 pt-8 sm:p-3 sm:pt-10">
+              <span className="media-label absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/90 to-transparent p-2 pt-8 sm:p-3 sm:pt-10">
                 <span className="line-clamp-2 text-xs font-medium text-white sm:text-sm">{item.title}</span>
               </span>
             </button>
@@ -49,7 +49,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
         ))}
       </ul>
       {current ? (
-        <div className="fixed inset-0 z-50 flex items-end bg-navy-950/92 p-3 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={current.title}>
+        <div className="lightbox fixed inset-0 z-50 flex items-end bg-navy-950/92 p-3 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={current.title}>
           <button type="button" className="absolute inset-0 cursor-default" aria-label="Close photo" onClick={() => setIndex(null)} />
           <div className="relative z-10 w-full max-w-4xl">
             <div className="relative mx-auto aspect-[4/3] max-h-[68dvh] w-full overflow-hidden rounded-2xl bg-black sm:aspect-[16/10]">

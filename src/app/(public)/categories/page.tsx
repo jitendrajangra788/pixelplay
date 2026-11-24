@@ -32,7 +32,7 @@ export default async function CategoriesPage({ searchParams }: SearchProps) {
 
   return (
     <>
-      <PageHero eyebrow="Library" title="Categories" text="Every category is a shelf: footage, stills, stories, and the links that sit beside them." />
+      <PageHero eyebrow="Shop" title="Categories" text="Browse puzzles, photos, and stories by the shelf they belong to." />
       <Container className="py-12">
         <form className="mb-8 flex max-w-xl gap-2" method="get">
           <input name="q" defaultValue={q} placeholder="Search categories" className={fieldClass} />

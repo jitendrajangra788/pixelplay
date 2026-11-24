@@ -41,7 +41,7 @@ export default async function BlogPage({ searchParams }: SearchProps) {
 
   return (
     <>
-      <PageHero eyebrow="Journal" title="Blog" text="Short essays from the studio. Drafts stay in the admin until they are ready." />
+      <PageHero eyebrow="Journal" title="Blog" text="Stories and notes from the puzzle shop. New posts appear here as soon as they are published." />
       <Container className="py-12">
         <form className="mb-8 flex max-w-xl gap-2" method="get">
           <input name="q" defaultValue={q} placeholder="Search posts" className={fieldClass} />

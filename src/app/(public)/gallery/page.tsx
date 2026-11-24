@@ -38,7 +38,7 @@ export default async function GalleryPage({ searchParams }: SearchProps) {
 
   return (
     <>
-      <PageHero eyebrow="Stills" title="Photo gallery" text="Click any frame to open it. Use the arrows, or the keyboard, to move through the set." />
+      <PageHero eyebrow="Stills" title="Photo gallery" text="Click a puzzle photo to open it. Use the arrows, or the keyboard, to move through the set." />
       <Container className="py-12">
         <form className="mb-5 flex max-w-xl gap-2" method="get">
           {category ? <input type="hidden" name="category" value={category} /> : null}

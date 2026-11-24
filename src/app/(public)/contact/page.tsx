@@ -12,30 +12,30 @@ export default async function ContactPage() {
   const settings = await getSettings();
   return (
     <>
-      <PageHero eyebrow="Inbox" title="Contact us" text="Share a game, a roster, or a question. The message is saved for the studio to read." />
+      <PageHero eyebrow="Inbox" title="Contact us" text="Ask about an order, a puzzle, or a solution. The message is saved for the shop to read." />
       <Container className="grid gap-8 py-12 lg:grid-cols-[0.8fr_1.2fr]">
-        <aside className="h-fit rounded-3xl border border-white/10 bg-navy-900 p-6">
-          <h2 className="font-display text-2xl text-white">Studio</h2>
+        <aside className="h-fit rounded-3xl border border-[#e7e9f2] bg-white p-6">
+          <h2 className="font-display text-2xl text-[#172044]">Shop</h2>
           <dl className="mt-5 space-y-4 text-sm">
             <div>
-              <dt className="text-muted">Email</dt>
+              <dt className="text-[#5d6b88]">Email</dt>
               <dd>
-                <a className="text-white hover:text-accent-soft" href={`mailto:${settings.contactEmail}`}>
+                <a className="text-[#172044] hover:text-[#5125D5]" href={`mailto:${settings.contactEmail}`}>
                   {settings.contactEmail}
                 </a>
               </dd>
             </div>
             <div>
-              <dt className="text-muted">Phone</dt>
+              <dt className="text-[#5d6b88]">Phone</dt>
               <dd>
-                <a className="text-white hover:text-accent-soft" href={`tel:${settings.contactPhone}`}>
+                <a className="text-[#172044] hover:text-[#5125D5]" href={`tel:${settings.contactPhone}`}>
                   {settings.contactPhone}
                 </a>
               </dd>
             </div>
             <div>
-              <dt className="text-muted">Address</dt>
-              <dd className="text-white">{settings.contactAddress}</dd>
+              <dt className="text-[#5d6b88]">Address</dt>
+              <dd className="text-[#172044]">{settings.contactAddress}</dd>
             </div>
           </dl>
         </aside>

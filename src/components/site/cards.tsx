@@ -21,7 +21,7 @@ export function CategoryCard({
       <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-white/10 bg-navy-800">
         <Cover src={image} alt="" className="transition duration-500 group-hover:scale-105" />
         <div className="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-transparent to-transparent" />
-        <p className="absolute bottom-3 left-3 text-xs font-medium uppercase tracking-[0.16em] text-white/80">{meta}</p>
+        <p className="media-label absolute bottom-3 left-3 text-xs font-medium uppercase tracking-[0.16em] text-white/80">{meta}</p>
       </div>
       <h3 className="mt-4 font-display text-xl font-semibold text-white transition group-hover:text-accent-soft">{name}</h3>
       <p className="mt-1 line-clamp-2 text-sm leading-6 text-muted">{description}</p>

@@ -1,82 +1,70 @@
 import Link from "next/link";
 import type { Setting } from "@prisma/client";
-import { primaryNav } from "@/lib/constants";
+
+const columns = [
+  {
+    title: "Shop",
+    links: [
+      { href: "/gallery", label: "Shop puzzles" },
+      { href: "/categories", label: "Categories" },
+      { href: "/videos", label: "Solutions" },
+    ],
+  },
+  {
+    title: "Help",
+    links: [
+      { href: "/about", label: "About" },
+      { href: "/contact", label: "Contact" },
+      { href: "/faq", label: "FAQ" },
+      { href: "/privacy", label: "Privacy Policy" },
+      { href: "/terms", label: "Terms & Conditions" },
+    ],
+  },
+] as const;
 
 const socials = [
   { key: "youtube", label: "YouTube" },
   { key: "instagram", label: "Instagram" },
   { key: "twitter", label: "X" },
   { key: "facebook", label: "Facebook" },
-  { key: "discord", label: "Discord" },
 ] as const;
 
 export function Footer({ settings }: { settings: Setting }) {
   const links = socials.filter((item) => settings[item.key]);
 
   return (
-    <footer className="mt-auto border-t border-white/10 bg-navy-900">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
+    <footer className="mt-auto border-t border-[#e7e9f2] bg-white">
+      <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr]">
         <div>
-          <p className="font-display text-xl font-semibold text-white">{settings.siteName}</p>
-          <p className="mt-3 max-w-sm text-sm leading-6 text-muted">{settings.tagline}</p>
+          <p className="font-display text-xl font-semibold text-[#172044]">{settings.siteName}</p>
+          <p className="mt-3 max-w-sm text-sm leading-6 text-[#5d6b88]">{settings.tagline}</p>
           {links.length ? (
             <div className="mt-5 flex flex-wrap gap-2">
               {links.map((item) => (
-                <a
-                  key={item.key}
-                  href={settings[item.key]}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-white transition hover:border-violet-300"
-                >
+                <a key={item.key} href={settings[item.key]} target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#e4e7f2] px-3 py-1.5 text-xs font-semibold text-[#172044] hover:border-[#5125D5] hover:text-[#5125D5]">
                   {item.label}
                 </a>
               ))}
             </div>
           ) : null}
         </div>
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent-soft">Explore</p>
-          <ul className="mt-4 space-y-2 text-sm text-muted">
-            {primaryNav.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className="transition hover:text-white">
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent-soft">Studio</p>
-          <ul className="mt-4 space-y-2 text-sm text-muted">
-            <li>{settings.contactAddress}</li>
-            <li>
-              <a className="hover:text-white" href={`mailto:${settings.contactEmail}`}>
-                {settings.contactEmail}
-              </a>
-            </li>
-            <li>
-              <a className="hover:text-white" href={`tel:${settings.contactPhone}`}>
-                {settings.contactPhone}
-              </a>
-            </li>
-            <li>
-              <Link href="/contact" className="hover:text-white">
-                Contact the studio
-              </Link>
-            </li>
-          </ul>
-        </div>
+        {columns.map((column) => (
+          <div key={column.title}>
+            <p className="text-sm font-semibold text-[#172044]">{column.title}</p>
+            <ul className="mt-4 space-y-2 text-sm text-[#5d6b88]">
+              {column.links.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="hover:text-[#5125D5]">{item.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
-      <div className="border-t border-white/10">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4 text-xs text-muted">
-          <p>
-            © {new Date().getFullYear()} {settings.siteName}. All rights reserved.
-          </p>
-          <Link href="/admin" className="hover:text-white">
-            Admin
-          </Link>
+      <div className="border-t border-[#e7e9f2]">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-[#6b7694] sm:px-6">
+          <p>© {new Date().getFullYear()} {settings.siteName}. All rights reserved.</p>
+          <Link href="/admin" className="hover:text-[#5125D5]">Admin</Link>
         </div>
       </div>
     </footer>

@@ -1,0 +1,81 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ProductCard } from "@/components/site/product-card";
+import { Cover } from "@/components/site/cover";
+import { prisma } from "@/lib/db";
+import type { IdProps } from "@/lib/page-types";
+import { excerpt } from "@/lib/utils";
+import { ShopActions } from "@/components/site/shop-actions";
+
+type Props = IdProps;
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const photo = await prisma.photo.findUnique({ where: { id } });
+  if (!photo) return { title: "Puzzle" };
+  return { title: photo.title, description: excerpt(photo.description || photo.title) };
+}
+
+export default async function ShopPhotoPage({ params }: Props) {
+  const { id } = await params;
+  const photo = await prisma.photo.findUnique({ where: { id }, include: { category: true } });
+  if (!photo || !photo.category.active) notFound();
+  const related = await prisma.photo.findMany({
+    where: { categoryId: photo.categoryId, id: { not: photo.id }, category: { active: true } },
+    include: { category: true },
+    orderBy: { createdAt: "desc" },
+    take: 6,
+  });
+
+  return (
+    <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
+      <p className="text-sm text-[#5d6b88]">
+        <Link href="/gallery" className="hover:text-[#5125D5]">Shop</Link>
+        <span className="px-2">/</span>
+        <Link href={`/categories/${photo.category.slug}`} className="hover:text-[#5125D5]">{photo.category.name}</Link>
+      </p>
+      <div className="mt-6 grid items-start gap-8 lg:grid-cols-2">
+        <div className="relative aspect-square overflow-hidden rounded-[1.75rem] border border-[#e7e9f2] bg-[#f6f7fb]">
+          <Cover src={photo.imageUrl} alt={photo.title} priority sizes="(min-width: 1024px) 45vw, 100vw" />
+        </div>
+        <div>
+          <p className="text-sm font-semibold text-[#5125D5]">{photo.category.name}</p>
+          <h1 className="mt-2 font-display text-4xl font-semibold text-[#172044]">{photo.title}</h1>
+          <p className="mt-3 text-sm font-medium text-emerald-700">Available</p>
+          {photo.description ? <p className="mt-4 max-w-xl leading-7 text-[#5d6b88]">{photo.description}</p> : null}
+          <ShopActions id={photo.id} kind="photo" title={photo.title} />
+          <Link href={`/categories/${photo.category.slug}`} className="mt-6 inline-flex text-sm font-semibold text-[#5125D5]">
+            More in {photo.category.name}
+          </Link>
+        </div>
+      </div>
+      {related.length ? (
+        <section className="mt-14">
+          <h2 className="font-display text-2xl font-semibold text-[#172044]">Related puzzles</h2>
+          <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+            {related.map((item) => (
+              <ProductCard
+                key={item.id}
+                item={{
+                  id: item.id,
+                  kind: "photo",
+                  title: item.title,
+                  href: `/shop/${item.id}`,
+                  image: item.imageUrl,
+                  category: item.category.name,
+                  categorySlug: item.category.slug,
+                  blurb: item.description,
+                  featured: false,
+                  priceCents: null,
+                  rating: 0,
+                  reviewCount: 0,
+                }}
+              />
+            ))}
+          </div>
+        </section>
+      ) : null}
+    </div>
+  );
+}

@@ -12,6 +12,10 @@ export const primaryNav = [
 
 export const adminNav = [
   { href: "/admin", label: "Dashboard" },
+  { href: "/admin/puzzles", label: "Puzzles" },
+  { href: "/admin/subscribers", label: "Subscribers" },
+  { href: "/admin/downloads", label: "Downloads" },
+  { href: "/admin/orders", label: "Orders" },
   { href: "/admin/categories", label: "Categories" },
   { href: "/admin/videos", label: "Videos" },
   { href: "/admin/photos", label: "Photos" },

@@ -79,6 +79,22 @@ export async function saveImage(file: FormDataEntryValue | File | null) {
   return `/uploads/${filename}`;
 }
 
+export async function savePdf(file: FormDataEntryValue | File | null) {
+  if (!(file instanceof File) || file.size === 0) return null;
+  if (file.size > 15 * 1024 * 1024) throw new Error("The PDF must be 15MB or smaller.");
+  const name = file.name.toLowerCase();
+  const type = file.type.toLowerCase();
+  if (type !== "application/pdf" && !name.endsWith(".pdf")) throw new Error("Upload a PDF file.");
+  const bytes = Buffer.from(await file.arrayBuffer());
+  if (bytes.subarray(0, 4).toString("ascii") !== "%PDF") throw new Error("That file is not a PDF.");
+  const filename = `${Date.now()}-${randomBytes(4).toString("hex")}.pdf`;
+  const directory = path.join(process.cwd(), "public", "uploads");
+  await mkdir(directory, { recursive: true });
+  const { writeFile } = await import("node:fs/promises");
+  await writeFile(path.join(directory, filename), bytes);
+  return `/uploads/${filename}`;
+}
+
 export async function removeUpload(url: string | null | undefined) {
   if (!url || !/^\/uploads\/[a-zA-Z0-9._-]+$/.test(url)) return;
   const full = path.join(process.cwd(), "public", url);

@@ -102,10 +102,68 @@ export const websiteSchema = z.object({
   discord: optionalText(200),
 });
 
+export const puzzleSchema = z.object({
+  name: required("Name", 2, 140),
+  description: required("Description", 10, 4000),
+  categoryId: z.string().trim().min(1, "Choose a category."),
+  difficulty: z
+    .string()
+    .trim()
+    .refine((value) => value === "" || (Number.isInteger(Number(value)) && Number(value) >= 1 && Number(value) <= 10), "Difficulty must be from 1 to 10."),
+  solveMinutes: z
+    .string()
+    .trim()
+    .refine((value) => value === "" || (Number.isInteger(Number(value)) && Number(value) > 0 && Number(value) <= 600), "Enter the minutes as a whole number."),
+  price: z
+    .string()
+    .trim()
+    .regex(/^\d{1,4}(\.\d{1,2})?$/, "Enter a price like 24.95.")
+    .refine((value) => Number(value) > 0 && Number(value) <= 9999, "Enter a price from 0.01 to 9999."),
+  featured: z.boolean(),
+  published: z.boolean(),
+  seoTitle: optionalText(70),
+  seoDescription: optionalText(160),
+  videoUrl: z.string().trim().max(300).optional().or(z.literal("")),
+  summary: optionalText(2000),
+  steps: optionalText(8000),
+  requireEmail: z.boolean(),
+  solutionPublished: z.boolean(),
+});
+
 export const seoSchema = z.object({
   seoTitle: required("SEO title", 2, 70),
   seoDescription: required("SEO description", 10, 200),
   seoKeywords: optionalText(240),
+});
+
+export const accountSchema = z.object({
+  name: required("Name", 2, 80),
+  email: z.string().trim().email("Enter a valid email.").max(160),
+  password: z.string().min(8, "Password must be at least 8 characters.").max(200),
+  confirm: z.string(),
+}).refine((value) => value.password === value.confirm, { path: ["confirm"], message: "Passwords do not match." });
+
+export const customerLoginSchema = z.object({
+  email: z.string().trim().email("Enter a valid email.").max(160),
+  password: z.string().min(8, "Password must be at least 8 characters.").max(200),
+});
+
+export const checkoutSchema = z.object({
+  email: z.string().trim().email("Enter a valid email.").max(160),
+  shippingName: required("Full name", 2, 80),
+  phone: z.string().trim().min(7, "Enter a phone number.").max(20, "Phone number is too long."),
+  address1: required("Address", 4, 120),
+  address2: optionalText(120),
+  city: required("City", 2, 80),
+  region: required("State or region", 2, 80),
+  postalCode: required("Postal code", 3, 12),
+  country: z.enum(["US", "CA", "GB", "IN", "AU"]),
+});
+
+export const reviewSchema = z.object({
+  puzzleId: z.string().trim().min(1),
+  rating: z.string().trim().refine((value) => ["1", "2", "3", "4", "5"].includes(value), "Choose a rating from 1 to 5."),
+  body: optionalText(1000),
 });
 
 export const loginSchema = z.object({

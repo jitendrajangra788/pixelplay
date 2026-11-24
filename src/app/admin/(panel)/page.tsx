@@ -7,17 +7,23 @@ import { formatDate } from "@/lib/utils";
 export const metadata: Metadata = { title: "Dashboard" };
 
 export default async function DashboardPage() {
-  const [categories, videos, photos, blogs, faqs, unread, recent] = await Promise.all([
+  const [categories, videos, photos, blogs, faqs, unread, puzzles, downloads, paidOrders, recent] = await Promise.all([
     prisma.category.count(),
     prisma.video.count(),
     prisma.photo.count(),
     prisma.blog.count(),
     prisma.faq.count(),
     prisma.enquiry.count({ where: { read: false } }),
+    prisma.puzzle.count(),
+    prisma.download.count(),
+    prisma.shopOrder.count({ where: { status: "paid" } }),
     prisma.enquiry.findMany({ orderBy: { createdAt: "desc" }, take: 5 }),
   ]);
 
   const stats = [
+    ["Puzzles", puzzles, "/admin/puzzles"],
+    ["Solution downloads", downloads, "/admin/downloads"],
+    ["Paid orders", paidOrders, "/admin/orders"],
     ["Categories", categories, "/admin/categories"],
     ["Videos", videos, "/admin/videos"],
     ["Photos", photos, "/admin/photos"],

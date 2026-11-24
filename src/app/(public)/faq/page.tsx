@@ -23,7 +23,7 @@ export default async function FaqPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <PageHero eyebrow="Help" title="Frequently asked questions" text="The short version of how the library, the footage, and the inbox work." />
+      <PageHero eyebrow="Help" title="Frequently asked questions" text="Shipping, solutions, and how the shop works." />
       <Container className="py-12">
         <div className="mx-auto max-w-3xl">
           <FaqList items={faqs} />

@@ -20,6 +20,25 @@ export function formatDate(value: Date | string) {
   }).format(new Date(value));
 }
 
+export function formatMoney(cents: number) {
+  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100);
+}
+
+export function dollarsToCents(value: string) {
+  const [whole, fraction = ""] = value.split(".");
+  return Number(whole) * 100 + Number(fraction.padEnd(2, "0").slice(0, 2));
+}
+
+export function centsToDollars(cents: number) {
+  return (cents / 100).toFixed(2);
+}
+
+export function ratingOf(reviews: { rating: number }[]) {
+  if (!reviews.length) return { rating: 0, reviewCount: 0 };
+  const total = reviews.reduce((sum, review) => sum + review.rating, 0);
+  return { rating: Math.round((total / reviews.length) * 10) / 10, reviewCount: reviews.length };
+}
+
 export function excerpt(text: string, max = 160) {
   const clean = text.replace(/\s+/g, " ").trim();
   if (clean.length <= max) return clean;

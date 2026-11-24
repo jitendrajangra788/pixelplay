@@ -39,7 +39,7 @@ export default async function VideosPage({ searchParams }: SearchProps) {
 
   return (
     <>
-      <PageHero eyebrow="Watch" title="Videos" text="Published films from every active category. Open one to play it on the page." />
+      <PageHero eyebrow="Watch" title="Videos" text="Solution films and shop videos. Open one to play it on the page." />
       <Container className="py-12">
         <form className="mb-5 flex max-w-xl gap-2" method="get">
           {category ? <input type="hidden" name="category" value={category} /> : null}

@@ -18,6 +18,115 @@ html {
   color-scheme: dark;
 }
 
+.storefront {
+  background: #f5f6fb;
+  color: #1c2744;
+  color-scheme: light;
+  min-height: 100vh;
+}
+
+.storefront .text-white {
+  color: #172044;
+}
+
+.storefront .text-white\/80 {
+  color: rgb(23 32 68 / 0.8);
+}
+
+.storefront .text-white\/30 {
+  color: rgb(23 32 68 / 0.35);
+}
+
+.storefront .hover\:text-white:hover {
+  color: #5125d5;
+}
+
+.storefront :is(a, button).bg-violet-500,
+.storefront :is(a, button)[class*="bg-[#5125D5]"],
+.storefront :is(a, button).bg-white {
+  color: inherit;
+}
+
+.storefront :is(a, button).bg-violet-500,
+.storefront :is(a, button, span)[class*="bg-[#5125D5]"] {
+  color: #fff;
+}
+
+.storefront .on-navy,
+.storefront .on-navy a {
+  color: #fff;
+}
+
+.storefront .media-label,
+.storefront .media-label .text-white {
+  color: #fff;
+}
+
+.storefront .bg-navy-900 {
+  background-color: #fff;
+}
+
+.storefront .bg-navy-800 {
+  background-color: #eef1f7;
+}
+
+.storefront .border-white\/10 {
+  border-color: #e6e8f2;
+}
+
+.storefront .border-white\/15 {
+  border-color: #e1e4ef;
+}
+
+.storefront .text-muted {
+  color: #5d6b88;
+}
+
+.storefront .text-accent-soft {
+  color: #5125d5;
+}
+
+.storefront input.text-white,
+.storefront textarea.text-white {
+  color: #172044;
+  background: #fff;
+  border-color: #e1e4ef;
+}
+
+.storefront .richtext {
+  color: #24304f;
+}
+
+.storefront .richtext h2,
+.storefront .richtext h3 {
+  color: #172044;
+}
+
+.storefront .richtext a {
+  color: #5125d5;
+}
+
+.storefront .richtext blockquote {
+  color: #5d6b88;
+}
+
+.storefront .lightbox {
+  color: #fff;
+}
+
+.storefront .lightbox .text-white,
+.storefront .lightbox .text-accent-soft {
+  color: #fff;
+}
+
+.storefront .lightbox .text-muted {
+  color: #c9d2e8;
+}
+
+.storefront .lightbox .bg-white {
+  color: #172044;
+}
+
 body {
   background: #070b14;
   color: #e7eefc;

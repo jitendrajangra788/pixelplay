@@ -30,6 +30,7 @@ model Category {
   photos         Photo[]
   blogs          Blog[]
   links          GameLink[]
+  puzzles        Puzzle[]
 
   @@index([active])
 }
@@ -120,6 +121,152 @@ model Enquiry {
   createdAt DateTime @default(now())
 
   @@index([read, createdAt])
+}
+
+model User {
+  id           String      @id @default(cuid())
+  email        String      @unique
+  name         String      @default("")
+  passwordHash String      @default("")
+  createdAt    DateTime    @default(now())
+  downloads    Download[]
+  reviews      Review[]
+  orders       ShopOrder[]
+}
+
+model Puzzle {
+  id             String        @id @default(cuid())
+  name           String
+  slug           String        @unique
+  description    String        @db.Text
+  difficulty     Int?
+  solveMinutes   Int?
+  priceCents     Int           @default(0)
+  featured       Boolean       @default(false)
+  published      Boolean       @default(false)
+  seoTitle       String        @default("")
+  seoDescription String        @default("")
+  categoryId     String
+  category       Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images         PuzzleImage[]
+  solution       Solution?
+  downloads      Download[]
+  reviews        Review[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([published, featured])
+  @@index([categoryId])
+  @@index([difficulty])
+  @@index([createdAt])
+}
+
+model PuzzleImage {
+  id        String @id @default(cuid())
+  puzzleId  String
+  puzzle    Puzzle @relation(fields: [puzzleId], references: [id], onDelete: Cascade)
+  imageUrl  String
+  alt       String @default("")
+  sortOrder Int    @default(0)
+
+  @@index([puzzleId, sortOrder])
+}
+
+model Solution {
+  id           String         @id @default(cuid())
+  puzzleId     String         @unique
+  puzzle       Puzzle         @relation(fields: [puzzleId], references: [id], onDelete: Cascade)
+  summary      String         @default("") @db.Text
+  videoUrl     String         @default("")
+  pdfUrl       String         @default("")
+  requireEmail Boolean        @default(true)
+  published    Boolean        @default(false)
+  steps        SolutionStep[]
+  updatedAt    DateTime       @updatedAt
+}
+
+model SolutionStep {
+  id         String   @id @default(cuid())
+  solutionId String
+  solution   Solution @relation(fields: [solutionId], references: [id], onDelete: Cascade)
+  sortOrder  Int      @default(0)
+  title      String
+  body       String   @db.Text
+
+  @@index([solutionId, sortOrder])
+}
+
+model Subscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String   @default("")
+  createdAt DateTime @default(now())
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  puzzleId  String
+  puzzle    Puzzle   @relation(fields: [puzzleId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating    Int
+  body      String   @default("") @db.Text
+  createdAt DateTime @default(now())
+
+  @@unique([puzzleId, userId])
+  @@index([puzzleId, createdAt])
+}
+
+model ShopOrder {
+  id            String          @id @default(cuid())
+  accessToken   String          @unique @default(cuid())
+  userId        String?
+  user          User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  email         String
+  shippingName  String          @default("")
+  phone         String          @default("")
+  address1      String          @default("")
+  address2      String          @default("")
+  city          String          @default("")
+  region        String          @default("")
+  postalCode    String          @default("")
+  country       String          @default("")
+  shippingCents Int             @default(0)
+  totalCents    Int
+  status        String          @default("pending")
+  paymentBrand  String          @default("")
+  paymentLast4  String          @default("")
+  paidAt        DateTime?
+  createdAt     DateTime        @default(now())
+  items         ShopOrderItem[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model ShopOrderItem {
+  id         String    @id @default(cuid())
+  orderId    String
+  order      ShopOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  puzzleId   String?
+  title      String
+  priceCents Int
+  quantity   Int
+
+  @@index([orderId])
+}
+
+model Download {
+  id        String   @id @default(cuid())
+  puzzleId  String
+  puzzle    Puzzle   @relation(fields: [puzzleId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  email     String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([puzzleId, createdAt])
+  @@index([userId])
 }
 
 model Setting {
