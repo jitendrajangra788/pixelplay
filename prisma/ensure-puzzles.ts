@@ -10,6 +10,7 @@ const photos = await prisma.photo.findMany({
   orderBy: { createdAt: "asc" },
 });
 
+const prices = [2495, 2795, 3295, 3495, 2995];
 let created = 0;
 for (const photo of photos) {
   const slug = slugify(photo.title);
@@ -22,6 +23,7 @@ for (const photo of photos) {
       slug,
       description,
       published: true,
+      priceCents: prices[created % prices.length],
       categoryId: photo.categoryId,
       images: { create: [{ imageUrl: photo.imageUrl, alt: photo.title, sortOrder: 0 }] },
     },
