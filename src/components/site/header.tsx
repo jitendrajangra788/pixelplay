@@ -51,11 +51,9 @@ export function Header({
       </div>
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur">
         <div className="mx-auto flex w-full max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
-          <Link href="/" className="flex shrink-0 items-center gap-2">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#5125D5] text-white">
-              <PuzzleMark />
-            </span>
-            <span className="font-display text-lg font-semibold text-[#172044]">{siteName}</span>
+          <Link href="/" className="flex shrink-0 items-center gap-2.5">
+            <img src="/brand/a3-iq-puzzles.webp" alt="" className="h-11 w-11 rounded-full object-cover" />
+            <span className="font-display text-lg font-semibold leading-tight text-[#172044]">{siteName}</span>
           </Link>
           <nav className="ml-4 hidden items-center gap-5 lg:flex" aria-label="Primary">
             <NavLink href="/" current={pathname === "/"}>Home</NavLink>
@@ -151,13 +149,6 @@ function IconLink({ href, label, count, children }: { href: string; label: strin
   );
 }
 
-function PuzzleMark() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
-      <path d="M8 3h3a2 2 0 0 1 2 2 2 2 0 0 0 2 2h2v3a2 2 0 0 1-2 2 2 2 0 0 0 0 4 2 2 0 0 1 2 2v3h-3a2 2 0 0 1-2-2 2 2 0 0 0-4 0 2 2 0 0 1-2 2H4v-3a2 2 0 0 1 2-2 2 2 0 0 0 0-4 2 2 0 0 1-2-2V7h2a2 2 0 0 0 2-2V3Z" />
-    </svg>
-  );
-}
 function SearchIcon() {
   return <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="9" cy="9" r="5.5" /><path d="M13.5 13.5 17 17" /></svg>;
 }

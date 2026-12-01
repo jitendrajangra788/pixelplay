@@ -29,8 +29,9 @@ export function AdminShell({
     <div className="min-h-screen bg-navy-950 text-mist lg:grid lg:grid-cols-[250px_1fr]">
       {open ? <button type="button" className="fixed inset-0 z-30 bg-black/60 lg:hidden" aria-label="Close menu" onClick={() => setOpen(false)} /> : null}
       <aside className={cn("fixed inset-y-0 left-0 z-40 w-[250px] border-r border-white/10 bg-navy-900 p-5 lg:static", open ? "block" : "hidden lg:block")}>
-        <Link href="/" className="font-display text-lg font-semibold text-white">
-          Nexora
+        <Link href="/" className="flex items-center gap-2 font-display text-lg font-semibold text-white">
+          <img src="/brand/a3-iq-puzzles.webp" alt="" className="h-9 w-9 rounded-full object-cover" />
+          A3 IQ Puzzles
         </Link>
         <p className="mt-1 text-xs uppercase tracking-[0.18em] text-accent-soft">Admin</p>
         <nav className="mt-8 flex flex-col gap-1" aria-label="Admin">

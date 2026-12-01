@@ -5,7 +5,7 @@ import { getSettings } from "@/lib/queries";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Send a note to the Nexora studio.",
+  description: "Send a note to A3 IQ Puzzles.",
 };
 
 export default async function ContactPage() {

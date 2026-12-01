@@ -7,7 +7,7 @@ import { ghostButtonClass } from "@/lib/styles";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "About the Nexora gaming promotion studio.",
+  description: "About A3 IQ Puzzles.",
 };
 
 export default async function AboutPage() {

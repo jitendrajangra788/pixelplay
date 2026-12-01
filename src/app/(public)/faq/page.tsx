@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db";
 
 export const metadata: Metadata = {
   title: "FAQ",
-  description: "Answers to common questions about Nexora categories, videos, and enquiries.",
+  description: "Answers to common questions about A3 IQ Puzzles.",
 };
 
 export default async function FaqPage() {

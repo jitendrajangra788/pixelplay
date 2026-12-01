@@ -29,7 +29,7 @@ export default async function HomePage() {
               <Cover src={heroImage} alt={heroAlt} priority sizes="(min-width: 1024px) 42vw, 100vw" />
             </div>
             <p className="absolute -right-1 top-6 grid h-24 w-24 place-items-center rounded-full bg-[#5125D5] px-3 text-center text-sm font-semibold leading-5 text-white shadow-sm sm:right-2">
-              Think Solve Enjoy
+              Challenge Solve Evolve
             </p>
           </div>
         </div>

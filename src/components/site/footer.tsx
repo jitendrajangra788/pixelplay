@@ -36,7 +36,10 @@ export function Footer({ settings }: { settings: Setting }) {
     <footer className="mt-auto border-t border-[#e7e9f2] bg-white">
       <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr]">
         <div>
-          <p className="font-display text-xl font-semibold text-[#172044]">{settings.siteName}</p>
+          <Link href="/" className="flex items-center gap-3">
+            <img src="/brand/a3-iq-puzzles.webp" alt="" className="h-16 w-16 rounded-2xl object-cover" />
+            <span className="font-display text-xl font-semibold text-[#172044]">{settings.siteName}</span>
+          </Link>
           <p className="mt-3 max-w-sm text-sm leading-6 text-[#5d6b88]">{settings.tagline}</p>
           {links.length ? (
             <div className="mt-5 flex flex-wrap gap-2">

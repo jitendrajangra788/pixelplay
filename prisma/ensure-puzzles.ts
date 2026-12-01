@@ -32,6 +32,23 @@ for (const photo of photos) {
 }
 
 console.log(`Puzzles created: ${created}`);
+
+const settings = await prisma.setting.findUnique({ where: { id: "site" } });
+if (settings?.siteName === "Nexora") {
+  await prisma.setting.update({
+    where: { id: "site" },
+    data: {
+      siteName: "A3 IQ Puzzles",
+      tagline: "Challenge · Solve · Evolve",
+      seoTitle: "A3 IQ Puzzles",
+      seoDescription: "Wooden IQ puzzles to challenge, solve, and evolve. Shop the A3 IQ Puzzles catalog.",
+      seoKeywords: "IQ puzzles, wooden puzzles, brain teasers, A3 IQ Puzzles",
+      aboutTitle: "A3 IQ Puzzles",
+      aboutBody: settings.aboutBody.replaceAll("Nexora", "A3 IQ Puzzles"),
+    },
+  });
+  console.log("Renamed the site to A3 IQ Puzzles.");
+}
 }
 
 main()

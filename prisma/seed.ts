@@ -324,15 +324,15 @@ async function main() {
   await prisma.setting.create({
     data: {
       id: "site",
-      siteName: "Nexora",
-      tagline: "A quiet library for games worth gathering around.",
+      siteName: "A3 IQ Puzzles",
+      tagline: "Challenge · Solve · Evolve",
       heroEyebrow: "Wooden puzzles",
       heroTitle: "Shift Lock and the letter wheel.",
       heroSubtitle: "Numbered tiles on a locked track, and a round wooden wheel of letters. Photographed up close, the way the puzzles sit on the table.",
       heroImage: "/media/puzzle/img_1937.webp",
       aboutTitle: "A studio library, not a leaderboard.",
       aboutBody:
-        "Nexora organizes promotion for games and the people who play them. Each category is a shelf: films, photographs, a short journal, and the links that lead out to the game itself.\n\nWe keep the public site plain on purpose. Editors work in a small admin. Visitors get a page they can read, watch, and send a message from.",
+        "A3 IQ Puzzles is a shop for wooden IQ puzzles. Each puzzle has a real page: the photo, the description, the price, and the solution when one is published.\n\nChallenge, solve, and evolve. Editors work in a small admin. Visitors can browse, save a cart, and check out.",
       aboutImage: "/media/puzzle/img_1995.webp",
       contactEmail: "studio@nexora.gg",
       contactPhone: "+1 415 555 0148",
@@ -342,9 +342,9 @@ async function main() {
       youtube: "https://www.youtube.com/",
       twitter: "https://x.com/",
       discord: "https://discord.com/",
-      seoTitle: "Nexora — Gaming promotion",
-      seoDescription: "A gaming promotion library of categories, videos, photos, and stories from the Nexora studio.",
-      seoKeywords: "gaming, esports, trailers, galleries, game promotion",
+      seoTitle: "A3 IQ Puzzles",
+      seoDescription: "Wooden IQ puzzles to challenge, solve, and evolve. Shop the A3 IQ Puzzles catalog.",
+      seoKeywords: "IQ puzzles, wooden puzzles, brain teasers, A3 IQ Puzzles",
     },
   });
 
