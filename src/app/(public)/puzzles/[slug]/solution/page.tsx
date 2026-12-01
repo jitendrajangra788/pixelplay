@@ -76,7 +76,7 @@ export default async function PuzzleSolutionPage({ params }: Props) {
             </div>
           ) : null}
           {solution.pdfUrl ? (
-            <a href={`/api/puzzles/${puzzle.slug}/download`} className="inline-flex rounded-full bg-[#1c1915] px-5 py-2.5 text-sm font-semibold text-white">
+            <a href={`/api/puzzles/${puzzle.slug}/download`} className="inline-flex rounded-full bg-[#c6a15b] px-5 py-2.5 text-sm font-semibold text-white">
               Download PDF
             </a>
           ) : (

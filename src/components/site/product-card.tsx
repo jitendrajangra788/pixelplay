@@ -47,7 +47,7 @@ export function ProductCard({ item }: { item: CatalogCard }) {
           shop.addCart(ref);
           setNotice(true);
         }}
-        className="mt-3 w-full rounded-full bg-[#1c1915] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#3a3228] sm:text-sm"
+        className="mt-3 w-full rounded-full bg-[#c6a15b] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#e0c48a] sm:text-sm"
       >
         {inCart ? "In cart" : "Add to Cart"}
       </button>

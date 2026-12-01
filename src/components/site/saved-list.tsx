@@ -54,7 +54,7 @@ export function SavedList({ mode }: { mode: "cart" | "wishlist" }) {
     return (
       <div className="rounded-2xl border border-dashed border-[#e1e4ef] bg-white px-5 py-10">
         <p className="text-sm text-[#5d6b88]">Nothing is saved here yet.</p>
-        <Link href="/puzzles" className="mt-4 inline-flex rounded-full bg-[#1c1915] px-4 py-2.5 text-sm font-semibold text-white">
+        <Link href="/puzzles" className="mt-4 inline-flex rounded-full bg-[#c6a15b] px-4 py-2.5 text-sm font-semibold text-white">
           Browse puzzles
         </Link>
       </div>
@@ -112,7 +112,7 @@ export function SavedList({ mode }: { mode: "cart" | "wishlist" }) {
                       />
                     </label>
                   ) : (
-                    <button type="button" className="rounded-full bg-[#1c1915] px-3 py-1.5 text-xs font-semibold text-white" onClick={() => shop.addCart(item)}>
+                    <button type="button" className="rounded-full bg-[#c6a15b] px-3 py-1.5 text-xs font-semibold text-white" onClick={() => shop.addCart(item)}>
                       Add to Cart
                     </button>
                   )}

@@ -25,7 +25,7 @@ export function Pagination({
           aria-current={number === page ? "page" : undefined}
           className={cn(
             "grid h-10 min-w-10 place-items-center rounded-full px-3 text-sm",
-            number === page ? "bg-[#1c1915] text-white" : "border border-[#e4e7f2] bg-white text-[#172044] hover:border-[#9a7428]",
+            number === page ? "bg-[#c6a15b] text-white" : "border border-[#e4e7f2] bg-white text-[#172044] hover:border-[#9a7428]",
           )}
         >
           {number}

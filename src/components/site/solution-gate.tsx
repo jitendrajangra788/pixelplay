@@ -26,7 +26,7 @@ export function SolutionGate({
         Email
         <input name="email" type="email" required className="mt-1 w-full rounded-xl border border-[#e4e7f2] px-3 py-2.5 outline-none focus:border-[#9a7428]" />
       </label>
-      <button className="mt-4 rounded-full bg-[#1c1915] px-5 py-2.5 text-sm font-semibold text-white">Continue</button>
+      <button className="mt-4 rounded-full bg-[#c6a15b] px-5 py-2.5 text-sm font-semibold text-white">Continue</button>
     </form>
   );
 }

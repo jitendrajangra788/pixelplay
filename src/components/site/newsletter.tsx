@@ -8,7 +8,7 @@ import { initialState } from "@/lib/action-state";
 function Submit() {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className="rounded-full bg-[#1c1915] px-5 py-3 text-sm font-semibold text-white disabled:opacity-60">
+    <button type="submit" disabled={pending} className="rounded-full bg-[#c6a15b] px-5 py-3 text-sm font-semibold text-white disabled:opacity-60">
       {pending ? "Joining..." : "Subscribe"}
     </button>
   );

@@ -33,20 +33,20 @@ export function Footer({ settings }: { settings: Setting }) {
   const links = socials.filter((item) => settings[item.key]);
 
   return (
-    <footer className="on-navy mt-auto bg-[#12110f] text-white">
+    <footer className="mt-auto border-t border-[#e7dfd0] bg-[#fbf6ee] text-[#3a2e1e]">
       <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr]">
         <div>
           <Link href="/" className="flex items-center gap-3">
             <img src="/brand/a3-iq-puzzles.webp" alt="" className="h-16 w-16 rounded-2xl object-cover ring-1 ring-[#c6a15b]" />
             <span>
               <span className="block font-display text-xl font-semibold">{settings.siteName}</span>
-              <span className="mt-1 block text-xs uppercase tracking-[0.18em] text-[#e7c98a]">{settings.tagline}</span>
+              <span className="mt-1 block text-xs uppercase tracking-[0.18em] text-[#9a7428]">{settings.tagline}</span>
             </span>
           </Link>
           {links.length ? (
             <div className="mt-5 flex flex-wrap gap-2">
               {links.map((item) => (
-                <a key={item.key} href={settings[item.key]} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold hover:border-[#c6a15b]">
+                <a key={item.key} href={settings[item.key]} target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#e4d3ae] px-3 py-1.5 text-xs font-semibold hover:border-[#c6a15b] hover:text-[#9a7428]">
                   {item.label}
                 </a>
               ))}
@@ -55,8 +55,8 @@ export function Footer({ settings }: { settings: Setting }) {
         </div>
         {columns.map((column) => (
           <div key={column.title}>
-            <p className="text-sm font-semibold text-[#e7c98a]">{column.title}</p>
-            <ul className="mt-4 space-y-2 text-sm text-white/75">
+            <p className="text-sm font-semibold text-[#9a7428]">{column.title}</p>
+            <ul className="mt-4 space-y-2 text-sm text-[#6d5c45]">
               {column.links.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href}>{item.label}</Link>
@@ -66,8 +66,8 @@ export function Footer({ settings }: { settings: Setting }) {
           </div>
         ))}
       </div>
-      <div className="border-t border-white/10">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-white/60 sm:px-6">
+      <div className="border-t border-[#e7dfd0]">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-[#6d5c45] sm:px-6">
           <p>© {new Date().getFullYear()} {settings.siteName}. All rights reserved.</p>
           <Link href="/admin">Admin</Link>
         </div>

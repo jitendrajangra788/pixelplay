@@ -11,19 +11,19 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="on-navy bg-[#12110f] text-white">
+      <section className="bg-[linear-gradient(180deg,#fffaf3_0%,#f6e7c8_100%)] text-[#3a2e1e]">
         <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-16">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#e7c98a]">Challenge · Solve · Evolve</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#9a7428]">Challenge · Solve · Evolve</p>
             <h1 className="mt-4 max-w-xl font-display text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
-              Wooden IQ puzzles, made to be <span className="text-[#e7c98a]">solved.</span>
+              Wooden IQ puzzles, made to be <span className="text-[#9a7428]">solved.</span>
             </h1>
-            <p className="mt-5 max-w-lg text-base leading-7 text-white/75 sm:text-lg">
+            <p className="mt-5 max-w-lg text-base leading-7 text-[#6d5c45] sm:text-lg">
               Shop the A3 catalog, open a real puzzle page, and follow the solution when one is published.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href="/puzzles" className={storeGoldClass}>Shop puzzles</Link>
-              <Link href="/how-to-play" className="inline-flex items-center justify-center rounded-full border border-[#c6a15b] px-5 py-2.5 text-sm font-semibold text-[#e7c98a]">
+              <Link href="/how-to-play" className="inline-flex items-center justify-center rounded-full border border-[#c6a15b] bg-white px-5 py-2.5 text-sm font-semibold text-[#6b4e2e]">
                 How to play
               </Link>
             </div>
@@ -33,15 +33,15 @@ export default async function HomePage() {
                 ["Solutions", "Guides when published"],
                 ["Shipping", "Free over ₹4,200"],
               ].map(([title, text]) => (
-                <li key={title} className="rounded-2xl border border-white/10 px-3 py-3">
-                  <p className="font-semibold text-[#e7c98a]">{title}</p>
-                  <p className="mt-1 text-white/70">{text}</p>
+                <li key={title} className="rounded-2xl border border-[#e4d3ae] bg-white/80 px-3 py-3">
+                  <p className="font-semibold text-[#9a7428]">{title}</p>
+                  <p className="mt-1 text-[#6d5c45]">{text}</p>
                 </li>
               ))}
             </ul>
           </div>
           <div className="relative">
-            <div className="relative mx-auto aspect-[5/4] max-w-xl overflow-hidden rounded-[2rem] bg-[#1c1915] ring-1 ring-[#c6a15b]/70">
+            <div className="relative mx-auto aspect-[5/4] max-w-xl overflow-hidden rounded-[2rem] bg-[#f6ead2] ring-1 ring-[#c6a15b]">
               <Cover src={heroImage} alt={heroAlt} priority sizes="(min-width: 1024px) 42vw, 100vw" />
             </div>
             <img src="/brand/a3-iq-puzzles.webp" alt="" className="absolute -left-2 bottom-4 h-24 w-24 rounded-full object-cover ring-2 ring-[#c6a15b] sm:left-2" />
@@ -65,16 +65,16 @@ export default async function HomePage() {
       <ProductSection title="Featured puzzles" href="/puzzles" action="View all" items={featured} />
 
       <section className="mx-auto grid w-full max-w-7xl gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[1.15fr_0.85fr]">
-        <div className="on-navy grid items-center gap-6 overflow-hidden rounded-[1.75rem] bg-[#1c1915] p-6 text-white sm:grid-cols-[1fr_0.8fr] sm:p-8">
+        <div className="grid items-center gap-6 overflow-hidden rounded-[1.75rem] bg-[#f6ead2] p-6 text-[#3a2e1e] sm:grid-cols-[1fr_0.8fr] sm:p-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#e7c98a]">Solutions</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#9a7428]">Solutions</p>
             <h2 className="mt-2 font-display text-3xl font-semibold">Open the guide for the puzzle in front of you.</h2>
-            <p className="mt-3 text-white/70">Step-by-step notes and videos appear when a solution is published.</p>
+            <p className="mt-3 text-[#6d5c45]">Step-by-step notes and videos appear when a solution is published.</p>
             <Link href={solution?.href || "/solutions"} className={`${storeGoldClass} mt-5`}>
               View solutions
             </Link>
           </div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#12110f] ring-1 ring-white/10">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-white ring-1 ring-[#e4d3ae]">
             <Cover src={solution?.image || heroImage} alt={solution?.title || ""} sizes="(min-width: 1024px) 30vw, 100vw" />
           </div>
         </div>

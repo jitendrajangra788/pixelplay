@@ -34,15 +34,15 @@ export function Header({
 
   return (
     <div className="border-b border-[#e7dfd0] bg-[#fbf8f2]">
-      <div className="on-navy bg-[#12110f] text-white">
+      <div className="bg-[#e8d3a4] text-[#3a2e1e]">
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 py-2 text-xs sm:px-6">
           <p className="truncate">Free shipping on orders over ₹4,200</p>
           <div className="flex shrink-0 items-center gap-3">
-            <Link href="/blog" className="hover:text-[#e7c98a]">Blog</Link>
-            <Link href="/about" className="hover:text-[#e7c98a]">About</Link>
-            <Link href="/contact" className="hover:text-[#e7c98a]">Contact</Link>
+            <Link href="/blog" className="hover:text-[#6b4e2e]">Blog</Link>
+            <Link href="/about" className="hover:text-[#6b4e2e]">About</Link>
+            <Link href="/contact" className="hover:text-[#6b4e2e]">Contact</Link>
             {socials.map((item) => (
-              <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer" aria-label={item.label} title={item.label} className="hidden text-[11px] font-semibold tracking-wide hover:text-[#e7c98a] sm:inline">
+              <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer" aria-label={item.label} title={item.label} className="hidden text-[11px] font-semibold tracking-wide hover:text-[#6b4e2e] sm:inline">
                 {item.label}
               </a>
             ))}
@@ -144,7 +144,7 @@ function IconLink({ href, label, count, children }: { href: string; label: strin
   return (
     <Link href={href} aria-label={count ? `${label}, ${count}` : label} className="relative grid h-10 w-10 place-items-center rounded-full text-[#172044] hover:bg-[#f6f1e4]">
       {children}
-      {count ? <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-[#1c1915] px-1 text-[10px] font-semibold text-white">{count}</span> : null}
+      {count ? <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-[#c6a15b] px-1 text-[10px] font-semibold text-white">{count}</span> : null}
     </Link>
   );
 }
