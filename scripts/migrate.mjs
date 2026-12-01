@@ -19,7 +19,11 @@ function run(args, env) {
   });
 }
 
-const env = { ...process.env, DATABASE_URL: directUrl(process.env.DATABASE_URL) };
+const env = {
+  ...process.env,
+  DATABASE_URL: directUrl(process.env.DATABASE_URL),
+  PRISMA_SCHEMA_DISABLE_ADVISORY_LOCK: "1",
+};
 const steps = [
   ["prisma", "migrate", "deploy"],
   ["tsx", "prisma/ensure-puzzles.ts"],
