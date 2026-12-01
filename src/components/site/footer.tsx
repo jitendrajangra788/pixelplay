@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandLockup } from "@/components/site/brand-lockup";
 import type { Setting } from "@prisma/client";
 
 const columns = [
@@ -36,13 +37,10 @@ export function Footer({ settings }: { settings: Setting }) {
     <footer className="mt-auto border-t border-[#e7dfd0] bg-[#fbf6ee] text-[#3a2e1e]">
       <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr]">
         <div>
-          <Link href="/" className="flex items-center gap-3">
-            <img src="/brand/a3-iq-puzzles.webp" alt="" className="h-16 w-16 rounded-2xl object-cover ring-1 ring-[#c6a15b]" />
-            <span>
-              <span className="block font-display text-xl font-semibold">{settings.siteName}</span>
-              <span className="mt-1 block text-xs uppercase tracking-[0.18em] text-[#9a7428]">{settings.tagline}</span>
-            </span>
+          <Link href="/" aria-label={settings.siteName}>
+            <BrandLockup name={settings.siteName} large />
           </Link>
+          <p className="mt-3 max-w-sm text-sm leading-6 text-[#6d5c45]">{settings.tagline}</p>
           {links.length ? (
             <div className="mt-5 flex flex-wrap gap-2">
               {links.map((item) => (

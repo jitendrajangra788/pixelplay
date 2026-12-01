@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { BrandLockup } from "@/components/site/brand-lockup";
 import { useShop } from "@/components/site/shop-provider";
 import { cn } from "@/lib/utils";
 
@@ -51,9 +52,8 @@ export function Header({
       </div>
       <header className="sticky top-0 z-40 border-b border-[#e7dfd0] bg-[#fbf8f2]/95 backdrop-blur">
         <div className="mx-auto flex w-full max-w-7xl items-center gap-3 px-4 py-2.5 sm:px-6">
-          <Link href="/" className="flex shrink-0 items-center gap-2.5">
-            <img src="/brand/a3-iq-puzzles.webp" alt="" className="h-12 w-12 rounded-full bg-[#12110f] object-cover ring-1 ring-[#c6a15b]" />
-            <span className="font-display text-lg font-semibold leading-tight text-[#1c1915]">{siteName}</span>
+          <Link href="/" className="shrink-0" aria-label={siteName}>
+            <BrandLockup name={siteName} />
           </Link>
           <nav className="ml-4 hidden items-center gap-5 lg:flex" aria-label="Primary">
             <NavLink href="/" current={pathname === "/"}>Home</NavLink>

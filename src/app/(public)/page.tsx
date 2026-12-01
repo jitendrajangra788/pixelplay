@@ -44,7 +44,7 @@ export default async function HomePage() {
             <div className="relative mx-auto aspect-[5/4] max-w-xl overflow-hidden rounded-[2rem] bg-[#f6ead2] ring-1 ring-[#c6a15b]">
               <Cover src={heroImage} alt={heroAlt} priority sizes="(min-width: 1024px) 42vw, 100vw" />
             </div>
-            <img src="/brand/a3-iq-puzzles.webp" alt="" className="absolute -left-2 bottom-4 h-24 w-24 rounded-full object-cover ring-2 ring-[#c6a15b] sm:left-2" />
+            <img src="/brand/a3-iq-puzzles.webp" alt="" className="absolute -left-2 bottom-4 h-24 w-24 rounded-2xl bg-[#161411] object-contain ring-2 ring-[#c6a15b] sm:left-2 sm:h-28 sm:w-28" />
           </div>
         </div>
       </section>
