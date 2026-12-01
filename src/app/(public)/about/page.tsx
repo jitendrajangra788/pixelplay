@@ -21,10 +21,10 @@ export default async function AboutPage() {
 
   return (
     <>
-      <section className="border-b border-[#e7e9f2] bg-[linear-gradient(180deg,#fbfbfe_0%,#f4f1ff_100%)]">
+      <section className="border-b border-[#e7e9f2] bg-[linear-gradient(180deg,#fbfbfe_0%,#f6f1e4_100%)]">
         <Container className="grid items-center gap-10 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:py-24">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#5125D5]">The shop</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#9a7428]">The shop</p>
             <h1 className="mt-3 font-display text-5xl font-semibold text-[#172044]">{settings.aboutTitle}</h1>
             <div className="mt-5 space-y-4 text-base leading-7 text-[#5d6b88]">
               {settings.aboutBody.split(/\n\n+/).map((paragraph) => (

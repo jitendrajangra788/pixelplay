@@ -11,7 +11,7 @@ export default async function PrivacyPage() {
       <div className="mt-6 space-y-4 leading-7 text-[#5d6b88]">
         <p>{settings.siteName} stores the messages you send through the contact form and the newsletter, including your name and email address, so the studio can reply.</p>
         <p>Your cart and wishlist stay in this browser. They are not written to the studio database.</p>
-        <p>Questions about this page can go to <a className="text-[#5125D5]" href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a>.</p>
+        <p>Questions about this page can go to <a className="text-[#9a7428]" href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a>.</p>
       </div>
     </article>
   );

@@ -3,6 +3,10 @@ import { slugify } from "../src/lib/slug";
 
 const prisma = new PrismaClient();
 
+function usdCentsToInrPaise(cents: number) {
+  return Math.round((cents / 100) * 84) * 100;
+}
+
 async function main() {
 const photos = await prisma.photo.findMany({
   where: { category: { slug: "iq-puzzles", active: true } },
@@ -10,7 +14,7 @@ const photos = await prisma.photo.findMany({
   orderBy: { createdAt: "asc" },
 });
 
-const prices = [2495, 2795, 3295, 3495, 2995];
+const prices = [2495, 2795, 3295, 3495, 2995].map(usdCentsToInrPaise);
 let created = 0;
 for (const photo of photos) {
   const slug = slugify(photo.title);
@@ -30,6 +34,45 @@ for (const photo of photos) {
   });
   created += 1;
 }
+
+const priced = await prisma.puzzle.findMany({
+  where: { priceCents: { gt: 0, lt: 20000 } },
+  select: { id: true, priceCents: true },
+});
+for (const puzzle of priced) {
+  await prisma.puzzle.update({
+    where: { id: puzzle.id },
+    data: { priceCents: usdCentsToInrPaise(puzzle.priceCents) },
+  });
+}
+if (priced.length) console.log(`Converted ${priced.length} puzzle prices to INR.`);
+
+const orderItems = await prisma.shopOrderItem.findMany({
+  where: { priceCents: { gt: 0, lt: 20000 } },
+  select: { id: true, orderId: true, priceCents: true },
+});
+const touchedOrders = new Set<string>();
+for (const item of orderItems) {
+  await prisma.shopOrderItem.update({
+    where: { id: item.id },
+    data: { priceCents: usdCentsToInrPaise(item.priceCents) },
+  });
+  touchedOrders.add(item.orderId);
+}
+for (const orderId of touchedOrders) {
+  const order = await prisma.shopOrder.findUnique({
+    where: { id: orderId },
+    include: { items: true },
+  });
+  if (!order) continue;
+  const subtotal = order.items.reduce((sum, item) => sum + item.priceCents * item.quantity, 0);
+  const shippingCents = order.shippingCents > 0 && order.shippingCents < 20000 ? 49900 : order.shippingCents;
+  await prisma.shopOrder.update({
+    where: { id: orderId },
+    data: { shippingCents, totalCents: subtotal + shippingCents },
+  });
+}
+if (touchedOrders.size) console.log(`Converted ${touchedOrders.size} orders to INR.`);
 
 console.log(`Puzzles created: ${created}`);
 

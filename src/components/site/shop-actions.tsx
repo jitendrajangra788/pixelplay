@@ -22,10 +22,10 @@ export function ShopActions({ id, kind, title }: { id: string; kind: CatalogKind
           max={20}
           value={qty}
           onChange={(event) => setQty(Math.min(20, Math.max(1, Number(event.target.value) || 1)))}
-          className="w-16 rounded-full border border-[#e4e7f2] px-3 py-2 text-sm outline-none focus:border-[#5125D5]"
+          className="w-16 rounded-full border border-[#e4e7f2] px-3 py-2 text-sm outline-none focus:border-[#9a7428]"
         />
       </label>
-      <button type="button" onClick={() => shop.addCart(ref, qty)} className="rounded-full bg-[#5125D5] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#3f1cb0]">
+      <button type="button" onClick={() => shop.addCart(ref, qty)} className="rounded-full bg-[#1c1915] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#3a3228]">
         {inCart ? "Add more" : "Add to Cart"}
       </button>
       {inCart ? (

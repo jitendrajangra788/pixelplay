@@ -20,7 +20,7 @@ export default async function ContactPage() {
             <div>
               <dt className="text-[#5d6b88]">Email</dt>
               <dd>
-                <a className="text-[#172044] hover:text-[#5125D5]" href={`mailto:${settings.contactEmail}`}>
+                <a className="text-[#172044] hover:text-[#9a7428]" href={`mailto:${settings.contactEmail}`}>
                   {settings.contactEmail}
                 </a>
               </dd>
@@ -28,7 +28,7 @@ export default async function ContactPage() {
             <div>
               <dt className="text-[#5d6b88]">Phone</dt>
               <dd>
-                <a className="text-[#172044] hover:text-[#5125D5]" href={`tel:${settings.contactPhone}`}>
+                <a className="text-[#172044] hover:text-[#9a7428]" href={`tel:${settings.contactPhone}`}>
                   {settings.contactPhone}
                 </a>
               </dd>

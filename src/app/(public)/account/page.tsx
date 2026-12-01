@@ -55,7 +55,7 @@ export default async function AccountPage({ searchParams }: SearchProps) {
         </ul>
       ) : (
         <p className="mt-4 text-sm text-[#5d6b88]">
-          No orders yet. <Link href="/puzzles" className="font-semibold text-[#5125D5]">Browse puzzles</Link>
+          No orders yet. <Link href="/puzzles" className="font-semibold text-[#9a7428]">Browse puzzles</Link>
         </p>
       )}
     </div>

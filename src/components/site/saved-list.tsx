@@ -8,6 +8,7 @@ import { Cover } from "@/components/site/cover";
 import { Stars } from "@/components/site/stars";
 import { useShop } from "@/components/site/shop-provider";
 import { storeButtonClass } from "@/lib/styles";
+import { FREE_SHIPPING_CENTS } from "@/lib/shipping";
 import { formatMoney } from "@/lib/utils";
 
 export function SavedList({ mode }: { mode: "cart" | "wishlist" }) {
@@ -53,7 +54,7 @@ export function SavedList({ mode }: { mode: "cart" | "wishlist" }) {
     return (
       <div className="rounded-2xl border border-dashed border-[#e1e4ef] bg-white px-5 py-10">
         <p className="text-sm text-[#5d6b88]">Nothing is saved here yet.</p>
-        <Link href="/puzzles" className="mt-4 inline-flex rounded-full bg-[#5125D5] px-4 py-2.5 text-sm font-semibold text-white">
+        <Link href="/puzzles" className="mt-4 inline-flex rounded-full bg-[#1c1915] px-4 py-2.5 text-sm font-semibold text-white">
           Browse puzzles
         </Link>
       </div>
@@ -83,7 +84,7 @@ export function SavedList({ mode }: { mode: "cart" | "wishlist" }) {
                 <Cover src={item.image} alt="" sizes="96px" />
               </Link>
               <div className="min-w-0 flex-1">
-                <Link href={item.href} className="line-clamp-2 font-semibold text-[#172044] hover:text-[#5125D5]">
+                <Link href={item.href} className="line-clamp-2 font-semibold text-[#172044] hover:text-[#9a7428]">
                   {item.title}
                 </Link>
                 <p className="mt-1 text-sm text-[#6b7694]">{item.category}</p>
@@ -107,11 +108,11 @@ export function SavedList({ mode }: { mode: "cart" | "wishlist" }) {
                         max={20}
                         value={qty}
                         onChange={(event) => shop.setQty(item, Math.min(20, Math.max(0, Number(event.target.value) || 0)))}
-                        className="w-16 rounded-full border border-[#e4e7f2] px-3 py-1.5 text-sm outline-none focus:border-[#5125D5]"
+                        className="w-16 rounded-full border border-[#e4e7f2] px-3 py-1.5 text-sm outline-none focus:border-[#9a7428]"
                       />
                     </label>
                   ) : (
-                    <button type="button" className="rounded-full bg-[#5125D5] px-3 py-1.5 text-xs font-semibold text-white" onClick={() => shop.addCart(item)}>
+                    <button type="button" className="rounded-full bg-[#1c1915] px-3 py-1.5 text-xs font-semibold text-white" onClick={() => shop.addCart(item)}>
                       Add to Cart
                     </button>
                   )}
@@ -128,7 +129,7 @@ export function SavedList({ mode }: { mode: "cart" | "wishlist" }) {
         <div className="mt-6 rounded-2xl border border-[#e7e9f2] bg-white p-4">
           <p className="text-sm text-[#5d6b88]">Subtotal</p>
           <p className="mt-1 font-display text-3xl font-semibold text-[#172044]">{formatMoney(subtotal)}</p>
-          <p className="mt-1 text-sm text-[#5d6b88]">{subtotal >= 5000 ? "Shipping is free on this order." : `Add ${formatMoney(5000 - subtotal)} more for free shipping.`}</p>
+          <p className="mt-1 text-sm text-[#5d6b88]">{subtotal >= FREE_SHIPPING_CENTS ? "Shipping is free on this order." : `Add ${formatMoney(FREE_SHIPPING_CENTS - subtotal)} more for free shipping.`}</p>
           {orderLines ? (
             <Link href="/checkout" className={`${storeButtonClass} mt-4`}>Checkout</Link>
           ) : (

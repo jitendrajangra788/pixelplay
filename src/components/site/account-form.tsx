@@ -40,11 +40,11 @@ export function AccountForm({ mode, next }: { mode: "login" | "register"; next: 
       <button className={storeButtonClass}>{mode === "login" ? "Log in" : "Create account"}</button>
       {mode === "login" ? (
         <p className="text-sm text-[#5d6b88]">
-          New here? <Link href={`/account/register?next=${encodeURIComponent(next)}`} className="font-semibold text-[#5125D5]">Create an account</Link>
+          New here? <Link href={`/account/register?next=${encodeURIComponent(next)}`} className="font-semibold text-[#9a7428]">Create an account</Link>
         </p>
       ) : (
         <p className="text-sm text-[#5d6b88]">
-          Already registered? <Link href={`/account/login?next=${encodeURIComponent(next)}`} className="font-semibold text-[#5125D5]">Log in</Link>
+          Already registered? <Link href={`/account/login?next=${encodeURIComponent(next)}`} className="font-semibold text-[#9a7428]">Log in</Link>
         </p>
       )}
     </form>

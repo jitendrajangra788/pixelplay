@@ -8,7 +8,7 @@ import { initialState } from "@/lib/action-state";
 function Submit() {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className="rounded-full bg-[#5125D5] px-5 py-3 text-sm font-semibold text-white disabled:opacity-60">
+    <button type="submit" disabled={pending} className="rounded-full bg-[#1c1915] px-5 py-3 text-sm font-semibold text-white disabled:opacity-60">
       {pending ? "Joining..." : "Subscribe"}
     </button>
   );
@@ -18,7 +18,7 @@ export function NewsletterForm() {
   const [state, action] = useActionState(createEnquiry, initialState);
 
   if (state.ok && state.message) {
-    return <p className="text-sm font-medium text-[#5125D5]">You are on the list. New puzzles will arrive by email.</p>;
+    return <p className="text-sm font-medium text-[#9a7428]">You are on the list. New puzzles will arrive by email.</p>;
   }
 
   return (
@@ -34,7 +34,7 @@ export function NewsletterForm() {
           name="email"
           required
           placeholder="Email address"
-          className="w-full rounded-full border border-[#e4e7f2] bg-white px-4 py-3 text-sm text-[#172044] outline-none placeholder:text-[#8b95b2] focus:border-[#5125D5]"
+          className="w-full rounded-full border border-[#e4e7f2] bg-white px-4 py-3 text-sm text-[#172044] outline-none placeholder:text-[#8b95b2] focus:border-[#9a7428]"
         />
       </label>
       <Submit />

@@ -21,7 +21,7 @@ export function PuzzleGallery({ images, name }: { images: { id: string; imageUrl
               type="button"
               aria-label={`Show image ${index + 1}`}
               onClick={() => setActive(index)}
-              className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border ${index === active ? "border-[#5125D5]" : "border-[#e7e9f2]"}`}
+              className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border ${index === active ? "border-[#9a7428]" : "border-[#e7e9f2]"}`}
             >
               <Cover src={image.imageUrl} alt="" sizes="64px" />
             </button>

@@ -25,13 +25,13 @@ export default async function HowToPlayPage() {
           ["Open a solution", "If a solution is published, enter your email when the puzzle asks for it, then follow the steps or download the PDF.", "/solutions"],
         ].map(([title, text, href]) => (
           <li key={title} className="rounded-2xl border border-[#e7e9f2] bg-white p-4">
-            <Link href={href} className="font-semibold text-[#172044] hover:text-[#5125D5]">{title}</Link>
+            <Link href={href} className="font-semibold text-[#172044] hover:text-[#9a7428]">{title}</Link>
             <p className="mt-1 text-sm leading-6 text-[#5d6b88]">{text}</p>
           </li>
         ))}
       </ol>
       <p className="mt-6 text-sm text-[#5d6b88]">
-        Questions can go to <a className="text-[#5125D5]" href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a>.
+        Questions can go to <a className="text-[#9a7428]" href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a>.
       </p>
       <div className="mt-10">
         <h2 className="font-display text-2xl text-[#172044]">Questions</h2>

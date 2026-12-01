@@ -33,27 +33,27 @@ export function Header({
   const categoryLinks = categories.map((item) => ({ href: `/categories/${item.slug}`, label: item.name }));
 
   return (
-    <div className="border-b border-[#e7e9f2] bg-white">
-      <div className="on-navy bg-[#172044] text-white">
+    <div className="border-b border-[#e7dfd0] bg-[#fbf8f2]">
+      <div className="on-navy bg-[#12110f] text-white">
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 py-2 text-xs sm:px-6">
-          <p className="truncate">Free shipping on orders over $50</p>
+          <p className="truncate">Free shipping on orders over ₹4,200</p>
           <div className="flex shrink-0 items-center gap-3">
-            <Link href="/blog" className="hover:text-[#d9ccff]">Blog</Link>
-            <Link href="/about" className="hover:text-[#d9ccff]">About</Link>
-            <Link href="/contact" className="hover:text-[#d9ccff]">Contact</Link>
+            <Link href="/blog" className="hover:text-[#e7c98a]">Blog</Link>
+            <Link href="/about" className="hover:text-[#e7c98a]">About</Link>
+            <Link href="/contact" className="hover:text-[#e7c98a]">Contact</Link>
             {socials.map((item) => (
-              <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer" aria-label={item.label} title={item.label} className="hidden text-[11px] font-semibold tracking-wide hover:text-[#d9ccff] sm:inline">
+              <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer" aria-label={item.label} title={item.label} className="hidden text-[11px] font-semibold tracking-wide hover:text-[#e7c98a] sm:inline">
                 {item.label}
               </a>
             ))}
           </div>
         </div>
       </div>
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
+      <header className="sticky top-0 z-40 border-b border-[#e7dfd0] bg-[#fbf8f2]/95 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-7xl items-center gap-3 px-4 py-2.5 sm:px-6">
           <Link href="/" className="flex shrink-0 items-center gap-2.5">
-            <img src="/brand/a3-iq-puzzles.webp" alt="" className="h-11 w-11 rounded-full object-cover" />
-            <span className="font-display text-lg font-semibold leading-tight text-[#172044]">{siteName}</span>
+            <img src="/brand/a3-iq-puzzles.webp" alt="" className="h-12 w-12 rounded-full bg-[#12110f] object-cover ring-1 ring-[#c6a15b]" />
+            <span className="font-display text-lg font-semibold leading-tight text-[#1c1915]">{siteName}</span>
           </Link>
           <nav className="ml-4 hidden items-center gap-5 lg:flex" aria-label="Primary">
             <NavLink href="/" current={pathname === "/"}>Home</NavLink>
@@ -66,14 +66,14 @@ export function Header({
           <form action="/puzzles" className="ml-auto hidden min-w-0 flex-1 items-center lg:flex">
             <label className="relative ml-auto block w-full max-w-xs">
               <span className="sr-only">Search puzzles</span>
-              <input name="q" placeholder="Search puzzles..." className="w-full rounded-full border border-[#e4e7f2] bg-[#f7f8fc] py-2 pl-4 pr-10 text-sm text-[#172044] outline-none focus:border-[#5125D5]" />
+              <input name="q" placeholder="Search puzzles..." className="w-full rounded-full border border-[#e4e7f2] bg-[#f7f8fc] py-2 pl-4 pr-10 text-sm text-[#172044] outline-none focus:border-[#9a7428]" />
               <button type="submit" aria-label="Search" className="absolute right-3 top-1/2 -translate-y-1/2 text-[#667190]">
                 <SearchIcon />
               </button>
             </label>
           </form>
           <div className="ml-auto flex items-center gap-1 lg:ml-3">
-            <Link href={accountHref} aria-label={accountLabel} className="inline-flex h-10 items-center gap-1 rounded-full px-2 text-sm font-semibold text-[#172044] hover:bg-[#f4f1ff]">
+            <Link href={accountHref} aria-label={accountLabel} className="inline-flex h-10 items-center gap-1 rounded-full px-2 text-sm font-semibold text-[#172044] hover:bg-[#f6f1e4]">
               <UserIcon />
               <span className="hidden max-w-28 truncate sm:inline">{accountLabel}</span>
             </Link>
@@ -89,7 +89,7 @@ export function Header({
         {open ? (
           <div className="border-t border-[#e7e9f2] px-4 py-4 lg:hidden">
             <form action="/puzzles" className="mb-3">
-              <input name="q" placeholder="Search puzzles..." className="w-full rounded-full border border-[#e4e7f2] px-4 py-2.5 text-sm outline-none focus:border-[#5125D5]" />
+              <input name="q" placeholder="Search puzzles..." className="w-full rounded-full border border-[#e4e7f2] px-4 py-2.5 text-sm outline-none focus:border-[#9a7428]" />
             </form>
             <div className="flex flex-col gap-1 text-sm">
               <MobileLink href={accountHref} onClick={() => setOpen(false)}>{accountLabel}</MobileLink>
@@ -111,7 +111,7 @@ export function Header({
 
 function NavLink({ href, current, children }: { href: string; current: boolean; children: React.ReactNode }) {
   return (
-    <Link href={href} aria-current={current ? "page" : undefined} className={cn("text-sm font-medium", current ? "text-[#5125D5]" : "text-[#24304f] hover:text-[#5125D5]")}>
+    <Link href={href} aria-current={current ? "page" : undefined} className={cn("text-sm font-medium", current ? "text-[#9a7428]" : "text-[#24304f] hover:text-[#9a7428]")}>
       {children}
     </Link>
   );
@@ -120,12 +120,12 @@ function NavLink({ href, current, children }: { href: string; current: boolean; 
 function Drop({ label, href, items }: { label: string; href: string; items: { href: string; label: string }[] }) {
   return (
     <div className="group relative">
-      <Link href={href} className="text-sm font-medium text-[#24304f] hover:text-[#5125D5]">{label}</Link>
+      <Link href={href} className="text-sm font-medium text-[#24304f] hover:text-[#9a7428]">{label}</Link>
       {items.length ? (
         <div className="invisible absolute left-0 top-full z-50 w-56 pt-2 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
           <div className="rounded-2xl border border-[#e7e9f2] bg-white p-2 shadow-[0_12px_30px_rgba(23,32,68,0.08)]">
             {items.map((item) => (
-              <Link key={item.href} href={item.href} className="block rounded-xl px-3 py-2 text-sm text-[#24304f] hover:bg-[#f4f1ff] hover:text-[#5125D5]">
+              <Link key={item.href} href={item.href} className="block rounded-xl px-3 py-2 text-sm text-[#24304f] hover:bg-[#f6f1e4] hover:text-[#9a7428]">
                 {item.label}
               </Link>
             ))}
@@ -137,14 +137,14 @@ function Drop({ label, href, items }: { label: string; href: string; items: { hr
 }
 
 function MobileLink({ href, children, onClick }: { href: string; children: React.ReactNode; onClick: () => void }) {
-  return <Link href={href} onClick={onClick} className="rounded-xl px-3 py-2.5 text-[#172044] hover:bg-[#f4f1ff]">{children}</Link>;
+  return <Link href={href} onClick={onClick} className="rounded-xl px-3 py-2.5 text-[#172044] hover:bg-[#f6f1e4]">{children}</Link>;
 }
 
 function IconLink({ href, label, count, children }: { href: string; label: string; count?: number; children: React.ReactNode }) {
   return (
-    <Link href={href} aria-label={count ? `${label}, ${count}` : label} className="relative grid h-10 w-10 place-items-center rounded-full text-[#172044] hover:bg-[#f4f1ff]">
+    <Link href={href} aria-label={count ? `${label}, ${count}` : label} className="relative grid h-10 w-10 place-items-center rounded-full text-[#172044] hover:bg-[#f6f1e4]">
       {children}
-      {count ? <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-[#5125D5] px-1 text-[10px] font-semibold text-white">{count}</span> : null}
+      {count ? <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-[#1c1915] px-1 text-[10px] font-semibold text-white">{count}</span> : null}
     </Link>
   );
 }

@@ -61,7 +61,7 @@ export function PuzzleForm({
           ))}
         </SelectField>
         <TextField label="Solving time (minutes)" name="solveMinutes" type="number" min={1} max={600} defaultValue={puzzle?.solveMinutes ?? ""} error={errors.solveMinutes} />
-        <TextField label="Price (USD)" name="price" inputMode="decimal" defaultValue={puzzle ? (puzzle.priceCents / 100).toFixed(2) : ""} error={errors.price} required />
+        <TextField label="Price (INR)" name="price" inputMode="decimal" defaultValue={puzzle ? (puzzle.priceCents / 100).toFixed(2) : ""} error={errors.price} required />
       </div>
       <TextField label="SEO title" name="seoTitle" defaultValue={puzzle?.seoTitle} error={errors.seoTitle} />
       <TextArea label="SEO description" name="seoDescription" rows={3} defaultValue={puzzle?.seoDescription} error={errors.seoDescription} />

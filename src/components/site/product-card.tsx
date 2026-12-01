@@ -21,7 +21,7 @@ export function ProductCard({ item }: { item: CatalogCard }) {
         <Link href={item.href} className="relative block aspect-square overflow-hidden rounded-xl bg-[#f4f5fa]">
           <Cover src={item.image} alt={item.title} sizes="(min-width: 1280px) 16vw, (min-width: 768px) 30vw, 45vw" />
         </Link>
-        <span className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-semibold ${item.featured ? "bg-[#5125D5] text-white" : "bg-emerald-50 text-emerald-700"}`}>
+        <span className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-semibold ${item.featured ? "bg-[#c6a15b] text-[#1c1915]" : "bg-emerald-50 text-emerald-800"}`}>
           {item.featured ? "Featured" : "Available"}
         </span>
         <button
@@ -29,12 +29,12 @@ export function ProductCard({ item }: { item: CatalogCard }) {
           aria-pressed={saved}
           aria-label={saved ? `Remove ${item.title} from wishlist` : `Save ${item.title} to wishlist`}
           onClick={() => shop.toggleWish(ref)}
-          className={`absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full border bg-white ${saved ? "border-[#5125D5] text-[#5125D5]" : "border-[#e7e9f2] text-[#667190]"}`}
+          className={`absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full border bg-white ${saved ? "border-[#9a7428] text-[#9a7428]" : "border-[#e7e9f2] text-[#667190]"}`}
         >
           <Heart filled={saved} />
         </button>
       </div>
-      <Link href={item.href} className="mt-3 line-clamp-2 text-sm font-semibold text-[#172044] hover:text-[#5125D5]">
+      <Link href={item.href} className="mt-3 line-clamp-2 text-sm font-semibold text-[#172044] hover:text-[#9a7428]">
         {item.title}
       </Link>
       <p className="mt-1 text-xs text-[#6b7694]">{item.category}</p>
@@ -47,18 +47,18 @@ export function ProductCard({ item }: { item: CatalogCard }) {
           shop.addCart(ref);
           setNotice(true);
         }}
-        className="mt-3 w-full rounded-full bg-[#5125D5] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#3f1cb0] sm:text-sm"
+        className="mt-3 w-full rounded-full bg-[#1c1915] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#3a3228] sm:text-sm"
       >
         {inCart ? "In cart" : "Add to Cart"}
       </button>
       {item.kind === "puzzle" ? (
         <div className="mt-2 flex flex-wrap gap-2">
-          <Link href={item.href} className="text-xs font-semibold text-[#5125D5]">View details</Link>
+          <Link href={item.href} className="text-xs font-semibold text-[#9a7428]">View details</Link>
           <Link href={`${item.href}/solution`} className="text-xs font-semibold text-[#172044]">Solution</Link>
         </div>
       ) : null}
       {notice || inCart ? (
-        <Link href="/cart" className="mt-2 text-center text-xs font-semibold text-[#5125D5]">
+        <Link href="/cart" className="mt-2 text-center text-xs font-semibold text-[#9a7428]">
           View cart
         </Link>
       ) : null}

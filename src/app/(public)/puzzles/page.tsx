@@ -67,7 +67,7 @@ export default async function PuzzlesPage({ searchParams }: SearchProps) {
           <option value="24">24 per page</option>
           <option value="48">48 per page</option>
         </select>
-        <button className="rounded-full bg-[#5125D5] px-4 py-2.5 text-sm font-semibold text-white md:col-span-1">Apply</button>
+        <button className="rounded-full bg-[#1c1915] px-4 py-2.5 text-sm font-semibold text-white md:col-span-1">Apply</button>
       </form>
       <p className="mt-4 text-sm text-[#5d6b88]">{total} {total === 1 ? "puzzle" : "puzzles"}</p>
       {puzzles.length ? (

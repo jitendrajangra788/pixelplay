@@ -117,8 +117,8 @@ export const puzzleSchema = z.object({
   price: z
     .string()
     .trim()
-    .regex(/^\d{1,4}(\.\d{1,2})?$/, "Enter a price like 24.95.")
-    .refine((value) => Number(value) > 0 && Number(value) <= 9999, "Enter a price from 0.01 to 9999."),
+    .regex(/^\d{1,5}(\.\d{1,2})?$/, "Enter a price like 2096.")
+    .refine((value) => Number(value) > 0 && Number(value) <= 99999, "Enter a price from 0.01 to 99999."),
   featured: z.boolean(),
   published: z.boolean(),
   seoTitle: optionalText(70),

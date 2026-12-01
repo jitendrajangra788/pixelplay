@@ -20,13 +20,13 @@ export function SolutionGate({
       <input type="hidden" name="slug" value={slug} />
       <label className="mt-4 block text-sm font-medium text-[#172044]">
         Name
-        <input name="name" className="mt-1 w-full rounded-xl border border-[#e4e7f2] px-3 py-2.5 outline-none focus:border-[#5125D5]" />
+        <input name="name" className="mt-1 w-full rounded-xl border border-[#e4e7f2] px-3 py-2.5 outline-none focus:border-[#9a7428]" />
       </label>
       <label className="mt-3 block text-sm font-medium text-[#172044]">
         Email
-        <input name="email" type="email" required className="mt-1 w-full rounded-xl border border-[#e4e7f2] px-3 py-2.5 outline-none focus:border-[#5125D5]" />
+        <input name="email" type="email" required className="mt-1 w-full rounded-xl border border-[#e4e7f2] px-3 py-2.5 outline-none focus:border-[#9a7428]" />
       </label>
-      <button className="mt-4 rounded-full bg-[#5125D5] px-5 py-2.5 text-sm font-semibold text-white">Continue</button>
+      <button className="mt-4 rounded-full bg-[#1c1915] px-5 py-2.5 text-sm font-semibold text-white">Continue</button>
     </form>
   );
 }

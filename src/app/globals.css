@@ -19,8 +19,8 @@ html {
 }
 
 .storefront {
-  background: #f5f6fb;
-  color: #1c2744;
+  background: #f6f3ec;
+  color: #1c1915;
   color-scheme: light;
   min-height: 100vh;
 }
@@ -38,23 +38,32 @@ html {
 }
 
 .storefront .hover\:text-white:hover {
-  color: #5125d5;
+  color: #9a7428;
 }
 
 .storefront :is(a, button).bg-violet-500,
-.storefront :is(a, button)[class*="bg-[#5125D5]"],
+.storefront :is(a, button)[class*="bg-[#1c1915]"],
 .storefront :is(a, button).bg-white {
   color: inherit;
 }
 
 .storefront :is(a, button).bg-violet-500,
-.storefront :is(a, button, span)[class*="bg-[#5125D5]"] {
+.storefront :is(a, button, span)[class*="bg-[#1c1915]"] {
   color: #fff;
+}
+
+.storefront :is(a, button, span)[class*="bg-[#c6a15b]"],
+.storefront .on-navy :is(a, button, span)[class*="bg-[#c6a15b]"] {
+  color: #1c1915;
 }
 
 .storefront .on-navy,
 .storefront .on-navy a {
   color: #fff;
+}
+
+.storefront .on-navy a:hover {
+  color: #e7c98a;
 }
 
 .storefront .media-label,
@@ -83,7 +92,7 @@ html {
 }
 
 .storefront .text-accent-soft {
-  color: #5125d5;
+  color: #9a7428;
 }
 
 .storefront input.text-white,
@@ -103,7 +112,7 @@ html {
 }
 
 .storefront .richtext a {
-  color: #5125d5;
+  color: #9a7428;
 }
 
 .storefront .richtext blockquote {
@@ -134,8 +143,8 @@ body {
 }
 
 ::selection {
-  background: #7c3aed;
-  color: white;
+  background: #c6a15b;
+  color: #1c1915;
 }
 
 @keyframes fade-up {

@@ -10,7 +10,7 @@ export function CheckoutSteps({ current }: { current: "details" | "payment" | "d
     <ol className="flex items-center gap-2 text-sm">
       {steps.map(([id, label], step) => (
         <li key={id} className="flex items-center gap-2">
-          <span className={`grid h-7 w-7 place-items-center rounded-full text-xs font-semibold ${step <= index ? "bg-[#5125D5] text-white" : "bg-[#eef0f6] text-[#6b7694]"}`}>
+          <span className={`grid h-7 w-7 place-items-center rounded-full text-xs font-semibold ${step <= index ? "bg-[#1c1915] text-white" : "bg-[#eef0f6] text-[#6b7694]"}`}>
             {step + 1}
           </span>
           <span className={step <= index ? "font-semibold text-[#172044]" : "text-[#6b7694]"}>{label}</span>

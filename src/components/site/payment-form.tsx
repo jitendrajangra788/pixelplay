@@ -75,14 +75,14 @@ export function PaymentForm({ orderId, totalLabel }: { orderId: string; totalLab
       <input type="hidden" name="last4" defaultValue="" />
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-display text-2xl font-semibold text-[#172044]">Pay with card</h2>
-        <p className="text-xs font-semibold uppercase tracking-wide text-[#5125D5]">Secure checkout</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-[#9a7428]">Secure checkout</p>
       </div>
       <p className="mt-2 text-sm text-[#5d6b88]">Visa, Mastercard, and American Express. The full card number and security code stay in this browser and are not saved.</p>
       {error || state.message ? <p className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error || state.message}</p> : null}
       <div className="mt-5 grid gap-4">
         <label className="grid gap-1 text-sm font-medium text-[#172044]">
           Name on card
-          <input value={holder} onChange={(event) => setHolder(event.target.value)} autoComplete="cc-name" className="w-full rounded-2xl border border-[#e4e7f2] px-4 py-3 text-sm outline-none focus:border-[#5125D5]" />
+          <input value={holder} onChange={(event) => setHolder(event.target.value)} autoComplete="cc-name" className="w-full rounded-2xl border border-[#e4e7f2] px-4 py-3 text-sm outline-none focus:border-[#9a7428]" />
         </label>
         <label className="grid gap-1 text-sm font-medium text-[#172044]">
           Card number
@@ -95,7 +95,7 @@ export function PaymentForm({ orderId, totalLabel }: { orderId: string; totalLab
               const next = digitsOnly(event.target.value).slice(0, 19);
               setNumber(next.replace(/(\d{4})(?=\d)/g, "$1 ").trim());
             }}
-            className="w-full rounded-2xl border border-[#e4e7f2] px-4 py-3 text-sm tracking-wider outline-none focus:border-[#5125D5]"
+            className="w-full rounded-2xl border border-[#e4e7f2] px-4 py-3 text-sm tracking-wider outline-none focus:border-[#9a7428]"
           />
         </label>
         <div className="grid grid-cols-2 gap-4">
@@ -110,7 +110,7 @@ export function PaymentForm({ orderId, totalLabel }: { orderId: string; totalLab
                 const next = digitsOnly(event.target.value).slice(0, 4);
                 setExpiry(next.length > 2 ? `${next.slice(0, 2)}/${next.slice(2)}` : next);
               }}
-              className="w-full rounded-2xl border border-[#e4e7f2] px-4 py-3 text-sm outline-none focus:border-[#5125D5]"
+              className="w-full rounded-2xl border border-[#e4e7f2] px-4 py-3 text-sm outline-none focus:border-[#9a7428]"
             />
           </label>
           <label className="grid gap-1 text-sm font-medium text-[#172044]">
@@ -121,7 +121,7 @@ export function PaymentForm({ orderId, totalLabel }: { orderId: string; totalLab
               placeholder="123"
               value={cvc}
               onChange={(event) => setCvc(digitsOnly(event.target.value).slice(0, 4))}
-              className="w-full rounded-2xl border border-[#e4e7f2] px-4 py-3 text-sm outline-none focus:border-[#5125D5]"
+              className="w-full rounded-2xl border border-[#e4e7f2] px-4 py-3 text-sm outline-none focus:border-[#9a7428]"
             />
           </label>
         </div>

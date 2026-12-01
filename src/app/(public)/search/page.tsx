@@ -41,7 +41,7 @@ export default async function SearchPage({ searchParams }: SearchProps) {
       <h1 className="font-display text-4xl font-semibold text-[#172044]">Search</h1>
       <form action="/search" className="mt-5 flex max-w-xl gap-2">
         <input name="q" defaultValue={q} placeholder="Search puzzles" className={storeFieldClass} />
-        <button className="rounded-full bg-[#5125D5] px-4 py-2.5 text-sm font-semibold text-white">Search</button>
+        <button className="rounded-full bg-[#1c1915] px-4 py-2.5 text-sm font-semibold text-white">Search</button>
       </form>
       {!q ? <p className="mt-8 text-sm text-[#5d6b88]">Type a puzzle, category, or solution name.</p> : null}
       {q && !photos.length && !videos.length && !categories.length ? (
@@ -50,7 +50,7 @@ export default async function SearchPage({ searchParams }: SearchProps) {
       {categories.length ? (
         <div className="mt-8 flex flex-wrap gap-2">
           {categories.map((category) => (
-            <Link key={category.id} href={`/categories/${category.slug}`} className="rounded-full border border-[#e4e7f2] bg-white px-3 py-1.5 text-sm text-[#172044] hover:border-[#5125D5]">
+            <Link key={category.id} href={`/categories/${category.slug}`} className="rounded-full border border-[#e4e7f2] bg-white px-3 py-1.5 text-sm text-[#172044] hover:border-[#9a7428]">
               {category.name}
             </Link>
           ))}
@@ -83,7 +83,7 @@ export default async function SearchPage({ searchParams }: SearchProps) {
         <ul className="mt-8 space-y-2">
           {videos.map((video) => (
             <li key={video.id}>
-              <Link href={`/videos/${video.slug}`} className="text-sm font-semibold text-[#172044] hover:text-[#5125D5]">
+              <Link href={`/videos/${video.slug}`} className="text-sm font-semibold text-[#172044] hover:text-[#9a7428]">
                 {video.title}
               </Link>
               <p className="text-xs text-[#6b7694]">Solution · {video.category.name}</p>

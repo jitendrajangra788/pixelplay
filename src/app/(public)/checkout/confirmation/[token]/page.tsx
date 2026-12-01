@@ -20,7 +20,7 @@ export default async function ConfirmationPage({ params }: Props) {
     <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
       <ClearCart when />
       <CheckoutSteps current="done" />
-      <p className="mt-8 text-sm font-semibold uppercase tracking-[0.18em] text-[#5125D5]">Payment received</p>
+      <p className="mt-8 text-sm font-semibold uppercase tracking-[0.18em] text-[#9a7428]">Payment received</p>
       <h1 className="mt-2 font-display text-4xl font-semibold text-[#172044]">Thank you, {order.shippingName.split(" ")[0]}</h1>
       <p className="mt-3 text-[#5d6b88]">
         {order.paymentBrand} ending {order.paymentLast4} paid {formatMoney(order.totalCents)}. The receipt is saved with this order.

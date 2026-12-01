@@ -48,14 +48,14 @@ export default async function PuzzlePage({ params }: Props) {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
       <p className="text-sm text-[#5d6b88]">
-        <Link href="/puzzles" className="hover:text-[#5125D5]">Puzzles</Link>
+        <Link href="/puzzles" className="hover:text-[#9a7428]">Puzzles</Link>
         <span className="px-2">/</span>
-        <Link href={`/categories/${puzzle.category.slug}`} className="hover:text-[#5125D5]">{puzzle.category.name}</Link>
+        <Link href={`/categories/${puzzle.category.slug}`} className="hover:text-[#9a7428]">{puzzle.category.name}</Link>
       </p>
       <div className="mt-6 grid items-start gap-8 lg:grid-cols-2">
         <PuzzleGallery images={puzzle.images} name={puzzle.name} />
         <div>
-          <p className="text-sm font-semibold text-[#5125D5]">{puzzle.category.name}</p>
+          <p className="text-sm font-semibold text-[#9a7428]">{puzzle.category.name}</p>
           <h1 className="mt-2 font-display text-4xl font-semibold text-[#172044]">{puzzle.name}</h1>
           <div className="mt-3"><Stars value={summary.rating} count={summary.reviewCount} /></div>
           <p className="mt-4 font-display text-3xl font-semibold text-[#172044]">{puzzle.priceCents ? formatMoney(puzzle.priceCents) : "Price not set"}</p>

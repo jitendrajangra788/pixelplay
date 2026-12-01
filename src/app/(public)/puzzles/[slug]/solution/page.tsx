@@ -44,7 +44,7 @@ export default async function PuzzleSolutionPage({ params }: Props) {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
       <p className="text-sm text-[#5d6b88]">
-        <Link href={`/puzzles/${puzzle.slug}`} className="hover:text-[#5125D5]">{puzzle.name}</Link>
+        <Link href={`/puzzles/${puzzle.slug}`} className="hover:text-[#9a7428]">{puzzle.name}</Link>
       </p>
       <h1 className="mt-3 font-display text-4xl font-semibold text-[#172044]">Solution</h1>
       {!solution ? (
@@ -76,7 +76,7 @@ export default async function PuzzleSolutionPage({ params }: Props) {
             </div>
           ) : null}
           {solution.pdfUrl ? (
-            <a href={`/api/puzzles/${puzzle.slug}/download`} className="inline-flex rounded-full bg-[#5125D5] px-5 py-2.5 text-sm font-semibold text-white">
+            <a href={`/api/puzzles/${puzzle.slug}/download`} className="inline-flex rounded-full bg-[#1c1915] px-5 py-2.5 text-sm font-semibold text-white">
               Download PDF
             </a>
           ) : (
@@ -88,7 +88,7 @@ export default async function PuzzleSolutionPage({ params }: Props) {
               <ul className="mt-3 space-y-2">
                 {related.map((item) => (
                   <li key={item.slug}>
-                    <Link href={`/puzzles/${item.slug}/solution`} className="text-sm font-semibold text-[#5125D5]">{item.name}</Link>
+                    <Link href={`/puzzles/${item.slug}/solution`} className="text-sm font-semibold text-[#9a7428]">{item.name}</Link>
                   </li>
                 ))}
               </ul>

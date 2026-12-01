@@ -22,7 +22,7 @@ export function ReviewForm({
   if (!signedIn) {
     return (
       <p className="mt-4 text-sm text-[#5d6b88]">
-        <Link href={`/account/login?next=${encodeURIComponent(returnPath)}`} className="font-semibold text-[#5125D5]">Log in</Link> to rate this puzzle.
+        <Link href={`/account/login?next=${encodeURIComponent(returnPath)}`} className="font-semibold text-[#9a7428]">Log in</Link> to rate this puzzle.
       </p>
     );
   }
@@ -45,7 +45,7 @@ export function ReviewForm({
       </label>
       <label className="grid gap-1 text-sm font-medium text-[#172044]">
         Comment
-        <textarea name="body" rows={4} defaultValue={current?.body} placeholder="How did this puzzle play?" className="w-full rounded-2xl border border-[#e4e7f2] px-4 py-3 text-sm text-[#172044] outline-none focus:border-[#5125D5]" />
+        <textarea name="body" rows={4} defaultValue={current?.body} placeholder="How did this puzzle play?" className="w-full rounded-2xl border border-[#e4e7f2] px-4 py-3 text-sm text-[#172044] outline-none focus:border-[#9a7428]" />
       </label>
       <button className={`${storeButtonClass} w-fit`}>{current ? "Update rating" : "Save rating"}</button>
     </form>

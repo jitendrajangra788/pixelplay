@@ -73,7 +73,7 @@ export function CheckoutForm({ defaults }: { defaults: { email: string; name: st
             <Field label="Phone" name="phone" autoComplete="tel" error={state.fieldErrors?.phone} />
             <label className="grid gap-1 text-sm font-medium text-[#172044]">
               Country
-              <select name="country" defaultValue="US" className={storeFieldClass}>
+              <select name="country" defaultValue="IN" className={storeFieldClass}>
                 {COUNTRIES.map(([code, label]) => (
                   <option key={code} value={code}>{label}</option>
                 ))}
@@ -126,7 +126,7 @@ export function OrderSummary({
       {loading ? <p className="mt-4 text-sm text-[#5d6b88]">Loading your cart…</p> : null}
       {!loading && !items.length ? (
         <p className="mt-4 text-sm text-[#5d6b88]">
-          Your cart has no priced puzzles. <Link href="/puzzles" className="font-semibold text-[#5125D5]">Browse puzzles</Link>
+          Your cart has no priced puzzles. <Link href="/puzzles" className="font-semibold text-[#9a7428]">Browse puzzles</Link>
         </p>
       ) : null}
       <ul className="mt-4 space-y-3">
