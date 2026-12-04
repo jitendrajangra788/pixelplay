@@ -39,13 +39,28 @@ export function AccountForm({ mode, next }: { mode: "login" | "register"; next: 
       ) : (
         <label className="grid gap-1 text-sm font-medium text-black">
           Email
-          <input name="email" type="email" required autoComplete="email" className={storeFieldClass} />
+          <input
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            defaultValue="demo@a3iq.gg"
+            className={storeFieldClass}
+          />
           {state.fieldErrors?.email ? <span className="text-rose-600">{state.fieldErrors.email}</span> : null}
         </label>
       )}
       <label className="grid gap-1 text-sm font-medium text-black">
         Password
-        <input name="password" type="password" required minLength={8} autoComplete={mode === "login" ? "current-password" : "new-password"} className={storeFieldClass} />
+        <input
+          name="password"
+          type="password"
+          required
+          minLength={8}
+          autoComplete={mode === "login" ? "current-password" : "new-password"}
+          defaultValue={mode === "login" ? "Demo@12345" : undefined}
+          className={storeFieldClass}
+        />
         {state.fieldErrors?.password ? <span className="text-rose-600">{state.fieldErrors.password}</span> : null}
       </label>
       {mode === "register" ? (

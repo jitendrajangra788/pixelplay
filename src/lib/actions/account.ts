@@ -13,7 +13,9 @@ import { accountSchema, customerLoginSchema, profileSchema, reviewSchema } from 
 async function establishSession(user: { id: string; email: string; name: string }) {
   const token = await signSession({ sub: user.id, email: user.email, name: user.name });
   const cookieStore = await cookies();
-  cookieStore.set(ACCOUNT_COOKIE, token, {
+  cookieStore.set({
+    name: ACCOUNT_COOKIE,
+    value: token,
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
@@ -69,24 +71,30 @@ export async function registerAccount(_prev: ActionState, formData: FormData): P
   redirect(safeReturnPath(formData.get("next")));
 }
 export async function loginAccount(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const parsed = customerLoginSchema.safeParse({
-    email: formData.get("email"),
-    password: formData.get("password"),
-  });
-  if (!parsed.success) return fail("Check the highlighted fields.", fieldErrors(parsed.error.issues));
+  try {
+    const parsed = customerLoginSchema.safeParse({
+      email: formData.get("email"),
+      password: formData.get("password"),
+    });
+    if (!parsed.success) return fail("Check the highlighted fields.", fieldErrors(parsed.error.issues));
 
-  const user = await prisma.user.findUnique({ where: { email: parsed.data.email.toLowerCase() } });
-  const valid = user?.passwordHash ? await bcrypt.compare(parsed.data.password, user.passwordHash) : false;
-  if (!user || !valid) return fail("Those details do not match an account.");
+    const user = await prisma.user.findUnique({ where: { email: parsed.data.email.toLowerCase() } });
+    const valid = user?.passwordHash ? await bcrypt.compare(parsed.data.password, user.passwordHash) : false;
+    if (!user || !valid) return fail("Those details do not match an account. Try demo@a3iq.gg / Demo@12345.");
 
-  await establishSession(user);
-  await claimOrders(user.id, user.email);
-  if (isModal(formData)) {
-    revalidatePath("/", "layout");
-    revalidatePath("/account");
-    return { ok: true, message: "Welcome back." };
+    await establishSession(user);
+    await claimOrders(user.id, user.email);
+    if (isModal(formData)) {
+      revalidatePath("/", "layout");
+      revalidatePath("/account");
+      return { ok: true, message: "Welcome back." };
+    }
+    redirect(safeReturnPath(formData.get("next")));
+  } catch (error) {
+    if (error && typeof error === "object" && "digest" in error) throw error;
+    console.error("loginAccount failed", error);
+    return fail("Login failed on the server. Please try again in a moment.");
   }
-  redirect(safeReturnPath(formData.get("next")));
 }
 
 export async function updateProfile(_prev: ActionState, formData: FormData): Promise<ActionState> {

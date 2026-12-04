@@ -1,3 +1,4 @@
+import bcrypt from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
 import { slugify } from "../src/lib/slug";
 
@@ -92,6 +93,26 @@ if (settings?.siteName === "Nexora") {
   });
   console.log("Renamed the site to A3 IQ Puzzles.");
 }
+
+const demoEmail = "demo@a3iq.gg";
+const demoHash = await bcrypt.hash("Demo@12345", 10);
+await prisma.user.upsert({
+  where: { email: demoEmail },
+  update: {
+    name: "Demo Customer",
+    phone: "+91 98765 43210",
+    address: "12 Puzzle Lane, Andheri West, Mumbai 400053",
+    passwordHash: demoHash,
+  },
+  create: {
+    email: demoEmail,
+    name: "Demo Customer",
+    phone: "+91 98765 43210",
+    address: "12 Puzzle Lane, Andheri West, Mumbai 400053",
+    passwordHash: demoHash,
+  },
+});
+console.log("Demo customer ready:", demoEmail);
 }
 
 main()
