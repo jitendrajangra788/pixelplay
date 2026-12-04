@@ -5,8 +5,9 @@ export function Cover({
   alt,
   priority = false,
   className = "",
-  sizes = "(min-width: 1024px) 33vw, 100vw",
+  sizes = "(min-width: 1280px) 40vw, (min-width: 768px) 50vw, 100vw",
   fit = "cover",
+  quality = 75,
 }: {
   src?: string | null;
   alt: string;
@@ -14,13 +15,10 @@ export function Cover({
   className?: string;
   sizes?: string;
   fit?: "cover" | "contain";
+  quality?: number;
 }) {
   if (!src) {
-    return (
-      <div
-        className={`absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(139,92,246,0.55),transparent_42%),linear-gradient(160deg,#1e1b4b,#070b14)] ${className}`}
-      />
-    );
+    return <div className={`absolute inset-0 bg-neutral-100 ${className}`} />;
   }
 
   return (
@@ -29,6 +27,7 @@ export function Cover({
       alt={alt}
       fill
       priority={priority}
+      quality={quality}
       className={`${fit === "contain" ? "object-contain" : "object-cover"} ${className}`}
       sizes={sizes}
     />

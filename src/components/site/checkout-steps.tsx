@@ -1,20 +1,25 @@
-export function CheckoutSteps({ current }: { current: "details" | "payment" | "done" }) {
+export function CheckoutSteps({ current }: { current: "cart" | "details" | "payment" | "done" }) {
   const steps = [
+    ["cart", "Cart"],
     ["details", "Details"],
-    ["payment", "Payment"],
-    ["done", "Receipt"],
+    ["payment", "Pay"],
+    ["done", "Done"],
   ] as const;
   const index = steps.findIndex(([id]) => id === current);
 
   return (
-    <ol className="flex items-center gap-2 text-sm">
+    <ol className="flex items-center justify-between gap-1 text-xs sm:justify-start sm:gap-2 sm:text-sm">
       {steps.map(([id, label], step) => (
-        <li key={id} className="flex items-center gap-2">
-          <span className={`grid h-7 w-7 place-items-center rounded-full text-xs font-semibold ${step <= index ? "bg-[#c6a15b] text-white" : "bg-[#eef0f6] text-[#6b7694]"}`}>
+        <li key={id} className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+          <span
+            className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-semibold ${
+              step <= index ? "bg-black text-[#fff]" : "bg-neutral-100 text-neutral-500"
+            }`}
+          >
             {step + 1}
           </span>
-          <span className={step <= index ? "font-semibold text-[#172044]" : "text-[#6b7694]"}>{label}</span>
-          {step < steps.length - 1 ? <span className="mx-1 hidden h-px w-8 bg-[#e1e4ef] sm:block" /> : null}
+          <span className={`truncate ${step <= index ? "font-semibold text-black" : "text-neutral-500"}`}>{label}</span>
+          {step < steps.length - 1 ? <span className="mx-0.5 hidden h-px w-6 bg-neutral-200 sm:mx-1 sm:block sm:w-8" /> : null}
         </li>
       ))}
     </ol>

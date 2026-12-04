@@ -8,9 +8,9 @@ import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
 import { getAccount, safeReturnPath } from "@/lib/account";
 import { prisma } from "@/lib/db";
 import { ACCOUNT_COOKIE, signSession } from "@/lib/session-token";
-import { accountSchema, customerLoginSchema, reviewSchema } from "@/lib/validators";
+import { accountSchema, customerLoginSchema, profileSchema, reviewSchema } from "@/lib/validators";
 
-async function startAccount(user: { id: string; email: string; name: string }, next: FormDataEntryValue | null): Promise<never> {
+async function establishSession(user: { id: string; email: string; name: string }) {
   const token = await signSession({ sub: user.id, email: user.email, name: user.name });
   const cookieStore = await cookies();
   cookieStore.set(ACCOUNT_COOKIE, token, {
@@ -20,13 +20,25 @@ async function startAccount(user: { id: string; email: string; name: string }, n
     path: "/",
     maxAge: 60 * 60 * 24 * 7,
   });
-  redirect(safeReturnPath(next));
+}
+
+async function claimOrders(userId: string, email: string) {
+  await prisma.shopOrder.updateMany({
+    where: { email: email.toLowerCase(), userId: null },
+    data: { userId },
+  });
+}
+
+function isModal(formData: FormData) {
+  return String(formData.get("modal") ?? "") === "1";
 }
 
 export async function registerAccount(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const parsed = accountSchema.safeParse({
     name: formData.get("name"),
     email: formData.get("email"),
+    phone: formData.get("phone"),
+    address: formData.get("address"),
     password: formData.get("password"),
     confirm: formData.get("confirm"),
   });
@@ -37,13 +49,25 @@ export async function registerAccount(_prev: ActionState, formData: FormData): P
   if (existing?.passwordHash) return fail("An account with that email already exists.", { email: "Log in instead." });
 
   const passwordHash = await bcrypt.hash(parsed.data.password, 10);
+  const profile = {
+    name: parsed.data.name,
+    phone: parsed.data.phone,
+    address: parsed.data.address,
+    passwordHash,
+  };
   const user = existing
-    ? await prisma.user.update({ where: { id: existing.id }, data: { name: parsed.data.name, passwordHash } })
-    : await prisma.user.create({ data: { email, name: parsed.data.name, passwordHash } });
+    ? await prisma.user.update({ where: { id: existing.id }, data: profile })
+    : await prisma.user.create({ data: { email, ...profile } });
 
-  return startAccount(user, formData.get("next"));
+  await establishSession(user);
+  await claimOrders(user.id, email);
+  if (isModal(formData)) {
+    revalidatePath("/", "layout");
+    revalidatePath("/account");
+    return { ok: true, message: "Account created. You can keep shopping." };
+  }
+  redirect(safeReturnPath(formData.get("next")));
 }
-
 export async function loginAccount(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const parsed = customerLoginSchema.safeParse({
     email: formData.get("email"),
@@ -55,7 +79,41 @@ export async function loginAccount(_prev: ActionState, formData: FormData): Prom
   const valid = user?.passwordHash ? await bcrypt.compare(parsed.data.password, user.passwordHash) : false;
   if (!user || !valid) return fail("Those details do not match an account.");
 
-  return startAccount(user, formData.get("next"));
+  await establishSession(user);
+  await claimOrders(user.id, user.email);
+  if (isModal(formData)) {
+    revalidatePath("/", "layout");
+    revalidatePath("/account");
+    return { ok: true, message: "Welcome back." };
+  }
+  redirect(safeReturnPath(formData.get("next")));
+}
+
+export async function updateProfile(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const account = await getAccount();
+  if (!account) return fail("Log in to update your profile.");
+
+  const parsed = profileSchema.safeParse({
+    name: formData.get("name"),
+    phone: formData.get("phone"),
+    address: formData.get("address"),
+  });
+  if (!parsed.success) return fail("Check the highlighted fields.", fieldErrors(parsed.error.issues));
+
+  await prisma.user.update({
+    where: { id: account.id },
+    data: {
+      name: parsed.data.name,
+      phone: parsed.data.phone,
+      address: parsed.data.address,
+    },
+  });
+
+  await establishSession({ id: account.id, email: account.email, name: parsed.data.name });
+  revalidatePath("/account");
+  revalidatePath("/account/profile");
+  revalidatePath("/", "layout");
+  return { ok: true, message: "Profile saved." };
 }
 
 export async function logoutAccount() {

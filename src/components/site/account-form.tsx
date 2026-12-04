@@ -14,24 +14,42 @@ export function AccountForm({ mode, next }: { mode: "login" | "register"; next: 
       <input type="hidden" name="next" value={next} />
       {state.message ? <p className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{state.message}</p> : null}
       {mode === "register" ? (
-        <label className="grid gap-1 text-sm font-medium text-[#172044]">
-          Name
-          <input name="name" required autoComplete="name" className={storeFieldClass} />
-          {state.fieldErrors?.name ? <span className="text-rose-600">{state.fieldErrors.name}</span> : null}
+        <>
+          <label className="grid gap-1 text-sm font-medium text-black">
+            Name
+            <input name="name" required autoComplete="name" className={storeFieldClass} />
+            {state.fieldErrors?.name ? <span className="text-rose-600">{state.fieldErrors.name}</span> : null}
+          </label>
+          <label className="grid gap-1 text-sm font-medium text-black">
+            Email
+            <input name="email" type="email" required autoComplete="email" className={storeFieldClass} />
+            {state.fieldErrors?.email ? <span className="text-rose-600">{state.fieldErrors.email}</span> : null}
+          </label>
+          <label className="grid gap-1 text-sm font-medium text-black">
+            Phone number
+            <input name="phone" type="tel" required autoComplete="tel" className={storeFieldClass} />
+            {state.fieldErrors?.phone ? <span className="text-rose-600">{state.fieldErrors.phone}</span> : null}
+          </label>
+          <label className="grid gap-1 text-sm font-medium text-black">
+            Address
+            <textarea name="address" required rows={3} className={storeFieldClass} />
+            {state.fieldErrors?.address ? <span className="text-rose-600">{state.fieldErrors.address}</span> : null}
+          </label>
+        </>
+      ) : (
+        <label className="grid gap-1 text-sm font-medium text-black">
+          Email
+          <input name="email" type="email" required autoComplete="email" className={storeFieldClass} />
+          {state.fieldErrors?.email ? <span className="text-rose-600">{state.fieldErrors.email}</span> : null}
         </label>
-      ) : null}
-      <label className="grid gap-1 text-sm font-medium text-[#172044]">
-        Email
-        <input name="email" type="email" required autoComplete="email" className={storeFieldClass} />
-        {state.fieldErrors?.email ? <span className="text-rose-600">{state.fieldErrors.email}</span> : null}
-      </label>
-      <label className="grid gap-1 text-sm font-medium text-[#172044]">
+      )}
+      <label className="grid gap-1 text-sm font-medium text-black">
         Password
         <input name="password" type="password" required minLength={8} autoComplete={mode === "login" ? "current-password" : "new-password"} className={storeFieldClass} />
         {state.fieldErrors?.password ? <span className="text-rose-600">{state.fieldErrors.password}</span> : null}
       </label>
       {mode === "register" ? (
-        <label className="grid gap-1 text-sm font-medium text-[#172044]">
+        <label className="grid gap-1 text-sm font-medium text-black">
           Confirm password
           <input name="confirm" type="password" required minLength={8} autoComplete="new-password" className={storeFieldClass} />
           {state.fieldErrors?.confirm ? <span className="text-rose-600">{state.fieldErrors.confirm}</span> : null}
@@ -39,12 +57,18 @@ export function AccountForm({ mode, next }: { mode: "login" | "register"; next: 
       ) : null}
       <button className={storeButtonClass}>{mode === "login" ? "Log in" : "Create account"}</button>
       {mode === "login" ? (
-        <p className="text-sm text-[#5d6b88]">
-          New here? <Link href={`/account/register?next=${encodeURIComponent(next)}`} className="font-semibold text-[#9a7428]">Create an account</Link>
+        <p className="text-sm text-neutral-500">
+          New here?{" "}
+          <Link href={`/account/register?next=${encodeURIComponent(next)}`} className="font-semibold text-black underline underline-offset-2">
+            Create an account
+          </Link>
         </p>
       ) : (
-        <p className="text-sm text-[#5d6b88]">
-          Already registered? <Link href={`/account/login?next=${encodeURIComponent(next)}`} className="font-semibold text-[#9a7428]">Log in</Link>
+        <p className="text-sm text-neutral-500">
+          Already registered?{" "}
+          <Link href={`/account/login?next=${encodeURIComponent(next)}`} className="font-semibold text-black underline underline-offset-2">
+            Log in
+          </Link>
         </p>
       )}
     </form>

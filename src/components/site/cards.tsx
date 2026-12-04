@@ -78,17 +78,16 @@ export function BlogCard({
   date: Date | string;
 }) {
   return (
-    <Link href={href} className="group block h-full overflow-hidden rounded-2xl border border-white/10 bg-navy-900">
-      <div className="relative aspect-[16/9]">
+    <Link href={href} className="group block h-full">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-neutral-100">
         <Cover src={image} alt="" className="transition duration-500 group-hover:scale-105" />
       </div>
-      <div className="p-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-soft">
-          {category} · {formatDate(date)}
-        </p>
-        <h3 className="mt-2 font-display text-xl font-semibold text-white transition group-hover:text-accent-soft">{title}</h3>
-        <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted">{excerpt}</p>
-      </div>
+      <p className="mt-4 text-xs font-medium uppercase tracking-[0.14em] text-neutral-500">
+        {category} · {formatDate(date)}
+      </p>
+      <h3 className="mt-2 text-xl font-semibold tracking-tight text-black transition group-hover:opacity-70">{title}</h3>
+      <p className="mt-2 line-clamp-3 text-sm leading-6 text-neutral-500">{excerpt}</p>
+      <span className="mt-4 inline-block text-sm text-neutral-500 transition group-hover:text-black">Read more →</span>
     </Link>
   );
 }

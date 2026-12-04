@@ -1,41 +1,100 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { CatalogKind } from "@/lib/catalog";
 import { useShop } from "@/components/site/shop-provider";
+import { storeButtonClass, storeGhostClass } from "@/lib/styles";
 
-export function ShopActions({ id, kind, title }: { id: string; kind: CatalogKind; title: string }) {
+export function ShopActions({
+  id,
+  kind,
+  title,
+  priced = true,
+}: {
+  id: string;
+  kind: CatalogKind;
+  title: string;
+  priced?: boolean;
+}) {
   const shop = useShop();
+  const router = useRouter();
   const ref = { id, kind };
   const saved = shop.has("wishlist", ref);
   const inCart = shop.has("cart", ref);
   const [qty, setQty] = useState(1);
+  const [added, setAdded] = useState(false);
+
+  function bump(delta: number) {
+    setQty((current) => Math.min(20, Math.max(1, current + delta)));
+  }
+
+  function addToCart() {
+    shop.addCart(ref, qty);
+    setAdded(true);
+  }
+
+  function buyNow() {
+    shop.addCart(ref, qty);
+    router.push("/cart");
+  }
 
   return (
-    <div className="mt-6 flex flex-wrap items-center gap-3">
-      <label className="flex items-center gap-2 text-sm font-medium text-[#172044]">
-        Qty
-        <input
-          type="number"
-          min={1}
-          max={20}
-          value={qty}
-          onChange={(event) => setQty(Math.min(20, Math.max(1, Number(event.target.value) || 1)))}
-          className="w-16 rounded-full border border-[#e4e7f2] px-3 py-2 text-sm outline-none focus:border-[#9a7428]"
-        />
-      </label>
-      <button type="button" onClick={() => shop.addCart(ref, qty)} className="rounded-full bg-[#c6a15b] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#e0c48a]">
-        {inCart ? "Add more" : "Add to Cart"}
-      </button>
-      {inCart ? (
-        <Link href="/cart" className="rounded-full border border-[#e4e7f2] bg-white px-5 py-2.5 text-sm font-semibold text-[#172044]">
-          View cart
-        </Link>
-      ) : null}
-      <button type="button" onClick={() => shop.toggleWish(ref)} aria-pressed={saved} className="rounded-full border border-[#e4e7f2] bg-white px-5 py-2.5 text-sm font-semibold text-[#172044]">
-        {saved ? `Saved ${title}` : "Add to wishlist"}
-      </button>
+    <div className="mt-8 space-y-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="inline-flex w-fit items-center overflow-hidden rounded-full border border-neutral-300 bg-white">
+          <button type="button" aria-label="Decrease quantity" onClick={() => bump(-1)} className="grid h-11 w-11 place-items-center text-lg text-neutral-700 transition hover:bg-neutral-100">
+            −
+          </button>
+          <input
+            type="number"
+            min={1}
+            max={20}
+            value={qty}
+            aria-label="Quantity"
+            onChange={(event) => setQty(Math.min(20, Math.max(1, Number(event.target.value) || 1)))}
+            className="h-11 w-14 border-x border-neutral-300 bg-white text-center text-sm font-semibold text-black outline-none"
+          />
+          <button type="button" aria-label="Increase quantity" onClick={() => bump(1)} className="grid h-11 w-11 place-items-center text-lg text-neutral-700 transition hover:bg-neutral-100">
+            +
+          </button>
+        </div>
+
+        {priced ? (
+          <div className="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:gap-3">
+            <button type="button" onClick={addToCart} className={`${storeButtonClass} w-full sm:w-auto`}>
+              {inCart || added ? "Added · Add more" : "Add to Cart"}
+            </button>
+            <button type="button" onClick={buyNow} className={`${storeGhostClass} w-full sm:w-auto`}>
+              Buy now
+            </button>
+          </div>
+        ) : (
+          <p className="text-sm text-neutral-500">Price coming soon — save it for later.</p>
+        )}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3">
+        {(inCart || added) && priced ? (
+          <Link href="/cart" className="text-sm font-semibold text-black underline decoration-neutral-300 underline-offset-4 hover:decoration-black">
+            Review cart & confirm →
+          </Link>
+        ) : null}
+        <button type="button" onClick={() => shop.toggleWish(ref)} aria-pressed={saved} className={storeGhostClass}>
+          {saved ? "Saved to wishlist" : "Add to wishlist"}
+        </button>
+      </div>
+
+      <ul className="grid gap-2 border-t border-neutral-200 pt-4 text-sm text-neutral-600 sm:grid-cols-3">
+        {["Secure checkout", "Free ship over ₹4,200", "Easy returns"].map((item) => (
+          <li key={item} className="inline-flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rotate-45 bg-black" aria-hidden="true" />
+            {item}
+          </li>
+        ))}
+      </ul>
+      <span className="sr-only">{title}</span>
     </div>
   );
 }

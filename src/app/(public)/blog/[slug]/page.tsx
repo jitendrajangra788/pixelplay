@@ -50,7 +50,7 @@ export default async function BlogPostPage({ params }: Props) {
           <span className="px-2 text-muted">/</span>
           {post.category.name}
         </p>
-        <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold text-white md:text-5xl">{post.title}</h1>
+        <h1 className="mt-3 max-w-3xl font-display text-[1.85rem] font-semibold text-white sm:text-4xl md:text-5xl">{post.title}</h1>
         <p className="mt-4 text-sm text-muted">{formatDate(post.createdAt)}</p>
         <p className="mt-4 max-w-2xl text-lg leading-8 text-slate-200">{post.excerpt}</p>
       </Container>

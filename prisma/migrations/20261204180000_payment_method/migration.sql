@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "ShopOrder" ADD COLUMN IF NOT EXISTS "paymentMethod" TEXT NOT NULL DEFAULT '';

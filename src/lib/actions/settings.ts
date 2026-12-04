@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
 import { requireAdmin } from "@/lib/auth";
@@ -79,6 +79,8 @@ export async function updateWebsite(_prev: ActionState, formData: FormData): Pro
     },
   });
 
+  revalidateTag("settings", "max");
+  revalidateTag("home", "max");
   revalidatePath("/", "layout");
   redirect("/admin/settings?saved=1");
 }
@@ -100,6 +102,8 @@ export async function updateSeo(_prev: ActionState, formData: FormData): Promise
       seoKeywords: parsed.data.seoKeywords ?? "",
     },
   });
+  revalidateTag("settings", "max");
+  revalidateTag("home", "max");
   revalidatePath("/", "layout");
   redirect("/admin/seo?saved=1");
 }

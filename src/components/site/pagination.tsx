@@ -25,7 +25,7 @@ export function Pagination({
           aria-current={number === page ? "page" : undefined}
           className={cn(
             "grid h-10 min-w-10 place-items-center rounded-full px-3 text-sm",
-            number === page ? "bg-[#c6a15b] text-white" : "border border-[#e4e7f2] bg-white text-[#172044] hover:border-[#9a7428]",
+            number === page ? "bg-black text-[#fff]" : "border border-neutral-300 bg-white text-neutral-800 hover:border-black",
           )}
         >
           {number}
@@ -38,10 +38,10 @@ export function Pagination({
 
 function PageLink({ href, children }: { href?: string; children: React.ReactNode }) {
   if (!href) {
-    return <span className="rounded-full border border-[#e7e9f2] px-4 py-2 text-sm text-[#172044]/35">{children}</span>;
+    return <span className="rounded-full border border-neutral-200 px-4 py-2 text-sm text-neutral-300">{children}</span>;
   }
   return (
-    <Link href={href} className="rounded-full border border-[#e4e7f2] bg-white px-4 py-2 text-sm text-[#172044] hover:border-[#9a7428]">
+    <Link href={href} className="rounded-full border border-neutral-300 bg-white px-4 py-2 text-sm text-neutral-800 hover:border-black">
       {children}
     </Link>
   );

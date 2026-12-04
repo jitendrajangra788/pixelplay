@@ -65,8 +65,8 @@ export async function saveImage(file: FormDataEntryValue | File | null) {
   try {
     optimized = await sharp(source)
       .rotate()
-      .resize({ width: 1800, height: 1800, fit: "inside", withoutEnlargement: true })
-      .webp({ quality: 80 })
+      .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 78 })
       .toBuffer();
   } catch {
     throw new Error("That file could not be read as an image.");

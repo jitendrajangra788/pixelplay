@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { ghostButtonClass } from "@/lib/styles";
+import { storeGhostClass } from "@/lib/styles";
 
 export function Container({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`mx-auto w-full max-w-6xl px-5 ${className}`}>{children}</div>;
+  return <div className={`mx-auto w-full max-w-6xl px-4 sm:px-6 ${className}`}>{children}</div>;
 }
 
 export function SectionTitle({
@@ -12,7 +12,7 @@ export function SectionTitle({
   href,
   action,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   text?: string;
   href?: string;
@@ -21,12 +21,12 @@ export function SectionTitle({
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#9a7428]">{eyebrow}</p>
-        <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-[#172044] sm:text-3xl md:text-4xl">{title}</h2>
-        {text ? <p className="mt-3 leading-7 text-[#5d6b88]">{text}</p> : null}
+        {eyebrow ? <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{eyebrow}</p> : null}
+        <h2 className={`font-semibold tracking-tight text-black ${eyebrow ? "mt-2" : ""} text-2xl sm:text-3xl`}>{title}</h2>
+        {text ? <p className="mt-3 leading-7 text-neutral-500">{text}</p> : null}
       </div>
       {href && action ? (
-        <Link href={href} className={ghostButtonClass}>
+        <Link href={href} className="text-sm font-medium text-neutral-600 transition hover:text-black">
           {action}
         </Link>
       ) : null}
@@ -34,18 +34,25 @@ export function SectionTitle({
   );
 }
 
-export function PageHero({ eyebrow, title, text }: { eyebrow: string; title: string; text: string }) {
+export function PageHero({ title, text }: { eyebrow?: string; title: string; text: string }) {
   return (
-    <section className="border-b border-[#e7dfd0] bg-[linear-gradient(180deg,#fbf8f2_0%,#f3ecdf_100%)]">
-      <Container className="py-12 md:py-16">
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#9a7428]">{eyebrow}</p>
-        <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold tracking-tight text-[#172044] md:text-5xl">{title}</h1>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-[#5d6b88]">{text}</p>
+    <section className="border-b border-neutral-200 bg-white">
+      <Container className="py-8 sm:py-12 md:py-16">
+        <h1 className="max-w-3xl text-[1.85rem] font-semibold tracking-tight text-black sm:text-4xl md:text-5xl">{title}</h1>
+        <p className="mt-3 max-w-2xl text-sm leading-7 text-neutral-500 sm:mt-4 sm:text-base">{text}</p>
       </Container>
     </section>
   );
 }
 
 export function EmptyNote({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-2xl border border-dashed border-[#e1e4ef] bg-white px-5 py-8 text-sm text-[#5d6b88]">{children}</p>;
+  return <p className="rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 px-5 py-8 text-sm text-neutral-500">{children}</p>;
+}
+
+export function GhostLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} className={storeGhostClass}>
+      {children}
+    </Link>
+  );
 }

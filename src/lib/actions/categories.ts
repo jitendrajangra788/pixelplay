@@ -57,13 +57,12 @@ export async function createCategory(_prev: ActionState, formData: FormData): Pr
   const result = await readCategory(formData);
   if (!result.ok) return result.state;
 
-  let cover = "";
+  let cover = "/media/puzzle/img_1995.webp";
   try {
-    cover = (await saveImage(formData.get("image") as File)) ?? "";
+    cover = (await saveImage(formData.get("image") as File)) ?? cover;
   } catch (error) {
     return fail(error instanceof Error ? error.message : "The cover image could not be saved.");
   }
-  if (!cover) return fail("Add a cover image.", { image: "A cover image is required." });
 
   const slug = await uniqueSlug(result.data.name, async (candidate) => {
     const found = await prisma.category.findUnique({ where: { slug: candidate }, select: { id: true } });
@@ -135,7 +134,7 @@ export async function deleteCategory(_prev: ActionState, formData: FormData): Pr
     await prisma.category.delete({ where: { id } });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") {
-      return fail("Move or delete the videos, photos, and posts in this category first.");
+      return fail("Move or delete the puzzles, videos, photos, and posts in this category first.");
     }
     throw error;
   }

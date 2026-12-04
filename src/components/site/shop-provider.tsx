@@ -1,25 +1,30 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { CartLine, CatalogKind, CatalogRef } from "@/lib/catalog";
 import { catalogKey } from "@/lib/catalog";
+import { AuthModal } from "@/components/site/auth-modal";
 
 type ListName = "cart" | "wishlist";
+type AuthMode = "login" | "register";
 
 type ShopContextValue = {
   cart: CartLine[];
   wishlist: CatalogRef[];
   ready: boolean;
+  loggedIn: boolean;
   addCart: (item: CatalogRef, qty?: number) => void;
   setQty: (item: CatalogRef, qty: number) => void;
   toggleWish: (item: CatalogRef) => void;
   remove: (list: ListName, item: CatalogRef) => void;
   clearCart: () => void;
   has: (list: ListName, item: CatalogRef) => boolean;
+  openAuth: (mode?: AuthMode) => void;
 };
 
 const ShopContext = createContext<ShopContextValue | null>(null);
 const kinds = new Set<CatalogKind>(["photo", "video", "puzzle"]);
+const PENDING_KEY = "puzzle-pending-cart";
 
 function isRef(item: unknown): item is CatalogRef {
   if (!item || typeof item !== "object") return false;
@@ -55,10 +60,27 @@ function readCart(): CartLine[] {
   }
 }
 
-export function ShopProvider({ children }: { children: React.ReactNode }) {
+function write(key: string, items: unknown[]) {
+  localStorage.setItem(key, JSON.stringify(items));
+}
+
+function mergeCart(current: CartLine[], item: CatalogRef, qty = 1) {
+  const amount = Math.min(Math.max(1, qty), 20);
+  if (current.some((entry) => catalogKey(entry) === catalogKey(item))) {
+    return current.map((entry) =>
+      catalogKey(entry) === catalogKey(item) ? { ...entry, qty: Math.min(entry.qty + amount, 20) } : entry,
+    );
+  }
+  return [...current, { ...item, qty: amount }];
+}
+
+export function ShopProvider({ children, loggedIn = false }: { children: React.ReactNode; loggedIn?: boolean }) {
   const [cart, setCart] = useState<CartLine[]>([]);
   const [wishlist, setWishlist] = useState<CatalogRef[]>([]);
   const [ready, setReady] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<AuthMode>("login");
+  const [pending, setPending] = useState<{ item: CatalogRef; qty: number } | null>(null);
 
   useEffect(() => {
     setCart(readCart());
@@ -66,9 +88,30 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
     setReady(true);
   }, []);
 
-  function write(key: string, items: unknown[]) {
-    localStorage.setItem(key, JSON.stringify(items));
-  }
+  const commitCart = useCallback((item: CatalogRef, qty = 1) => {
+    setCart((current) => {
+      const next = mergeCart(current, item, qty);
+      write("puzzle-cart", next);
+      return next;
+    });
+  }, []);
+
+  const openAuth = useCallback((mode: AuthMode = "login") => {
+    setAuthMode(mode);
+    setAuthOpen(true);
+  }, []);
+
+  const handleAuthSuccess = useCallback(() => {
+    const queued = pending;
+    setAuthOpen(false);
+    setPending(null);
+    try {
+      localStorage.removeItem(PENDING_KEY);
+    } catch {
+      /* ignore */
+    }
+    if (queued) commitCart(queued.item, queued.qty);
+  }, [pending, commitCart]);
 
   const value = useMemo<ShopContextValue>(() => {
     function has(list: ListName, item: CatalogRef) {
@@ -78,23 +121,28 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
       cart,
       wishlist,
       ready,
+      loggedIn,
       addCart(item, qty = 1) {
-        const amount = Math.min(Math.max(1, qty), 20);
-        setCart((current) => {
-          const next = current.some((entry) => catalogKey(entry) === catalogKey(item))
-            ? current.map((entry) =>
-                catalogKey(entry) === catalogKey(item) ? { ...entry, qty: Math.min(entry.qty + amount, 20) } : entry,
-              )
-            : [...current, { ...item, qty: amount }];
-          write("puzzle-cart", next);
-          return next;
-        });
+        if (!loggedIn) {
+          const amount = Math.min(Math.max(1, qty), 20);
+          setPending({ item, qty: amount });
+          try {
+            localStorage.setItem(PENDING_KEY, JSON.stringify({ item, qty: amount }));
+          } catch {
+            /* ignore */
+          }
+          setAuthMode("login");
+          setAuthOpen(true);
+          return;
+        }
+        commitCart(item, qty);
       },
       setQty(item, qty) {
         setCart((current) => {
-          const next = qty < 1
-            ? current.filter((entry) => catalogKey(entry) !== catalogKey(item))
-            : current.map((entry) => (catalogKey(entry) === catalogKey(item) ? { ...entry, qty: Math.min(qty, 20) } : entry));
+          const next =
+            qty < 1
+              ? current.filter((entry) => catalogKey(entry) !== catalogKey(item))
+              : current.map((entry) => (catalogKey(entry) === catalogKey(item) ? { ...entry, qty: Math.min(qty, 20) } : entry));
           write("puzzle-cart", next);
           return next;
         });
@@ -128,10 +176,25 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
         write("puzzle-cart", []);
       },
       has,
+      openAuth,
     };
-  }, [cart, wishlist, ready]);
+  }, [cart, wishlist, ready, loggedIn, commitCart, openAuth]);
 
-  return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;
+  return (
+    <ShopContext.Provider value={value}>
+      {children}
+      <AuthModal
+        open={authOpen}
+        mode={authMode}
+        onClose={() => {
+          setAuthOpen(false);
+          setPending(null);
+        }}
+        onModeChange={setAuthMode}
+        onSuccess={handleAuthSuccess}
+      />
+    </ShopContext.Provider>
+  );
 }
 
 export function useShop() {

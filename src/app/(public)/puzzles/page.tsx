@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Pagination } from "@/components/site/pagination";
 import { ProductCard } from "@/components/site/product-card";
 import { prisma } from "@/lib/db";
 import { puzzleCardInclude, puzzleWhere } from "@/lib/puzzle-query";
 import type { SearchProps } from "@/lib/page-types";
-import { storeFieldClass } from "@/lib/styles";
-import { firstParam, pageCount, parsePage, ratingOf, withQuery } from "@/lib/utils";
+import { storeChipActiveClass, storeChipClass } from "@/lib/styles";
+import { cn, firstParam, pageCount, parsePage, ratingOf, withQuery } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "All puzzles",
-  description: "Browse puzzles, filter by category and difficulty, and open the ones that have a solution.",
+  title: "Shop Puzzles",
+  description: "Wooden IQ puzzles to challenge, solve, and evolve.",
 };
 
 export default async function PuzzlesPage({ searchParams }: SearchProps) {
@@ -34,44 +35,37 @@ export default async function PuzzlesPage({ searchParams }: SearchProps) {
     skip: (page - 1) * per,
     take: per,
   });
-  const query = { q, category, difficulty, solution, sort: sort === "name" ? "name" : undefined, per: per === 48 ? "48" : undefined };
+  const query = {
+    q,
+    category,
+    difficulty,
+    solution,
+    sort: sort === "name" ? "name" : undefined,
+    per: per === 48 ? "48" : undefined,
+  };
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
-      <h1 className="font-display text-4xl font-semibold text-[#172044]">All puzzles</h1>
-      <p className="mt-2 max-w-2xl text-sm leading-6 text-[#5d6b88]">Search the catalog, then open a puzzle or its solution.</p>
-      <form className="mt-6 grid gap-3 rounded-2xl border border-[#e7e9f2] bg-white p-4 md:grid-cols-6" method="get">
-        <input name="q" defaultValue={q} placeholder="Search by name" className={`${storeFieldClass} md:col-span-2`} />
-        <select name="category" defaultValue={category} className={storeFieldClass}>
-          <option value="">All categories</option>
-          {categories.map((item) => (
-            <option key={item.slug} value={item.slug}>{item.name}</option>
-          ))}
-        </select>
-        <select name="difficulty" defaultValue={difficulty} className={storeFieldClass}>
-          <option value="">Any difficulty</option>
-          {Array.from({ length: 10 }, (_, index) => index + 1).map((level) => (
-            <option key={level} value={level}>{level}</option>
-          ))}
-        </select>
-        <select name="solution" defaultValue={solution} className={storeFieldClass}>
-          <option value="">Any solution</option>
-          <option value="yes">Solution available</option>
-          <option value="no">No solution yet</option>
-        </select>
-        <select name="sort" defaultValue={sort} className={storeFieldClass}>
-          <option value="newest">Newest</option>
-          <option value="name">A to Z</option>
-        </select>
-        <select name="per" defaultValue={String(per)} className={storeFieldClass}>
-          <option value="24">24 per page</option>
-          <option value="48">48 per page</option>
-        </select>
-        <button className="rounded-full bg-[#c6a15b] px-4 py-2.5 text-sm font-semibold text-white md:col-span-1">Apply</button>
-      </form>
-      <p className="mt-4 text-sm text-[#5d6b88]">{total} {total === 1 ? "puzzle" : "puzzles"}</p>
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+      <h1 className="text-[1.85rem] font-semibold tracking-tight text-black sm:text-4xl md:text-5xl">Shop Puzzles</h1>
+      <p className="mt-3 max-w-2xl text-sm text-neutral-500 sm:text-base">Wooden IQ puzzles to challenge, solve, and evolve.</p>
+
+      <div className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:mt-8 sm:flex-wrap sm:overflow-visible sm:px-0">
+        <Link href={withQuery("/puzzles", { ...query, category: undefined }, 1)} className={cn("shrink-0", !category ? storeChipActiveClass : storeChipClass)}>
+          All
+        </Link>
+        {categories.map((item) => (
+          <Link
+            key={item.slug}
+            href={withQuery("/puzzles", { ...query, category: item.slug }, 1)}
+            className={cn("shrink-0", category === item.slug ? storeChipActiveClass : storeChipClass)}
+          >
+            {item.name}
+          </Link>
+        ))}
+      </div>
+
       {puzzles.length ? (
-        <ul className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+        <ul className="mt-8 grid grid-cols-1 gap-6 sm:mt-10 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3">
           {puzzles.map((puzzle) => {
             const rating = ratingOf(puzzle.reviews);
             return (
@@ -95,9 +89,14 @@ export default async function PuzzlesPage({ searchParams }: SearchProps) {
               </li>
             );
           })}
+          <li className="grid min-h-72 place-items-center rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 px-6 text-center text-sm text-neutral-500">
+            New puzzles coming soon
+          </li>
         </ul>
       ) : (
-        <p className="mt-8 rounded-2xl border border-dashed border-[#e1e4ef] bg-white px-5 py-10 text-sm text-[#5d6b88]">No puzzles match these filters.</p>
+        <p className="mt-10 rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 px-5 py-10 text-sm text-neutral-500">
+          No puzzles match these filters.
+        </p>
       )}
       <Pagination page={page} pages={pages} hrefFor={(next) => withQuery("/puzzles", query, next)} />
     </div>

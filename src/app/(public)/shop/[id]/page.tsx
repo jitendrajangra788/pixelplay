@@ -41,7 +41,7 @@ export default async function ShopPhotoPage({ params }: Props) {
         </div>
         <div>
           <p className="text-sm font-semibold text-[#9a7428]">{photo.category.name}</p>
-          <h1 className="mt-2 font-display text-4xl font-semibold text-[#172044]">{photo.title}</h1>
+          <h1 className="mt-2 font-display text-[1.85rem] font-semibold text-[#172044] sm:text-4xl">{photo.title}</h1>
           <p className="mt-3 text-sm font-medium text-emerald-700">Available</p>
           {photo.description ? <p className="mt-4 max-w-xl leading-7 text-[#5d6b88]">{photo.description}</p> : null}
           <ShopActions id={photo.id} kind="photo" title={photo.title} />

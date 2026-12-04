@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { CheckoutSteps } from "@/components/site/checkout-steps";
@@ -18,35 +19,55 @@ export default async function PayPage() {
   const subtotal = order.totalCents - order.shippingCents;
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.15fr_0.85fr]">
+    <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-8 sm:gap-8 sm:px-6 sm:py-10 lg:grid-cols-[1.15fr_0.85fr]">
       <div>
         <CheckoutSteps current="payment" />
-        <h1 className="mt-6 font-display text-4xl font-semibold text-[#172044]">Payment</h1>
-        <p className="mt-2 text-sm text-[#5d6b88]">Paying as {order.shippingName}. The charge is {formatMoney(order.totalCents)}.</p>
+        <h1 className="mt-5 text-[1.85rem] font-semibold tracking-tight text-black sm:mt-6 sm:text-4xl">Payment gateway</h1>
+        <p className="mt-2 text-sm text-neutral-500">
+          Paying as {order.shippingName}. Choose UPI, card, netbanking, or wallet.
+        </p>
         <div className="mt-6">
           <PaymentForm orderId={order.id} totalLabel={formatMoney(order.totalCents)} />
         </div>
+        <Link href="/checkout" className="mt-4 inline-block text-sm font-medium text-neutral-500 hover:text-black">
+          ← Edit delivery details
+        </Link>
       </div>
-      <aside className="h-fit rounded-3xl border border-[#e7e9f2] bg-white p-5">
-        <h2 className="font-display text-2xl font-semibold text-[#172044]">Deliver to</h2>
-        <p className="mt-3 text-sm leading-6 text-[#5d6b88]">
-          {order.shippingName}<br />
-          {order.address1}{order.address2 ? `, ${order.address2}` : ""}<br />
-          {order.city}, {order.region} {order.postalCode}<br />
+      <aside className="h-fit rounded-3xl border border-neutral-200 bg-white p-5">
+        <h2 className="text-2xl font-semibold tracking-tight text-black">Deliver to</h2>
+        <p className="mt-3 text-sm leading-6 text-neutral-600">
+          {order.shippingName}
+          <br />
+          {order.address1}
+          {order.address2 ? `, ${order.address2}` : ""}
+          <br />
+          {order.city}, {order.region} {order.postalCode}
+          <br />
           {order.country}
         </p>
-        <ul className="mt-5 space-y-2 border-t border-[#eef0f6] pt-4 text-sm text-[#5d6b88]">
+        <ul className="mt-5 space-y-2 border-t border-neutral-200 pt-4 text-sm text-neutral-600">
           {order.items.map((item) => (
             <li key={item.id} className="flex justify-between gap-3">
-              <span>{item.quantity} × {item.title}</span>
+              <span>
+                {item.quantity} × {item.title}
+              </span>
               <span>{formatMoney(item.priceCents * item.quantity)}</span>
             </li>
           ))}
         </ul>
         <dl className="mt-4 space-y-2 text-sm">
-          <div className="flex justify-between text-[#5d6b88]"><dt>Subtotal</dt><dd>{formatMoney(subtotal)}</dd></div>
-          <div className="flex justify-between text-[#5d6b88]"><dt>Shipping</dt><dd>{order.shippingCents ? formatMoney(order.shippingCents) : "Free"}</dd></div>
-          <div className="flex justify-between font-semibold text-[#172044]"><dt>Total</dt><dd>{formatMoney(order.totalCents)}</dd></div>
+          <div className="flex justify-between text-neutral-500">
+            <dt>Subtotal</dt>
+            <dd>{formatMoney(subtotal)}</dd>
+          </div>
+          <div className="flex justify-between text-neutral-500">
+            <dt>Shipping</dt>
+            <dd>{order.shippingCents ? formatMoney(order.shippingCents) : "Free"}</dd>
+          </div>
+          <div className="flex justify-between font-semibold text-black">
+            <dt>Total</dt>
+            <dd>{formatMoney(order.totalCents)}</dd>
+          </div>
         </dl>
       </aside>
     </div>

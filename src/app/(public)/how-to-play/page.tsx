@@ -17,7 +17,7 @@ export default async function HowToPlayPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
-      <h1 className="font-display text-4xl font-semibold text-[#172044]">How to play</h1>
+      <h1 className="font-display text-[1.85rem] font-semibold sm:text-4xl text-[#172044]">How to play</h1>
       <ol className="mt-6 space-y-4">
         {[
           ["Browse the catalog", "Open All puzzles and filter by category or difficulty.", "/puzzles"],

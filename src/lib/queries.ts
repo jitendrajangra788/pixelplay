@@ -1,5 +1,7 @@
 import "server-only";
 
+import { unstable_cache } from "next/cache";
+import { cache } from "react";
 import type { CatalogCard, CatalogRef } from "@/lib/catalog";
 import { catalogKey } from "@/lib/catalog";
 import { prisma } from "@/lib/db";
@@ -85,13 +87,20 @@ function videoCard(video: VideoWithCategory): CatalogCard {
   };
 }
 
-export async function getSettings() {
+async function loadSettings() {
   const settings = await prisma.setting.findUnique({ where: { id: "site" } });
   if (!settings) {
     throw new Error("Site settings are missing. Run npm run dev so the database can seed.");
   }
   return settings;
 }
+
+const getSettingsCached = unstable_cache(loadSettings, ["site-settings"], {
+  revalidate: 60,
+  tags: ["settings"],
+});
+
+export const getSettings = cache(getSettingsCached);
 
 export async function getCounts() {
   const [categories, videos, photos, blogs, enquiries] = await Promise.all([
@@ -108,7 +117,12 @@ export async function getActiveCategories() {
   return prisma.category.findMany({
     where: { active: true },
     orderBy: [{ videos: { _count: "desc" } }, { name: "asc" }],
-    include: {
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      coverImage: true,
+      description: true,
       _count: { select: { videos: { where: { published: true } }, photos: true, blogs: { where: { published: true } } } },
     },
   });
@@ -150,55 +164,81 @@ export async function getCatalogCards(refs: CatalogRef[]) {
   });
 }
 
-export async function getHomePage() {
-  const [settings, categories, photos, heroPhoto, solution, puzzles] = await Promise.all([
+async function loadHomePage() {
+  const [settings, categories, solution, puzzles] = await Promise.all([
     getSettings(),
     getActiveCategories(),
-    prisma.photo.findMany({
-      where: { category: { active: true } },
-      include: { category: true },
-      orderBy: { createdAt: "desc" },
-      take: 18,
-    }),
-    prisma.photo.findFirst({
-      where: { category: { slug: "iq-puzzles", active: true } },
-      include: { category: true },
-      orderBy: { createdAt: "asc" },
-    }),
     prisma.video.findFirst({
       where: { published: true, category: { active: true } },
-      include: videoInclude,
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        thumbnail: true,
+        description: true,
+        featured: true,
+        category: { select: { name: true, slug: true } },
+      },
       orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
     }),
     prisma.puzzle.findMany({
       where: { published: true, category: { active: true } },
-      include: { category: true, images: { orderBy: { sortOrder: "asc" }, take: 1 }, reviews: { select: { rating: true } } },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        description: true,
+        featured: true,
+        priceCents: true,
+        category: { select: { name: true, slug: true } },
+        images: { orderBy: { sortOrder: "asc" }, take: 1, select: { imageUrl: true } },
+        reviews: { select: { rating: true } },
+      },
       orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
-      take: 12,
+      take: 9,
     }),
   ]);
 
   const featured: CatalogCard[] = puzzles.filter((puzzle) => puzzle.featured).map(puzzleCard);
   if (!featured.length) featured.push(...puzzles.slice(0, 6).map(puzzleCard));
   const seen = new Set(featured.map((item) => catalogKey(item)));
-  const photoCards = photos.map(photoCard);
-  for (const card of photoCards) {
-    if (featured.length >= 6) break;
-    featured.push(card);
-    seen.add(catalogKey(card));
+  let arrivals = puzzles.map(puzzleCard).filter((card) => !seen.has(catalogKey(card))).slice(0, 6);
+
+  if (featured.length < 3 || arrivals.length < 3) {
+    const photos = await prisma.photo.findMany({
+      where: { category: { active: true } },
+      include: { category: { select: { name: true, slug: true, active: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 8,
+    });
+    const photoCards = photos.map(photoCard);
+    for (const card of photoCards) {
+      if (featured.length >= 6) break;
+      if (seen.has(catalogKey(card))) continue;
+      featured.push(card);
+      seen.add(catalogKey(card));
+    }
+    if (!arrivals.length) {
+      arrivals = photoCards.filter((card) => !seen.has(catalogKey(card))).slice(0, 6);
+    }
   }
-  const puzzleArrivals = puzzles.map(puzzleCard).filter((card) => !seen.has(catalogKey(card))).slice(0, 6);
-  const arrivals = puzzleArrivals.length ? puzzleArrivals : photoCards.filter((card) => !seen.has(catalogKey(card))).slice(0, 6);
+
   const puzzleCategory = categories.find((category) => category.slug === "iq-puzzles");
   const otherCategories = categories.filter((category) => category.slug !== "iq-puzzles");
+  const heroFromPuzzle = featured.find((item) => item.kind === "puzzle" && item.image)?.image || "";
 
   return {
     settings,
     categories: [...(puzzleCategory ? [puzzleCategory] : []), ...otherCategories].slice(0, 6),
     featured,
     arrivals,
-    heroImage: settings.heroImage || heroPhoto?.imageUrl || photos[0]?.imageUrl || "",
-    heroAlt: heroPhoto?.title || photos[0]?.title || settings.siteName,
+    heroImage: settings.heroImage || heroFromPuzzle,
+    heroAlt: featured[0]?.title || settings.siteName,
     solution: solution ? videoCard(solution) : null,
   };
 }
+
+export const getHomePage = unstable_cache(loadHomePage, ["home-page"], {
+  revalidate: 60,
+  tags: ["home", "settings"],
+});

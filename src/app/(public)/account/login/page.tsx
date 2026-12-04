@@ -13,9 +13,12 @@ export default async function LoginPage({ searchParams }: SearchProps) {
   if (account) redirect(next);
 
   return (
-    <div className="mx-auto w-full max-w-md px-4 py-14 sm:px-6">
-      <h1 className="font-display text-4xl font-semibold text-[#172044]">Log in</h1>
-      <p className="mt-2 text-sm text-[#5d6b88]">Use your customer account to rate puzzles and place orders.</p>
+    <div className="mx-auto w-full max-w-md">
+      <h1 className="text-[1.85rem] font-semibold tracking-tight text-black sm:text-4xl">Log in</h1>
+      <p className="mt-2 text-sm text-neutral-500">Track orders, manage profile, and checkout faster.</p>
+      <p className="mt-3 rounded-xl bg-neutral-50 px-4 py-3 text-xs text-neutral-600">
+        Demo: <span className="font-medium text-black">demo@a3iq.gg</span> / <span className="font-medium text-black">Demo@12345</span>
+      </p>
       <AccountForm mode="login" next={next} />
     </div>
   );

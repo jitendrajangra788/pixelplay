@@ -51,7 +51,8 @@ export function CategoryForm({
       <FormError message={state.ok ? undefined : state.message} />
       <TextField label="Name" name="name" defaultValue={category?.name} error={errors.name} required />
       <TextArea label="Description" name="description" rows={4} defaultValue={category?.description} error={errors.description} required />
-      <ImageField label="Cover image" current={category?.coverImage} error={errors.image} required={!category?.coverImage} />
+      <ImageField label="Cover image" current={category?.coverImage} error={errors.image} />
+      <p className="text-xs text-muted">Optional on create — a default puzzle cover is used when empty.</p>
       <TextField label="SEO title" name="seoTitle" defaultValue={category?.seoTitle} error={errors.seoTitle} maxLength={70} />
       <TextArea label="SEO description" name="seoDescription" rows={3} defaultValue={category?.seoDescription} error={errors.seoDescription} maxLength={160} />
       <CheckField label="Active" name="active" defaultChecked={category?.active ?? true} />

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Container, PageHero } from "@/components/site/chrome";
 import { ContactForm } from "@/components/site/contact-form";
 import { getSettings } from "@/lib/queries";
 
@@ -10,37 +9,34 @@ export const metadata: Metadata = {
 
 export default async function ContactPage() {
   const settings = await getSettings();
+
   return (
-    <>
-      <PageHero eyebrow="Inbox" title="Contact us" text="Ask about an order, a puzzle, or a solution. The message is saved for the shop to read." />
-      <Container className="grid gap-8 py-12 lg:grid-cols-[0.8fr_1.2fr]">
-        <aside className="h-fit rounded-3xl border border-[#e7e9f2] bg-white p-6">
-          <h2 className="font-display text-2xl text-[#172044]">Shop</h2>
-          <dl className="mt-5 space-y-4 text-sm">
-            <div>
-              <dt className="text-[#5d6b88]">Email</dt>
-              <dd>
-                <a className="text-[#172044] hover:text-[#9a7428]" href={`mailto:${settings.contactEmail}`}>
-                  {settings.contactEmail}
-                </a>
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[#5d6b88]">Phone</dt>
-              <dd>
-                <a className="text-[#172044] hover:text-[#9a7428]" href={`tel:${settings.contactPhone}`}>
-                  {settings.contactPhone}
-                </a>
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[#5d6b88]">Address</dt>
-              <dd className="text-[#172044]">{settings.contactAddress}</dd>
-            </div>
-          </dl>
-        </aside>
-        <ContactForm />
-      </Container>
-    </>
+    <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-8 sm:gap-10 sm:px-6 sm:py-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-start lg:py-16">
+      <div>
+        <h1 className="text-[1.85rem] font-semibold tracking-tight text-black sm:text-4xl md:text-5xl">Contact</h1>
+        <p className="mt-3 max-w-md text-sm leading-7 text-neutral-500 sm:mt-4 sm:text-base">
+          Questions about a puzzle or an order? Send us a note.
+        </p>
+        <dl className="mt-8 space-y-3 text-sm text-neutral-700">
+          <div>
+            <dt className="sr-only">Email</dt>
+            <dd>
+              <a className="hover:text-black" href={`mailto:${settings.contactEmail}`}>
+                {settings.contactEmail || "[YOUR EMAIL]"}
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt className="sr-only">Phone</dt>
+            <dd>
+              <a className="hover:text-black" href={`tel:${settings.contactPhone}`}>
+                {settings.contactPhone || "[YOUR PHONE]"}
+              </a>
+            </dd>
+          </div>
+        </dl>
+      </div>
+      <ContactForm />
+    </div>
   );
 }

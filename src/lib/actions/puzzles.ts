@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
 import { requireAdmin } from "@/lib/auth";
@@ -116,6 +116,7 @@ export async function createPuzzle(_prev: ActionState, formData: FormData): Prom
           : undefined,
     },
   });
+  revalidateTag("home", "max");
   revalidatePath("/", "layout");
   redirect("/admin/puzzles");
 }
@@ -205,6 +206,7 @@ export async function updatePuzzle(_prev: ActionState, formData: FormData): Prom
     }
   });
   await Promise.all(existing.images.filter((image) => removeIds.has(image.id)).map((image) => removeUpload(image.imageUrl)));
+  revalidateTag("home", "max");
   revalidatePath("/", "layout");
   redirect("/admin/puzzles");
 }
@@ -219,6 +221,7 @@ export async function deletePuzzle(_prev: ActionState, formData: FormData): Prom
     ...existing.images.map((image) => removeUpload(image.imageUrl)),
     removeUpload(existing.solution?.pdfUrl),
   ]);
+  revalidateTag("home", "max");
   revalidatePath("/", "layout");
   redirect("/admin/puzzles");
 }

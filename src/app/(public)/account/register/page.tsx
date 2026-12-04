@@ -13,9 +13,9 @@ export default async function RegisterPage({ searchParams }: SearchProps) {
   if (account) redirect(next);
 
   return (
-    <div className="mx-auto w-full max-w-md px-4 py-14 sm:px-6">
-      <h1 className="font-display text-4xl font-semibold text-[#172044]">Create account</h1>
-      <p className="mt-2 text-sm text-[#5d6b88]">Save ratings and orders under your own login.</p>
+    <div className="mx-auto w-full max-w-md">
+      <h1 className="text-[1.85rem] font-semibold tracking-tight text-black sm:text-4xl">Create account</h1>
+      <p className="mt-2 text-sm text-neutral-500">Save your details for order tracking and faster checkout.</p>
       <AccountForm mode="register" next={next} />
     </div>
   );

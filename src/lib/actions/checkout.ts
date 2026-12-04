@@ -82,14 +82,17 @@ export async function startCheckout(_prev: ActionState, formData: FormData): Pro
   redirect("/checkout/pay");
 }
 
+const PAY_METHODS = new Set(["upi", "card", "netbanking", "wallet"]);
+
 export async function confirmPayment(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const orderId = String(formData.get("orderId") ?? "");
-  const brand = String(formData.get("brand") ?? "");
-  const last4 = String(formData.get("last4") ?? "");
+  const method = String(formData.get("method") ?? "card");
+  const brand = String(formData.get("brand") ?? "").trim();
+  const last4 = String(formData.get("last4") ?? "").trim();
   const jar = await cookies();
   if (jar.get(CHECKOUT_COOKIE)?.value !== orderId) return fail("This checkout expired. Start again from the cart.");
-  if (!["Visa", "Mastercard", "American Express", "Card"].includes(brand) || !/^\d{4}$/.test(last4)) {
-    return fail("That card could not be accepted.");
+  if (!PAY_METHODS.has(method) || brand.length < 2 || brand.length > 40 || !/^[A-Za-z0-9X]{4}$/.test(last4)) {
+    return fail("That payment method could not be accepted.");
   }
 
   const order = await prisma.shopOrder.findUnique({ where: { id: orderId } });
@@ -98,7 +101,13 @@ export async function confirmPayment(_prev: ActionState, formData: FormData): Pr
 
   await prisma.shopOrder.update({
     where: { id: order.id },
-    data: { status: "paid", paymentBrand: brand, paymentLast4: last4, paidAt: new Date() },
+    data: {
+      status: "paid",
+      paymentMethod: method,
+      paymentBrand: brand,
+      paymentLast4: last4,
+      paidAt: new Date(),
+    },
   });
   jar.delete(CHECKOUT_COOKIE);
   redirect(`/checkout/confirmation/${order.accessToken}`);

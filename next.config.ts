@@ -8,18 +8,39 @@ const nextConfig: NextConfig = {
   // prerender a static shell and require Suspense around each database read,
   // which would serve stale promotion content after admin edits.
   cacheComponents: false,
+  poweredByHeader: false,
+  compress: true,
   experimental: {
     serverActions: {
       bodySizeLimit: "20mb",
     },
   },
   images: {
+    qualities: [70, 75, 80, 85],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1600],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    formats: ["image/webp", "image/avif"],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "i.ytimg.com" },
       { protocol: "https", hostname: "img.youtube.com" },
     ],
   },
+  headers: async () => [
+    {
+      source: "/media/:path*",
+      headers: [
+        { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+      ],
+    },
+    {
+      source: "/brand/:path*",
+      headers: [
+        { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+      ],
+    },
+  ],
   turbopack: {
     rules: {
       "*.css": {

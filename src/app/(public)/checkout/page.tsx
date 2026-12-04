@@ -6,5 +6,13 @@ export const metadata: Metadata = { title: "Checkout" };
 
 export default async function CheckoutPage() {
   const account = await getAccount();
-  return <CheckoutForm defaults={account ? { email: account.email, name: account.name } : null} />;
+  return (
+    <CheckoutForm
+      defaults={
+        account
+          ? { email: account.email, name: account.name, phone: account.phone, address: account.address }
+          : null
+      }
+    />
+  );
 }

@@ -1,61 +1,46 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Container } from "@/components/site/chrome";
 import { Cover } from "@/components/site/cover";
-import { getCounts, getSettings } from "@/lib/queries";
-import { ghostButtonClass } from "@/lib/styles";
+import { getSettings } from "@/lib/queries";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "About A3 IQ Puzzles.",
+  description: "Wooden puzzles to challenge, solve and evolve.",
 };
 
 export default async function AboutPage() {
-  const [settings, counts] = await Promise.all([getSettings(), getCounts()]);
-  const stats = [
-    ["Active categories", counts.categories],
-    ["Published videos", counts.videos],
-    ["Gallery photos", counts.photos],
-    ["Published stories", counts.blogs],
-  ];
+  const settings = await getSettings();
 
   return (
-    <>
-      <section className="border-b border-[#e7e9f2] bg-[linear-gradient(180deg,#fbfbfe_0%,#f6f1e4_100%)]">
-        <Container className="grid items-center gap-10 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:py-24">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#9a7428]">The shop</p>
-            <h1 className="mt-3 font-display text-5xl font-semibold text-[#172044]">{settings.aboutTitle}</h1>
-            <div className="mt-5 space-y-4 text-base leading-7 text-[#5d6b88]">
-              {settings.aboutBody.split(/\n\n+/).map((paragraph) => (
-                <p key={paragraph.slice(0, 40)}>{paragraph}</p>
-              ))}
-            </div>
-          </div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-[#e7e9f2] bg-white">
-            <Cover src={settings.aboutImage} alt="" priority />
-          </div>
-        </Container>
-      </section>
-      <Container className="py-16">
-        <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {stats.map(([label, value]) => (
-            <div key={String(label)} className="rounded-2xl border border-[#e7e9f2] bg-white p-5">
-              <dt className="text-sm text-[#5d6b88]">{label}</dt>
-              <dd className="mt-2 font-display text-4xl text-[#172044]">{value}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className="mt-12 max-w-2xl">
-          <h2 className="font-display text-3xl text-[#172044]">How the shop is organized</h2>
-          <p className="mt-4 leading-7 text-[#5d6b88]">
-            Categories hold the public record: videos, photos, and outbound links to the games themselves. Stories in the journal explain the work. Questions live in the FAQ, and every enquiry lands in the studio inbox.
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:py-16">
+      <section className="grid items-center gap-8 sm:gap-10 lg:grid-cols-[1.05fr_0.95fr]">
+        <div>
+          <p className="text-sm font-semibold text-black">Challenge · Solve · Evolve</p>
+          <h1 className="mt-3 max-w-xl text-[1.85rem] font-semibold leading-[1.08] tracking-tight text-black sm:mt-4 sm:text-4xl md:text-5xl">
+            Wooden puzzles to challenge, solve and evolve.
+          </h1>
+          <p className="mt-4 max-w-lg text-sm leading-7 text-neutral-500 sm:mt-5 sm:text-base">
+            A3 IQ Puzzles is a catalog of wooden IQ puzzles, with solution guides for each piece so you can always find your way out.
           </p>
-          <Link href="/contact" className={`${ghostButtonClass} mt-6`}>
-            Talk to the studio
-          </Link>
         </div>
-      </Container>
-    </>
+        <div className="relative">
+          <div className="relative aspect-[5/4] overflow-hidden rounded-[1.25rem] bg-neutral-100 sm:rounded-[1.5rem]">
+            <Cover src={settings.aboutImage || settings.heroImage || "/media/puzzle/img_1995.webp"} alt="" priority sizes="(min-width: 1024px) 42vw, 100vw" />
+          </div>
+        </div>
+      </section>
+
+      <section className="mt-12 grid gap-4 sm:grid-cols-3">
+        {[
+          ["Wooden", "Real catalog pieces."],
+          ["Solutions", "Guides when published."],
+          ["Shipping", "Free over ₹4,200."],
+        ].map(([title, text]) => (
+          <div key={title} className="rounded-2xl bg-neutral-100 px-5 py-6">
+            <h2 className="text-lg font-semibold text-black">{title}</h2>
+            <p className="mt-2 text-sm text-neutral-500">{text}</p>
+          </div>
+        ))}
+      </section>
+    </div>
   );
 }

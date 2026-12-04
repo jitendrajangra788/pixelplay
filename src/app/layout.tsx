@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
-import { Geist, Outfit } from "next/font/google";
-import { connection } from "next/server";
+import { Outfit, Syne } from "next/font/google";
 import { getSettings } from "@/lib/queries";
 import { siteUrl } from "@/lib/utils";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
 const outfit = Outfit({
   variable: "--font-outfit",
   subsets: ["latin"],
+  display: "swap",
+});
+
+const syne = Syne({
+  variable: "--font-syne",
+  subsets: ["latin"],
+  display: "swap",
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -37,9 +38,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  await connection();
   return (
-    <html lang="en" className={`${geistSans.variable} ${outfit.variable} h-full antialiased`}>
+    <html lang="en" className={`${outfit.variable} ${syne.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

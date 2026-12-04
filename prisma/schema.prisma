@@ -127,6 +127,8 @@ model User {
   id           String      @id @default(cuid())
   email        String      @unique
   name         String      @default("")
+  phone        String      @default("")
+  address      String      @default("") @db.Text
   passwordHash String      @default("")
   createdAt    DateTime    @default(now())
   downloads    Download[]
@@ -234,14 +236,20 @@ model ShopOrder {
   shippingCents Int             @default(0)
   totalCents    Int
   status        String          @default("pending")
+  paymentMethod String          @default("")
   paymentBrand  String          @default("")
   paymentLast4  String          @default("")
+  trackingCode  String          @default("")
   paidAt        DateTime?
+  packedAt      DateTime?
+  shippedAt     DateTime?
+  deliveredAt   DateTime?
   createdAt     DateTime        @default(now())
   items         ShopOrderItem[]
 
   @@index([userId, createdAt])
   @@index([status, createdAt])
+  @@index([email, createdAt])
 }
 
 model ShopOrderItem {

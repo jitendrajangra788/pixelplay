@@ -46,7 +46,7 @@ export default async function PuzzleSolutionPage({ params }: Props) {
       <p className="text-sm text-[#5d6b88]">
         <Link href={`/puzzles/${puzzle.slug}`} className="hover:text-[#9a7428]">{puzzle.name}</Link>
       </p>
-      <h1 className="mt-3 font-display text-4xl font-semibold text-[#172044]">Solution</h1>
+      <h1 className="mt-3 font-display text-[1.85rem] font-semibold text-[#172044] sm:text-4xl">Solution</h1>
       {!solution ? (
         <p className="mt-6 rounded-2xl border border-dashed border-[#e1e4ef] bg-white px-5 py-8 text-sm text-[#5d6b88]">
           A solution for this puzzle has not been published yet.

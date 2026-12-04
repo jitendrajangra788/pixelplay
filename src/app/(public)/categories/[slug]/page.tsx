@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BlogCard, VideoCard } from "@/components/site/cards";
-import { Container } from "@/components/site/chrome";
 import { Cover } from "@/components/site/cover";
-import { GalleryGrid } from "@/components/site/gallery";
+import { ProductCard } from "@/components/site/product-card";
 import { prisma } from "@/lib/db";
 import type { SlugProps } from "@/lib/page-types";
-import { excerpt, hostLabel } from "@/lib/utils";
+import { excerpt, ratingOf } from "@/lib/utils";
 
 type Props = SlugProps;
 
@@ -27,82 +25,105 @@ export default async function CategoryPage({ params }: Props) {
   const category = await prisma.category.findUnique({
     where: { slug },
     include: {
-      videos: { where: { published: true }, orderBy: { createdAt: "desc" } },
-      photos: { orderBy: { createdAt: "desc" } },
-      blogs: { where: { published: true }, orderBy: { createdAt: "desc" }, include: { category: true } },
-      links: { orderBy: { title: "asc" } },
+      puzzles: {
+        where: { published: true },
+        include: {
+          category: true,
+          images: { orderBy: { sortOrder: "asc" }, take: 1 },
+          reviews: { select: { rating: true } },
+        },
+        orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
+      },
     },
   });
   if (!category || !category.active) notFound();
 
+  const siblings = await prisma.category.findMany({
+    where: { active: true, id: { not: category.id }, puzzles: { some: { published: true } } },
+    orderBy: { name: "asc" },
+    select: { name: true, slug: true },
+    take: 8,
+  });
+
   return (
-    <>
-      <section className="relative isolate overflow-hidden border-b border-white/10">
-        <div className="absolute inset-0">
-          <Cover src={category.coverImage} alt="" priority className="opacity-50" />
-          <div className="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/75 to-navy-950/30" />
+    <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
+      <nav className="flex flex-wrap items-center gap-2 text-sm text-neutral-500">
+        <Link href="/categories" className="hover:text-black">
+          Categories
+        </Link>
+        <span>/</span>
+        <span className="text-neutral-800">{category.name}</span>
+      </nav>
+
+      <div className="mt-8 grid items-center gap-8 lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-neutral-100">
+          <Cover src={category.coverImage || "/media/puzzle/img_1995.webp"} alt="" priority sizes="(min-width: 1024px) 40vw, 100vw" />
         </div>
-        <Container className="relative py-12 sm:py-20">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent-soft">
-            <Link href="/categories" className="hover:text-white">
-              Categories
-            </Link>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-400">Category</p>
+          <h1 className="mt-2 text-[1.85rem] font-semibold tracking-tight text-black sm:text-4xl">{category.name}</h1>
+          <p className="mt-4 max-w-xl text-sm leading-7 text-neutral-600">{category.description}</p>
+          <p className="mt-4 text-sm font-medium text-neutral-800">
+            {category.puzzles.length} published puzzle{category.puzzles.length === 1 ? "" : "s"}
           </p>
-          <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold text-white sm:text-5xl">{category.name}</h1>
-          <p className="mt-4 max-w-2xl leading-7 text-slate-200">{category.description}</p>
-        </Container>
+        </div>
+      </div>
+
+      <section className="mt-14">
+        <div className="mb-6 flex items-end justify-between gap-3">
+          <h2 className="text-2xl font-semibold tracking-tight text-black">Puzzles in this shelf</h2>
+          <Link href="/puzzles" className="text-sm font-medium text-neutral-500 hover:text-black">
+            Shop all →
+          </Link>
+        </div>
+        {category.puzzles.length ? (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {category.puzzles.map((puzzle) => {
+              const rating = ratingOf(puzzle.reviews);
+              return (
+                <ProductCard
+                  key={puzzle.id}
+                  item={{
+                    id: puzzle.id,
+                    kind: "puzzle",
+                    title: puzzle.name,
+                    href: `/puzzles/${puzzle.slug}`,
+                    image: puzzle.images[0]?.imageUrl ?? "",
+                    category: puzzle.category.name,
+                    categorySlug: puzzle.category.slug,
+                    blurb: puzzle.description,
+                    featured: puzzle.featured,
+                    priceCents: puzzle.priceCents,
+                    rating: rating.rating,
+                    reviewCount: rating.reviewCount,
+                  }}
+                />
+              );
+            })}
+          </div>
+        ) : (
+          <p className="rounded-2xl border border-dashed border-neutral-300 bg-white px-5 py-10 text-sm text-neutral-500">
+            No published puzzles in this category yet. Move a puzzle here from admin, or browse the full shop.
+          </p>
+        )}
       </section>
-      <Container className="space-y-16 py-14">
-        <section>
-          <h2 className="font-display text-3xl text-white">Videos</h2>
-          {category.videos.length ? (
-            <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {category.videos.map((video) => (
-                <VideoCard key={video.id} href={`/videos/${video.slug}`} title={video.title} category={category.name} image={video.thumbnail} videoUrl={video.videoUrl} />
-              ))}
-            </div>
-          ) : (
-            <p className="mt-4 text-sm text-muted">No published videos in this category yet.</p>
-          )}
+
+      {siblings.length ? (
+        <section className="mt-14 border-t border-neutral-200 pt-10">
+          <h2 className="text-lg font-semibold text-black">More categories</h2>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {siblings.map((item) => (
+              <Link
+                key={item.slug}
+                href={`/categories/${item.slug}`}
+                className="rounded-full border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition hover:border-black hover:text-black"
+              >
+                {item.name}
+              </Link>
+            ))}
+          </div>
         </section>
-        <section>
-          <h2 className="mb-6 font-display text-3xl text-white">Photos</h2>
-          <GalleryGrid
-            items={category.photos.map((photo) => ({
-              id: photo.id,
-              title: photo.title,
-              description: photo.description,
-              imageUrl: photo.imageUrl,
-              category: category.name,
-            }))}
-          />
-        </section>
-        <section>
-          <h2 className="font-display text-3xl text-white">Play and follow</h2>
-          {category.links.length ? (
-            <div className="mt-6 grid gap-3 md:grid-cols-2">
-              {category.links.map((link) => (
-                <a key={link.id} href={link.url} target="_blank" rel="noopener noreferrer" className="rounded-2xl border border-white/10 bg-navy-900 px-5 py-4 transition hover:border-violet-300/40">
-                  <p className="font-medium text-white">{link.title}</p>
-                  <p className="mt-1 text-sm text-muted">{hostLabel(link.url)}</p>
-                </a>
-              ))}
-            </div>
-          ) : (
-            <p className="mt-4 text-sm text-muted">No external links have been added.</p>
-          )}
-        </section>
-        {category.blogs.length ? (
-          <section>
-            <h2 className="font-display text-3xl text-white">Stories</h2>
-            <div className="mt-6 grid gap-5 md:grid-cols-3">
-              {category.blogs.map((blog) => (
-                <BlogCard key={blog.id} href={`/blog/${blog.slug}`} title={blog.title} excerpt={blog.excerpt} category={category.name} image={blog.featuredImage} date={blog.createdAt} />
-              ))}
-            </div>
-          </section>
-        ) : null}
-      </Container>
-    </>
+      ) : null}
+    </div>
   );
 }

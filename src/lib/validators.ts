@@ -139,6 +139,8 @@ export const seoSchema = z.object({
 export const accountSchema = z.object({
   name: required("Name", 2, 80),
   email: z.string().trim().email("Enter a valid email.").max(160),
+  phone: z.string().trim().min(7, "Enter a phone number.").max(20, "Phone number is too long."),
+  address: required("Address", 6, 240),
   password: z.string().min(8, "Password must be at least 8 characters.").max(200),
   confirm: z.string(),
 }).refine((value) => value.password === value.confirm, { path: ["confirm"], message: "Passwords do not match." });
@@ -146,6 +148,17 @@ export const accountSchema = z.object({
 export const customerLoginSchema = z.object({
   email: z.string().trim().email("Enter a valid email.").max(160),
   password: z.string().min(8, "Password must be at least 8 characters.").max(200),
+});
+
+export const profileSchema = z.object({
+  name: required("Name", 2, 80),
+  phone: z.string().trim().min(7, "Enter a phone number.").max(20, "Phone number is too long."),
+  address: required("Address", 6, 240),
+});
+
+export const orderStatusSchema = z.object({
+  orderId: z.string().trim().min(1),
+  status: z.enum(["pending", "paid", "packing", "shipped", "delivered", "cancelled"]),
 });
 
 export const checkoutSchema = z.object({

@@ -2,162 +2,269 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BrandLockup } from "@/components/site/brand-lockup";
 import { useShop } from "@/components/site/shop-provider";
 import { cn } from "@/lib/utils";
 
-type NavCategory = { name: string; slug: string };
-type Social = { href: string; label: string };
+const nav = [
+  { href: "/", label: "Home", match: (path: string) => path === "/" },
+  { href: "/puzzles", label: "Shop", match: (path: string) => path.startsWith("/puzzles") || path.startsWith("/shop") },
+  { href: "/categories", label: "Categories", match: (path: string) => path.startsWith("/categories") },
+  { href: "/solutions", label: "Solutions", match: (path: string) => path.startsWith("/solutions") || path.includes("/solution") },
+  { href: "/blog", label: "Blog", match: (path: string) => path.startsWith("/blog") },
+  { href: "/about", label: "About", match: (path: string) => path.startsWith("/about") },
+  { href: "/contact", label: "Contact", match: (path: string) => path.startsWith("/contact") },
+] as const;
 
-export function Header({
-  siteName,
-  categories,
-  socials,
-  accountName,
-}: {
-  siteName: string;
-  categories: NavCategory[];
-  socials: Social[];
-  accountName: string;
-}) {
-  const accountHref = accountName ? "/account" : "/account/login";
-  const accountLabel = accountName || "Log in";
+export function Header({ siteName, accountName = "" }: { siteName: string; accountName?: string }) {
   const pathname = usePathname();
   const shop = useShop();
   const [open, setOpen] = useState(false);
-  const shopLinks = [
-    { href: "/puzzles", label: "All puzzles" },
-    { href: "/gallery", label: "Photo gallery" },
-    ...categories.map((item) => ({ href: `/categories/${item.slug}`, label: item.name })),
-  ];
-  const categoryLinks = categories.map((item) => ({ href: `/categories/${item.slug}`, label: item.name }));
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const loggedIn = Boolean(accountName) || shop.loggedIn;
+  const accountLabel = accountName ? `Account, ${accountName}` : "Account";
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    setOpen(false);
+    setSearchOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
 
   return (
-    <div className="border-b border-[#e7dfd0] bg-[#fbf8f2]">
-      <div className="bg-[#e8d3a4] text-[#3a2e1e]">
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 py-2 text-xs sm:px-6">
-          <p className="truncate">Free shipping on orders over ₹4,200</p>
-          <div className="flex shrink-0 items-center gap-3">
-            <Link href="/blog" className="hover:text-[#6b4e2e]">Blog</Link>
-            <Link href="/about" className="hover:text-[#6b4e2e]">About</Link>
-            <Link href="/contact" className="hover:text-[#6b4e2e]">Contact</Link>
-            {socials.map((item) => (
-              <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer" aria-label={item.label} title={item.label} className="hidden text-[11px] font-semibold tracking-wide hover:text-[#6b4e2e] sm:inline">
+    <header
+      className={cn(
+        "sticky top-0 z-40 border-b transition-[background,box-shadow,border-color] duration-300",
+        scrolled
+          ? "border-neutral-200/90 bg-white/92 shadow-[0_10px_40px_-24px_rgba(0,0,0,0.35)] backdrop-blur-2xl"
+          : "border-neutral-200/60 bg-white/80 backdrop-blur-xl",
+      )}
+    >
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#c9a227]/35 to-transparent" />
+
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-3 sm:grid-cols-[auto_1fr_auto] sm:gap-3 sm:px-6 sm:py-3.5 lg:grid-cols-[minmax(0,1.1fr)_auto_minmax(0,1.1fr)] lg:gap-6">
+        <Link
+          href="/"
+          className="min-w-0 justify-self-start rounded-full outline-none transition focus-visible:ring-2 focus-visible:ring-[#c9a227]/40"
+          aria-label={siteName}
+        >
+          <BrandLockup name={siteName} />
+        </Link>
+
+        <nav className="hidden items-center justify-center gap-1 xl:gap-1.5 lg:flex" aria-label="Primary">
+          {nav.map((item) => {
+            const current = item.match(pathname);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={current ? "page" : undefined}
+                className={cn(
+                  "relative rounded-full px-3 py-2 text-[13px] tracking-wide transition duration-200 xl:px-3.5",
+                  current
+                    ? "font-semibold text-neutral-950"
+                    : "font-medium text-neutral-500 hover:bg-neutral-100/80 hover:text-neutral-900",
+                )}
+              >
                 {item.label}
-              </a>
-            ))}
+                {current ? (
+                  <span className="absolute inset-x-3 -bottom-[2px] h-[2px] rounded-full bg-gradient-to-r from-[#b8962e] via-[#d4af37] to-[#b8962e]" />
+                ) : null}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="col-start-2 flex items-center justify-self-end gap-1 sm:col-start-3 sm:gap-1.5 lg:col-start-auto">
+          <div className="flex items-center gap-0.5 rounded-full border border-neutral-200/90 bg-neutral-50/80 p-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] sm:p-1">
+            <button
+              type="button"
+              aria-label="Search"
+              aria-expanded={searchOpen}
+              onClick={() => {
+                setSearchOpen((value) => !value);
+                setOpen(false);
+              }}
+              className={cn(
+                "grid h-9 w-9 place-items-center rounded-full text-neutral-700 transition hover:bg-white hover:text-black",
+                searchOpen && "bg-white text-black shadow-sm",
+              )}
+            >
+              <SearchIcon />
+            </button>
+            <Link
+              href="/cart"
+              aria-label={shop.cart.length ? `Cart, ${shop.cart.length}` : "Cart"}
+              className="relative grid h-9 w-9 place-items-center rounded-full text-neutral-700 transition hover:bg-white hover:text-black"
+            >
+              <BagIcon />
+              {shop.cart.length ? (
+                <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-neutral-950 px-1 text-[10px] font-semibold text-white shadow-sm">
+                  {shop.cart.length}
+                </span>
+              ) : null}
+            </Link>
+            {loggedIn ? (
+              <Link
+                href="/account"
+                aria-label={accountLabel}
+                title={accountLabel}
+                className={cn(
+                  "grid h-9 w-9 place-items-center rounded-full text-neutral-700 transition hover:bg-white hover:text-black",
+                  pathname.startsWith("/account") && "bg-white text-black shadow-sm",
+                )}
+              >
+                <UserIcon />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                aria-label="Log in"
+                title="Log in"
+                onClick={() => shop.openAuth("login")}
+                className="grid h-9 w-9 place-items-center rounded-full text-neutral-700 transition hover:bg-white hover:text-black"
+              >
+                <UserIcon />
+              </button>
+            )}
           </div>
+
+          <button
+            type="button"
+            className={cn(
+              "grid h-9 w-9 place-items-center rounded-full border border-neutral-200 bg-white text-neutral-800 transition hover:border-neutral-300 hover:bg-neutral-50 sm:h-10 sm:w-10 lg:hidden",
+              open && "border-neutral-900 bg-neutral-950 text-white hover:bg-neutral-900 hover:text-white",
+            )}
+            aria-expanded={open}
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => {
+              setOpen((value) => !value);
+              setSearchOpen(false);
+            }}
+          >
+            <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+              {open ? <path d="M5 5l10 10M15 5 5 15" /> : <path d="M3 6h14M3 10h14M3 14h14" />}
+            </svg>
+          </button>
         </div>
       </div>
-      <header className="sticky top-0 z-40 border-b border-[#e7dfd0] bg-[#fbf8f2]/95 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-7xl items-center gap-3 px-4 py-2.5 sm:px-6">
-          <Link href="/" className="shrink-0" aria-label={siteName}>
-            <BrandLockup name={siteName} />
-          </Link>
-          <nav className="ml-4 hidden items-center gap-5 lg:flex" aria-label="Primary">
-            <NavLink href="/" current={pathname === "/"}>Home</NavLink>
-            <Drop label="Shop Puzzles" href="/puzzles" items={shopLinks} />
-            <NavLink href="/solutions" current={pathname.startsWith("/solutions") || pathname.includes("/solution")}>Solutions</NavLink>
-            <Drop label="Categories" href="/categories" items={categoryLinks} />
-            <NavLink href="/how-to-play" current={pathname.startsWith("/how-to-play")}>How to Play</NavLink>
-            <NavLink href="/faq" current={false}>FAQ</NavLink>
-          </nav>
-          <form action="/puzzles" className="ml-auto hidden min-w-0 flex-1 items-center lg:flex">
-            <label className="relative ml-auto block w-full max-w-xs">
+
+      {searchOpen ? (
+        <div className="border-t border-neutral-200/80 bg-white/95 px-3 py-3 sm:px-6 sm:py-4">
+          <form action="/puzzles" className="mx-auto flex w-full max-w-6xl flex-col gap-2 sm:flex-row" onSubmit={() => setSearchOpen(false)}>
+            <label className="relative block w-full min-w-0">
               <span className="sr-only">Search puzzles</span>
-              <input name="q" placeholder="Search puzzles..." className="w-full rounded-full border border-[#e4e7f2] bg-[#f7f8fc] py-2 pl-4 pr-10 text-sm text-[#172044] outline-none focus:border-[#9a7428]" />
-              <button type="submit" aria-label="Search" className="absolute right-3 top-1/2 -translate-y-1/2 text-[#667190]">
+              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400">
                 <SearchIcon />
-              </button>
+              </span>
+              <input
+                name="q"
+                autoFocus
+                placeholder="Search puzzles..."
+                className="w-full rounded-full border border-neutral-200 bg-neutral-50 py-3 pl-11 pr-4 text-sm text-black outline-none transition placeholder:text-neutral-400 focus:border-[#c9a227]/60 focus:bg-white focus:ring-4 focus:ring-[#c9a227]/10"
+              />
             </label>
-          </form>
-          <div className="ml-auto flex items-center gap-1 lg:ml-3">
-            <Link href={accountHref} aria-label={accountLabel} className="inline-flex h-10 items-center gap-1 rounded-full px-2 text-sm font-semibold text-[#172044] hover:bg-[#f6f1e4]">
-              <UserIcon />
-              <span className="hidden max-w-28 truncate sm:inline">{accountLabel}</span>
-            </Link>
-            <IconLink href="/wishlist" label="Wishlist" count={shop.wishlist.length}><HeartIcon /></IconLink>
-            <IconLink href="/cart" label="Cart" count={shop.cart.length}><BagIcon /></IconLink>
-            <button type="button" className="grid h-10 w-10 place-items-center rounded-full text-[#172044] lg:hidden" aria-expanded={open} aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((value) => !value)}>
-              <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
-                {open ? <path d="M5 5l10 10M15 5 5 15" /> : <path d="M3 6h14M3 10h14M3 14h14" />}
-              </svg>
+            <button
+              type="submit"
+              className="rounded-full bg-neutral-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800 sm:shrink-0"
+            >
+              Search
             </button>
-          </div>
+          </form>
         </div>
-        {open ? (
-          <div className="border-t border-[#e7e9f2] px-4 py-4 lg:hidden">
-            <form action="/puzzles" className="mb-3">
-              <input name="q" placeholder="Search puzzles..." className="w-full rounded-full border border-[#e4e7f2] px-4 py-2.5 text-sm outline-none focus:border-[#9a7428]" />
-            </form>
-            <div className="flex flex-col gap-1 text-sm">
-              <MobileLink href={accountHref} onClick={() => setOpen(false)}>{accountLabel}</MobileLink>
-              <MobileLink href="/" onClick={() => setOpen(false)}>Home</MobileLink>
-              <MobileLink href="/puzzles" onClick={() => setOpen(false)}>All puzzles</MobileLink>
-              {categories.map((item) => (
-                <MobileLink key={item.slug} href={`/categories/${item.slug}`} onClick={() => setOpen(false)}>{item.name}</MobileLink>
-              ))}
-              <MobileLink href="/solutions" onClick={() => setOpen(false)}>Solutions</MobileLink>
-              <MobileLink href="/how-to-play" onClick={() => setOpen(false)}>How to Play</MobileLink>
-              <MobileLink href="/faq" onClick={() => setOpen(false)}>FAQ</MobileLink>
-            </div>
-          </div>
-        ) : null}
-      </header>
-    </div>
-  );
-}
+      ) : null}
 
-function NavLink({ href, current, children }: { href: string; current: boolean; children: React.ReactNode }) {
-  return (
-    <Link href={href} aria-current={current ? "page" : undefined} className={cn("text-sm font-medium", current ? "text-[#9a7428]" : "text-[#24304f] hover:text-[#9a7428]")}>
-      {children}
-    </Link>
-  );
-}
-
-function Drop({ label, href, items }: { label: string; href: string; items: { href: string; label: string }[] }) {
-  return (
-    <div className="group relative">
-      <Link href={href} className="text-sm font-medium text-[#24304f] hover:text-[#9a7428]">{label}</Link>
-      {items.length ? (
-        <div className="invisible absolute left-0 top-full z-50 w-56 pt-2 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-          <div className="rounded-2xl border border-[#e7e9f2] bg-white p-2 shadow-[0_12px_30px_rgba(23,32,68,0.08)]">
-            {items.map((item) => (
-              <Link key={item.href} href={item.href} className="block rounded-xl px-3 py-2 text-sm text-[#24304f] hover:bg-[#f6f1e4] hover:text-[#9a7428]">
-                {item.label}
+      {open ? (
+        <div className="max-h-[min(70vh,32rem)] overflow-y-auto border-t border-neutral-200/80 bg-white/98 px-3 py-3 sm:px-4 sm:py-4 lg:hidden">
+          <div className="flex flex-col gap-1">
+            {nav.map((item) => {
+              const current = item.match(pathname);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className={cn(
+                    "flex items-center justify-between rounded-2xl px-3.5 py-3 text-sm transition",
+                    current
+                      ? "bg-neutral-950 font-semibold text-white"
+                      : "text-neutral-700 hover:bg-neutral-100 hover:text-black",
+                  )}
+                >
+                  {item.label}
+                  {current ? <span className="h-1.5 w-1.5 rounded-full bg-[#d4af37]" /> : null}
+                </Link>
+              );
+            })}
+            {loggedIn ? (
+              <Link
+                href="/account"
+                onClick={() => setOpen(false)}
+                className={cn(
+                  "mt-1 rounded-2xl px-3.5 py-3 text-sm text-neutral-700 hover:bg-neutral-100 hover:text-black",
+                  pathname.startsWith("/account") && "bg-neutral-100 font-semibold text-black",
+                )}
+              >
+                {accountName || "Account"}
               </Link>
-            ))}
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  shop.openAuth("login");
+                }}
+                className="mt-1 rounded-2xl px-3.5 py-3 text-left text-sm text-neutral-700 hover:bg-neutral-100 hover:text-black"
+              >
+                Log in / Sign up
+              </button>
+            )}
           </div>
         </div>
       ) : null}
-    </div>
-  );
-}
-
-function MobileLink({ href, children, onClick }: { href: string; children: React.ReactNode; onClick: () => void }) {
-  return <Link href={href} onClick={onClick} className="rounded-xl px-3 py-2.5 text-[#172044] hover:bg-[#f6f1e4]">{children}</Link>;
-}
-
-function IconLink({ href, label, count, children }: { href: string; label: string; count?: number; children: React.ReactNode }) {
-  return (
-    <Link href={href} aria-label={count ? `${label}, ${count}` : label} className="relative grid h-10 w-10 place-items-center rounded-full text-[#172044] hover:bg-[#f6f1e4]">
-      {children}
-      {count ? <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-[#c6a15b] px-1 text-[10px] font-semibold text-white">{count}</span> : null}
-    </Link>
+    </header>
   );
 }
 
 function SearchIcon() {
-  return <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="9" cy="9" r="5.5" /><path d="M13.5 13.5 17 17" /></svg>;
+  return (
+    <svg viewBox="0 0 20 20" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <circle cx="9" cy="9" r="5.5" />
+      <path d="M13.5 13.5 17 17" />
+    </svg>
+  );
 }
-function UserIcon() {
-  return <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="8" r="3" /><path d="M5 19c1.5-3 3.8-4.5 7-4.5S17.5 16 19 19" /></svg>;
-}
-function HeartIcon() {
-  return <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9Z" /></svg>;
-}
+
 function BagIcon() {
-  return <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 8h12l-1 12H7L6 8Z" /><path d="M9 8V7a3 3 0 0 1 6 0v1" /></svg>;
+  return (
+    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <path d="M6 8h12l-1 12H7L6 8Z" />
+      <path d="M9 8V7a3 3 0 0 1 6 0v1" />
+    </svg>
+  );
+}
+
+function UserIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <circle cx="12" cy="8" r="3.2" />
+      <path d="M5.5 19c1.4-3.1 3.7-4.6 6.5-4.6S17.1 15.9 18.5 19" />
+    </svg>
+  );
 }

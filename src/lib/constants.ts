@@ -2,11 +2,11 @@ export const PUBLIC_PAGE_SIZE = 9;
 export const ADMIN_PAGE_SIZE = 10;
 
 export const primaryNav = [
+  { href: "/", label: "Home" },
+  { href: "/puzzles", label: "Shop" },
   { href: "/categories", label: "Categories" },
-  { href: "/videos", label: "Videos" },
-  { href: "/gallery", label: "Gallery" },
+  { href: "/solutions", label: "Solutions" },
   { href: "/blog", label: "Blog" },
-  { href: "/faq", label: "FAQ" },
   { href: "/about", label: "About" },
 ] as const;
 

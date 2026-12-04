@@ -38,7 +38,7 @@ export default async function SearchPage({ searchParams }: SearchProps) {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
-      <h1 className="font-display text-4xl font-semibold text-[#172044]">Search</h1>
+      <h1 className="font-display text-[1.85rem] font-semibold sm:text-4xl text-[#172044]">Search</h1>
       <form action="/search" className="mt-5 flex max-w-xl gap-2">
         <input name="q" defaultValue={q} placeholder="Search puzzles" className={storeFieldClass} />
         <button className="rounded-full bg-[#c6a15b] px-4 py-2.5 text-sm font-semibold text-white">Search</button>

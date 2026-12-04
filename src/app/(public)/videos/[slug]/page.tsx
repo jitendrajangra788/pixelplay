@@ -40,7 +40,7 @@ export default async function VideoPage({ params }: Props) {
           {video.category.name}
         </Link>
       </p>
-      <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold text-white md:text-5xl">{video.title}</h1>
+      <h1 className="mt-3 max-w-3xl font-display text-[1.85rem] font-semibold text-white sm:text-4xl md:text-5xl">{video.title}</h1>
       <p className="mt-3 text-sm text-muted">{formatDate(video.createdAt)}</p>
       <div className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-black">
         {parsed?.provider === "file" ? (

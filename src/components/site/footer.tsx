@@ -23,51 +23,38 @@ const columns = [
   },
 ] as const;
 
-const socials = [
-  { key: "youtube", label: "YouTube" },
-  { key: "instagram", label: "Instagram" },
-  { key: "twitter", label: "X" },
-  { key: "facebook", label: "Facebook" },
-] as const;
-
 export function Footer({ settings }: { settings: Setting }) {
-  const links = socials.filter((item) => settings[item.key]);
+  const blurb = [settings.tagline, "Free shipping on orders over ₹4,200."].filter(Boolean).join(". ");
 
   return (
-    <footer className="mt-auto border-t border-[#e7dfd0] bg-[#fbf6ee] text-[#3a2e1e]">
-      <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr]">
+    <footer className="mt-auto border-t border-neutral-200 bg-[#fafafa] text-black">
+      <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 sm:gap-10 sm:px-6 sm:py-14 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Link href="/" aria-label={settings.siteName}>
             <BrandLockup name={settings.siteName} large />
           </Link>
-          <p className="mt-3 max-w-sm text-sm leading-6 text-[#6d5c45]">{settings.tagline}</p>
-          {links.length ? (
-            <div className="mt-5 flex flex-wrap gap-2">
-              {links.map((item) => (
-                <a key={item.key} href={settings[item.key]} target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#e4d3ae] px-3 py-1.5 text-xs font-semibold hover:border-[#c6a15b] hover:text-[#9a7428]">
-                  {item.label}
-                </a>
-              ))}
-            </div>
-          ) : null}
+          <p className="mt-4 max-w-sm text-sm leading-6 text-neutral-500">{blurb}</p>
         </div>
-        {columns.map((column) => (
-          <div key={column.title}>
-            <p className="text-sm font-semibold text-[#9a7428]">{column.title}</p>
-            <ul className="mt-4 space-y-2 text-sm text-[#6d5c45]">
-              {column.links.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href}>{item.label}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+        <div className="grid grid-cols-2 gap-6 sm:contents">
+          {columns.map((column) => (
+            <div key={column.title}>
+              <p className="text-sm font-semibold text-black">{column.title}</p>
+              <ul className="mt-4 space-y-2.5 text-sm text-neutral-500">
+                {column.links.map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} className="transition hover:text-black">
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
       </div>
-      <div className="border-t border-[#e7dfd0]">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-[#6d5c45] sm:px-6">
+      <div className="border-t border-neutral-200/80">
+        <div className="mx-auto flex w-full max-w-6xl px-4 py-4 text-xs leading-5 text-neutral-400 sm:px-6">
           <p>© {new Date().getFullYear()} {settings.siteName}. All rights reserved.</p>
-          <Link href="/admin">Admin</Link>
         </div>
       </div>
     </footer>

@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-display: var(--font-outfit);
+  --font-sans: var(--font-outfit);
+  --font-display: var(--font-syne), var(--font-outfit);
   --color-navy-950: #070b14;
   --color-navy-900: #0c1222;
   --color-navy-800: #141c31;
@@ -19,132 +19,183 @@ html {
 }
 
 .storefront {
-  background: #f6f3ec;
-  color: #1c1915;
+  background: #ffffff;
+  color: #111111;
   color-scheme: light;
   min-height: 100vh;
+  overflow-x: clip;
+  --brand-ink: #14110e;
+  --brand-gold: #c9a227;
+  --brand-gold-bright: #e4c65a;
+  --brand-gold-deep: #8f7320;
 }
 
-.storefront .text-white {
-  color: #172044;
+.storefront .brand-mark {
+  box-shadow:
+    0 2px 10px rgba(20, 17, 14, 0.18),
+    inset 0 0 0 1px rgba(212, 175, 55, 0.35),
+    0 0 0 3px rgba(212, 175, 55, 0.06);
 }
 
-.storefront .text-white\/80 {
-  color: rgb(23 32 68 / 0.8);
+.storefront .group:hover .brand-mark {
+  box-shadow:
+    0 8px 22px rgba(20, 17, 14, 0.22),
+    inset 0 0 0 1px rgba(228, 198, 90, 0.55),
+    0 0 0 4px rgba(212, 175, 55, 0.12);
 }
 
-.storefront .text-white\/30 {
-  color: rgb(23 32 68 / 0.35);
+.storefront .brand-secondary {
+  color: #b8962e;
+  background-image: linear-gradient(105deg, #9a7b1f 0%, #c9a227 38%, #f0d56a 52%, #d4af37 72%, #a88724 100%);
+  background-size: 180% 100%;
+  background-position: 8% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0.5px 0 rgba(184, 150, 46, 0.35));
+  transition:
+    background-position 0.45s ease,
+    filter 0.3s ease;
 }
 
-.storefront .hover\:text-white:hover {
-  color: #9a7428;
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+  .storefront .brand-secondary {
+    color: #c9a227;
+    -webkit-text-fill-color: currentColor;
+    background: none;
+  }
 }
 
-.storefront :is(a, button).bg-violet-500,
-.storefront :is(a, button)[class*="bg-[#1c1915]"],
-.storefront :is(a, button).bg-white {
-  color: inherit;
+.storefront .group:hover .brand-secondary {
+  background-position: 92% 50%;
+  filter: drop-shadow(0 0.5px 0 rgba(212, 175, 55, 0.45)) saturate(1.2) brightness(1.08);
 }
 
-.storefront :is(a, button).bg-violet-500,
-.storefront :is(a, button, span)[class*="bg-[#1c1915]"] {
-  color: #fff;
+.storefront .brand-primary {
+  letter-spacing: -0.045em;
 }
 
-.storefront :is(a, button, span)[class*="bg-[#c6a15b]"],
-.storefront .on-navy :is(a, button, span)[class*="bg-[#c6a15b]"] {
-  color: #1c1915;
+.storefront .brand-primary::after {
+  content: "";
+  display: block;
+  width: 1.15em;
+  height: 2px;
+  margin-top: 0.28em;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #d4af37, #f0d56a 55%, transparent);
+  opacity: 0.9;
+  transition: width 0.35s ease, opacity 0.3s ease;
 }
 
-.storefront .on-navy,
-.storefront .on-navy a {
-  color: #fff;
+.storefront .group:hover .brand-primary::after {
+  width: 1.55em;
+  opacity: 1;
 }
 
-.storefront .on-navy a:hover {
-  color: #e7c98a;
+.storefront img,
+.storefront video,
+.storefront svg {
+  max-width: 100%;
 }
 
-.storefront .media-label,
-.storefront .media-label .text-white {
+.storefront .home-btn-primary,
+.storefront .home-btn-ghost {
+  max-width: 100%;
+}
+
+@media (max-width: 639px) {
+  .storefront .home-btn-primary,
+  .storefront .home-btn-ghost {
+    flex: 1 1 10rem;
+    justify-content: center;
+  }
+
+  .storefront .home-btn-on-dark {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .storefront .home-hero-stage {
+    border-radius: 1.25rem;
+  }
+
+  .storefront .home-banner {
+    border-radius: 1.25rem;
+  }
+}
+
+/* Force readable contrast on black UI chips/buttons even if older remap CSS is cached. */
+.storefront .bg-black,
+.storefront [class*="bg-black"] {
   color: #fff;
 }
 
 .storefront .bg-navy-900 {
-  background-color: #fff;
+  background-color: #f5f5f5;
 }
 
 .storefront .bg-navy-800 {
-  background-color: #eef1f7;
+  background-color: #f5f5f5;
 }
 
-.storefront .border-white\/10 {
-  border-color: #e6e8f2;
-}
-
+.storefront .border-white\/10,
 .storefront .border-white\/15 {
-  border-color: #e1e4ef;
+  border-color: #e5e5e5;
 }
 
 .storefront .text-muted {
-  color: #5d6b88;
+  color: #737373;
 }
 
 .storefront .text-accent-soft {
-  color: #9a7428;
+  color: #525252;
 }
 
 .storefront input.text-white,
 .storefront textarea.text-white {
-  color: #172044;
+  color: #111111;
   background: #fff;
-  border-color: #e1e4ef;
+  border-color: #d4d4d4;
 }
 
 .storefront .richtext {
-  color: #24304f;
+  color: #404040;
 }
 
 .storefront .richtext h2,
 .storefront .richtext h3 {
-  color: #172044;
+  color: #111111;
 }
 
 .storefront .richtext a {
-  color: #9a7428;
+  color: #111111;
 }
 
 .storefront .richtext blockquote {
-  color: #5d6b88;
+  color: #737373;
 }
 
 .storefront .lightbox {
   color: #fff;
 }
 
-.storefront .lightbox .text-white,
-.storefront .lightbox .text-accent-soft {
-  color: #fff;
-}
-
 .storefront .lightbox .text-muted {
-  color: #c9d2e8;
+  color: #d4d4d4;
 }
 
 .storefront .lightbox .bg-white {
-  color: #172044;
+  color: #111111;
 }
 
 body {
   background: #070b14;
   color: #e7eefc;
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
 }
 
 ::selection {
-  background: #c6a15b;
-  color: #1c1915;
+  background: #111111;
+  color: #ffffff;
 }
 
 @keyframes fade-up {
@@ -160,6 +211,147 @@ body {
 
 .fade-up {
   animation: fade-up 0.7s ease both;
+}
+
+@keyframes home-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes home-float {
+  from {
+    transform: scale(1.02) translateY(0);
+  }
+  to {
+    transform: scale(1.06) translateY(-1.5%);
+  }
+}
+
+.storefront .home-enter {
+  animation: home-enter 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.storefront .home-enter-delay {
+  animation-delay: 0.12s;
+}
+
+.storefront .home-grid-fade {
+  background-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 50% 30%, black 0%, transparent 72%);
+}
+
+.storefront .home-hero-photo {
+  animation: home-float 18s ease-in-out alternate infinite;
+}
+
+.storefront .home-scroll-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.storefront .home-scroll-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.storefront .home-category {
+  outline: none;
+}
+
+.storefront .home-category:focus-visible {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgba(17, 17, 17, 0.35);
+}
+
+.storefront .home-btn-primary,
+.storefront .home-btn-ghost,
+.storefront .home-btn-on-dark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.9rem 1.4rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.storefront .home-btn-primary {
+  background: #111111;
+  color: #fff;
+  box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.55);
+}
+
+.storefront .home-btn-primary:hover {
+  background: #000;
+  transform: translateY(-1px);
+}
+
+.storefront .home-btn-ghost {
+  border: 1px solid #d4d4d4;
+  background: rgba(255, 255, 255, 0.7);
+  color: #171717;
+}
+
+.storefront .home-btn-ghost:hover {
+  border-color: #111;
+  background: #fff;
+}
+
+.storefront .home-btn-on-dark {
+  width: fit-content;
+  background: #fff;
+  color: #111;
+}
+
+.storefront .home-btn-on-dark:hover {
+  background: #f5f5f5;
+  transform: translateY(-1px);
+}
+
+.storefront .home-inline-link {
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #525252;
+  transition: color 0.2s ease, gap 0.2s ease;
+}
+
+.storefront .home-inline-link:hover {
+  color: #111;
+  gap: 0.6rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storefront .home-enter,
+  .storefront .home-enter-delay,
+  .storefront .home-hero-photo {
+    animation: none;
+  }
+
+  .storefront .home-scroll-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 .richtext {

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { OrderStatusForm } from "@/components/admin/order-status-form";
 import { AdminHeader } from "@/components/admin/shell";
 import { prisma } from "@/lib/db";
+import { orderCode, paymentLabel, statusLabel } from "@/lib/order-tracking";
 import { formatDate, formatMoney } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Orders" };
@@ -10,17 +12,33 @@ export default async function OrdersPage() {
 
   return (
     <>
-      <AdminHeader title="Orders" description="Paid checkouts, with the card brand and last four digits only." />
+      <AdminHeader
+        title="Orders"
+        description="Update fulfillment status so customers see live tracking in their account."
+      />
       <ul className="divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/10">
         {orders.map((order) => (
-          <li key={order.id} className="grid gap-1 px-4 py-3 text-sm sm:grid-cols-[1fr_auto]">
-            <div>
-              <p className="text-white">{order.shippingName || order.email}</p>
-              <p className="text-muted">{order.items.map((item) => `${item.quantity}× ${item.title}`).join(", ")}</p>
+          <li key={order.id} className="px-4 py-4 text-sm">
+            <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
+              <div>
+                <p className="font-medium text-white">
+                  {orderCode(order.id)} · {order.shippingName || order.email}
+                </p>
+                <p className="mt-1 text-muted">{order.items.map((item) => `${item.quantity}× ${item.title}`).join(", ")}</p>
+                <p className="mt-1 text-xs text-muted">
+                  {order.email} · {order.city}, {order.region}
+                  {order.trackingCode ? ` · ${order.trackingCode}` : ""}
+                </p>
+              </div>
+              <div className="sm:text-right">
+                <p className="text-white">{formatMoney(order.totalCents)}</p>
+                <p className="mt-1 text-muted">
+                  {statusLabel(order.status)}
+                  {order.status !== "pending" ? ` · ${paymentLabel(order)}` : ""} · {formatDate(order.createdAt)}
+                </p>
+              </div>
             </div>
-            <p className="text-muted sm:text-right">
-              {formatMoney(order.totalCents)} · {order.status === "paid" ? `${order.paymentBrand} ${order.paymentLast4}` : order.status} · {formatDate(order.createdAt)}
-            </p>
+            <OrderStatusForm orderId={order.id} status={order.status} />
           </li>
         ))}
       </ul>
