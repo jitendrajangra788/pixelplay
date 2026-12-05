@@ -105,8 +105,7 @@ export default async function HomePage() {
         <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
           <HomeReveal className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-neutral-400">Browse</p>
-              <h2 className="mt-2 font-[family-name:var(--font-syne)] text-[1.7rem] font-bold tracking-[-0.03em] text-neutral-950 sm:text-[2.15rem]">
+              <h2 className="font-[family-name:var(--font-syne)] text-[1.7rem] font-bold tracking-[-0.03em] text-neutral-950 sm:text-[2.15rem]">
                 Explore Categories
               </h2>
             </div>
