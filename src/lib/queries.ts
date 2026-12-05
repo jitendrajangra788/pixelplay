@@ -223,13 +223,19 @@ async function loadHomePage() {
     }
   }
 
+  const homeSlugs = ["iq-puzzles", "action-stories", "open-world", "competitive", "retro-rooms", "setup-lab"];
+  const bySlug = new Map(categories.map((category) => [category.slug, category]));
+  const picked = homeSlugs.flatMap((slug) => {
+    const category = bySlug.get(slug);
+    return category?.name && (category.coverImage || slug) ? [category] : [];
+  });
   const puzzleCategory = categories.find((category) => category.slug === "iq-puzzles");
   const otherCategories = categories.filter((category) => category.slug !== "iq-puzzles");
   const heroFromPuzzle = featured.find((item) => item.kind === "puzzle" && item.image)?.image || "";
 
   return {
     settings,
-    categories: [...(puzzleCategory ? [puzzleCategory] : []), ...otherCategories].slice(0, 6),
+    categories: (picked.length ? picked : [...(puzzleCategory ? [puzzleCategory] : []), ...otherCategories]).slice(0, 6),
     featured,
     arrivals,
     heroImage: settings.heroImage || heroFromPuzzle,

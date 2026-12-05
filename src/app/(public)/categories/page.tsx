@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { unstable_cache } from "next/cache";
 import Link from "next/link";
 import { Cover } from "@/components/site/cover";
 import { prisma } from "@/lib/db";
@@ -14,29 +15,7 @@ export const metadata: Metadata = {
 export default async function CategoriesPage({ searchParams }: SearchProps) {
   const params = await searchParams;
   const q = firstParam(params.q);
-  const categories = await prisma.category.findMany({
-    where: {
-      active: true,
-      ...(q
-        ? {
-            OR: [
-              { name: { contains: q, mode: "insensitive" } },
-              { description: { contains: q, mode: "insensitive" } },
-            ],
-          }
-        : {}),
-    },
-    orderBy: { name: "asc" },
-    include: {
-      _count: {
-        select: {
-          puzzles: { where: { published: true } },
-          photos: true,
-          videos: { where: { published: true } },
-        },
-      },
-    },
-  });
+  const categories = await loadCategories(q);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
@@ -57,6 +36,7 @@ export default async function CategoriesPage({ searchParams }: SearchProps) {
             <Link
               key={category.id}
               href={`/categories/${category.slug}`}
+              prefetch
               className="group overflow-hidden rounded-[1.35rem] border border-neutral-200 bg-white transition hover:-translate-y-0.5 hover:shadow-[0_22px_44px_-28px_rgba(0,0,0,0.4)]"
             >
               <span className="relative block aspect-[16/10] overflow-hidden bg-neutral-100">
@@ -88,3 +68,41 @@ export default async function CategoriesPage({ searchParams }: SearchProps) {
     </div>
   );
 }
+
+const loadCategories = unstable_cache(
+  async (q: string) => {
+    const categories = await prisma.category.findMany({
+      where: {
+        active: true,
+        ...(q
+          ? {
+              OR: [
+                { name: { contains: q, mode: "insensitive" } },
+                { description: { contains: q, mode: "insensitive" } },
+              ],
+            }
+          : {}),
+      },
+      orderBy: { name: "asc" },
+      include: {
+        _count: {
+          select: {
+            puzzles: { where: { published: true } },
+            photos: true,
+            videos: { where: { published: true } },
+          },
+        },
+      },
+    });
+    return categories.map((category) => ({
+      id: category.id,
+      slug: category.slug,
+      name: category.name,
+      description: category.description,
+      coverImage: category.coverImage,
+      _count: category._count,
+    }));
+  },
+  ["category-shelves"],
+  { revalidate: 60, tags: ["home"] },
+);

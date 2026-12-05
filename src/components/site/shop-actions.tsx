@@ -87,12 +87,18 @@ export function ShopActions({
       </div>
 
       <ul className="grid gap-2 border-t border-neutral-200 pt-4 text-sm text-neutral-600 sm:grid-cols-3">
-        {["Secure checkout", "Free ship over ₹4,200", "Easy returns"].map((item) => (
+        {["Secure checkout", "Free ship over ₹4,200"].map((item) => (
           <li key={item} className="inline-flex items-center gap-2">
             <span className="h-1.5 w-1.5 rotate-45 bg-black" aria-hidden="true" />
             {item}
           </li>
         ))}
+        <li className="inline-flex items-center gap-2">
+          <span className="h-1.5 w-1.5 rotate-45 bg-black" aria-hidden="true" />
+          <Link href="/shipping" className="transition hover:text-black">
+            Easy returns
+          </Link>
+        </li>
       </ul>
       <span className="sr-only">{title}</span>
     </div>

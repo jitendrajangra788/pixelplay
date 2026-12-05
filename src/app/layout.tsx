@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(siteUrl()),
     title: {
-      default: settings.seoTitle || settings.siteName,
+      default: "Wooden IQ Puzzles & Brain Teasers | A3 IQ Puzzles",
       template: `%s · ${settings.siteName}`,
     },
     description: settings.seoDescription,

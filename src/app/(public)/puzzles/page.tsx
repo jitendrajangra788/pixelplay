@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { unstable_cache } from "next/cache";
 import Link from "next/link";
 import { Pagination } from "@/components/site/pagination";
 import { ProductCard } from "@/components/site/product-card";
@@ -21,20 +22,7 @@ export default async function PuzzlesPage({ searchParams }: SearchProps) {
   const solution = firstParam(params.solution);
   const sort = firstParam(params.sort) === "name" ? "name" : "newest";
   const per = firstParam(params.per) === "48" ? 48 : 24;
-  const where = puzzleWhere({ q, category, difficulty, solution });
-  const [total, categories] = await Promise.all([
-    prisma.puzzle.count({ where }),
-    prisma.category.findMany({ where: { active: true }, orderBy: { name: "asc" }, select: { name: true, slug: true } }),
-  ]);
-  const pages = pageCount(total, per);
-  const page = Math.min(parsePage(params.page), pages);
-  const puzzles = await prisma.puzzle.findMany({
-    where,
-    include: puzzleCardInclude,
-    orderBy: sort === "name" ? { name: "asc" } : { createdAt: "desc" },
-    skip: (page - 1) * per,
-    take: per,
-  });
+  const { pages, page, categories, cards } = await loadShop(q, category, difficulty, solution, sort, per, parsePage(params.page));
   const query = {
     q,
     category,
@@ -64,28 +52,12 @@ export default async function PuzzlesPage({ searchParams }: SearchProps) {
         ))}
       </div>
 
-      {puzzles.length ? (
+      {cards.length ? (
         <ul className="mt-8 grid grid-cols-1 gap-6 sm:mt-10 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3">
-          {puzzles.map((puzzle) => {
-            const rating = ratingOf(puzzle.reviews);
+          {cards.map((item) => {
             return (
-              <li key={puzzle.id}>
-                <ProductCard
-                  item={{
-                    id: puzzle.id,
-                    kind: "puzzle",
-                    title: puzzle.name,
-                    href: `/puzzles/${puzzle.slug}`,
-                    image: puzzle.images[0]?.imageUrl ?? "",
-                    category: puzzle.category.name,
-                    categorySlug: puzzle.category.slug,
-                    blurb: puzzle.description,
-                    featured: puzzle.featured,
-                    priceCents: puzzle.priceCents,
-                    rating: rating.rating,
-                    reviewCount: rating.reviewCount,
-                  }}
-                />
+              <li key={item.id}>
+                <ProductCard item={item} />
               </li>
             );
           })}
@@ -102,3 +74,46 @@ export default async function PuzzlesPage({ searchParams }: SearchProps) {
     </div>
   );
 }
+
+const loadShop = unstable_cache(
+  async (q: string, category: string, difficulty: string, solution: string, sort: string, per: number, requestedPage: number) => {
+    const where = puzzleWhere({ q, category, difficulty, solution });
+    const [total, categories] = await Promise.all([
+      prisma.puzzle.count({ where }),
+      prisma.category.findMany({ where: { active: true }, orderBy: { name: "asc" }, select: { name: true, slug: true } }),
+    ]);
+    const pages = pageCount(total, per);
+    const page = Math.min(requestedPage, pages);
+    const puzzles = await prisma.puzzle.findMany({
+      where,
+      include: puzzleCardInclude,
+      orderBy: sort === "name" ? { name: "asc" } : { createdAt: "desc" },
+      skip: (page - 1) * per,
+      take: per,
+    });
+    return {
+      pages,
+      page,
+      categories,
+      cards: puzzles.map((puzzle) => {
+        const rating = ratingOf(puzzle.reviews);
+        return {
+          id: puzzle.id,
+          kind: "puzzle" as const,
+          title: puzzle.name,
+          href: `/puzzles/${puzzle.slug}`,
+          image: puzzle.images[0]?.imageUrl ?? "",
+          category: puzzle.category.name,
+          categorySlug: puzzle.category.slug,
+          blurb: puzzle.description,
+          featured: puzzle.featured,
+          priceCents: puzzle.priceCents,
+          rating: rating.rating,
+          reviewCount: rating.reviewCount,
+        };
+      }),
+    };
+  },
+  ["puzzle-shop"],
+  { revalidate: 60, tags: ["home"] },
+);

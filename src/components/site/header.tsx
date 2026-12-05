@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BrandLockup } from "@/components/site/brand-lockup";
 import { useShop } from "@/components/site/shop-provider";
@@ -19,12 +19,20 @@ const nav = [
 
 export function Header({ siteName, accountName = "" }: { siteName: string; accountName?: string }) {
   const pathname = usePathname();
+  const router = useRouter();
   const shop = useShop();
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const loggedIn = Boolean(accountName) || shop.loggedIn;
   const accountLabel = accountName ? `Account, ${accountName}` : "Account";
+
+  useEffect(() => {
+    const hrefs = [...nav.map((item) => item.href), "/cart", "/account"];
+    for (const href of hrefs) {
+      router.prefetch(href, { kind: "full" as NonNullable<Parameters<typeof router.prefetch>[1]>["kind"] });
+    }
+  }, [router]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -74,6 +82,7 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch
                 aria-current={current ? "page" : undefined}
                 className={cn(
                   "relative rounded-full px-3 py-2 text-[13px] tracking-wide transition duration-200 xl:px-3.5",
@@ -110,7 +119,8 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
             </button>
             <Link
               href="/cart"
-              aria-label={shop.cart.length ? `Cart, ${shop.cart.length}` : "Cart"}
+              prefetch
+              aria-label="Cart"
               className="relative grid h-9 w-9 place-items-center rounded-full text-neutral-700 transition hover:bg-white hover:text-black"
             >
               <BagIcon />
@@ -123,6 +133,7 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
             {loggedIn ? (
               <Link
                 href="/account"
+                prefetch
                 aria-label={accountLabel}
                 title={accountLabel}
                 className={cn(
@@ -199,7 +210,11 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
                 <Link
                   key={item.href}
                   href={item.href}
-                  onClick={() => setOpen(false)}
+                  prefetch
+                  onClick={() => {
+                    setOpen(false);
+                    setSearchOpen(false);
+                  }}
                   className={cn(
                     "flex items-center justify-between rounded-2xl px-3.5 py-3 text-sm transition",
                     current
@@ -215,7 +230,11 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
             {loggedIn ? (
               <Link
                 href="/account"
-                onClick={() => setOpen(false)}
+                prefetch
+                onClick={() => {
+                  setOpen(false);
+                  setSearchOpen(false);
+                }}
                 className={cn(
                   "mt-1 rounded-2xl px-3.5 py-3 text-sm text-neutral-700 hover:bg-neutral-100 hover:text-black",
                   pathname.startsWith("/account") && "bg-neutral-100 font-semibold text-black",

@@ -4,13 +4,19 @@ import { cookies } from "next/headers";
 import { prisma } from "@/lib/db";
 import { ACCOUNT_COOKIE, verifySessionToken } from "@/lib/session-token";
 
-export async function getAccount() {
+export async function getAccountSession() {
   const token = (await cookies()).get(ACCOUNT_COOKIE)?.value;
   if (!token) return null;
   const session = await verifySessionToken(token);
   if (!session) return null;
+  return { id: session.sub, email: session.email, name: session.name };
+}
+
+export async function getAccount() {
+  const session = await getAccountSession();
+  if (!session) return null;
   const user = await prisma.user.findUnique({
-    where: { id: session.sub },
+    where: { id: session.id },
     select: { id: true, email: true, name: true, phone: true, address: true, passwordHash: true },
   });
   if (!user?.passwordHash) return null;

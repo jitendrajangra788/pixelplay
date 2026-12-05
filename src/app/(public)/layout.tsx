@@ -1,11 +1,11 @@
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
 import { ShopProvider } from "@/components/site/shop-provider";
-import { getAccount } from "@/lib/account";
+import { getAccountSession } from "@/lib/account";
 import { getSettings } from "@/lib/queries";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
-  const [settings, account] = await Promise.all([getSettings(), getAccount()]);
+  const [settings, account] = await Promise.all([getSettings(), getAccountSession()]);
 
   return (
     <ShopProvider loggedIn={Boolean(account)}>

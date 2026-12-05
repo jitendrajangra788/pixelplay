@@ -6,10 +6,10 @@ import { ReviewForm } from "@/components/site/review-form";
 import { ShopActions } from "@/components/site/shop-actions";
 import { Stars } from "@/components/site/stars";
 import { Cover } from "@/components/site/cover";
-import { getAccount } from "@/lib/account";
+import { getAccountSession } from "@/lib/account";
 import { prisma } from "@/lib/db";
 import type { SlugProps } from "@/lib/page-types";
-import { excerpt, formatMoney, ratingOf } from "@/lib/utils";
+import { formatMoney, ratingOf } from "@/lib/utils";
 
 type Props = SlugProps;
 
@@ -20,8 +20,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     include: { images: { orderBy: { sortOrder: "asc" }, take: 1 } },
   });
   if (!puzzle || !puzzle.published) return { title: "Puzzle" };
-  const title = puzzle.seoTitle || puzzle.name;
-  const description = puzzle.seoDescription || excerpt(puzzle.description);
+  const title = puzzle.name;
+  const description = puzzle.description;
   const image = puzzle.images[0]?.imageUrl;
   return {
     title,
@@ -30,6 +30,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       images: image ? [{ url: image, alt: puzzle.name }] : undefined,
+    },
+    twitter: {
+      images: image ? [image] : undefined,
     },
   };
 }
@@ -46,21 +49,23 @@ export default async function PuzzlePage({ params }: Props) {
     },
   });
   if (!puzzle || !puzzle.published || !puzzle.category.active) notFound();
-  const account = await getAccount();
   const summary = ratingOf(puzzle.reviews);
+  const [account, related, categories] = await Promise.all([
+    getAccountSession(),
+    prisma.puzzle.findMany({
+      where: { published: true, categoryId: puzzle.categoryId, id: { not: puzzle.id }, category: { active: true } },
+      include: { images: { orderBy: { sortOrder: "asc" }, take: 1 }, category: true, reviews: { select: { rating: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 4,
+    }),
+    prisma.category.findMany({
+      where: { active: true, puzzles: { some: { published: true } } },
+      orderBy: { name: "asc" },
+      select: { name: true, slug: true },
+      take: 12,
+    }),
+  ]);
   const mine = account ? puzzle.reviews.find((review) => review.user.id === account.id) : undefined;
-  const related = await prisma.puzzle.findMany({
-    where: { published: true, categoryId: puzzle.categoryId, id: { not: puzzle.id }, category: { active: true } },
-    include: { images: { orderBy: { sortOrder: "asc" }, take: 1 }, category: true, reviews: { select: { rating: true } } },
-    orderBy: { createdAt: "desc" },
-    take: 4,
-  });
-  const categories = await prisma.category.findMany({
-    where: { active: true, puzzles: { some: { published: true } } },
-    orderBy: { name: "asc" },
-    select: { name: true, slug: true },
-    take: 12,
-  });
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
@@ -123,8 +128,8 @@ export default async function PuzzlePage({ params }: Props) {
               Get solution
             </Link>
           ) : (
-            <span className="mt-4 inline-flex rounded-full border border-neutral-200 bg-neutral-50 px-5 py-2.5 text-sm font-semibold text-neutral-400">
-              Coming soon
+            <span className="mt-4 inline-flex cursor-not-allowed rounded-full border border-neutral-200 bg-neutral-50 px-5 py-2.5 text-sm font-semibold text-neutral-400" aria-disabled="true">
+              Solution coming soon
             </span>
           )}
 
@@ -205,7 +210,7 @@ export default async function PuzzlePage({ params }: Props) {
             ))}
           </ul>
         ) : (
-          <p className="mt-4 text-sm text-neutral-500">No ratings yet. Be the first to rate this puzzle.</p>
+          <p className="mt-4 text-sm text-neutral-500">Be the first to review this puzzle</p>
         )}
       </section>
     </div>

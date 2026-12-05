@@ -43,7 +43,7 @@ export function Footer({ settings }: { settings: Setting }) {
               <ul className="mt-4 space-y-2.5 text-sm text-neutral-500">
                 {column.links.map((item) => (
                   <li key={item.href}>
-                    <Link href={item.href} className="transition hover:text-black">
+                    <Link href={item.href} prefetch className="transition hover:text-black">
                       {item.label}
                     </Link>
                   </li>

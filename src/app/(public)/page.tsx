@@ -9,13 +9,20 @@ const trustItems = [
   { title: "Premium Quality", text: "Solid wood, precise cut" },
   { title: "Fast Shipping", text: "Free over ₹4,200" },
   { title: "Secure Payment", text: "Protected checkout" },
-  { title: "24/7 Support", text: "Guides when you need them" },
+  { title: "Solution Guides", text: "Help when you get stuck" },
 ] as const;
+
+const cardTags = ["Bestseller", "New", "Popular"] as const;
 
 export default async function HomePage() {
   const { categories, featured, heroImage, heroAlt } = await getHomePage();
   const showcase = featured.filter((item) => item.kind === "puzzle").slice(0, 3);
   const heroSrc = heroImage || showcase[0]?.image || "/media/puzzle/img_1995.webp";
+  const featuredImages = new Set(showcase.map((item) => item.image).filter(Boolean));
+  const bannerSrc =
+    [...categories.map((category) => category.coverImage), ...featured.map((item) => item.image)].find(
+      (src) => src && !featuredImages.has(src),
+    ) || "/media/open-world.webp";
 
   return (
     <>
@@ -42,13 +49,13 @@ export default async function HomePage() {
               Sharpen your mind with beautifully crafted brain teasers.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-2.5 sm:mt-8 sm:gap-3">
-              <Link href="/puzzles" className="home-btn-primary group">
+              <Link href="/puzzles" prefetch className="home-btn-primary group">
                 Shop Now
                 <span aria-hidden="true" className="transition duration-300 group-hover:translate-x-0.5">
                   →
                 </span>
               </Link>
-              <Link href="/solutions" className="home-btn-ghost">
+              <Link href="/solutions" prefetch className="home-btn-ghost">
                 Solution guides
               </Link>
             </div>
@@ -60,7 +67,7 @@ export default async function HomePage() {
                 src={heroSrc}
                 alt={heroAlt || "Premium wooden IQ puzzle"}
                 priority
-                quality={85}
+                quality={75}
                 sizes="(min-width: 1024px) 42vw, 92vw"
                 className="home-hero-photo scale-[1.02]"
               />
@@ -103,7 +110,7 @@ export default async function HomePage() {
                 Explore Categories
               </h2>
             </div>
-            <Link href="/categories" className="home-inline-link mb-1 hidden sm:inline-flex">
+            <Link href="/categories" prefetch className="home-inline-link mb-1 hidden sm:inline-flex">
               View All
               <span aria-hidden="true">→</span>
             </Link>
@@ -112,12 +119,23 @@ export default async function HomePage() {
           <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 lg:gap-4">
             {categories.map((category, index) => (
               <HomeReveal key={category.id} delay={index * 45}>
-                <Link href={`/categories/${category.slug}`} className="home-category group block">
+                <Link href={`/categories/${category.slug}`} prefetch className="home-category group block">
                   <span className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-[#f3f3f5] ring-1 ring-black/[0.04] transition duration-500 group-hover:-translate-y-1 group-hover:bg-[#ececef] group-hover:ring-black/10 group-hover:shadow-[0_22px_40px_-28px_rgba(0,0,0,0.35)]">
                     <span className="relative block h-[68%] w-[68%] overflow-hidden rounded-xl bg-white shadow-[0_10px_24px_-18px_rgba(0,0,0,0.35)]">
                       <Cover
-                        src={category.coverImage}
-                        alt=""
+                        src={
+                          category.coverImage ||
+                          {
+                            "iq-puzzles": "/media/puzzle/img_1937.webp",
+                            "action-stories": "/media/action.webp",
+                            "open-world": "/media/open-world.webp",
+                            competitive: "/media/competitive.webp",
+                            "retro-rooms": "/media/retro.webp",
+                            "setup-lab": "/media/setups.webp",
+                          }[category.slug] ||
+                          "/media/open-world.webp"
+                        }
+                        alt={category.name}
                         quality={70}
                         sizes="140px"
                         className="transition duration-700 ease-out group-hover:scale-[1.05]"
@@ -132,7 +150,7 @@ export default async function HomePage() {
             ))}
           </div>
 
-          <Link href="/categories" className="home-inline-link mt-6 inline-flex sm:hidden">
+          <Link href="/categories" prefetch className="home-inline-link mt-6 inline-flex sm:hidden">
             View All
             <span aria-hidden="true">→</span>
           </Link>
@@ -148,7 +166,7 @@ export default async function HomePage() {
                 Featured puzzles
               </h2>
             </div>
-            <Link href="/puzzles" className="home-inline-link mb-1 hidden sm:inline-flex">
+            <Link href="/puzzles" prefetch className="home-inline-link mb-1 hidden sm:inline-flex">
               Shop all
               <span aria-hidden="true">→</span>
             </Link>
@@ -159,7 +177,7 @@ export default async function HomePage() {
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
                 {showcase.map((item, index) => (
                   <HomeReveal key={item.id} delay={index * 70}>
-                    <HomeProductCard item={item} />
+                    <HomeProductCard item={item} tag={cardTags[index]} />
                   </HomeReveal>
                 ))}
               </div>
@@ -168,6 +186,49 @@ export default async function HomePage() {
                 No puzzles have been published yet.
               </p>
             )}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-white">
+        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
+          <HomeReveal>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-neutral-400">Start here</p>
+            <h2 className="mt-2 font-[family-name:var(--font-syne)] text-[1.7rem] font-bold tracking-[-0.03em] text-neutral-950 sm:text-[2.15rem]">
+              How it works
+            </h2>
+            <ol className="mt-8 grid gap-4 sm:grid-cols-3">
+              {[
+                ["01", "Choose a puzzle"],
+                ["02", "Solve at your pace"],
+                ["03", "Open the guide"],
+              ].map(([step, label]) => (
+                <li key={label} className="rounded-2xl bg-[#fafafa] px-5 py-6 ring-1 ring-black/[0.04]">
+                  <p className="text-xs font-semibold tracking-[0.16em] text-neutral-400">{step}</p>
+                  <p className="mt-2 text-base font-semibold text-neutral-950">{label}</p>
+                </li>
+              ))}
+            </ol>
+          </HomeReveal>
+        </div>
+      </section>
+
+      <section className="border-y border-neutral-200/80 bg-[#fafafa]">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-10">
+          <div>
+            <h2 className="font-[family-name:var(--font-syne)] text-xl font-bold tracking-tight text-neutral-950">Newsletter</h2>
+            <p className="mt-1 text-sm text-neutral-500">New puzzles and solution guides.</p>
+          </div>
+          <div className="flex w-full max-w-md gap-2">
+            <input
+              type="email"
+              placeholder="Email address"
+              aria-label="Email address"
+              className="min-w-0 flex-1 rounded-full border border-neutral-200 bg-white px-4 py-3 text-sm text-neutral-950 outline-none"
+            />
+            <button type="button" className="home-btn-primary">
+              Subscribe
+            </button>
           </div>
         </div>
       </section>
@@ -191,7 +252,7 @@ export default async function HomePage() {
                   <p className="mt-4 max-w-md text-sm leading-6 text-white/60">
                     Pick a wooden lock, solve at your pace, and keep a shelf that actually makes you think.
                   </p>
-                  <Link href="/puzzles" className="home-btn-on-dark group mt-6 sm:mt-7">
+                  <Link href="/puzzles" prefetch className="home-btn-on-dark group mt-6 sm:mt-7">
                     Shop Now
                     <span aria-hidden="true" className="transition duration-300 group-hover:translate-x-0.5">
                       →
@@ -202,7 +263,7 @@ export default async function HomePage() {
                 <div className="relative mx-auto hidden w-full max-w-sm sm:block lg:max-w-none">
                   <div className="relative aspect-[5/4] overflow-hidden rounded-[1.35rem] bg-white">
                     <Cover
-                      src={showcase[1]?.image || heroSrc}
+                      src={bannerSrc}
                       alt=""
                       quality={80}
                       sizes="(min-width: 1024px) 28vw, 80vw"
