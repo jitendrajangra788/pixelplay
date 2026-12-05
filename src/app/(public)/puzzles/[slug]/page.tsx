@@ -15,11 +15,22 @@ type Props = SlugProps;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const puzzle = await prisma.puzzle.findUnique({ where: { slug } });
+  const puzzle = await prisma.puzzle.findUnique({
+    where: { slug },
+    include: { images: { orderBy: { sortOrder: "asc" }, take: 1 } },
+  });
   if (!puzzle || !puzzle.published) return { title: "Puzzle" };
+  const title = puzzle.seoTitle || puzzle.name;
+  const description = puzzle.seoDescription || excerpt(puzzle.description);
+  const image = puzzle.images[0]?.imageUrl;
   return {
-    title: puzzle.seoTitle || puzzle.name,
-    description: puzzle.seoDescription || excerpt(puzzle.description),
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      images: image ? [{ url: image, alt: puzzle.name }] : undefined,
+    },
   };
 }
 
@@ -77,20 +88,22 @@ export default async function PuzzlePage({ params }: Props) {
             {puzzle.priceCents ? formatMoney(puzzle.priceCents) : "Price not set"}
           </p>
 
-          <dl className="mt-6 grid grid-cols-2 gap-3 text-sm">
-            <div className="rounded-2xl border border-neutral-200 bg-white p-4">
-              <dt className="text-neutral-500">Difficulty</dt>
-              <dd className="mt-1 text-base font-semibold text-black">
-                {puzzle.difficulty ? `${puzzle.difficulty} / 10` : "Not set"}
-              </dd>
-            </div>
-            <div className="rounded-2xl border border-neutral-200 bg-white p-4">
-              <dt className="text-neutral-500">Solving time</dt>
-              <dd className="mt-1 text-base font-semibold text-black">
-                {puzzle.solveMinutes ? `${puzzle.solveMinutes} min` : "Not set"}
-              </dd>
-            </div>
-          </dl>
+          {puzzle.difficulty || puzzle.solveMinutes ? (
+            <dl className={`mt-6 grid gap-3 text-sm ${puzzle.difficulty && puzzle.solveMinutes ? "grid-cols-2" : "grid-cols-1"}`}>
+              {puzzle.difficulty ? (
+                <div className="rounded-2xl border border-neutral-200 bg-white p-4">
+                  <dt className="text-neutral-500">Difficulty</dt>
+                  <dd className="mt-1 text-base font-semibold text-black">{puzzle.difficulty} / 10</dd>
+                </div>
+              ) : null}
+              {puzzle.solveMinutes ? (
+                <div className="rounded-2xl border border-neutral-200 bg-white p-4">
+                  <dt className="text-neutral-500">Solving time</dt>
+                  <dd className="mt-1 text-base font-semibold text-black">{puzzle.solveMinutes} min</dd>
+                </div>
+              ) : null}
+            </dl>
+          ) : null}
 
           <div className="mt-6">
             <h2 className="text-sm font-semibold text-black">Description</h2>
@@ -102,12 +115,18 @@ export default async function PuzzlePage({ params }: Props) {
 
           <ShopActions id={puzzle.id} kind="puzzle" title={puzzle.name} priced={puzzle.priceCents > 0} />
 
-          <Link
-            href={`/puzzles/${puzzle.slug}/solution`}
-            className="mt-4 inline-flex rounded-full border border-neutral-300 bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:border-black"
-          >
-            {puzzle.solution?.published ? "Get solution" : "Check solution"}
-          </Link>
+          {puzzle.solution?.published ? (
+            <Link
+              href={`/puzzles/${puzzle.slug}/solution`}
+              className="mt-4 inline-flex rounded-full border border-neutral-300 bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:border-black"
+            >
+              Get solution
+            </Link>
+          ) : (
+            <span className="mt-4 inline-flex rounded-full border border-neutral-200 bg-neutral-50 px-5 py-2.5 text-sm font-semibold text-neutral-400">
+              Coming soon
+            </span>
+          )}
 
           {categories.length ? (
             <div className="mt-8 border-t border-neutral-200 pt-6">
@@ -127,7 +146,7 @@ export default async function PuzzlePage({ params }: Props) {
                   </Link>
                 ))}
                 <Link href="/categories" className="rounded-full border border-dashed border-neutral-300 px-3 py-1.5 text-xs font-medium text-neutral-500 hover:border-black hover:text-black">
-                  Manage browse →
+                  View category
                 </Link>
               </div>
             </div>
