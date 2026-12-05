@@ -223,7 +223,7 @@ async function loadHomePage() {
     }
   }
 
-  const homeSlugs = ["iq-puzzles", "action-stories", "open-world", "competitive", "retro-rooms", "setup-lab"];
+  const homeSlugs = ["iq-puzzles"];
   const bySlug = new Map(categories.map((category) => [category.slug, category]));
   const picked = homeSlugs.flatMap((slug) => {
     const category = bySlug.get(slug);

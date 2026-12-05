@@ -123,18 +123,7 @@ export default async function HomePage() {
                   <span className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-[#f3f3f5] ring-1 ring-black/[0.04] transition duration-500 group-hover:-translate-y-1 group-hover:bg-[#ececef] group-hover:ring-black/10 group-hover:shadow-[0_22px_40px_-28px_rgba(0,0,0,0.35)]">
                     <span className="relative block h-[68%] w-[68%] overflow-hidden rounded-xl bg-white shadow-[0_10px_24px_-18px_rgba(0,0,0,0.35)]">
                       <Cover
-                        src={
-                          category.coverImage ||
-                          {
-                            "iq-puzzles": "/media/puzzle/img_1937.webp",
-                            "action-stories": "/media/action.webp",
-                            "open-world": "/media/open-world.webp",
-                            competitive: "/media/competitive.webp",
-                            "retro-rooms": "/media/retro.webp",
-                            "setup-lab": "/media/setups.webp",
-                          }[category.slug] ||
-                          "/media/open-world.webp"
-                        }
+                        src={category.coverImage || (category.slug === "iq-puzzles" ? "/media/puzzle/img_1937.webp" : "/media/puzzle/img_1995.webp")}
                         alt={category.name}
                         quality={70}
                         sizes="140px"

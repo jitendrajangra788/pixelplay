@@ -77,6 +77,28 @@ if (touchedOrders.size) console.log(`Converted ${touchedOrders.size} orders to I
 
 console.log(`Puzzles created: ${created}`);
 
+const retired = ["open-world", "action-stories", "fantasy-realms", "competitive", "setup-lab", "retro-rooms"];
+const retiredRows = await prisma.category.findMany({ where: { slug: { in: retired } }, select: { id: true, slug: true } });
+if (retiredRows.length) {
+  const retiredIds = retiredRows.map((row) => row.id);
+  const puzzleShelf = await prisma.category.findUnique({ where: { slug: "iq-puzzles" }, select: { id: true } });
+  if (puzzleShelf) {
+    await prisma.puzzle.updateMany({ where: { categoryId: { in: retiredIds } }, data: { categoryId: puzzleShelf.id } });
+  }
+  const puzzlesLeft = await prisma.puzzle.count({ where: { categoryId: { in: retiredIds } } });
+  if (puzzlesLeft === 0) {
+    await prisma.video.deleteMany({ where: { categoryId: { in: retiredIds } } });
+    await prisma.photo.deleteMany({ where: { categoryId: { in: retiredIds } } });
+    await prisma.blog.deleteMany({ where: { categoryId: { in: retiredIds } } });
+    await prisma.gameLink.deleteMany({ where: { categoryId: { in: retiredIds } } });
+    await prisma.category.deleteMany({ where: { id: { in: retiredIds } } });
+    console.log(`Removed categories: ${retiredRows.map((row) => row.slug).join(", ")}`);
+  } else {
+    await prisma.category.updateMany({ where: { id: { in: retiredIds } }, data: { active: false } });
+    console.log(`Hid categories: ${retiredRows.map((row) => row.slug).join(", ")}`);
+  }
+}
+
 const settings = await prisma.setting.findUnique({ where: { id: "site" } });
 if (settings?.siteName === "Nexora") {
   await prisma.setting.update({
