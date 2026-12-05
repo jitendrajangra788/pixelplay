@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LogoutButton } from "@/components/site/logout-button";
 import { cn } from "@/lib/utils";
 
 const links = [
@@ -16,8 +17,8 @@ export function AccountNav() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Account" className="-mx-1 overflow-x-auto border-b border-neutral-200 pb-4">
-      <div className="flex min-w-max gap-2 px-1">
+    <nav aria-label="Account" className="flex items-center gap-2 border-b border-neutral-200 pb-3">
+      <div className="flex min-w-0 gap-2 overflow-x-auto">
         {links.map((link) => {
           const current = link.match(pathname);
           return (
@@ -35,6 +36,7 @@ export function AccountNav() {
           );
         })}
       </div>
+      <LogoutButton />
     </nav>
   );
 }

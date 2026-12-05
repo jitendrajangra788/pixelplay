@@ -124,12 +124,6 @@ export async function updateProfile(_prev: ActionState, formData: FormData): Pro
   return { ok: true, message: "Profile saved." };
 }
 
-export async function logoutAccount() {
-  const cookieStore = await cookies();
-  cookieStore.delete(ACCOUNT_COOKIE);
-  redirect("/");
-}
-
 export async function submitReview(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const account = await getAccount();
   if (!account) return fail("Log in before rating a puzzle.");

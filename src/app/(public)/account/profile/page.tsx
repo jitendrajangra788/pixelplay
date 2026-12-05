@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ProfileForm } from "@/components/site/profile-form";
 import { getAccount } from "@/lib/account";
-import { logoutAccount } from "@/lib/actions/account";
-import { storeGhostClass } from "@/lib/styles";
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -25,9 +23,6 @@ export default async function AccountProfilePage() {
           }}
         />
       </div>
-      <form action={logoutAccount} className="mt-6">
-        <button className={storeGhostClass}>Log out</button>
-      </form>
     </div>
   );
 }

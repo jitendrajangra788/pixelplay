@@ -5,7 +5,6 @@ import { ClearCart } from "@/components/site/clear-cart";
 import { OrderCard } from "@/components/site/order-card";
 import { getAccount } from "@/lib/account";
 import { getAccountOrders } from "@/lib/account-orders";
-import { logoutAccount } from "@/lib/actions/account";
 import type { SearchProps } from "@/lib/page-types";
 import { storeButtonClass, storeGhostClass } from "@/lib/styles";
 import { firstParam, formatMoney } from "@/lib/utils";
@@ -28,20 +27,14 @@ export default async function AccountPage({ searchParams }: SearchProps) {
   return (
     <div>
       <ClearCart when={placed} />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-neutral-500">Track orders, update your profile, and manage shopping from one place.</p>
-        <form action={logoutAccount}>
-          <button className={storeGhostClass}>Log out</button>
-        </form>
-      </div>
 
       {placed ? (
-        <p className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <p className="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           Order placed. Tracking is live below — packing starts right after payment.
         </p>
       ) : null}
 
-      <div className="mt-8 grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-3">
         {[
           ["Orders", String(orders.length)],
           ["In progress", String(active.length)],
@@ -54,7 +47,7 @@ export default async function AccountPage({ searchParams }: SearchProps) {
         ))}
       </div>
 
-      <div className="mt-8 grid gap-4 rounded-2xl border border-neutral-200 bg-neutral-50 p-5 sm:grid-cols-2">
+      <div className="mt-5 grid gap-4 rounded-2xl border border-neutral-200 bg-neutral-50 p-5 sm:grid-cols-2">
         <div>
           <p className="text-sm font-semibold text-black">Shipping profile</p>
           <p className="mt-2 text-sm text-neutral-600">{account.phone || "No phone saved"}</p>
@@ -73,7 +66,7 @@ export default async function AccountPage({ searchParams }: SearchProps) {
         </div>
       </div>
 
-      <section className="mt-10">
+      <section className="mt-8">
         <div className="flex items-end justify-between gap-3">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight text-black">Order tracking</h2>
