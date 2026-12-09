@@ -8,11 +8,33 @@ datasource db {
 }
 
 model Admin {
-  id           String   @id @default(cuid())
-  email        String   @unique
+  id           String    @id @default(cuid())
+  email        String    @unique
   passwordHash String
   name         String
-  createdAt    DateTime @default(now())
+  role         String    @default("owner")
+  active       Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([active, role])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actorEmail String   @default("")
+  action     String
+  entityType String
+  entityId   String   @default("")
+  meta       Json?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
 }
 
 model Category {
@@ -21,8 +43,17 @@ model Category {
   slug           String     @unique
   description    String     @db.Text
   coverImage     String     @default("")
+  bannerImage    String     @default("")
+  icon           String     @default("")
   seoTitle       String     @default("")
   seoDescription String     @default("")
+  focusKeyword   String     @default("")
+  parentId       String?
+  parent         Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children       Category[] @relation("CategoryTree")
+  sortOrder      Int        @default(0)
+  featured       Boolean    @default(false)
+  showOnHome     Boolean    @default(false)
   active         Boolean    @default(true)
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
@@ -33,6 +64,37 @@ model Category {
   puzzles        Puzzle[]
 
   @@index([active])
+  @@index([parentId, sortOrder])
+  @@index([showOnHome, active])
+}
+
+model Collection {
+  id             String             @id @default(cuid())
+  name           String
+  slug           String             @unique
+  description    String             @db.Text
+  coverImage     String             @default("")
+  seoTitle       String             @default("")
+  seoDescription String             @default("")
+  featured       Boolean            @default(false)
+  active         Boolean            @default(true)
+  sortOrder      Int                @default(0)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  puzzles        CollectionPuzzle[]
+
+  @@index([active, sortOrder])
+}
+
+model CollectionPuzzle {
+  collectionId String
+  puzzleId     String
+  sortOrder    Int        @default(0)
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  puzzle       Puzzle     @relation(fields: [puzzleId], references: [id], onDelete: Cascade)
+
+  @@id([collectionId, puzzleId])
+  @@index([puzzleId])
 }
 
 model GameLink {
@@ -46,22 +108,27 @@ model GameLink {
 }
 
 model Video {
-  id          String   @id @default(cuid())
-  title       String
-  slug        String   @unique
-  thumbnail   String   @default("")
-  videoUrl    String
-  description String   @db.Text
-  featured    Boolean  @default(false)
-  published   Boolean  @default(false)
-  categoryId  String
-  category    Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id             String   @id @default(cuid())
+  title          String
+  slug           String   @unique
+  thumbnail      String   @default("")
+  videoUrl       String
+  description    String   @db.Text
+  featured       Boolean  @default(false)
+  published      Boolean  @default(false)
+  seoTitle       String   @default("")
+  seoDescription String   @default("")
+  focusKeyword   String   @default("")
+  sortOrder      Int      @default(0)
+  categoryId     String
+  category       Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   @@index([published, featured])
   @@index([categoryId])
   @@index([createdAt])
+  @@index([sortOrder])
 }
 
 model Photo {
@@ -69,6 +136,9 @@ model Photo {
   title       String
   description String   @default("")
   imageUrl    String
+  featured    Boolean  @default(false)
+  published   Boolean  @default(true)
+  sortOrder   Int      @default(0)
   categoryId  String
   category    Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   createdAt   DateTime @default(now())
@@ -76,24 +146,30 @@ model Photo {
 
   @@index([categoryId])
   @@index([createdAt])
+  @@index([published, featured])
+  @@index([sortOrder])
 }
 
 model Blog {
-  id             String   @id @default(cuid())
+  id             String    @id @default(cuid())
   title          String
-  slug           String   @unique
-  excerpt        String   @db.Text
-  content        String   @db.Text
-  featuredImage  String   @default("")
-  seoTitle       String   @default("")
-  seoDescription String   @default("")
-  published      Boolean  @default(false)
+  slug           String    @unique
+  excerpt        String    @db.Text
+  content        String    @db.Text
+  featuredImage  String    @default("")
+  seoTitle       String    @default("")
+  seoDescription String    @default("")
+  focusKeyword   String    @default("")
+  featured       Boolean   @default(false)
+  published      Boolean   @default(false)
+  publishAt      DateTime?
   categoryId     String
-  category       Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  category       Category  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
-  @@index([published])
+  @@index([published, featured])
+  @@index([publishAt])
   @@index([categoryId])
   @@index([createdAt])
 }
@@ -130,37 +206,85 @@ model User {
   phone        String      @default("")
   address      String      @default("") @db.Text
   passwordHash String      @default("")
+  adminNote    String      @default("") @db.Text
+  tags         String      @default("")
+  disabled     Boolean     @default(false)
   createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
   downloads    Download[]
   reviews      Review[]
   orders       ShopOrder[]
+
+  @@index([disabled, createdAt])
+  @@index([name])
 }
 
 model Puzzle {
-  id             String        @id @default(cuid())
-  name           String
-  slug           String        @unique
-  description    String        @db.Text
-  difficulty     Int?
-  solveMinutes   Int?
-  priceCents     Int           @default(0)
-  featured       Boolean       @default(false)
-  published      Boolean       @default(false)
-  seoTitle       String        @default("")
-  seoDescription String        @default("")
-  categoryId     String
-  category       Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  images         PuzzleImage[]
-  solution       Solution?
-  downloads      Download[]
-  reviews        Review[]
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
+  id               String          @id @default(cuid())
+  name             String
+  slug             String          @unique
+  description      String          @db.Text
+  shortDescription String          @default("") @db.Text
+  brand            String          @default("")
+  sku              String          @default("")
+  barcode          String          @default("")
+  difficulty       Int?
+  solveMinutes     Int?
+  priceCents       Int             @default(0)
+  compareAtCents   Int             @default(0)
+  costCents        Int             @default(0)
+  taxPercent       Float           @default(0)
+  trackInventory   Boolean         @default(false)
+  stockQty         Int             @default(0)
+  lowStockAt       Int             @default(5)
+  allowBackorder   Boolean         @default(false)
+  weightGrams      Int?
+  lengthMm         Int?
+  widthMm          Int?
+  heightMm         Int?
+  productVideoUrl  String          @default("")
+  specsText        String          @default("") @db.Text
+  featuresText     String          @default("") @db.Text
+  benefitsText     String          @default("") @db.Text
+  instructionsText String          @default("") @db.Text
+  warrantyText     String          @default("") @db.Text
+  featured         Boolean         @default(false)
+  published        Boolean         @default(false)
+  seoTitle         String          @default("")
+  seoDescription   String          @default("")
+  focusKeyword     String          @default("")
+  categoryId       String
+  category         Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images           PuzzleImage[]
+  variants         PuzzleVariant[]
+  solution         Solution?
+  downloads        Download[]
+  reviews          Review[]
+  collections      CollectionPuzzle[]
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
 
   @@index([published, featured])
   @@index([categoryId])
   @@index([difficulty])
   @@index([createdAt])
+  @@index([sku])
+  @@index([trackInventory, stockQty])
+}
+
+model PuzzleVariant {
+  id          String @id @default(cuid())
+  puzzleId    String
+  puzzle      Puzzle @relation(fields: [puzzleId], references: [id], onDelete: Cascade)
+  name        String
+  sku         String @default("")
+  optionLabel String @default("")
+  priceCents  Int    @default(0)
+  stockQty    Int    @default(0)
+  sortOrder   Int    @default(0)
+
+  @@index([puzzleId, sortOrder])
+  @@index([sku])
 }
 
 model PuzzleImage {
@@ -220,36 +344,46 @@ model Review {
 }
 
 model ShopOrder {
-  id            String          @id @default(cuid())
-  accessToken   String          @unique @default(cuid())
-  userId        String?
-  user          User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
-  email         String
-  shippingName  String          @default("")
-  phone         String          @default("")
-  address1      String          @default("")
-  address2      String          @default("")
-  city          String          @default("")
-  region        String          @default("")
-  postalCode    String          @default("")
-  country       String          @default("")
-  shippingCents Int             @default(0)
-  totalCents    Int
-  status        String          @default("pending")
-  paymentMethod String          @default("")
-  paymentBrand  String          @default("")
-  paymentLast4  String          @default("")
-  trackingCode  String          @default("")
-  paidAt        DateTime?
-  packedAt      DateTime?
-  shippedAt     DateTime?
-  deliveredAt   DateTime?
-  createdAt     DateTime        @default(now())
-  items         ShopOrderItem[]
+  id             String          @id @default(cuid())
+  accessToken    String          @unique @default(cuid())
+  userId         String?
+  user           User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  email          String
+  shippingName   String          @default("")
+  phone          String          @default("")
+  address1       String          @default("")
+  address2       String          @default("")
+  city           String          @default("")
+  region         String          @default("")
+  postalCode     String          @default("")
+  country        String          @default("")
+  shippingCents  Int             @default(0)
+  discountCents  Int             @default(0)
+  promoCode      String          @default("")
+  totalCents     Int
+  status         String          @default("pending")
+  paymentMethod  String          @default("")
+  paymentBrand   String          @default("")
+  paymentLast4   String          @default("")
+  trackingCode   String          @default("")
+  carrier        String          @default("")
+  trackingUrl    String          @default("")
+  adminNote      String          @default("") @db.Text
+  customerNote   String          @default("") @db.Text
+  autoProgress   Boolean         @default(true)
+  restocked      Boolean         @default(false)
+  paidAt         DateTime?
+  packedAt       DateTime?
+  shippedAt      DateTime?
+  deliveredAt    DateTime?
+  cancelledAt    DateTime?
+  createdAt      DateTime        @default(now())
+  items          ShopOrderItem[]
 
   @@index([userId, createdAt])
   @@index([status, createdAt])
   @@index([email, createdAt])
+  @@index([trackingCode])
 }
 
 model ShopOrderItem {
@@ -262,6 +396,26 @@ model ShopOrderItem {
   quantity   Int
 
   @@index([orderId])
+}
+
+model PromoCode {
+  id               String    @id @default(cuid())
+  code             String    @unique
+  label            String    @default("")
+  type             String    @default("percent")
+  percentOff       Int       @default(0)
+  amountCents      Int       @default(0)
+  minSubtotalCents Int       @default(0)
+  usageLimit       Int?
+  usedCount        Int       @default(0)
+  oncePerEmail     Boolean   @default(false)
+  active           Boolean   @default(true)
+  startsAt         DateTime?
+  endsAt           DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([active, startsAt, endsAt])
 }
 
 model Download {
@@ -278,26 +432,41 @@ model Download {
 }
 
 model Setting {
-  id             String   @id @default("site")
-  siteName       String
-  tagline        String
-  heroEyebrow    String
-  heroTitle      String
-  heroSubtitle   String   @db.Text
-  heroImage      String   @default("")
-  aboutTitle     String
-  aboutBody      String   @db.Text
-  aboutImage     String   @default("")
-  contactEmail   String
-  contactPhone   String
-  contactAddress String
-  facebook       String   @default("")
-  instagram      String   @default("")
-  youtube        String   @default("")
-  twitter        String   @default("")
-  discord        String   @default("")
-  seoTitle       String
-  seoDescription String   @db.Text
-  seoKeywords    String   @default("")
-  updatedAt      DateTime @updatedAt
+  id                  String   @id @default("site")
+  siteName            String
+  tagline             String
+  heroEyebrow         String
+  heroTitle           String
+  heroSubtitle        String   @db.Text
+  heroImage           String   @default("")
+  aboutTitle          String
+  aboutBody           String   @db.Text
+  aboutImage          String   @default("")
+  contactEmail        String
+  contactPhone        String
+  contactAddress      String
+  facebook            String   @default("")
+  instagram           String   @default("")
+  youtube             String   @default("")
+  twitter             String   @default("")
+  discord             String   @default("")
+  seoTitle            String
+  seoDescription      String   @db.Text
+  seoKeywords         String   @default("")
+  currency            String   @default("INR")
+  freeShippingCents   Int      @default(420000)
+  flatShippingCents   Int      @default(49900)
+  defaultTaxPercent   Float    @default(0)
+  taxEnabled          Boolean  @default(false)
+  paymentGatewayName  String   @default("A3 Pay")
+  enableUpi           Boolean  @default(true)
+  enableCard          Boolean  @default(true)
+  enableNetbanking    Boolean  @default(true)
+  enableWallet        Boolean  @default(true)
+  orderNotifyEmail    String   @default("")
+  shippingPolicy      String   @default("") @db.Text
+  returnsPolicy       String   @default("") @db.Text
+  razorpayKeyId       String   @default("")
+  stripePublishableKey String  @default("")
+  updatedAt           DateTime @updatedAt
 }

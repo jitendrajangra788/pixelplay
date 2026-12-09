@@ -6,6 +6,7 @@ import { Cover } from "@/components/site/cover";
 import { prisma } from "@/lib/db";
 import { sanitizeContent } from "@/lib/sanitize";
 import type { SlugProps } from "@/lib/page-types";
+import { isBlogLive } from "@/lib/content-visibility";
 import { excerpt, formatDate, siteUrl } from "@/lib/utils";
 
 type Props = SlugProps;
@@ -13,7 +14,7 @@ type Props = SlugProps;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = await prisma.blog.findUnique({ where: { slug } });
-  if (!post || !post.published) return { title: "Story" };
+  if (!post || !isBlogLive(post)) return { title: "Story" };
   return {
     title: post.seoTitle || post.title,
     description: excerpt(post.seoDescription || post.excerpt),
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
   const post = await prisma.blog.findUnique({ where: { slug }, include: { category: true } });
-  if (!post || !post.published || !post.category.active) notFound();
+  if (!post || !isBlogLive(post) || !post.category.active) notFound();
   const html = sanitizeContent(post.content);
   const jsonLd = {
     "@context": "https://schema.org",

@@ -12,11 +12,15 @@ export function ShopActions({
   kind,
   title,
   priced = true,
+  inStock = true,
+  stockNote,
 }: {
   id: string;
   kind: CatalogKind;
   title: string;
   priced?: boolean;
+  inStock?: boolean;
+  stockNote?: string;
 }) {
   const shop = useShop();
   const router = useRouter();
@@ -61,7 +65,7 @@ export function ShopActions({
           </button>
         </div>
 
-        {priced ? (
+        {priced && inStock ? (
           <div className="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:gap-3">
             <button type="button" onClick={addToCart} className={`${storeButtonClass} w-full sm:w-auto`}>
               {inCart || added ? "Added · Add more" : "Add to Cart"}
@@ -70,10 +74,13 @@ export function ShopActions({
               Buy now
             </button>
           </div>
+        ) : priced ? (
+          <p className="text-sm font-medium text-rose-700">{stockNote || "Currently out of stock"}</p>
         ) : (
           <p className="text-sm text-neutral-500">Price coming soon — save it for later.</p>
         )}
       </div>
+      {priced && inStock && stockNote ? <p className="text-sm text-neutral-500">{stockNote}</p> : null}
 
       <div className="flex flex-wrap items-center gap-3">
         {(inCart || added) && priced ? (

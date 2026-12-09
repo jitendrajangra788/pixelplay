@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { unstable_cache } from "next/cache";
 import Link from "next/link";
 import { Cover } from "@/components/site/cover";
+import { EmptyNote } from "@/components/site/chrome";
 import { prisma } from "@/lib/db";
 import { storeChipClass, storeChipActiveClass, storeFieldClass } from "@/lib/styles";
 import type { SearchProps } from "@/lib/page-types";
@@ -19,10 +20,10 @@ export default async function CategoriesPage({ searchParams }: SearchProps) {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-400">Shop</p>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#9a7b1f]">Shop</p>
       <h1 className="mt-2 text-[1.85rem] font-semibold tracking-tight text-black sm:text-4xl">Categories</h1>
       <p className="mt-3 max-w-xl text-sm leading-6 text-neutral-500">
-        Add and explore many shelves — each category can hold puzzles you can shop, save, and checkout.
+        Shelves from the admin catalog — active categories only, with live published puzzle counts.
       </p>
 
       <form className="mt-6 flex max-w-xl flex-col gap-2 sm:mt-8 sm:flex-row" method="get">
@@ -37,33 +38,38 @@ export default async function CategoriesPage({ searchParams }: SearchProps) {
               key={category.id}
               href={`/categories/${category.slug}`}
               prefetch
-              className="group overflow-hidden rounded-[1.35rem] border border-neutral-200 bg-white transition hover:-translate-y-0.5 hover:shadow-[0_22px_44px_-28px_rgba(0,0,0,0.4)]"
+              className="group overflow-hidden rounded-[1.35rem] border border-neutral-200 bg-white transition hover:-translate-y-0.5 hover:border-[#c9a227]/50 hover:shadow-[0_22px_44px_-28px_rgba(0,0,0,0.35)]"
             >
-              <span className="relative block aspect-[16/10] overflow-hidden bg-neutral-100">
+              <span className="relative block aspect-[16/10] overflow-hidden bg-[#f3eee6]">
                 <Cover
                   src={category.coverImage || "/media/puzzle/img_1995.webp"}
                   alt=""
                   sizes="(min-width: 1024px) 33vw, 50vw"
                   className="transition duration-500 group-hover:scale-105"
                 />
+                {category.featured ? (
+                  <span className="absolute left-3 top-3 rounded-full bg-[#1c1f26] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#e4c65a]">
+                    Featured
+                  </span>
+                ) : null}
               </span>
               <span className="block p-5">
                 <span className="block text-lg font-semibold text-black">{category.name}</span>
                 <span className="mt-2 line-clamp-2 block text-sm leading-6 text-neutral-500">{category.description}</span>
                 <span className="mt-3 block text-xs font-medium uppercase tracking-[0.14em] text-neutral-400">
                   {tally(category._count.puzzles, "puzzle", "puzzles")}
-                  {category._count.photos || category._count.videos
-                    ? ` · ${tally(category._count.photos, "photo", "photos")}`
-                    : ""}
+                  {category._count.children ? ` · ${tally(category._count.children, "subcategory", "subcategories")}` : ""}
                 </span>
               </span>
             </Link>
           ))}
         </div>
       ) : (
-        <p className="mt-10 rounded-2xl border border-dashed border-neutral-300 bg-white px-5 py-10 text-sm text-neutral-500">
-          No categories match that search.
-        </p>
+        <div className="mt-10">
+          <EmptyNote href="/puzzles" action="Browse all puzzles">
+            {q ? "No categories match that search." : "No active categories yet. Add one in admin to show shelves here."}
+          </EmptyNote>
+        </div>
       )}
     </div>
   );
@@ -81,15 +87,16 @@ const loadCategories = unstable_cache(
                 { description: { contains: q, mode: "insensitive" } },
               ],
             }
-          : {}),
+          : { parentId: null }),
       },
-      orderBy: { name: "asc" },
+      orderBy: [{ featured: "desc" }, { sortOrder: "asc" }, { name: "asc" }],
       include: {
         _count: {
           select: {
             puzzles: { where: { published: true } },
             photos: true,
             videos: { where: { published: true } },
+            children: { where: { active: true } },
           },
         },
       },
@@ -100,6 +107,7 @@ const loadCategories = unstable_cache(
       name: category.name,
       description: category.description,
       coverImage: category.coverImage,
+      featured: category.featured,
       _count: category._count,
     }));
   },

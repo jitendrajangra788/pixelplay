@@ -22,7 +22,7 @@ export default async function AccountOrderDetailPage({ params }: Props) {
   const order = await getAccountOrder(account.id, account.email, id);
   if (!order) notFound();
 
-  const subtotal = order.totalCents - order.shippingCents;
+  const subtotal = order.totalCents - order.shippingCents + order.discountCents;
 
   return (
     <div>
@@ -47,10 +47,16 @@ export default async function AccountOrderDetailPage({ params }: Props) {
           <div className="mt-6">
             <OrderTracker order={order} />
           </div>
-          {order.trackingCode ? (
-            <p className="mt-4 rounded-xl bg-neutral-50 px-4 py-3 text-sm font-medium text-black">
-              Courier tracking ID: {order.trackingCode}
-            </p>
+          {order.trackingCode || order.carrier || order.trackingUrl ? (
+            <div className="mt-4 rounded-xl bg-neutral-50 px-4 py-3 text-sm text-black">
+              {order.carrier ? <p className="font-medium">{order.carrier}</p> : null}
+              {order.trackingCode ? <p className="mt-1 font-medium">Tracking ID: {order.trackingCode}</p> : null}
+              {order.trackingUrl ? (
+                <a href={order.trackingUrl} target="_blank" rel="noreferrer" className="mt-2 inline-block font-semibold underline">
+                  Track shipment
+                </a>
+              ) : null}
+            </div>
           ) : null}
         </section>
 
@@ -72,6 +78,12 @@ export default async function AccountOrderDetailPage({ params }: Props) {
                 <dt>Subtotal</dt>
                 <dd>{formatMoney(subtotal)}</dd>
               </div>
+              {order.discountCents > 0 ? (
+                <div className="flex justify-between text-emerald-700">
+                  <dt>Discount{order.promoCode ? ` (${order.promoCode})` : ""}</dt>
+                  <dd>−{formatMoney(order.discountCents)}</dd>
+                </div>
+              ) : null}
               <div className="flex justify-between text-neutral-500">
                 <dt>Shipping</dt>
                 <dd>{order.shippingCents ? formatMoney(order.shippingCents) : "Free"}</dd>

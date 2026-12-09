@@ -17,9 +17,9 @@ export default async function SearchPage({ searchParams }: SearchProps) {
   const [photos, videos, categories] = q
     ? await Promise.all([
         prisma.photo.findMany({
-          where: { category: { active: true }, OR: [{ title: whereText! }, { description: whereText! }] },
+          where: { published: true, category: { active: true }, OR: [{ title: whereText! }, { description: whereText! }] },
           include: { category: true },
-          orderBy: { createdAt: "desc" },
+          orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
           take: 12,
         }),
         prisma.video.findMany({

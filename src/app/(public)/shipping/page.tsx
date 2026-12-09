@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { getSettings } from "@/lib/queries";
-import { FLAT_SHIPPING_CENTS, FREE_SHIPPING_CENTS } from "@/lib/shipping";
 import { formatMoney } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -10,8 +9,8 @@ export const metadata: Metadata = {
 
 export default async function ShippingPage() {
   const settings = await getSettings();
-  const freeAt = formatMoney(FREE_SHIPPING_CENTS);
-  const flat = formatMoney(FLAT_SHIPPING_CENTS);
+  const freeAt = formatMoney(settings.freeShippingCents);
+  const flat = formatMoney(settings.flatShippingCents);
 
   return (
     <article className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
@@ -23,14 +22,23 @@ export default async function ShippingPage() {
         <p>
           Shipping is free on orders of {freeAt} or more. Smaller orders pay a flat {flat} shipping charge, shown before you pay.
         </p>
-        <p>
-          Easy returns: if a puzzle arrives damaged, incomplete, or is not the piece you ordered, write to{" "}
-          <a className="text-[#9a7428]" href={`mailto:${settings.contactEmail}`}>
-            {settings.contactEmail}
-          </a>{" "}
-          within 7 days of delivery. Include your order number and a photo of the piece. We will replace it or refund the puzzle price once we confirm the problem. Return shipping on a damaged or wrong item is on us.
-        </p>
-        <p>Opened solution guides and downloaded PDFs are not returnable. Change-of-mind returns need the puzzle unused, in its original packing, and are accepted within those same 7 days.</p>
+        {settings.shippingPolicy.trim() ? (
+          <p className="whitespace-pre-line">{settings.shippingPolicy}</p>
+        ) : null}
+        {settings.returnsPolicy.trim() ? (
+          <p className="whitespace-pre-line">{settings.returnsPolicy}</p>
+        ) : (
+          <>
+            <p>
+              Easy returns: if a puzzle arrives damaged, incomplete, or is not the piece you ordered, write to{" "}
+              <a className="text-[#9a7428]" href={`mailto:${settings.contactEmail}`}>
+                {settings.contactEmail}
+              </a>{" "}
+              within 7 days of delivery. Include your order number and a photo of the piece. We will replace it or refund the puzzle price once we confirm the problem. Return shipping on a damaged or wrong item is on us.
+            </p>
+            <p>Opened solution guides and downloaded PDFs are not returnable. Change-of-mind returns need the puzzle unused, in its original packing, and are accepted within those same 7 days.</p>
+          </>
+        )}
       </div>
     </article>
   );

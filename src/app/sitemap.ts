@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { blogLiveWhere } from "@/lib/content-visibility";
 import { prisma } from "@/lib/db";
 import { siteUrl } from "@/lib/utils";
 
@@ -9,7 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [categories, videos, posts, puzzles] = await Promise.all([
     prisma.category.findMany({ where: { active: true }, select: { slug: true, updatedAt: true } }),
     prisma.video.findMany({ where: { published: true, category: { active: true } }, select: { slug: true, updatedAt: true } }),
-    prisma.blog.findMany({ where: { published: true, category: { active: true } }, select: { slug: true, updatedAt: true } }),
+    prisma.blog.findMany({ where: { ...blogLiveWhere(), category: { active: true } }, select: { slug: true, updatedAt: true } }),
     prisma.puzzle.findMany({ where: { published: true, category: { active: true } }, select: { slug: true, updatedAt: true } }),
   ]);
 

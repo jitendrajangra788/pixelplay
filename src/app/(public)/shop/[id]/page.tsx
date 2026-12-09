@@ -20,11 +20,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ShopPhotoPage({ params }: Props) {
   const { id } = await params;
   const photo = await prisma.photo.findUnique({ where: { id }, include: { category: true } });
-  if (!photo || !photo.category.active) notFound();
+  if (!photo || !photo.published || !photo.category.active) notFound();
   const related = await prisma.photo.findMany({
-    where: { categoryId: photo.categoryId, id: { not: photo.id }, category: { active: true } },
+    where: { published: true, categoryId: photo.categoryId, id: { not: photo.id }, category: { active: true } },
     include: { category: true },
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ featured: "desc" }, { sortOrder: "asc" }, { createdAt: "desc" }],
     take: 6,
   });
 

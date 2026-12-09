@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
+import { logAudit } from "@/lib/audit";
 import { safeNextPath } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { SESSION_COOKIE, signSession } from "@/lib/session-token";
@@ -20,6 +21,12 @@ export async function login(_prev: ActionState, formData: FormData): Promise<Act
   const admin = await prisma.admin.findUnique({ where: { email } });
   const valid = admin ? await bcrypt.compare(parsed.data.password, admin.passwordHash) : false;
   if (!admin || !valid) return fail("Those credentials don't match an admin account.");
+  if (!admin.active) return fail("This admin account is deactivated.");
+
+  await prisma.admin.update({
+    where: { id: admin.id },
+    data: { lastLoginAt: new Date() },
+  });
 
   const token = await signSession({ sub: admin.id, email: admin.email, name: admin.name });
   const cookieStore = await cookies();
@@ -30,6 +37,14 @@ export async function login(_prev: ActionState, formData: FormData): Promise<Act
     path: "/",
     maxAge: 60 * 60 * 24 * 7,
   });
+
+  await logAudit({
+    actor: { id: admin.id, email: admin.email },
+    action: "auth.login",
+    entityType: "Admin",
+    entityId: admin.id,
+  });
+
   redirect(safeNextPath(formData.get("next")));
 }
 

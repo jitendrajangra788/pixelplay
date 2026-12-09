@@ -14,7 +14,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const video = await prisma.video.findUnique({ where: { slug } });
   if (!video || !video.published) return { title: "Video" };
-  return { title: video.title, description: excerpt(video.description) };
+  return {
+    title: video.seoTitle || video.title,
+    description: excerpt(video.seoDescription || video.description),
+  };
 }
 
 export default async function VideoPage({ params }: Props) {
@@ -25,7 +28,7 @@ export default async function VideoPage({ params }: Props) {
   const related = await prisma.video.findMany({
     where: { published: true, categoryId: video.categoryId, id: { not: video.id } },
     include: { category: true },
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ featured: "desc" }, { sortOrder: "asc" }, { createdAt: "desc" }],
     take: 3,
   });
 

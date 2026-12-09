@@ -13,6 +13,10 @@ export type CatalogCard = {
   priceCents: number | null;
   rating: number;
   reviewCount: number;
+  trackInventory?: boolean;
+  stockQty?: number;
+  allowBackorder?: boolean;
+  lowStockAt?: number;
 };
 
 export type CartLine = CatalogRef & { qty: number };

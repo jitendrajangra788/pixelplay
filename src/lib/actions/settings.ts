@@ -3,15 +3,17 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
-import { requireAdmin } from "@/lib/auth";
+import { logAudit } from "@/lib/audit";
+import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { removeUpload, saveImage } from "@/lib/uploads";
-import { optionalSocial, seoSchema, websiteSchema } from "@/lib/validators";
+import { dollarsToCents, checked } from "@/lib/utils";
+import { commerceSchema, integrationsSchema, optionalSocial, seoSchema, websiteSchema } from "@/lib/validators";
 
 const socialFields = ["facebook", "instagram", "youtube", "twitter", "discord"] as const;
 
 export async function updateWebsite(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
+  const actor = await requirePermission("settings:manage");
   const parsed = websiteSchema.safeParse({
     siteName: formData.get("siteName"),
     tagline: formData.get("tagline"),
@@ -79,6 +81,7 @@ export async function updateWebsite(_prev: ActionState, formData: FormData): Pro
     },
   });
 
+  await logAudit({ actor, action: "settings.website", entityType: "Setting", entityId: "site" });
   revalidateTag("settings", "max");
   revalidateTag("home", "max");
   revalidatePath("/", "layout");
@@ -86,7 +89,7 @@ export async function updateWebsite(_prev: ActionState, formData: FormData): Pro
 }
 
 export async function updateSeo(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
+  const actor = await requirePermission("settings:manage");
   const parsed = seoSchema.safeParse({
     seoTitle: formData.get("seoTitle"),
     seoDescription: formData.get("seoDescription"),
@@ -102,8 +105,105 @@ export async function updateSeo(_prev: ActionState, formData: FormData): Promise
       seoKeywords: parsed.data.seoKeywords ?? "",
     },
   });
+  await logAudit({ actor, action: "settings.seo", entityType: "Setting", entityId: "site" });
   revalidateTag("settings", "max");
   revalidateTag("home", "max");
   revalidatePath("/", "layout");
   redirect("/admin/seo?saved=1");
+}
+
+export async function updateCommerce(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const actor = await requirePermission("settings:manage");
+  const parsed = commerceSchema.safeParse({
+    currency: formData.get("currency") ?? "INR",
+    freeShipping: String(formData.get("freeShipping") ?? "0"),
+    flatShipping: String(formData.get("flatShipping") ?? "0"),
+    defaultTaxPercent: String(formData.get("defaultTaxPercent") ?? ""),
+    taxEnabled: checked(formData, "taxEnabled"),
+    paymentGatewayName: formData.get("paymentGatewayName"),
+    enableUpi: checked(formData, "enableUpi"),
+    enableCard: checked(formData, "enableCard"),
+    enableNetbanking: checked(formData, "enableNetbanking"),
+    enableWallet: checked(formData, "enableWallet"),
+    orderNotifyEmail: formData.get("orderNotifyEmail") ?? "",
+    shippingPolicy: formData.get("shippingPolicy") ?? "",
+    returnsPolicy: formData.get("returnsPolicy") ?? "",
+  });
+  if (!parsed.success) return fail("Check the commerce fields.", fieldErrors(parsed.error.issues));
+  if (!parsed.data.enableUpi && !parsed.data.enableCard && !parsed.data.enableNetbanking && !parsed.data.enableWallet) {
+    return fail("Enable at least one payment method.");
+  }
+
+  await prisma.setting.update({
+    where: { id: "site" },
+    data: {
+      currency: parsed.data.currency,
+      freeShippingCents: dollarsToCents(parsed.data.freeShipping),
+      flatShippingCents: dollarsToCents(parsed.data.flatShipping),
+      defaultTaxPercent: parsed.data.defaultTaxPercent ? Number(parsed.data.defaultTaxPercent) : 0,
+      taxEnabled: parsed.data.taxEnabled,
+      paymentGatewayName: parsed.data.paymentGatewayName,
+      enableUpi: parsed.data.enableUpi,
+      enableCard: parsed.data.enableCard,
+      enableNetbanking: parsed.data.enableNetbanking,
+      enableWallet: parsed.data.enableWallet,
+      orderNotifyEmail: (parsed.data.orderNotifyEmail ?? "").toLowerCase(),
+      shippingPolicy: parsed.data.shippingPolicy ?? "",
+      returnsPolicy: parsed.data.returnsPolicy ?? "",
+    },
+  });
+
+  await logAudit({
+    actor,
+    action: "settings.commerce",
+    entityType: "Setting",
+    entityId: "site",
+    meta: { currency: parsed.data.currency, taxEnabled: parsed.data.taxEnabled },
+  });
+  revalidateTag("settings", "max");
+  revalidatePath("/", "layout");
+  redirect("/admin/settings/commerce?saved=1");
+}
+
+export async function updateIntegrations(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const actor = await requirePermission("integrations:manage");
+  const parsed = integrationsSchema.safeParse({
+    razorpayKeyId: formData.get("razorpayKeyId") ?? "",
+    stripePublishableKey: formData.get("stripePublishableKey") ?? "",
+    paymentGatewayName: formData.get("paymentGatewayName"),
+    enableUpi: checked(formData, "enableUpi"),
+    enableCard: checked(formData, "enableCard"),
+    enableNetbanking: checked(formData, "enableNetbanking"),
+    enableWallet: checked(formData, "enableWallet"),
+    orderNotifyEmail: formData.get("orderNotifyEmail") ?? "",
+  });
+  if (!parsed.success) return fail("Check the integration fields.", fieldErrors(parsed.error.issues));
+  if (!parsed.data.enableUpi && !parsed.data.enableCard && !parsed.data.enableNetbanking && !parsed.data.enableWallet) {
+    return fail("Enable at least one payment method.");
+  }
+
+  await prisma.setting.update({
+    where: { id: "site" },
+    data: {
+      razorpayKeyId: parsed.data.razorpayKeyId ?? "",
+      stripePublishableKey: parsed.data.stripePublishableKey ?? "",
+      paymentGatewayName: parsed.data.paymentGatewayName,
+      enableUpi: parsed.data.enableUpi,
+      enableCard: parsed.data.enableCard,
+      enableNetbanking: parsed.data.enableNetbanking,
+      enableWallet: parsed.data.enableWallet,
+      orderNotifyEmail: (parsed.data.orderNotifyEmail ?? "").toLowerCase(),
+    },
+  });
+
+  await logAudit({
+    actor,
+    action: "settings.integrations",
+    entityType: "Setting",
+    entityId: "site",
+    meta: { gateway: parsed.data.paymentGatewayName },
+  });
+  revalidateTag("settings", "max");
+  revalidatePath("/admin/integrations");
+  redirect("/admin/integrations?saved=1");
 }

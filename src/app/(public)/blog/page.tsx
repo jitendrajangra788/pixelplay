@@ -5,6 +5,7 @@ import { Cover } from "@/components/site/cover";
 import { EmptyNote } from "@/components/site/chrome";
 import { Pagination } from "@/components/site/pagination";
 import { PUBLIC_PAGE_SIZE } from "@/lib/constants";
+import { blogLiveWhere } from "@/lib/content-visibility";
 import { prisma } from "@/lib/db";
 import type { SearchProps } from "@/lib/page-types";
 import { firstParam, pageCount, parsePage, withQuery } from "@/lib/utils";
@@ -54,13 +55,17 @@ export default async function BlogPage({ searchParams }: SearchProps) {
 const loadPosts = unstable_cache(
   async (q: string, requestedPage: number) => {
     const where = {
-      published: true,
+      ...blogLiveWhere(),
       category: { active: true },
       ...(q
         ? {
-            OR: [
-              { title: { contains: q, mode: "insensitive" as const } },
-              { excerpt: { contains: q, mode: "insensitive" as const } },
+            AND: [
+              {
+                OR: [
+                  { title: { contains: q, mode: "insensitive" as const } },
+                  { excerpt: { contains: q, mode: "insensitive" as const } },
+                ],
+              },
             ],
           }
         : {}),
@@ -71,7 +76,7 @@ const loadPosts = unstable_cache(
     const posts = await prisma.blog.findMany({
       where,
       include: { category: true },
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
       skip: (page - 1) * PUBLIC_PAGE_SIZE,
       take: PUBLIC_PAGE_SIZE,
     });

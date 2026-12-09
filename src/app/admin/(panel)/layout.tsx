@@ -6,7 +6,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const admin = await requireAdmin();
   const unread = await prisma.enquiry.count({ where: { read: false } });
   return (
-    <AdminShell name={admin.name} email={admin.email} unread={unread}>
+    <AdminShell name={admin.name} email={admin.email} role={admin.role} unread={unread}>
       {children}
     </AdminShell>
   );

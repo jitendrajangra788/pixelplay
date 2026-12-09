@@ -45,8 +45,25 @@ export function PageHero({ title, text }: { eyebrow?: string; title: string; tex
   );
 }
 
-export function EmptyNote({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 px-5 py-8 text-sm text-neutral-500">{children}</p>;
+export function EmptyNote({
+  children,
+  href,
+  action,
+}: {
+  children: React.ReactNode;
+  href?: string;
+  action?: string;
+}) {
+  return (
+    <div className="rounded-2xl border border-dashed border-[#d9c9a8] bg-[#fbf7f0] px-5 py-10 text-center">
+      <p className="text-sm leading-6 text-neutral-600">{children}</p>
+      {href && action ? (
+        <Link href={href} className="mt-4 inline-flex rounded-full bg-[#1c1f26] px-4 py-2 text-xs font-semibold text-[#e4c65a]">
+          {action}
+        </Link>
+      ) : null}
+    </div>
+  );
 }
 
 export function GhostLink({ href, children }: { href: string; children: React.ReactNode }) {

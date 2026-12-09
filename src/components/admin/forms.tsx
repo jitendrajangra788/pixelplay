@@ -13,6 +13,7 @@ import { CheckField, FormError, SelectField, SubmitButton, TextArea, TextField }
 import { ImageField } from "@/components/admin/image-field";
 import { LinkFields } from "@/components/admin/link-fields";
 import { RichTextEditor } from "@/components/admin/rich-text";
+import { toDatetimeLocalValue } from "@/lib/content-visibility";
 
 type Option = { id: string; name: string };
 
@@ -31,17 +32,25 @@ function CategoryOptions({ categories }: { categories: Option[] }) {
 
 export function CategoryForm({
   category,
+  parents = [],
 }: {
   category?: {
     id: string;
     name: string;
     description: string;
     coverImage: string;
+    bannerImage?: string;
+    icon?: string;
+    parentId?: string | null;
     seoTitle: string;
     seoDescription: string;
+    focusKeyword?: string;
+    featured?: boolean;
+    showOnHome?: boolean;
     active: boolean;
     links: { title: string; url: string }[];
   };
+  parents?: Option[];
 }) {
   const [state, action] = useActionState(category ? updateCategory : createCategory, initialState);
   const errors = state.fieldErrors ?? {};
@@ -51,11 +60,26 @@ export function CategoryForm({
       <FormError message={state.ok ? undefined : state.message} />
       <TextField label="Name" name="name" defaultValue={category?.name} error={errors.name} required />
       <TextArea label="Description" name="description" rows={4} defaultValue={category?.description} error={errors.description} required />
+      <SelectField label="Parent category" name="parentId" defaultValue={category?.parentId ?? ""} error={errors.parentId}>
+        <option value="">None (top level)</option>
+        {parents.map((parent) => (
+          <option key={parent.id} value={parent.id}>
+            {parent.name}
+          </option>
+        ))}
+      </SelectField>
       <ImageField label="Cover image" current={category?.coverImage} error={errors.image} />
-      <p className="text-xs text-muted">Optional on create — a default puzzle cover is used when empty.</p>
+      <ImageField label="Banner image" name="banner" current={category?.bannerImage} error={errors.banner} />
+      <TextField label="Icon (optional emoji or short label)" name="icon" defaultValue={category?.icon} maxLength={24} />
+      <p className="text-xs text-muted">Optional cover on create — a default puzzle cover is used when empty.</p>
       <TextField label="SEO title" name="seoTitle" defaultValue={category?.seoTitle} error={errors.seoTitle} maxLength={70} />
       <TextArea label="SEO description" name="seoDescription" rows={3} defaultValue={category?.seoDescription} error={errors.seoDescription} maxLength={160} />
-      <CheckField label="Active" name="active" defaultChecked={category?.active ?? true} />
+      <TextField label="Focus keyword" name="focusKeyword" defaultValue={category?.focusKeyword} error={errors.focusKeyword} maxLength={80} />
+      <div className="flex flex-wrap gap-5">
+        <CheckField label="Featured" name="featured" defaultChecked={category?.featured ?? false} />
+        <CheckField label="Show on homepage" name="showOnHome" defaultChecked={category?.showOnHome ?? false} />
+        <CheckField label="Active" name="active" defaultChecked={category?.active ?? true} />
+      </div>
       <LinkFields links={category?.links ?? []} error={errors.links} />
       <SubmitButton>{category ? "Save category" : "Create category"}</SubmitButton>
     </form>
@@ -76,6 +100,10 @@ export function VideoForm({
     categoryId: string;
     featured: boolean;
     published: boolean;
+    seoTitle: string;
+    seoDescription: string;
+    focusKeyword: string;
+    sortOrder: number;
   };
 }) {
   const [state, action] = useActionState(video ? updateVideo : createVideo, initialState);
@@ -91,6 +119,10 @@ export function VideoForm({
         <CategoryOptions categories={categories} />
       </SelectField>
       <ImageField label="Thumbnail" current={video?.thumbnail} error={errors.image} />
+      <TextField label="Sort order" name="sortOrder" type="number" min={0} defaultValue={video?.sortOrder ?? 0} error={errors.sortOrder} />
+      <TextField label="SEO title" name="seoTitle" defaultValue={video?.seoTitle} error={errors.seoTitle} maxLength={70} />
+      <TextArea label="SEO description" name="seoDescription" rows={3} defaultValue={video?.seoDescription} error={errors.seoDescription} maxLength={160} />
+      <TextField label="Focus keyword" name="focusKeyword" defaultValue={video?.focusKeyword} error={errors.focusKeyword} />
       <div className="flex flex-wrap gap-5">
         <CheckField label="Featured" name="featured" defaultChecked={video?.featured ?? false} />
         <CheckField label="Published" name="published" defaultChecked={video?.published ?? false} />
@@ -112,7 +144,12 @@ export function PhotoUploadForm({ categories }: { categories: Option[] }) {
       <SelectField label="Category" name="categoryId" defaultValue="" error={errors.categoryId} required>
         <CategoryOptions categories={categories} />
       </SelectField>
+      <TextField label="Sort order start" name="sortOrder" type="number" min={0} defaultValue={0} error={errors.sortOrder} />
       <ImageField label="Images" name="images" multiple required error={errors.images} />
+      <div className="flex flex-wrap gap-5">
+        <CheckField label="Featured" name="featured" defaultChecked={false} />
+        <CheckField label="Published" name="published" defaultChecked />
+      </div>
       <p className="text-xs text-muted">Upload up to 12 images. Multiple files are titled “Name 1”, “Name 2”, and so on.</p>
       <SubmitButton>Upload photos</SubmitButton>
     </form>
@@ -124,7 +161,16 @@ export function PhotoEditForm({
   photo,
 }: {
   categories: Option[];
-  photo: { id: string; title: string; description: string; imageUrl: string; categoryId: string };
+  photo: {
+    id: string;
+    title: string;
+    description: string;
+    imageUrl: string;
+    categoryId: string;
+    featured: boolean;
+    published: boolean;
+    sortOrder: number;
+  };
 }) {
   const [state, action] = useActionState(updatePhoto, initialState);
   const errors = state.fieldErrors ?? {};
@@ -137,7 +183,12 @@ export function PhotoEditForm({
       <SelectField label="Category" name="categoryId" defaultValue={photo.categoryId} error={errors.categoryId} required>
         <CategoryOptions categories={categories} />
       </SelectField>
+      <TextField label="Sort order" name="sortOrder" type="number" min={0} defaultValue={photo.sortOrder} error={errors.sortOrder} />
       <ImageField label="Replace image" current={photo.imageUrl} error={errors.image} />
+      <div className="flex flex-wrap gap-5">
+        <CheckField label="Featured" name="featured" defaultChecked={photo.featured} />
+        <CheckField label="Published" name="published" defaultChecked={photo.published} />
+      </div>
       <SubmitButton>Save photo</SubmitButton>
     </form>
   );
@@ -157,7 +208,10 @@ export function BlogForm({
     categoryId: string;
     seoTitle: string;
     seoDescription: string;
+    focusKeyword: string;
+    featured: boolean;
     published: boolean;
+    publishAt: Date | null;
   };
 }) {
   const [state, action] = useActionState(blog ? updateBlog : createBlog, initialState);
@@ -175,7 +229,19 @@ export function BlogForm({
       <ImageField label="Featured image" current={blog?.featuredImage} error={errors.image} required={!blog?.featuredImage} />
       <TextField label="SEO title" name="seoTitle" defaultValue={blog?.seoTitle} error={errors.seoTitle} maxLength={70} />
       <TextArea label="SEO description" name="seoDescription" rows={3} defaultValue={blog?.seoDescription} error={errors.seoDescription} maxLength={160} />
-      <CheckField label="Published" name="published" defaultChecked={blog?.published ?? false} />
+      <TextField label="Focus keyword" name="focusKeyword" defaultValue={blog?.focusKeyword} error={errors.focusKeyword} />
+      <TextField
+        label="Publish at (optional)"
+        name="publishAt"
+        type="datetime-local"
+        defaultValue={toDatetimeLocalValue(blog?.publishAt)}
+        error={errors.publishAt}
+      />
+      <div className="flex flex-wrap gap-5">
+        <CheckField label="Featured" name="featured" defaultChecked={blog?.featured ?? false} />
+        <CheckField label="Published" name="published" defaultChecked={blog?.published ?? false} />
+      </div>
+      <p className="text-xs text-muted">If Published is on and Publish at is in the future, the post stays scheduled until that time.</p>
       <SubmitButton>{blog ? "Save post" : "Create post"}</SubmitButton>
     </form>
   );

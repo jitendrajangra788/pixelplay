@@ -6,7 +6,9 @@ import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
 import { getAccount } from "@/lib/account";
 import { CHECKOUT_COOKIE } from "@/lib/checkout-cookie";
 import { prisma } from "@/lib/db";
+import { evaluatePromo, incrementPromoUsage } from "@/lib/promos";
 import { shippingFor } from "@/lib/shipping";
+import { enabledPaymentMethods, getStoreCommerce } from "@/lib/store-config";
 import { checkoutSchema } from "@/lib/validators";
 
 function orderLines(raw: FormDataEntryValue | null) {
@@ -32,6 +34,7 @@ export async function startCheckout(_prev: ActionState, formData: FormData): Pro
     region: formData.get("region"),
     postalCode: formData.get("postalCode"),
     country: formData.get("country"),
+    promoCode: formData.get("promoCode") ?? "",
   });
   if (!parsed.success) return fail("Check the delivery details.", fieldErrors(parsed.error.issues));
 
@@ -39,23 +42,53 @@ export async function startCheckout(_prev: ActionState, formData: FormData): Pro
   const puzzles = lines.length
     ? await prisma.puzzle.findMany({
         where: { id: { in: lines.map((line) => line.id) }, published: true, category: { active: true }, priceCents: { gt: 0 } },
-        select: { id: true, name: true, priceCents: true },
+        select: {
+          id: true,
+          name: true,
+          priceCents: true,
+          trackInventory: true,
+          stockQty: true,
+          allowBackorder: true,
+        },
       })
     : [];
   const priced = new Map(puzzles.map((puzzle) => [puzzle.id, puzzle]));
+  const unavailable: string[] = [];
   const items = lines.flatMap((line) => {
     const puzzle = priced.get(line.id);
-    return puzzle ? [{ puzzleId: puzzle.id, title: puzzle.name, priceCents: puzzle.priceCents, quantity: line.quantity }] : [];
+    if (!puzzle) return [];
+    if (puzzle.trackInventory && puzzle.stockQty < line.quantity && !puzzle.allowBackorder) {
+      unavailable.push(puzzle.name);
+      return [];
+    }
+    return [{ puzzleId: puzzle.id, title: puzzle.name, priceCents: puzzle.priceCents, quantity: line.quantity }];
   });
+  if (unavailable.length) {
+    return fail(`Out of stock: ${unavailable.slice(0, 3).join(", ")}${unavailable.length > 3 ? "…" : ""}`);
+  }
   if (!items.length) return fail("Add a priced puzzle before checkout.");
 
   const account = await getAccount();
+  const email = account?.email || parsed.data.email.toLowerCase();
   const subtotal = items.reduce((sum, item) => sum + item.priceCents * item.quantity, 0);
-  const shippingCents = shippingFor(subtotal);
+  const commerce = await getStoreCommerce();
+  const promoRaw = (parsed.data.promoCode ?? "").trim();
+  let shippingCents = shippingFor(subtotal, commerce);
+  let discountCents = 0;
+  let promoCode = "";
+
+  if (promoRaw) {
+    const promo = await evaluatePromo({ code: promoRaw, subtotalCents: subtotal, email, rates: commerce });
+    if (!promo.ok) return fail(promo.message, { promoCode: promo.message });
+    discountCents = promo.discountCents;
+    shippingCents = promo.shippingCents;
+    promoCode = promo.code;
+  }
+
   const order = await prisma.shopOrder.create({
     data: {
       userId: account?.id,
-      email: account?.email || parsed.data.email.toLowerCase(),
+      email,
       shippingName: parsed.data.shippingName,
       phone: parsed.data.phone,
       address1: parsed.data.address1,
@@ -65,7 +98,9 @@ export async function startCheckout(_prev: ActionState, formData: FormData): Pro
       postalCode: parsed.data.postalCode,
       country: parsed.data.country,
       shippingCents,
-      totalCents: subtotal + shippingCents,
+      discountCents,
+      promoCode,
+      totalCents: Math.max(0, subtotal - discountCents) + shippingCents,
       status: "pending",
       items: { create: items },
     },
@@ -82,8 +117,6 @@ export async function startCheckout(_prev: ActionState, formData: FormData): Pro
   redirect("/checkout/pay");
 }
 
-const PAY_METHODS = new Set(["upi", "card", "netbanking", "wallet"]);
-
 export async function confirmPayment(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const orderId = String(formData.get("orderId") ?? "");
   const method = String(formData.get("method") ?? "card");
@@ -91,24 +124,61 @@ export async function confirmPayment(_prev: ActionState, formData: FormData): Pr
   const last4 = String(formData.get("last4") ?? "").trim();
   const jar = await cookies();
   if (jar.get(CHECKOUT_COOKIE)?.value !== orderId) return fail("This checkout expired. Start again from the cart.");
-  if (!PAY_METHODS.has(method) || brand.length < 2 || brand.length > 40 || !/^[A-Za-z0-9X]{4}$/.test(last4)) {
+  const commerce = await getStoreCommerce();
+  const allowed = new Set(enabledPaymentMethods(commerce));
+  if (!(allowed as Set<string>).has(method) || brand.length < 2 || brand.length > 40 || !/^[A-Za-z0-9X]{4}$/.test(last4)) {
     return fail("That payment method could not be accepted.");
   }
 
-  const order = await prisma.shopOrder.findUnique({ where: { id: orderId } });
+  const order = await prisma.shopOrder.findUnique({
+    where: { id: orderId },
+    include: { items: { select: { puzzleId: true, quantity: true, title: true } } },
+  });
   if (!order) return fail("This checkout expired. Start again from the cart.");
   if (order.status === "paid") redirect(`/checkout/confirmation/${order.accessToken}`);
 
-  await prisma.shopOrder.update({
-    where: { id: order.id },
-    data: {
-      status: "paid",
-      paymentMethod: method,
-      paymentBrand: brand,
-      paymentLast4: last4,
-      paidAt: new Date(),
-    },
+  const puzzleIds = [...new Set(order.items.map((item) => item.puzzleId).filter(Boolean))] as string[];
+  const stockRows = puzzleIds.length
+    ? await prisma.puzzle.findMany({
+        where: { id: { in: puzzleIds } },
+        select: { id: true, name: true, trackInventory: true, stockQty: true, allowBackorder: true },
+      })
+    : [];
+  const stockMap = new Map(stockRows.map((row) => [row.id, row]));
+  for (const item of order.items) {
+    if (!item.puzzleId) continue;
+    const puzzle = stockMap.get(item.puzzleId);
+    if (!puzzle?.trackInventory) continue;
+    if (puzzle.stockQty < item.quantity && !puzzle.allowBackorder) {
+      return fail(`${puzzle.name} is out of stock. Update your cart and try again.`);
+    }
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.shopOrder.update({
+      where: { id: order.id },
+      data: {
+        status: "paid",
+        paymentMethod: method,
+        paymentBrand: brand,
+        paymentLast4: last4,
+        paidAt: new Date(),
+      },
+    });
+    for (const item of order.items) {
+      if (!item.puzzleId) continue;
+      const puzzle = stockMap.get(item.puzzleId);
+      if (!puzzle?.trackInventory) continue;
+      await tx.puzzle.update({
+        where: { id: item.puzzleId },
+        data: { stockQty: Math.max(0, puzzle.stockQty - item.quantity) },
+      });
+    }
   });
+  if (order.promoCode) await incrementPromoUsage(order.promoCode);
+  if (commerce.orderNotifyEmail) {
+    console.info(`[order-notify] ${commerce.orderNotifyEmail} · order ${order.id} paid · ${order.totalCents} cents`);
+  }
   jar.delete(CHECKOUT_COOKIE);
   redirect(`/checkout/confirmation/${order.accessToken}`);
 }

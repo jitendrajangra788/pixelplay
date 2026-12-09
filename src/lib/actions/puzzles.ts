@@ -3,7 +3,8 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
-import { requireAdmin } from "@/lib/auth";
+import { logAudit } from "@/lib/audit";
+import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { uniqueSlug } from "@/lib/slug";
 import { removeUpload, saveImage, savePdf } from "@/lib/uploads";
@@ -18,37 +19,129 @@ function optionalNumber(value: string) {
   return value ? Number(value) : null;
 }
 
+function optionalInt(value: string | undefined, fallback: number) {
+  if (!value) return fallback;
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.trunc(n) : fallback;
+}
+
+function httpUrlOrEmpty(value: string, field: string) {
+  const videoUrl = value.trim();
+  if (!videoUrl) return { ok: true as const, value: "" };
+  try {
+    const url = new URL(videoUrl);
+    if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error("bad");
+    return { ok: true as const, value: videoUrl };
+  } catch {
+    return { ok: false as const, state: fail(`Enter a valid ${field} URL.`, { [field]: "Enter a valid http or https URL." }) };
+  }
+}
+
+type VariantInput = {
+  name: string;
+  sku: string;
+  optionLabel: string;
+  priceCents: number;
+  stockQty: number;
+};
+
+function parseVariants(raw: string | undefined): { ok: true; rows: VariantInput[] } | { ok: false; state: ActionState } {
+  const text = (raw ?? "").trim();
+  if (!text) return { ok: true, rows: [] };
+  const rows: VariantInput[] = [];
+  for (const line of text.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    const [name = "", sku = "", optionLabel = "", price = "0", stock = "0"] = trimmed.split("|").map((part) => part.trim());
+    if (!name) return { ok: false, state: fail("Each variant needs a name.", { variants: "Use: Name | SKU | Option | Price | Stock" }) };
+    if (price && !/^\d{1,5}(\.\d{1,2})?$/.test(price)) {
+      return { ok: false, state: fail("Variant prices must look like 499 or 499.00.", { variants: "Fix the price column." }) };
+    }
+    if (stock && (!Number.isInteger(Number(stock)) || Number(stock) < 0 || Number(stock) > 1_000_000)) {
+      return { ok: false, state: fail("Variant stock must be a whole number.", { variants: "Fix the stock column." }) };
+    }
+    rows.push({
+      name: name.slice(0, 120),
+      sku: sku.slice(0, 64),
+      optionLabel: optionLabel.slice(0, 120),
+      priceCents: dollarsToCents(price || "0"),
+      stockQty: Number(stock || "0"),
+    });
+    if (rows.length > 40) return { ok: false, state: fail("Keep variants to 40 or fewer.", { variants: "Too many variants." }) };
+  }
+  return { ok: true, rows };
+}
+
 async function readPuzzle(formData: FormData) {
   const parsed = puzzleSchema.safeParse({
     name: formData.get("name"),
     description: formData.get("description"),
+    shortDescription: formData.get("shortDescription") ?? "",
+    brand: formData.get("brand") ?? "",
+    sku: formData.get("sku") ?? "",
+    barcode: formData.get("barcode") ?? "",
     categoryId: formData.get("categoryId"),
     difficulty: String(formData.get("difficulty") ?? ""),
     solveMinutes: String(formData.get("solveMinutes") ?? ""),
     price: String(formData.get("price") ?? ""),
+    compareAt: String(formData.get("compareAt") ?? "0"),
+    cost: String(formData.get("cost") ?? "0"),
+    taxPercent: String(formData.get("taxPercent") ?? ""),
+    trackInventory: checked(formData, "trackInventory"),
+    stockQty: String(formData.get("stockQty") ?? ""),
+    lowStockAt: String(formData.get("lowStockAt") ?? ""),
+    allowBackorder: checked(formData, "allowBackorder"),
+    weightGrams: String(formData.get("weightGrams") ?? ""),
+    lengthMm: String(formData.get("lengthMm") ?? ""),
+    widthMm: String(formData.get("widthMm") ?? ""),
+    heightMm: String(formData.get("heightMm") ?? ""),
+    productVideoUrl: formData.get("productVideoUrl") ?? "",
+    specsText: formData.get("specsText") ?? "",
+    featuresText: formData.get("featuresText") ?? "",
+    benefitsText: formData.get("benefitsText") ?? "",
+    instructionsText: formData.get("instructionsText") ?? "",
+    warrantyText: formData.get("warrantyText") ?? "",
     featured: checked(formData, "featured"),
     published: checked(formData, "published"),
     seoTitle: formData.get("seoTitle") ?? "",
     seoDescription: formData.get("seoDescription") ?? "",
+    focusKeyword: formData.get("focusKeyword") ?? "",
     videoUrl: formData.get("videoUrl") ?? "",
     summary: formData.get("summary") ?? "",
     steps: formData.get("steps") ?? "",
     requireEmail: checked(formData, "requireEmail"),
     solutionPublished: checked(formData, "solutionPublished"),
+    variants: formData.get("variants") ?? "",
   });
   if (!parsed.success) return { ok: false as const, state: fail("Check the highlighted fields.", fieldErrors(parsed.error.issues)) };
-  const videoUrl = parsed.data.videoUrl?.trim() ?? "";
-  if (videoUrl) {
-    try {
-      const url = new URL(videoUrl);
-      if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error("bad");
-    } catch {
-      return { ok: false as const, state: fail("Enter a valid solution video URL.", { videoUrl: "Enter a valid http or https URL." }) };
-    }
-  }
+
+  const solutionVideo = httpUrlOrEmpty(parsed.data.videoUrl ?? "", "videoUrl");
+  if (!solutionVideo.ok) return solutionVideo;
+  const productVideo = httpUrlOrEmpty(parsed.data.productVideoUrl ?? "", "productVideoUrl");
+  if (!productVideo.ok) return productVideo;
+
+  const variants = parseVariants(parsed.data.variants);
+  if (!variants.ok) return variants;
+
   const category = await prisma.category.findUnique({ where: { id: parsed.data.categoryId }, select: { id: true } });
   if (!category) return { ok: false as const, state: fail("Choose a valid category.", { categoryId: "Choose a valid category." }) };
-  return { ok: true as const, data: parsed.data, videoUrl };
+
+  const compareAtCents = dollarsToCents(parsed.data.compareAt);
+  const priceCents = dollarsToCents(parsed.data.price);
+  if (compareAtCents > 0 && compareAtCents < priceCents) {
+    return { ok: false as const, state: fail("Compare-at price should be higher than the selling price.", { compareAt: "Must be ≥ selling price." }) };
+  }
+
+  return {
+    ok: true as const,
+    data: parsed.data,
+    videoUrl: solutionVideo.value,
+    productVideoUrl: productVideo.value,
+    variants: variants.rows,
+    priceCents,
+    compareAtCents,
+    costCents: dollarsToCents(parsed.data.cost),
+  };
 }
 
 function stepRows(text: string) {
@@ -59,8 +152,43 @@ function stepRows(text: string) {
     .map((body, index) => ({ sortOrder: index, title: `Step ${index + 1}`, body }));
 }
 
+function commerceFields(result: Awaited<ReturnType<typeof readPuzzle>> & { ok: true }) {
+  return {
+    shortDescription: result.data.shortDescription ?? "",
+    brand: result.data.brand ?? "",
+    sku: result.data.sku ?? "",
+    barcode: result.data.barcode ?? "",
+    difficulty: optionalNumber(result.data.difficulty),
+    solveMinutes: optionalNumber(result.data.solveMinutes),
+    priceCents: result.priceCents,
+    compareAtCents: result.compareAtCents,
+    costCents: result.costCents,
+    taxPercent: result.data.taxPercent ? Number(result.data.taxPercent) : 0,
+    trackInventory: result.data.trackInventory,
+    stockQty: optionalInt(result.data.stockQty, 0),
+    lowStockAt: optionalInt(result.data.lowStockAt, 5),
+    allowBackorder: result.data.allowBackorder,
+    weightGrams: optionalNumber(result.data.weightGrams ?? ""),
+    lengthMm: optionalNumber(result.data.lengthMm ?? ""),
+    widthMm: optionalNumber(result.data.widthMm ?? ""),
+    heightMm: optionalNumber(result.data.heightMm ?? ""),
+    productVideoUrl: result.productVideoUrl,
+    specsText: result.data.specsText ?? "",
+    featuresText: result.data.featuresText ?? "",
+    benefitsText: result.data.benefitsText ?? "",
+    instructionsText: result.data.instructionsText ?? "",
+    warrantyText: result.data.warrantyText ?? "",
+    featured: result.data.featured,
+    published: result.data.published,
+    seoTitle: result.data.seoTitle ?? "",
+    seoDescription: result.data.seoDescription ?? "",
+    focusKeyword: result.data.focusKeyword ?? "",
+    categoryId: result.data.categoryId,
+  };
+}
+
 export async function createPuzzle(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
+  await requirePermission("catalog:write");
   const result = await readPuzzle(formData);
   if (!result.ok) return result.state;
   const files = filesFrom(formData, "images");
@@ -92,15 +220,11 @@ export async function createPuzzle(_prev: ActionState, formData: FormData): Prom
       name: result.data.name,
       slug,
       description: result.data.description,
-      difficulty: optionalNumber(result.data.difficulty),
-      solveMinutes: optionalNumber(result.data.solveMinutes),
-      priceCents: dollarsToCents(result.data.price),
-      featured: result.data.featured,
-      published: result.data.published,
-      seoTitle: result.data.seoTitle ?? "",
-      seoDescription: result.data.seoDescription ?? "",
-      categoryId: result.data.categoryId,
+      ...commerceFields(result),
       images: { create: images.map((imageUrl, sortOrder) => ({ imageUrl, alt: result.data.name, sortOrder })) },
+      variants: result.variants.length
+        ? { create: result.variants.map((variant, sortOrder) => ({ ...variant, sortOrder })) }
+        : undefined,
       solution:
         result.data.solutionPublished || result.videoUrl || pdfUrl || steps.length
           ? {
@@ -118,11 +242,12 @@ export async function createPuzzle(_prev: ActionState, formData: FormData): Prom
   });
   revalidateTag("home", "max");
   revalidatePath("/", "layout");
+  revalidatePath("/admin/inventory");
   redirect("/admin/puzzles");
 }
 
 export async function updatePuzzle(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
+  await requirePermission("catalog:write");
   const id = String(formData.get("id") ?? "");
   const existing = await prisma.puzzle.findUnique({ where: { id }, include: { images: true, solution: true } });
   if (!existing) return fail("That puzzle no longer exists.");
@@ -162,20 +287,17 @@ export async function updatePuzzle(_prev: ActionState, formData: FormData): Prom
   const steps = stepRows(result.data.steps ?? "");
   await prisma.$transaction(async (tx) => {
     await tx.puzzleImage.deleteMany({ where: { id: { in: [...removeIds] } } });
+    await tx.puzzleVariant.deleteMany({ where: { puzzleId: id } });
     await tx.puzzle.update({
       where: { id },
       data: {
         name: result.data.name,
         description: result.data.description,
-        difficulty: optionalNumber(result.data.difficulty),
-        solveMinutes: optionalNumber(result.data.solveMinutes),
-        priceCents: dollarsToCents(result.data.price),
-        featured: result.data.featured,
-        published: result.data.published,
-        seoTitle: result.data.seoTitle ?? "",
-        seoDescription: result.data.seoDescription ?? "",
-        categoryId: result.data.categoryId,
+        ...commerceFields(result),
         images: { create: uploaded.map((imageUrl, index) => ({ imageUrl, alt: result.data.name, sortOrder: kept.length + index })) },
+        variants: result.variants.length
+          ? { create: result.variants.map((variant, sortOrder) => ({ ...variant, sortOrder })) }
+          : undefined,
       },
     });
     if (existing.solution) {
@@ -208,11 +330,12 @@ export async function updatePuzzle(_prev: ActionState, formData: FormData): Prom
   await Promise.all(existing.images.filter((image) => removeIds.has(image.id)).map((image) => removeUpload(image.imageUrl)));
   revalidateTag("home", "max");
   revalidatePath("/", "layout");
+  revalidatePath("/admin/inventory");
   redirect("/admin/puzzles");
 }
 
 export async function deletePuzzle(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
+  const actor = await requirePermission("catalog:write");
   const id = String(formData.get("id") ?? "");
   const existing = await prisma.puzzle.findUnique({ where: { id }, include: { images: true, solution: true } });
   if (!existing) redirect("/admin/puzzles");
@@ -221,7 +344,15 @@ export async function deletePuzzle(_prev: ActionState, formData: FormData): Prom
     ...existing.images.map((image) => removeUpload(image.imageUrl)),
     removeUpload(existing.solution?.pdfUrl),
   ]);
+  await logAudit({
+    actor,
+    action: "puzzle.delete",
+    entityType: "Puzzle",
+    entityId: existing.id,
+    meta: { slug: existing.slug, name: existing.name },
+  });
   revalidateTag("home", "max");
   revalidatePath("/", "layout");
+  revalidatePath("/admin/inventory");
   redirect("/admin/puzzles");
 }

@@ -9,6 +9,7 @@ import { Cover } from "@/components/site/cover";
 import { getAccountSession } from "@/lib/account";
 import { prisma } from "@/lib/db";
 import type { SlugProps } from "@/lib/page-types";
+import { isInStock, stockLabel } from "@/lib/inventory";
 import { formatMoney, ratingOf } from "@/lib/utils";
 
 type Props = SlugProps;
@@ -66,6 +67,14 @@ export default async function PuzzlePage({ params }: Props) {
     }),
   ]);
   const mine = account ? puzzle.reviews.find((review) => review.user.id === account.id) : undefined;
+  const available = isInStock(puzzle);
+  const detailBlocks = [
+    { title: "Specifications", body: puzzle.specsText },
+    { title: "Features", body: puzzle.featuresText },
+    { title: "Benefits", body: puzzle.benefitsText },
+    { title: "Instructions", body: puzzle.instructionsText },
+    { title: "Warranty", body: puzzle.warrantyText },
+  ].filter((block) => block.body.trim());
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
@@ -89,9 +98,22 @@ export default async function PuzzlePage({ params }: Props) {
           <div className="mt-3">
             <Stars value={summary.rating} count={summary.reviewCount} />
           </div>
-          <p className="mt-5 text-3xl font-semibold tracking-tight text-black">
-            {puzzle.priceCents ? formatMoney(puzzle.priceCents) : "Price not set"}
-          </p>
+          <div className="mt-5 flex flex-wrap items-baseline gap-3">
+            <p className="text-3xl font-semibold tracking-tight text-black">
+              {puzzle.priceCents ? formatMoney(puzzle.priceCents) : "Price not set"}
+            </p>
+            {puzzle.compareAtCents > puzzle.priceCents ? (
+              <p className="text-lg text-neutral-400 line-through">{formatMoney(puzzle.compareAtCents)}</p>
+            ) : null}
+          </div>
+          {puzzle.brand || puzzle.sku ? (
+            <p className="mt-2 text-sm text-neutral-500">
+              {[puzzle.brand, puzzle.sku ? `SKU ${puzzle.sku}` : ""].filter(Boolean).join(" · ")}
+            </p>
+          ) : null}
+          {puzzle.shortDescription ? (
+            <p className="mt-3 text-base leading-7 text-neutral-600">{puzzle.shortDescription}</p>
+          ) : null}
 
           {puzzle.difficulty || puzzle.solveMinutes ? (
             <dl className={`mt-6 grid gap-3 text-sm ${puzzle.difficulty && puzzle.solveMinutes ? "grid-cols-2" : "grid-cols-1"}`}>
@@ -118,7 +140,25 @@ export default async function PuzzlePage({ params }: Props) {
             </p>
           </div>
 
-          <ShopActions id={puzzle.id} kind="puzzle" title={puzzle.name} priced={puzzle.priceCents > 0} />
+          <ShopActions
+            id={puzzle.id}
+            kind="puzzle"
+            title={puzzle.name}
+            priced={puzzle.priceCents > 0}
+            inStock={available}
+            stockNote={puzzle.trackInventory ? stockLabel(puzzle) : undefined}
+          />
+
+          {detailBlocks.length ? (
+            <div className="mt-8 space-y-5 border-t border-neutral-200 pt-6">
+              {detailBlocks.map((block) => (
+                <div key={block.title}>
+                  <h2 className="text-sm font-semibold text-black">{block.title}</h2>
+                  <p className="mt-2 whitespace-pre-line leading-7 text-neutral-600">{block.body}</p>
+                </div>
+              ))}
+            </div>
+          ) : null}
 
           {puzzle.solution?.published ? (
             <Link

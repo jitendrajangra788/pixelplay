@@ -11,17 +11,51 @@ export const primaryNav = [
 ] as const;
 
 export const adminNav = [
-  { href: "/admin", label: "Dashboard" },
-  { href: "/admin/puzzles", label: "Puzzles" },
-  { href: "/admin/subscribers", label: "Subscribers" },
-  { href: "/admin/downloads", label: "Downloads" },
-  { href: "/admin/orders", label: "Orders" },
-  { href: "/admin/categories", label: "Categories" },
-  { href: "/admin/videos", label: "Videos" },
-  { href: "/admin/photos", label: "Photos" },
-  { href: "/admin/blogs", label: "Blog" },
-  { href: "/admin/faqs", label: "FAQ" },
-  { href: "/admin/enquiries", label: "Enquiries" },
-  { href: "/admin/settings", label: "Website settings" },
-  { href: "/admin/seo", label: "SEO settings" },
+  {
+    title: "Overview",
+    items: [
+      { href: "/admin", label: "Dashboard" },
+      { href: "/admin/reports", label: "Reports" },
+    ],
+  },
+  {
+    title: "Catalog",
+    items: [
+      { href: "/admin/puzzles", label: "Products" },
+      { href: "/admin/inventory", label: "Inventory" },
+      { href: "/admin/categories", label: "Categories" },
+      { href: "/admin/collections", label: "Collections" },
+      { href: "/admin/photos", label: "Photos" },
+      { href: "/admin/videos", label: "Videos" },
+    ],
+  },
+  {
+    title: "Sales",
+    items: [
+      { href: "/admin/orders", label: "Orders" },
+      { href: "/admin/promos", label: "Promotions" },
+      { href: "/admin/customers", label: "Customers" },
+      { href: "/admin/subscribers", label: "Subscribers" },
+      { href: "/admin/downloads", label: "Solution downloads" },
+    ],
+  },
+  {
+    title: "Content",
+    items: [
+      { href: "/admin/blogs", label: "Blog posts" },
+      { href: "/admin/faqs", label: "FAQ" },
+      { href: "/admin/enquiries", label: "Enquiries", badge: "enquiries" as const },
+    ],
+  },
+  {
+    title: "Store",
+    items: [
+      { href: "/admin/settings", label: "Website" },
+      { href: "/admin/settings/commerce", label: "Commerce" },
+      { href: "/admin/integrations", label: "Integrations" },
+      { href: "/admin/seo", label: "SEO" },
+      { href: "/admin/staff", label: "Staff" },
+      { href: "/admin/audit", label: "Audit log" },
+    ],
+  },
 ] as const;

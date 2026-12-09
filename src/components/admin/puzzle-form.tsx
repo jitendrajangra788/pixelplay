@@ -4,9 +4,34 @@ import { useActionState } from "react";
 import type { ActionState } from "@/lib/action-state";
 import { initialState } from "@/lib/action-state";
 import { CheckField, FieldError, FormError, SelectField, SubmitButton, TextArea, TextField } from "@/components/admin/fields";
+import { centsToDollars } from "@/lib/utils";
 
 type CategoryOption = { id: string; name: string };
 type ImageItem = { id: string; imageUrl: string; alt: string };
+type VariantItem = { name: string; sku: string; optionLabel: string; priceCents: number; stockQty: number };
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="grid gap-4 rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+      <h2 className="font-display text-xl text-white">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function moneyDefault(cents: number | undefined) {
+  if (cents == null) return "";
+  return centsToDollars(cents);
+}
+
+function variantsText(variants: VariantItem[] | undefined) {
+  if (!variants?.length) return "";
+  return variants
+    .map((variant) =>
+      [variant.name, variant.sku, variant.optionLabel, moneyDefault(variant.priceCents) || "0", String(variant.stockQty)].join(" | "),
+    )
+    .join("\n");
+}
 
 export function PuzzleForm({
   action,
@@ -19,15 +44,38 @@ export function PuzzleForm({
     id: string;
     name: string;
     description: string;
+    shortDescription: string;
+    brand: string;
+    sku: string;
+    barcode: string;
     categoryId: string;
     difficulty: number | null;
     solveMinutes: number | null;
     priceCents: number;
+    compareAtCents: number;
+    costCents: number;
+    taxPercent: number;
+    trackInventory: boolean;
+    stockQty: number;
+    lowStockAt: number;
+    allowBackorder: boolean;
+    weightGrams: number | null;
+    lengthMm: number | null;
+    widthMm: number | null;
+    heightMm: number | null;
+    productVideoUrl: string;
+    specsText: string;
+    featuresText: string;
+    benefitsText: string;
+    instructionsText: string;
+    warrantyText: string;
     featured: boolean;
     published: boolean;
     seoTitle: string;
     seoDescription: string;
+    focusKeyword: string;
     images: ImageItem[];
+    variants: VariantItem[];
     solution: {
       summary: string;
       videoUrl: string;
@@ -42,62 +90,125 @@ export function PuzzleForm({
   const errors = state.fieldErrors ?? {};
 
   return (
-    <form action={formAction} className="grid max-w-3xl gap-4">
+    <form action={formAction} className="grid max-w-4xl gap-5">
       <FormError message={state.message} />
       {puzzle ? <input type="hidden" name="id" value={puzzle.id} /> : null}
-      <TextField label="Name" name="name" defaultValue={puzzle?.name} error={errors.name} required />
-      <TextArea label="Description" name="description" rows={5} defaultValue={puzzle?.description} error={errors.description} required />
-      <SelectField label="Category" name="categoryId" defaultValue={puzzle?.categoryId} error={errors.categoryId}>
-        <option value="">Choose a category</option>
-        {categories.map((category) => (
-          <option key={category.id} value={category.id}>{category.name}</option>
-        ))}
-      </SelectField>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <SelectField label="Difficulty" name="difficulty" defaultValue={puzzle?.difficulty ? String(puzzle.difficulty) : ""} error={errors.difficulty}>
-          <option value="">Not set</option>
-          {Array.from({ length: 10 }, (_, index) => index + 1).map((level) => (
-            <option key={level} value={level}>{level}</option>
-          ))}
-        </SelectField>
-        <TextField label="Solving time (minutes)" name="solveMinutes" type="number" min={1} max={600} defaultValue={puzzle?.solveMinutes ?? ""} error={errors.solveMinutes} />
-        <TextField label="Price (INR)" name="price" inputMode="decimal" defaultValue={puzzle ? (puzzle.priceCents / 100).toFixed(2) : ""} error={errors.price} required />
-      </div>
-      <TextField label="SEO title" name="seoTitle" defaultValue={puzzle?.seoTitle} error={errors.seoTitle} />
-      <TextArea label="SEO description" name="seoDescription" rows={3} defaultValue={puzzle?.seoDescription} error={errors.seoDescription} />
-      <CheckField label="Featured" name="featured" defaultChecked={puzzle?.featured} />
-      <CheckField label="Published" name="published" defaultChecked={puzzle?.published ?? true} />
-      <label className="block">
-        <span className="mb-1.5 block text-sm font-medium text-slate-200">Images</span>
-        <input name="images" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/heic,image/heif,.heic,.heif" multiple className="text-sm text-slate-200" />
-        <FieldError message={errors.images} />
-      </label>
-      {puzzle?.images.length ? (
-        <div className="grid grid-cols-3 gap-3">
-          {puzzle.images.map((image) => (
-            <label key={image.id} className="text-xs text-slate-300">
-              <img src={image.imageUrl} alt={image.alt} className="aspect-square w-full rounded-xl object-cover" />
-              <span className="mt-1 flex items-center gap-2">
-                <input type="checkbox" name="removeImage" value={image.id} />
-                Remove
-              </span>
-            </label>
-          ))}
+
+      <Section title="Basics">
+        <TextField label="Name" name="name" defaultValue={puzzle?.name} error={errors.name} required />
+        <TextArea label="Short description" name="shortDescription" rows={2} defaultValue={puzzle?.shortDescription} error={errors.shortDescription} />
+        <TextArea label="Full description" name="description" rows={5} defaultValue={puzzle?.description} error={errors.description} required />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextField label="Brand" name="brand" defaultValue={puzzle?.brand} error={errors.brand} />
+          <SelectField label="Category" name="categoryId" defaultValue={puzzle?.categoryId} error={errors.categoryId}>
+            <option value="">Choose a category</option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>{category.name}</option>
+            ))}
+          </SelectField>
         </div>
-      ) : null}
-      <h2 className="mt-4 font-display text-2xl text-white">Solution</h2>
-      <TextArea label="Summary" name="summary" rows={3} defaultValue={puzzle?.solution?.summary} error={errors.summary} />
-      <TextArea label="Steps, one per line" name="steps" rows={6} defaultValue={puzzle?.solution?.steps.map((step) => step.body).join("\n")} error={errors.steps} />
-      <TextField label="YouTube or video URL" name="videoUrl" defaultValue={puzzle?.solution?.videoUrl} error={errors.videoUrl} />
-      <label className="block">
-        <span className="mb-1.5 block text-sm font-medium text-slate-200">Solution PDF</span>
-        <input name="pdf" type="file" accept="application/pdf,.pdf" className="text-sm text-slate-200" />
-        {puzzle?.solution?.pdfUrl ? <span className="mt-1 block text-xs text-slate-400">Current file: {puzzle.solution.pdfUrl}</span> : null}
-      </label>
-      {puzzle?.solution?.pdfUrl ? <CheckField label="Remove the current PDF" name="removePdf" /> : null}
-      <CheckField label="Ask for an email before the solution" name="requireEmail" defaultChecked={puzzle?.solution?.requireEmail ?? true} />
-      <CheckField label="Publish the solution" name="solutionPublished" defaultChecked={puzzle?.solution?.published} />
-      <SubmitButton>{puzzle ? "Save puzzle" : "Create puzzle"}</SubmitButton>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <SelectField label="Difficulty" name="difficulty" defaultValue={puzzle?.difficulty ? String(puzzle.difficulty) : ""} error={errors.difficulty}>
+            <option value="">Not set</option>
+            {Array.from({ length: 10 }, (_, index) => index + 1).map((level) => (
+              <option key={level} value={level}>{level}</option>
+            ))}
+          </SelectField>
+          <TextField label="Solving time (minutes)" name="solveMinutes" type="number" min={1} max={600} defaultValue={puzzle?.solveMinutes ?? ""} error={errors.solveMinutes} />
+        </div>
+        <div className="flex flex-wrap gap-4">
+          <CheckField label="Featured" name="featured" defaultChecked={puzzle?.featured} />
+          <CheckField label="Published" name="published" defaultChecked={puzzle?.published ?? true} />
+        </div>
+      </Section>
+
+      <Section title="Pricing">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextField label="Selling price (INR)" name="price" inputMode="decimal" defaultValue={puzzle ? moneyDefault(puzzle.priceCents) : ""} error={errors.price} required />
+          <TextField label="Compare-at price (INR)" name="compareAt" inputMode="decimal" defaultValue={puzzle ? moneyDefault(puzzle.compareAtCents) : "0"} error={errors.compareAt} />
+          <TextField label="Cost price (INR)" name="cost" inputMode="decimal" defaultValue={puzzle ? moneyDefault(puzzle.costCents) : "0"} error={errors.cost} />
+          <TextField label="Tax %" name="taxPercent" inputMode="decimal" defaultValue={puzzle?.taxPercent ? String(puzzle.taxPercent) : ""} error={errors.taxPercent} />
+        </div>
+      </Section>
+
+      <Section title="Inventory">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextField label="SKU" name="sku" defaultValue={puzzle?.sku} error={errors.sku} />
+          <TextField label="Barcode" name="barcode" defaultValue={puzzle?.barcode} error={errors.barcode} />
+          <TextField label="Stock quantity" name="stockQty" type="number" min={0} defaultValue={puzzle?.stockQty ?? 0} error={errors.stockQty} />
+          <TextField label="Low-stock threshold" name="lowStockAt" type="number" min={0} defaultValue={puzzle?.lowStockAt ?? 5} error={errors.lowStockAt} />
+        </div>
+        <div className="flex flex-wrap gap-4">
+          <CheckField label="Track inventory" name="trackInventory" defaultChecked={puzzle?.trackInventory} />
+          <CheckField label="Allow backorder when out of stock" name="allowBackorder" defaultChecked={puzzle?.allowBackorder} />
+        </div>
+      </Section>
+
+      <Section title="Shipping dimensions">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextField label="Weight (grams)" name="weightGrams" type="number" min={0} defaultValue={puzzle?.weightGrams ?? ""} error={errors.weightGrams} />
+          <TextField label="Length (mm)" name="lengthMm" type="number" min={0} defaultValue={puzzle?.lengthMm ?? ""} error={errors.lengthMm} />
+          <TextField label="Width (mm)" name="widthMm" type="number" min={0} defaultValue={puzzle?.widthMm ?? ""} error={errors.widthMm} />
+          <TextField label="Height (mm)" name="heightMm" type="number" min={0} defaultValue={puzzle?.heightMm ?? ""} error={errors.heightMm} />
+        </div>
+      </Section>
+
+      <Section title="Media">
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-medium text-slate-200">Images</span>
+          <input name="images" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/heic,image/heif,.heic,.heif" multiple className="text-sm text-slate-200" />
+          <FieldError message={errors.images} />
+        </label>
+        {puzzle?.images.length ? (
+          <div className="grid grid-cols-3 gap-3">
+            {puzzle.images.map((image) => (
+              <label key={image.id} className="text-xs text-slate-300">
+                <img src={image.imageUrl} alt={image.alt} className="aspect-square w-full rounded-xl object-cover" />
+                <span className="mt-1 flex items-center gap-2">
+                  <input type="checkbox" name="removeImage" value={image.id} />
+                  Remove
+                </span>
+              </label>
+            ))}
+          </div>
+        ) : null}
+        <TextField label="Product video URL" name="productVideoUrl" defaultValue={puzzle?.productVideoUrl} error={errors.productVideoUrl} />
+      </Section>
+
+      <Section title="Product details">
+        <TextArea label="Specifications" name="specsText" rows={3} defaultValue={puzzle?.specsText} error={errors.specsText} />
+        <TextArea label="Features" name="featuresText" rows={3} defaultValue={puzzle?.featuresText} error={errors.featuresText} />
+        <TextArea label="Benefits" name="benefitsText" rows={3} defaultValue={puzzle?.benefitsText} error={errors.benefitsText} />
+        <TextArea label="Instructions" name="instructionsText" rows={3} defaultValue={puzzle?.instructionsText} error={errors.instructionsText} />
+        <TextArea label="Warranty" name="warrantyText" rows={2} defaultValue={puzzle?.warrantyText} error={errors.warrantyText} />
+      </Section>
+
+      <Section title="Variants">
+        <p className="text-sm text-slate-400">One per line: Name | SKU | Option label | Price | Stock</p>
+        <TextArea label="Variants" name="variants" rows={5} defaultValue={variantsText(puzzle?.variants)} error={errors.variants} />
+      </Section>
+
+      <Section title="SEO">
+        <TextField label="SEO title" name="seoTitle" defaultValue={puzzle?.seoTitle} error={errors.seoTitle} />
+        <TextArea label="SEO description" name="seoDescription" rows={3} defaultValue={puzzle?.seoDescription} error={errors.seoDescription} />
+        <TextField label="Focus keyword" name="focusKeyword" defaultValue={puzzle?.focusKeyword} error={errors.focusKeyword} />
+      </Section>
+
+      <Section title="Solution">
+        <TextArea label="Summary" name="summary" rows={3} defaultValue={puzzle?.solution?.summary} error={errors.summary} />
+        <TextArea label="Steps, one per line" name="steps" rows={6} defaultValue={puzzle?.solution?.steps.map((step) => step.body).join("\n")} error={errors.steps} />
+        <TextField label="YouTube or video URL" name="videoUrl" defaultValue={puzzle?.solution?.videoUrl} error={errors.videoUrl} />
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-medium text-slate-200">Solution PDF</span>
+          <input name="pdf" type="file" accept="application/pdf,.pdf" className="text-sm text-slate-200" />
+          {puzzle?.solution?.pdfUrl ? <span className="mt-1 block text-xs text-slate-400">Current file: {puzzle.solution.pdfUrl}</span> : null}
+        </label>
+        {puzzle?.solution?.pdfUrl ? <CheckField label="Remove the current PDF" name="removePdf" /> : null}
+        <CheckField label="Ask for an email before the solution" name="requireEmail" defaultChecked={puzzle?.solution?.requireEmail ?? true} />
+        <CheckField label="Publish the solution" name="solutionPublished" defaultChecked={puzzle?.solution?.published} />
+      </Section>
+
+      <SubmitButton>{puzzle ? "Save product" : "Create product"}</SubmitButton>
     </form>
   );
 }

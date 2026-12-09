@@ -81,6 +81,7 @@ export async function loginAccount(_prev: ActionState, formData: FormData): Prom
     const user = await prisma.user.findUnique({ where: { email: parsed.data.email.toLowerCase() } });
     const valid = user?.passwordHash ? await bcrypt.compare(parsed.data.password, user.passwordHash) : false;
     if (!user || !valid) return fail("Those details do not match an account. Try demo@a3iq.gg / Demo@12345.");
+    if (user.disabled) return fail("This account has been disabled. Contact support if you need help.");
 
     await establishSession(user);
     await claimOrders(user.id, user.email);

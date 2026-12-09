@@ -9,6 +9,18 @@ export const COUNTRIES = [
   ["AU", "Australia"],
 ] as const;
 
-export function shippingFor(subtotalCents: number) {
-  return subtotalCents >= FREE_SHIPPING_CENTS ? 0 : FLAT_SHIPPING_CENTS;
+export type ShippingRates = {
+  freeShippingCents: number;
+  flatShippingCents: number;
+};
+
+export function defaultShippingRates(): ShippingRates {
+  return {
+    freeShippingCents: FREE_SHIPPING_CENTS,
+    flatShippingCents: FLAT_SHIPPING_CENTS,
+  };
+}
+
+export function shippingFor(subtotalCents: number, rates: ShippingRates = defaultShippingRates()) {
+  return subtotalCents >= rates.freeShippingCents ? 0 : rates.flatShippingCents;
 }

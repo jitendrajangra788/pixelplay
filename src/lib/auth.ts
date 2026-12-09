@@ -2,9 +2,18 @@ import "server-only";
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { prisma } from "@/lib/db";
+import { can, normalizeRole, type AdminRole, type Permission } from "@/lib/permissions";
 import { SESSION_COOKIE, verifySessionToken, type SessionPayload } from "@/lib/session-token";
 
 export { SESSION_COOKIE };
+
+export type AdminActor = {
+  id: string;
+  email: string;
+  name: string;
+  role: AdminRole;
+};
 
 export async function getSession(): Promise<SessionPayload | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
@@ -12,10 +21,32 @@ export async function getSession(): Promise<SessionPayload | null> {
   return verifySessionToken(token);
 }
 
-export async function requireAdmin() {
+export async function getAdminActor(): Promise<AdminActor | null> {
   const session = await getSession();
-  if (!session) redirect("/admin/login");
-  return session;
+  if (!session) return null;
+  const admin = await prisma.admin.findUnique({
+    where: { id: session.sub },
+    select: { id: true, email: true, name: true, role: true, active: true },
+  });
+  if (!admin || !admin.active) return null;
+  return {
+    id: admin.id,
+    email: admin.email,
+    name: admin.name,
+    role: normalizeRole(admin.role),
+  };
+}
+
+export async function requireAdmin(): Promise<AdminActor> {
+  const actor = await getAdminActor();
+  if (!actor) redirect("/admin/login");
+  return actor;
+}
+
+export async function requirePermission(permission: Permission): Promise<AdminActor> {
+  const actor = await requireAdmin();
+  if (!can(actor.role, permission)) redirect("/admin?denied=1");
+  return actor;
 }
 
 export function safeNextPath(value: FormDataEntryValue | null) {

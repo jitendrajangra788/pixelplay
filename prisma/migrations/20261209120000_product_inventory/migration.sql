@@ -1,0 +1,58 @@
+-- AlterTable
+ALTER TABLE "Puzzle" ADD COLUMN IF NOT EXISTS "shortDescription" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "Puzzle" ADD COLUMN IF NOT EXISTS "brand" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "Puzzle" ADD COLUMN IF NOT EXISTS "sku" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "Puzzle" ADD COLUMN IF NOT EXISTS "barcode" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "Puzzle" ADD COLUMN IF NOT EXISTS "compareAtCents" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "Puzzle" ADD COLUMN IF NOT EXISTS "costCents" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "Puzzle" ADD COLUMN IF NOT EXISTS "taxPercent" DOUBLE PRECISION NOT NULL DEFAULT 0;
+ALTER TABLE "Puzzle" ADD COLUMN IF NOT EXISTS "trackInventory" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "Puzzle" ADD COLUMN IF NOT EXISTS "stockQty" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "Puzzle" ADD COLUMN IF NOT EXISTS "lowStockAt" INTEGER NOT NULL DEFAULT 5;
+ALTER TABLE "Puzzle" ADD COLUMN IF NOT EXISTS "allowBackorder" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "Puzzle" ADD COLUMN IF NOT EXISTS "weightGrams" INTEGER;
+ALTER TABLE "Puzzle" ADD COLUMN IF NOT EXISTS "lengthMm" INTEGER;
+ALTER TABLE "Puzzle" ADD COLUMN IF NOT EXISTS "widthMm" INTEGER;
+ALTER TABLE "Puzzle" ADD COLUMN IF NOT EXISTS "heightMm" INTEGER;
+ALTER TABLE "Puzzle" ADD COLUMN IF NOT EXISTS "productVideoUrl" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "Puzzle" ADD COLUMN IF NOT EXISTS "specsText" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "Puzzle" ADD COLUMN IF NOT EXISTS "featuresText" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "Puzzle" ADD COLUMN IF NOT EXISTS "benefitsText" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "Puzzle" ADD COLUMN IF NOT EXISTS "instructionsText" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "Puzzle" ADD COLUMN IF NOT EXISTS "warrantyText" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "Puzzle" ADD COLUMN IF NOT EXISTS "focusKeyword" TEXT NOT NULL DEFAULT '';
+
+-- CreateIndex
+CREATE INDEX IF NOT EXISTS "Puzzle_sku_idx" ON "Puzzle"("sku");
+CREATE INDEX IF NOT EXISTS "Puzzle_trackInventory_stockQty_idx" ON "Puzzle"("trackInventory", "stockQty");
+
+-- CreateTable
+CREATE TABLE IF NOT EXISTS "PuzzleVariant" (
+    "id" TEXT NOT NULL,
+    "puzzleId" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "sku" TEXT NOT NULL DEFAULT '',
+    "optionLabel" TEXT NOT NULL DEFAULT '',
+    "priceCents" INTEGER NOT NULL DEFAULT 0,
+    "stockQty" INTEGER NOT NULL DEFAULT 0,
+    "sortOrder" INTEGER NOT NULL DEFAULT 0,
+
+    CONSTRAINT "PuzzleVariant_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE INDEX IF NOT EXISTS "PuzzleVariant_puzzleId_sortOrder_idx" ON "PuzzleVariant"("puzzleId", "sortOrder");
+CREATE INDEX IF NOT EXISTS "PuzzleVariant_sku_idx" ON "PuzzleVariant"("sku");
+
+-- AddForeignKey
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'PuzzleVariant_puzzleId_fkey'
+  ) THEN
+    ALTER TABLE "PuzzleVariant"
+      ADD CONSTRAINT "PuzzleVariant_puzzleId_fkey"
+      FOREIGN KEY ("puzzleId") REFERENCES "Puzzle"("id")
+      ON DELETE CASCADE ON UPDATE CASCADE;
+  END IF;
+END $$;

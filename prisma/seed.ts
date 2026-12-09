@@ -35,7 +35,7 @@ async function main() {
   const existingAdmin = await prisma.admin.findUnique({ where: { email } });
   if (!existingAdmin) {
     await prisma.admin.create({
-      data: { email, name, passwordHash: await bcrypt.hash(password, 12) },
+      data: { email, name, passwordHash: await bcrypt.hash(password, 12), role: "owner", active: true },
     });
   }
 

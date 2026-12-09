@@ -8,6 +8,7 @@ import { prisma } from "@/lib/db";
 import { sanitizeContent } from "@/lib/sanitize";
 import { uniqueSlug } from "@/lib/slug";
 import { removeUpload, saveImage } from "@/lib/uploads";
+import { parsePublishAt } from "@/lib/content-visibility";
 import { checked } from "@/lib/utils";
 import { blogSchema } from "@/lib/validators";
 
@@ -20,12 +21,34 @@ async function readBlog(formData: FormData) {
     categoryId: formData.get("categoryId"),
     seoTitle: formData.get("seoTitle") ?? "",
     seoDescription: formData.get("seoDescription") ?? "",
+    focusKeyword: formData.get("focusKeyword") ?? "",
+    featured: checked(formData, "featured"),
     published: checked(formData, "published"),
+    publishAt: String(formData.get("publishAt") ?? ""),
   });
   if (!parsed.success) return { ok: false as const, state: fail("Check the highlighted fields.", fieldErrors(parsed.error.issues)) };
   const category = await prisma.category.findUnique({ where: { id: parsed.data.categoryId }, select: { id: true } });
   if (!category) return { ok: false as const, state: fail("Choose a valid category.", { categoryId: "Choose a valid category." }) };
-  return { ok: true as const, data: parsed.data };
+  const rawSchedule = (parsed.data.publishAt ?? "").trim();
+  const publishAt = rawSchedule ? parsePublishAt(rawSchedule) : null;
+  if (rawSchedule && !publishAt) {
+    return { ok: false as const, state: fail("Enter a valid publish date and time.", { publishAt: "Use a valid date and time." }) };
+  }
+  return {
+    ok: true as const,
+    data: {
+      title: parsed.data.title,
+      excerpt: parsed.data.excerpt,
+      content: parsed.data.content,
+      categoryId: parsed.data.categoryId,
+      seoTitle: parsed.data.seoTitle ?? "",
+      seoDescription: parsed.data.seoDescription ?? "",
+      focusKeyword: parsed.data.focusKeyword ?? "",
+      featured: parsed.data.featured,
+      published: parsed.data.published,
+      publishAt,
+    },
+  };
 }
 
 export async function createBlog(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -49,8 +72,6 @@ export async function createBlog(_prev: ActionState, formData: FormData): Promis
   await prisma.blog.create({
     data: {
       ...result.data,
-      seoTitle: result.data.seoTitle ?? "",
-      seoDescription: result.data.seoDescription ?? "",
       slug,
       featuredImage,
     },
@@ -83,8 +104,6 @@ export async function updateBlog(_prev: ActionState, formData: FormData): Promis
     where: { id },
     data: {
       ...result.data,
-      seoTitle: result.data.seoTitle ?? "",
-      seoDescription: result.data.seoDescription ?? "",
       featuredImage,
     },
   });

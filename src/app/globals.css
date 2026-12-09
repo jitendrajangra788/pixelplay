@@ -409,3 +409,98 @@ body {
 .editor:focus {
   outline: none;
 }
+
+.admin-app {
+  color-scheme: light;
+}
+
+.admin-workspace .text-white {
+  color: #0a0a0a;
+}
+
+.admin-workspace .text-muted {
+  color: #737373;
+}
+
+.admin-workspace .text-accent-soft {
+  color: #9a7b1f;
+}
+
+.admin-workspace .border-white\/10,
+.admin-workspace .border-white\/15 {
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+.admin-workspace .divide-white\/10 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+.admin-workspace .bg-navy-900,
+.admin-workspace .bg-navy-800 {
+  background-color: #ffffff;
+}
+
+.admin-workspace .hover\:border-violet-300\/40:hover {
+  border-color: rgba(201, 162, 39, 0.55);
+}
+
+.admin-workspace .rounded-xl.border.border-white\/10.bg-white\/5,
+.admin-workspace input.w-full.rounded-xl,
+.admin-workspace textarea.w-full.rounded-xl,
+.admin-workspace select.w-full.rounded-xl {
+  border-color: #d4d4d8;
+  background: #ffffff;
+  color: #171717;
+}
+
+.admin-workspace input.w-full.rounded-xl::placeholder,
+.admin-workspace textarea.w-full.rounded-xl::placeholder {
+  color: #a3a3a3;
+}
+
+.admin-workspace .text-slate-200 {
+  color: #404040;
+}
+
+.admin-workspace a.inline-flex.items-center.justify-center.rounded-full.bg-white,
+.admin-workspace button.inline-flex.items-center.justify-center.rounded-full.bg-white {
+  background: #111111;
+  color: #ffffff;
+}
+
+.admin-workspace a.inline-flex.items-center.justify-center.rounded-full.bg-white:hover,
+.admin-workspace button.inline-flex.items-center.justify-center.rounded-full.bg-white:hover {
+  background: #000000;
+}
+
+.admin-workspace .text-rose-100,
+.admin-workspace .text-rose-200,
+.admin-workspace .text-rose-300 {
+  color: #be123c;
+}
+
+.admin-workspace .bg-rose-400\/10 {
+  background: #fff1f2;
+}
+
+.admin-workspace .border-rose-300\/30 {
+  border-color: #fecdd3;
+}
+
+.admin-workspace .richtext,
+.admin-workspace .editor {
+  color: #171717;
+  background: #ffffff;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+}
+
+.admin-workspace .richtext a {
+  color: #9a7b1f;
+}
+
+.admin-workspace .richtext blockquote {
+  border-left-color: #c9a227;
+  color: #525252;
+}

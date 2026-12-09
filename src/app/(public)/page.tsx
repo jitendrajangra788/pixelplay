@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Cover } from "@/components/site/cover";
 import { HomeProductCard } from "@/components/site/home-product-card";
 import { HomeReveal } from "@/components/site/home-reveal";
+import { NewsletterForm } from "@/components/site/newsletter";
 import { PremiumBadge } from "@/components/site/premium-badge";
 import { getHomePage } from "@/lib/queries";
 
@@ -12,11 +13,9 @@ const trustItems = [
   { title: "Solution Guides", text: "Help when you get stuck" },
 ] as const;
 
-const cardTags = ["Bestseller", "New", "Popular"] as const;
-
 export default async function HomePage() {
   const { categories, featured, heroImage, heroAlt } = await getHomePage();
-  const showcase = featured.filter((item) => item.kind === "puzzle").slice(0, 3);
+  const showcase = featured.filter((item) => item.kind === "puzzle").slice(0, 4);
   const heroSrc = heroImage || showcase[0]?.image || "/media/puzzle/img_1995.webp";
   const featuredImages = new Set(showcase.map((item) => item.image).filter(Boolean));
   const bannerSrc =
@@ -162,17 +161,20 @@ export default async function HomePage() {
 
           <div className="mt-8">
             {showcase.length ? (
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 lg:gap-5">
                 {showcase.map((item, index) => (
                   <HomeReveal key={item.id} delay={index * 70}>
-                    <HomeProductCard item={item} tag={cardTags[index]} />
+                    <HomeProductCard item={item} />
                   </HomeReveal>
                 ))}
               </div>
             ) : (
-              <p className="rounded-2xl border border-dashed border-neutral-300 bg-white px-5 py-10 text-sm text-neutral-500">
-                No puzzles have been published yet.
-              </p>
+              <div className="rounded-2xl border border-dashed border-[#d9c9a8] bg-[#fbf7f0] px-5 py-10 text-center">
+                <p className="text-sm text-neutral-600">No puzzles have been published yet. Publish products from admin to show them here.</p>
+                <Link href="/categories" className="mt-4 inline-flex rounded-full bg-[#1c1f26] px-4 py-2 text-xs font-semibold text-[#e4c65a]">
+                  Browse categories
+                </Link>
+              </div>
             )}
           </div>
         </div>
@@ -207,17 +209,7 @@ export default async function HomePage() {
             <h2 className="font-[family-name:var(--font-syne)] text-xl font-bold tracking-tight text-neutral-950">Newsletter</h2>
             <p className="mt-1 text-sm text-neutral-500">New puzzles and solution guides.</p>
           </div>
-          <div className="flex w-full max-w-md gap-2">
-            <input
-              type="email"
-              placeholder="Email address"
-              aria-label="Email address"
-              className="min-w-0 flex-1 rounded-full border border-neutral-200 bg-white px-4 py-3 text-sm text-neutral-950 outline-none"
-            />
-            <button type="button" className="home-btn-primary">
-              Subscribe
-            </button>
-          </div>
+          <NewsletterForm variant="home" />
         </div>
       </section>
 

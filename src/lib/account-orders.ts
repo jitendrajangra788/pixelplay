@@ -8,6 +8,7 @@ export async function syncOrderProgress(userId: string) {
   const orders = await prisma.shopOrder.findMany({
     where: {
       userId,
+      autoProgress: true,
       status: { in: ["paid", "packing", "shipped"] },
     },
     select: {

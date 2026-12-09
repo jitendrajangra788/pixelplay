@@ -5,11 +5,14 @@ export type TrackableOrder = {
   id: string;
   status: string;
   trackingCode: string;
+  carrier?: string;
+  trackingUrl?: string;
   createdAt: Date;
   paidAt: Date | null;
   packedAt: Date | null;
   shippedAt: Date | null;
   deliveredAt: Date | null;
+  cancelledAt?: Date | null;
   paymentBrand: string;
   paymentMethod: string;
   paymentLast4: string;
@@ -91,7 +94,7 @@ export function orderTimeline(order: TrackableOrder): TimelineStep[] {
         id: "cancelled",
         label: "Cancelled",
         detail: "This order was cancelled.",
-        at: order.createdAt,
+        at: order.cancelledAt ?? order.createdAt,
         state: "current",
       },
     ];
@@ -114,7 +117,9 @@ export function orderTimeline(order: TrackableOrder): TimelineStep[] {
     {
       id: "shipped",
       label: "Shipped",
-      detail: order.trackingCode ? `Tracking ${order.trackingCode}` : "Courier pickup scheduled.",
+      detail: order.trackingCode
+        ? `${order.carrier ? `${order.carrier} · ` : ""}Tracking ${order.trackingCode}`
+        : "Courier pickup scheduled.",
       at: order.shippedAt,
     },
     {

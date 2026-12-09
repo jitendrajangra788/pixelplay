@@ -54,9 +54,20 @@ const methods: { id: PayMethod; label: string; hint: string }[] = [
 
 const banks = ["HDFC Bank", "ICICI Bank", "SBI", "Axis Bank", "Kotak", "Yes Bank"];
 
-export function PaymentForm({ orderId, totalLabel }: { orderId: string; totalLabel: string }) {
+export function PaymentForm({
+  orderId,
+  totalLabel,
+  gatewayName = "A3 Pay",
+  enabledMethods = ["upi", "card", "netbanking", "wallet"],
+}: {
+  orderId: string;
+  totalLabel: string;
+  gatewayName?: string;
+  enabledMethods?: PayMethod[];
+}) {
+  const available = methods.filter((item) => enabledMethods.includes(item.id));
   const [state, action] = useActionState(confirmPayment, initialState);
-  const [method, setMethod] = useState<PayMethod>("upi");
+  const [method, setMethod] = useState<PayMethod>(available[0]?.id ?? "card");
   const [number, setNumber] = useState("");
   const [expiry, setExpiry] = useState("");
   const [cvc, setCvc] = useState("");
@@ -113,14 +124,14 @@ export function PaymentForm({ orderId, totalLabel }: { orderId: string; totalLab
 
       <div className="flex items-center justify-between gap-3 border-b border-neutral-200 bg-neutral-950 px-5 py-4 text-[#fff]">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/50">A3 Pay</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/50">{gatewayName}</p>
           <p className="mt-1 text-sm text-white/80">Secure payment gateway</p>
         </div>
         <p className="text-lg font-semibold">{totalLabel}</p>
       </div>
 
-      <div className="grid gap-2 border-b border-neutral-200 p-3 sm:grid-cols-4">
-        {methods.map((item) => (
+      <div className={`grid gap-2 border-b border-neutral-200 p-3 ${available.length > 2 ? "sm:grid-cols-4" : "sm:grid-cols-2"}`}>
+        {available.map((item) => (
           <button
             key={item.id}
             type="button"

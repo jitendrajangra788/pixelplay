@@ -19,6 +19,10 @@ async function readVideo(formData: FormData) {
     categoryId: formData.get("categoryId"),
     featured: checked(formData, "featured"),
     published: checked(formData, "published"),
+    seoTitle: formData.get("seoTitle") ?? "",
+    seoDescription: formData.get("seoDescription") ?? "",
+    focusKeyword: formData.get("focusKeyword") ?? "",
+    sortOrder: formData.get("sortOrder") ?? "0",
   });
   if (!parsed.success) return { ok: false as const, state: fail("Check the highlighted fields.", fieldErrors(parsed.error.issues)) };
   if (!parseVideo(parsed.data.videoUrl)) {
@@ -31,7 +35,15 @@ async function readVideo(formData: FormData) {
   }
   const category = await prisma.category.findUnique({ where: { id: parsed.data.categoryId }, select: { id: true } });
   if (!category) return { ok: false as const, state: fail("Choose a valid category.", { categoryId: "Choose a valid category." }) };
-  return { ok: true as const, data: parsed.data };
+  return {
+    ok: true as const,
+    data: {
+      ...parsed.data,
+      seoTitle: parsed.data.seoTitle ?? "",
+      seoDescription: parsed.data.seoDescription ?? "",
+      focusKeyword: parsed.data.focusKeyword ?? "",
+    },
+  };
 }
 
 export async function createVideo(_prev: ActionState, formData: FormData): Promise<ActionState> {

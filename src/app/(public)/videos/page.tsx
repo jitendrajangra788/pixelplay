@@ -5,7 +5,7 @@ import { Container, EmptyNote, PageHero } from "@/components/site/chrome";
 import { Pagination } from "@/components/site/pagination";
 import { PUBLIC_PAGE_SIZE } from "@/lib/constants";
 import { prisma } from "@/lib/db";
-import { fieldClass, ghostButtonClass } from "@/lib/styles";
+import { storeChipActiveClass, storeChipClass, storeFieldClass, storeGhostClass } from "@/lib/styles";
 import type { SearchProps } from "@/lib/page-types";
 import { cn, firstParam, pageCount, parsePage, withQuery } from "@/lib/utils";
 
@@ -32,26 +32,26 @@ export default async function VideosPage({ searchParams }: SearchProps) {
   const videos = await prisma.video.findMany({
     where,
     include: { category: true },
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ featured: "desc" }, { sortOrder: "asc" }, { createdAt: "desc" }],
     skip: (page - 1) * PUBLIC_PAGE_SIZE,
     take: PUBLIC_PAGE_SIZE,
   });
 
   return (
     <>
-      <PageHero eyebrow="Watch" title="Videos" text="Solution films and shop videos. Open one to play it on the page." />
+      <PageHero eyebrow="Watch" title="Videos" text="Solution films and shop videos from active categories. Open one to play it on the page." />
       <Container className="py-12">
-        <form className="mb-5 flex max-w-xl gap-2" method="get">
+        <form className="mb-5 flex max-w-xl flex-col gap-2 sm:flex-row" method="get">
           {category ? <input type="hidden" name="category" value={category} /> : null}
-          <input name="q" defaultValue={q} placeholder="Search videos" className={fieldClass} />
-          <button className={ghostButtonClass}>Search</button>
+          <input name="q" defaultValue={q} placeholder="Search videos" className={storeFieldClass} />
+          <button className={storeGhostClass}>Search</button>
         </form>
         <div className="mb-8 flex flex-wrap gap-2">
-          <Link href={withQuery("/videos", { q })} className={chip(!category)}>
+          <Link href={withQuery("/videos", { q })} className={cn(!category ? storeChipActiveClass : storeChipClass)}>
             All
           </Link>
           {categories.map((item) => (
-            <Link key={item.slug} href={withQuery("/videos", { q, category: item.slug })} className={chip(category === item.slug)}>
+            <Link key={item.slug} href={withQuery("/videos", { q, category: item.slug })} className={cn(category === item.slug ? storeChipActiveClass : storeChipClass)}>
               {item.name}
             </Link>
           ))}
@@ -63,14 +63,12 @@ export default async function VideosPage({ searchParams }: SearchProps) {
             ))}
           </div>
         ) : (
-          <EmptyNote>No videos match this view.</EmptyNote>
+          <EmptyNote href="/puzzles" action="Browse puzzles">
+            No videos match this view.
+          </EmptyNote>
         )}
         <Pagination page={page} pages={pages} hrefFor={(next) => withQuery("/videos", { q, category }, next)} />
       </Container>
     </>
   );
-}
-
-function chip(active: boolean) {
-  return cn("rounded-full px-3 py-1.5 text-sm", active ? "bg-white text-navy-950" : "border border-white/15 text-white hover:border-violet-300");
 }

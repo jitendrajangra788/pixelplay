@@ -1,14 +1,22 @@
 import type { Metadata } from "next";
 import { CategoryForm } from "@/components/admin/forms";
 import { AdminHeader } from "@/components/admin/shell";
+import { flattenCategoryOptions } from "@/lib/category-tree";
+import { prisma } from "@/lib/db";
 
 export const metadata: Metadata = { title: "New category" };
 
-export default function NewCategoryPage() {
+export default async function NewCategoryPage() {
+  const rows = await prisma.category.findMany({
+    select: { id: true, name: true, parentId: true, sortOrder: true },
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+  });
+  const parents = flattenCategoryOptions(rows);
+
   return (
     <>
-      <AdminHeader title="New category" description="The cover image is shown on category cards. Inactive categories stay off the public site." />
-      <CategoryForm />
+      <AdminHeader title="New category" description="Choose a parent to nest this shelf. Inactive categories stay off the public site." />
+      <CategoryForm parents={parents} />
     </>
   );
 }

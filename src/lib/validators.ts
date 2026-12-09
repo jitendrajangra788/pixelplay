@@ -24,9 +24,23 @@ const httpUrl = z
 export const categorySchema = z.object({
   name: required("Name", 2, 80),
   description: required("Description", 10, 600),
+  parentId: z.string().trim().optional(),
   seoTitle: optionalText(70),
   seoDescription: optionalText(160),
+  focusKeyword: optionalText(80),
+  featured: z.boolean(),
+  showOnHome: z.boolean(),
   active: z.boolean(),
+});
+
+export const collectionSchema = z.object({
+  name: required("Name", 2, 80),
+  description: required("Description", 10, 600),
+  seoTitle: optionalText(70),
+  seoDescription: optionalText(160),
+  featured: z.boolean(),
+  active: z.boolean(),
+  puzzleIds: z.array(z.string().trim().min(1)).default([]),
 });
 
 export const linkSchema = z.object({
@@ -41,12 +55,19 @@ export const videoSchema = z.object({
   categoryId: z.string().trim().min(1, "Choose a category."),
   featured: z.boolean(),
   published: z.boolean(),
+  seoTitle: optionalText(70),
+  seoDescription: optionalText(160),
+  focusKeyword: optionalText(80),
+  sortOrder: z.coerce.number().int().min(0).max(9999),
 });
 
 export const photoSchema = z.object({
   title: required("Title", 2, 140),
   description: optionalText(500),
   categoryId: z.string().trim().min(1, "Choose a category."),
+  featured: z.boolean(),
+  published: z.boolean(),
+  sortOrder: z.coerce.number().int().min(0).max(9999),
 });
 
 export const blogSchema = z.object({
@@ -60,7 +81,10 @@ export const blogSchema = z.object({
   categoryId: z.string().trim().min(1, "Choose a category."),
   seoTitle: optionalText(70),
   seoDescription: optionalText(160),
+  focusKeyword: optionalText(80),
+  featured: z.boolean(),
   published: z.boolean(),
+  publishAt: z.string().trim().max(40).optional().or(z.literal("")),
 });
 
 export const faqSchema = z.object({
@@ -102,9 +126,30 @@ export const websiteSchema = z.object({
   discord: optionalText(200),
 });
 
+const moneyField = (label: string, allowZero = false) =>
+  z
+    .string()
+    .trim()
+    .regex(/^\d{1,5}(\.\d{1,2})?$/, `Enter a ${label} like 2096.`)
+    .refine((value) => {
+      const amount = Number(value);
+      if (allowZero) return amount >= 0 && amount <= 99999;
+      return amount > 0 && amount <= 99999;
+    }, allowZero ? `Enter a ${label} from 0 to 99999.` : `Enter a ${label} from 0.01 to 99999.`);
+
+const optionalIntField = (message: string, max: number) =>
+  z
+    .string()
+    .trim()
+    .refine((value) => value === "" || (Number.isInteger(Number(value)) && Number(value) >= 0 && Number(value) <= max), message);
+
 export const puzzleSchema = z.object({
   name: required("Name", 2, 140),
   description: required("Description", 10, 4000),
+  shortDescription: optionalText(500),
+  brand: optionalText(80),
+  sku: optionalText(64),
+  barcode: optionalText(64),
   categoryId: z.string().trim().min(1, "Choose a category."),
   difficulty: z
     .string()
@@ -114,26 +159,96 @@ export const puzzleSchema = z.object({
     .string()
     .trim()
     .refine((value) => value === "" || (Number.isInteger(Number(value)) && Number(value) > 0 && Number(value) <= 600), "Enter the minutes as a whole number."),
-  price: z
+  price: moneyField("price"),
+  compareAt: moneyField("compare-at price", true),
+  cost: moneyField("cost", true),
+  taxPercent: z
     .string()
     .trim()
-    .regex(/^\d{1,5}(\.\d{1,2})?$/, "Enter a price like 2096.")
-    .refine((value) => Number(value) > 0 && Number(value) <= 99999, "Enter a price from 0.01 to 99999."),
+    .refine((value) => value === "" || (Number(value) >= 0 && Number(value) <= 100), "Tax must be from 0 to 100."),
+  trackInventory: z.boolean(),
+  stockQty: optionalIntField("Stock must be a whole number up to 1,000,000.", 1_000_000),
+  lowStockAt: optionalIntField("Low-stock threshold must be a whole number up to 1,000,000.", 1_000_000),
+  allowBackorder: z.boolean(),
+  weightGrams: optionalIntField("Weight must be a whole number.", 1_000_000),
+  lengthMm: optionalIntField("Length must be a whole number.", 100_000),
+  widthMm: optionalIntField("Width must be a whole number.", 100_000),
+  heightMm: optionalIntField("Height must be a whole number.", 100_000),
+  productVideoUrl: z.string().trim().max(300).optional().or(z.literal("")),
+  specsText: optionalText(4000),
+  featuresText: optionalText(4000),
+  benefitsText: optionalText(4000),
+  instructionsText: optionalText(4000),
+  warrantyText: optionalText(2000),
   featured: z.boolean(),
   published: z.boolean(),
   seoTitle: optionalText(70),
   seoDescription: optionalText(160),
+  focusKeyword: optionalText(80),
   videoUrl: z.string().trim().max(300).optional().or(z.literal("")),
   summary: optionalText(2000),
   steps: optionalText(8000),
   requireEmail: z.boolean(),
   solutionPublished: z.boolean(),
+  variants: z.string().trim().max(8000).optional().or(z.literal("")),
+});
+
+export const inventoryAdjustSchema = z.object({
+  id: z.string().trim().min(1),
+  stockQty: z
+    .string()
+    .trim()
+    .refine((value) => Number.isInteger(Number(value)) && Number(value) >= 0 && Number(value) <= 1_000_000, "Enter a whole stock quantity."),
+  lowStockAt: z
+    .string()
+    .trim()
+    .refine((value) => Number.isInteger(Number(value)) && Number(value) >= 0 && Number(value) <= 1_000_000, "Enter a whole low-stock threshold."),
+  trackInventory: z.boolean(),
+  allowBackorder: z.boolean(),
 });
 
 export const seoSchema = z.object({
   seoTitle: required("SEO title", 2, 70),
   seoDescription: required("SEO description", 10, 200),
   seoKeywords: optionalText(240),
+});
+
+export const commerceSchema = z.object({
+  currency: z.enum(["INR", "USD", "EUR", "GBP"]),
+  freeShipping: moneyField("free-shipping threshold", true),
+  flatShipping: moneyField("flat shipping", true),
+  defaultTaxPercent: z
+    .string()
+    .trim()
+    .refine((value) => value === "" || (Number(value) >= 0 && Number(value) <= 100), "Tax must be from 0 to 100."),
+  taxEnabled: z.boolean(),
+  paymentGatewayName: required("Gateway name", 2, 60),
+  enableUpi: z.boolean(),
+  enableCard: z.boolean(),
+  enableNetbanking: z.boolean(),
+  enableWallet: z.boolean(),
+  orderNotifyEmail: z
+    .string()
+    .trim()
+    .max(160)
+    .refine((value) => value === "" || z.string().email().safeParse(value).success, "Enter a valid notify email."),
+  shippingPolicy: optionalText(8000),
+  returnsPolicy: optionalText(8000),
+});
+
+export const integrationsSchema = z.object({
+  razorpayKeyId: optionalText(120),
+  stripePublishableKey: optionalText(200),
+  paymentGatewayName: required("Gateway name", 2, 60),
+  enableUpi: z.boolean(),
+  enableCard: z.boolean(),
+  enableNetbanking: z.boolean(),
+  enableWallet: z.boolean(),
+  orderNotifyEmail: z
+    .string()
+    .trim()
+    .max(160)
+    .refine((value) => value === "" || z.string().email().safeParse(value).success, "Enter a valid notify email."),
 });
 
 export const accountSchema = z.object({
@@ -159,6 +274,34 @@ export const profileSchema = z.object({
 export const orderStatusSchema = z.object({
   orderId: z.string().trim().min(1),
   status: z.enum(["pending", "paid", "packing", "shipped", "delivered", "cancelled"]),
+  restock: z.boolean().optional(),
+});
+
+export const orderTrackingSchema = z.object({
+  orderId: z.string().trim().min(1),
+  trackingCode: optionalText(80),
+  carrier: optionalText(80),
+  trackingUrl: z.string().trim().max(300).optional().or(z.literal("")),
+});
+
+export const orderNoteSchema = z.object({
+  orderId: z.string().trim().min(1),
+  adminNote: optionalText(4000),
+});
+
+export const customerNoteSchema = z.object({
+  id: z.string().trim().min(1),
+  adminNote: optionalText(4000),
+});
+
+export const customerTagsSchema = z.object({
+  id: z.string().trim().min(1),
+  tags: optionalText(240),
+});
+
+export const customerDisabledSchema = z.object({
+  id: z.string().trim().min(1),
+  disabled: z.boolean(),
 });
 
 export const checkoutSchema = z.object({
@@ -171,6 +314,43 @@ export const checkoutSchema = z.object({
   region: required("State or region", 2, 80),
   postalCode: required("Postal code", 3, 12),
   country: z.enum(["US", "CA", "GB", "IN", "AU"]),
+  promoCode: optionalText(40),
+});
+
+export const promoSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .min(2, "Enter a code.")
+    .max(40, "Code is too long.")
+    .regex(/^[A-Za-z0-9_-]+$/, "Use letters, numbers, - or _ only."),
+  label: optionalText(120),
+  type: z.enum(["percent", "fixed", "free_shipping"]),
+  percentOff: z
+    .string()
+    .trim()
+    .refine((value) => value === "" || (Number.isInteger(Number(value)) && Number(value) >= 1 && Number(value) <= 100), "Percent must be 1–100."),
+  amount: z
+    .string()
+    .trim()
+    .refine((value) => value === "" || /^\d{1,5}(\.\d{1,2})?$/.test(value), "Enter an amount like 200."),
+  minSubtotal: z
+    .string()
+    .trim()
+    .refine((value) => value === "" || /^\d{1,5}(\.\d{1,2})?$/.test(value), "Enter a minimum order amount."),
+  usageLimit: z
+    .string()
+    .trim()
+    .refine((value) => value === "" || (Number.isInteger(Number(value)) && Number(value) >= 1 && Number(value) <= 1_000_000), "Usage limit must be a whole number."),
+  oncePerEmail: z.boolean(),
+  active: z.boolean(),
+  startsAt: z.string().trim().max(40).optional().or(z.literal("")),
+  endsAt: z.string().trim().max(40).optional().or(z.literal("")),
+});
+
+export const newsletterSchema = z.object({
+  email: z.string().trim().email("Enter a valid email.").max(160),
+  name: optionalText(80),
 });
 
 export const reviewSchema = z.object({
@@ -182,6 +362,23 @@ export const reviewSchema = z.object({
 export const loginSchema = z.object({
   email: z.string().trim().email("Enter the admin email.").max(160),
   password: z.string().min(8, "Password must be at least 8 characters.").max(200),
+});
+
+export const staffCreateSchema = z.object({
+  name: required("Name", 2, 80),
+  email: z.string().trim().email("Enter a valid email.").max(160),
+  password: z.string().min(8, "Password must be at least 8 characters.").max(200),
+  role: z.enum(["owner", "manager", "editor", "support"]),
+  active: z.boolean(),
+});
+
+export const staffUpdateSchema = z.object({
+  id: z.string().trim().min(1),
+  name: required("Name", 2, 80),
+  email: z.string().trim().email("Enter a valid email.").max(160),
+  password: optionalText(200),
+  role: z.enum(["owner", "manager", "editor", "support"]),
+  active: z.boolean(),
 });
 
 export function optionalSocial(value: string | undefined) {

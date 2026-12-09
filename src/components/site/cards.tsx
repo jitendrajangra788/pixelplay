@@ -46,18 +46,20 @@ export function VideoCard({
 }) {
   const poster = videoPoster(image, videoUrl);
   return (
-    <Link href={href} className="group block h-full">
-      <div className={`relative overflow-hidden rounded-2xl border border-white/10 bg-navy-800 ${large ? "aspect-[16/9]" : "aspect-video"}`}>
+    <Link href={href} className="group block h-full rounded-2xl border border-neutral-200 bg-white p-2 transition hover:-translate-y-0.5 hover:border-[#c9a227]/45 hover:shadow-[0_18px_40px_-28px_rgba(0,0,0,0.3)]">
+      <div className={`relative overflow-hidden rounded-xl bg-[#f3eee6] ${large ? "aspect-[16/9]" : "aspect-video"}`}>
         <Cover src={poster} alt="" className="transition duration-500 group-hover:scale-105" />
-        <div className="absolute inset-0 bg-navy-950/20 transition group-hover:bg-navy-950/10" />
-        <span className="absolute left-1/2 top-1/2 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-navy-950 shadow-lg transition group-hover:scale-105">
+        <div className="absolute inset-0 bg-black/10 transition group-hover:bg-black/5" />
+        <span className="absolute left-1/2 top-1/2 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-[#1c1f26] shadow-lg transition group-hover:scale-105">
           <svg viewBox="0 0 20 20" className="ml-0.5 h-4 w-4" fill="currentColor" aria-hidden="true">
             <path d="M6 4.5v11l9-5.5-9-5.5Z" />
           </svg>
         </span>
       </div>
-      <p className="mt-3 text-xs font-semibold uppercase tracking-[0.16em] text-accent-soft">{category}</p>
-      <h3 className={`mt-1 font-display font-semibold text-white ${large ? "text-2xl" : "text-lg"}`}>{title}</h3>
+      <div className="px-1.5 pb-1.5 pt-3">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9a7b1f]">{category}</p>
+        <h3 className={`mt-1 font-semibold tracking-tight text-neutral-950 ${large ? "text-2xl" : "text-lg"}`}>{title}</h3>
+      </div>
     </Link>
   );
 }

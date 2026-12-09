@@ -6,6 +6,7 @@ import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { removeUpload, saveImage } from "@/lib/uploads";
+import { checked } from "@/lib/utils";
 import { photoSchema } from "@/lib/validators";
 
 function filesFrom(formData: FormData, name: string) {
@@ -17,6 +18,9 @@ async function readPhoto(formData: FormData) {
     title: formData.get("title"),
     description: formData.get("description") ?? "",
     categoryId: formData.get("categoryId"),
+    featured: checked(formData, "featured"),
+    published: checked(formData, "published"),
+    sortOrder: formData.get("sortOrder") ?? "0",
   });
   if (!parsed.success) return { ok: false as const, state: fail("Check the highlighted fields.", fieldErrors(parsed.error.issues)) };
   const category = await prisma.category.findUnique({ where: { id: parsed.data.categoryId }, select: { id: true } });
@@ -33,7 +37,15 @@ export async function createPhotos(_prev: ActionState, formData: FormData): Prom
   if (!files.length) return fail("Choose at least one image.", { images: "Choose at least one image." });
   if (files.length > 12) return fail("Upload up to 12 images at a time.", { images: "Upload up to 12 images at a time." });
 
-  const created: { title: string; description: string; imageUrl: string; categoryId: string }[] = [];
+  const created: {
+    title: string;
+    description: string;
+    imageUrl: string;
+    categoryId: string;
+    featured: boolean;
+    published: boolean;
+    sortOrder: number;
+  }[] = [];
   try {
     for (let index = 0; index < files.length; index += 1) {
       const imageUrl = await saveImage(files[index]);
@@ -43,6 +55,9 @@ export async function createPhotos(_prev: ActionState, formData: FormData): Prom
         description: result.data.description,
         imageUrl,
         categoryId: result.data.categoryId,
+        featured: result.data.featured,
+        published: result.data.published,
+        sortOrder: result.data.sortOrder + index,
       });
     }
   } catch (error) {
@@ -90,4 +105,16 @@ export async function deletePhoto(_prev: ActionState, formData: FormData): Promi
   await removeUpload(existing.imageUrl);
   revalidatePath("/", "layout");
   redirect("/admin/photos");
+}
+
+export async function setPhotoPublished(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const published = checked(formData, "published");
+  const existing = await prisma.photo.findUnique({ where: { id }, select: { id: true } });
+  if (!existing) return fail("That photo no longer exists.");
+  await prisma.photo.update({ where: { id }, data: { published } });
+  revalidatePath("/", "layout");
+  revalidatePath("/admin/photos");
+  return { ok: true, message: published ? "Photo published." : "Photo unpublished." };
 }
