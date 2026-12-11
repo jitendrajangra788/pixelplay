@@ -220,49 +220,53 @@ model User {
 }
 
 model Puzzle {
-  id               String          @id @default(cuid())
-  name             String
-  slug             String          @unique
-  description      String          @db.Text
-  shortDescription String          @default("") @db.Text
-  brand            String          @default("")
-  sku              String          @default("")
-  barcode          String          @default("")
-  difficulty       Int?
-  solveMinutes     Int?
-  priceCents       Int             @default(0)
-  compareAtCents   Int             @default(0)
-  costCents        Int             @default(0)
-  taxPercent       Float           @default(0)
-  trackInventory   Boolean         @default(false)
-  stockQty         Int             @default(0)
-  lowStockAt       Int             @default(5)
-  allowBackorder   Boolean         @default(false)
-  weightGrams      Int?
-  lengthMm         Int?
-  widthMm          Int?
-  heightMm         Int?
-  productVideoUrl  String          @default("")
-  specsText        String          @default("") @db.Text
-  featuresText     String          @default("") @db.Text
-  benefitsText     String          @default("") @db.Text
-  instructionsText String          @default("") @db.Text
-  warrantyText     String          @default("") @db.Text
-  featured         Boolean         @default(false)
-  published        Boolean         @default(false)
-  seoTitle         String          @default("")
-  seoDescription   String          @default("")
-  focusKeyword     String          @default("")
-  categoryId       String
-  category         Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  images           PuzzleImage[]
-  variants         PuzzleVariant[]
-  solution         Solution?
-  downloads        Download[]
-  reviews          Review[]
-  collections      CollectionPuzzle[]
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
+  id                  String          @id @default(cuid())
+  name                String
+  nameHi              String          @default("")
+  slug                String          @unique
+  description         String          @db.Text
+  descriptionHi       String          @default("") @db.Text
+  shortDescription    String          @default("") @db.Text
+  shortDescriptionHi  String          @default("") @db.Text
+  brand               String          @default("")
+  sku                 String          @default("")
+  barcode             String          @default("")
+  difficulty          Int?
+  solveMinutes        Int?
+  priceCents          Int             @default(0)
+  compareAtCents      Int             @default(0)
+  costCents           Int             @default(0)
+  taxPercent          Float           @default(0)
+  trackInventory      Boolean         @default(false)
+  stockQty            Int             @default(0)
+  lowStockAt          Int             @default(5)
+  allowBackorder      Boolean         @default(false)
+  weightGrams         Int?
+  lengthMm            Int?
+  widthMm             Int?
+  heightMm            Int?
+  productVideoUrl     String          @default("")
+  specsText           String          @default("") @db.Text
+  featuresText        String          @default("") @db.Text
+  benefitsText        String          @default("") @db.Text
+  instructionsText    String          @default("") @db.Text
+  instructionsTextHi  String          @default("") @db.Text
+  warrantyText        String          @default("") @db.Text
+  featured            Boolean         @default(false)
+  published           Boolean         @default(false)
+  seoTitle            String          @default("")
+  seoDescription      String          @default("")
+  focusKeyword        String          @default("")
+  categoryId          String
+  category            Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images              PuzzleImage[]
+  variants            PuzzleVariant[]
+  solution            Solution?
+  downloads           Download[]
+  reviews             Review[]
+  collections         CollectionPuzzle[]
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
 
   @@index([published, featured])
   @@index([categoryId])

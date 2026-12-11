@@ -5,7 +5,9 @@ import { mkdir, unlink } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 10 * 1024 * 1024;
+const MAX_EDGE = 2400;
+const WEBP_QUALITY = 90;
 
 const HEIC_TYPES = new Set([
   "image/heic",
@@ -43,7 +45,7 @@ async function heicToPng(bytes: Buffer) {
 export async function saveImage(file: FormDataEntryValue | File | null) {
   if (!(file instanceof File) || file.size === 0) return null;
   if (file.size > MAX_BYTES) {
-    throw new Error("Each image must be 5MB or smaller.");
+    throw new Error("Each image must be 10MB or smaller.");
   }
 
   const original = Buffer.from(await file.arrayBuffer());
@@ -65,8 +67,8 @@ export async function saveImage(file: FormDataEntryValue | File | null) {
   try {
     optimized = await sharp(source)
       .rotate()
-      .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
-      .webp({ quality: 78 })
+      .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: WEBP_QUALITY, effort: 4 })
       .toBuffer();
   } catch {
     throw new Error("That file could not be read as an image.");

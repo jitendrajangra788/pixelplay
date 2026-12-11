@@ -17,14 +17,16 @@ export function HomeReveal({
     const node = ref.current;
     if (!node) return;
 
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      node.dataset.visible = "true";
+      return;
+    }
+
+    node.dataset.animate = "true";
+
     const show = () => {
       node.dataset.visible = "true";
     };
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      show();
-      return;
-    }
 
     let done = false;
     let fallback = 0;
@@ -41,17 +43,17 @@ export function HomeReveal({
       ([entry]) => {
         if (entry.isIntersecting) reveal();
       },
-      { threshold: 0.08, rootMargin: "0px 0px -4% 0px" },
+      { threshold: 0.06, rootMargin: "0px 0px -2% 0px" },
     );
 
     observer.observe(node);
 
     const rect = node.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
+    if (rect.top < window.innerHeight * 0.98 && rect.bottom > 0) {
       reveal();
     }
 
-    fallback = window.setTimeout(reveal, 1800);
+    fallback = window.setTimeout(reveal, 600);
 
     return () => {
       observer.disconnect();

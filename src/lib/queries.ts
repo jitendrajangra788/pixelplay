@@ -217,16 +217,21 @@ async function loadHomePage() {
         reviews: { select: { rating: true } },
       },
       orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
-      take: 9,
+      take: 16,
     }),
   ]);
 
+  const puzzleCards = puzzles.map(puzzleCard);
   const featured: CatalogCard[] = puzzles.filter((puzzle) => puzzle.featured).map(puzzleCard);
-  if (!featured.length) featured.push(...puzzles.slice(0, 6).map(puzzleCard));
+  for (const card of puzzleCards) {
+    if (featured.length >= 8) break;
+    if (featured.some((item) => catalogKey(item) === catalogKey(card))) continue;
+    featured.push(card);
+  }
   const seen = new Set(featured.map((item) => catalogKey(item)));
-  let arrivals = puzzles.map(puzzleCard).filter((card) => !seen.has(catalogKey(card))).slice(0, 6);
+  let arrivals = puzzleCards.filter((card) => !seen.has(catalogKey(card))).slice(0, 6);
 
-  if (featured.length < 3 || arrivals.length < 3) {
+  if (featured.length < 8 || arrivals.length < 3) {
     const photos = await prisma.photo.findMany({
       where: { published: true, category: { active: true } },
       include: { category: { select: { name: true, slug: true, active: true } } },
@@ -235,7 +240,7 @@ async function loadHomePage() {
     });
     const photoCards = photos.map(photoCard);
     for (const card of photoCards) {
-      if (featured.length >= 6) break;
+      if (featured.length >= 8) break;
       if (seen.has(catalogKey(card))) continue;
       featured.push(card);
       seen.add(catalogKey(card));
@@ -272,7 +277,7 @@ async function loadHomePage() {
   };
 }
 
-export const getHomePage = unstable_cache(loadHomePage, ["home-page"], {
+export const getHomePage = unstable_cache(loadHomePage, ["home-page-v3"], {
   revalidate: 60,
   tags: ["home", "settings"],
 });

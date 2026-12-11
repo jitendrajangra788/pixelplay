@@ -23,7 +23,7 @@ export function NewsletterForm({
 
   if (state.ok && state.message) {
     return (
-      <p className={`text-sm font-medium ${variant === "home" ? "text-neutral-700" : "text-[#9a7428]"}`}>
+      <p className={`text-sm font-medium ${variant === "home" ? "text-[#e8d48a]" : "text-[#9a7428]"}`}>
         {state.message}
       </p>
     );
@@ -42,11 +42,11 @@ export function NewsletterForm({
             required
             placeholder="Email address"
             aria-label="Email address"
-            className="w-full rounded-full border border-neutral-200 bg-white px-4 py-3 text-sm text-neutral-950 outline-none"
+            className="w-full rounded-full border border-white/15 bg-white/[0.04] px-4 py-3 text-sm text-[#f3eee4] outline-none placeholder:text-[#8a8276] focus:border-[#c9a227]/50"
           />
         </label>
-        <Submit className="home-btn-primary disabled:opacity-60" />
-        {state.message ? <p className="text-sm text-rose-600 sm:basis-full">{state.message}</p> : null}
+        <Submit className="home-btn-on-dark disabled:opacity-60" />
+        {state.message ? <p className="text-sm text-rose-300 sm:basis-full">{state.message}</p> : null}
       </form>
     );
   }

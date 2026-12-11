@@ -75,8 +75,11 @@ function parseVariants(raw: string | undefined): { ok: true; rows: VariantInput[
 async function readPuzzle(formData: FormData) {
   const parsed = puzzleSchema.safeParse({
     name: formData.get("name"),
+    nameHi: formData.get("nameHi") ?? "",
     description: formData.get("description"),
+    descriptionHi: formData.get("descriptionHi") ?? "",
     shortDescription: formData.get("shortDescription") ?? "",
+    shortDescriptionHi: formData.get("shortDescriptionHi") ?? "",
     brand: formData.get("brand") ?? "",
     sku: formData.get("sku") ?? "",
     barcode: formData.get("barcode") ?? "",
@@ -100,6 +103,7 @@ async function readPuzzle(formData: FormData) {
     featuresText: formData.get("featuresText") ?? "",
     benefitsText: formData.get("benefitsText") ?? "",
     instructionsText: formData.get("instructionsText") ?? "",
+    instructionsTextHi: formData.get("instructionsTextHi") ?? "",
     warrantyText: formData.get("warrantyText") ?? "",
     featured: checked(formData, "featured"),
     published: checked(formData, "published"),
@@ -154,7 +158,10 @@ function stepRows(text: string) {
 
 function commerceFields(result: Awaited<ReturnType<typeof readPuzzle>> & { ok: true }) {
   return {
+    nameHi: result.data.nameHi ?? "",
     shortDescription: result.data.shortDescription ?? "",
+    shortDescriptionHi: result.data.shortDescriptionHi ?? "",
+    descriptionHi: result.data.descriptionHi ?? "",
     brand: result.data.brand ?? "",
     sku: result.data.sku ?? "",
     barcode: result.data.barcode ?? "",
@@ -177,6 +184,7 @@ function commerceFields(result: Awaited<ReturnType<typeof readPuzzle>> & { ok: t
     featuresText: result.data.featuresText ?? "",
     benefitsText: result.data.benefitsText ?? "",
     instructionsText: result.data.instructionsText ?? "",
+    instructionsTextHi: result.data.instructionsTextHi ?? "",
     warrantyText: result.data.warrantyText ?? "",
     featured: result.data.featured,
     published: result.data.published,
@@ -256,9 +264,10 @@ export async function updatePuzzle(_prev: ActionState, formData: FormData): Prom
 
   const removeIds = new Set(formData.getAll("removeImage").map(String));
   const kept = existing.images.filter((image) => !removeIds.has(image.id));
+  const room = Math.max(0, 8 - kept.length);
   const uploaded: string[] = [];
   try {
-    for (const file of filesFrom(formData, "images").slice(0, 8)) {
+    for (const file of filesFrom(formData, "images").slice(0, room)) {
       const saved = await saveImage(file);
       if (saved) uploaded.push(saved);
     }

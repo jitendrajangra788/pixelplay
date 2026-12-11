@@ -26,6 +26,7 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
   const [scrolled, setScrolled] = useState(false);
   const loggedIn = Boolean(accountName) || shop.loggedIn;
   const accountLabel = accountName ? `Account, ${accountName}` : "Account";
+  const isHome = pathname === "/";
 
   useEffect(() => {
     const hrefs = [...nav.map((item) => item.href), "/cart", "/account"];
@@ -58,10 +59,15 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 border-b transition-[background,box-shadow,border-color] duration-300",
-        scrolled
-          ? "border-neutral-200/90 bg-white/92 shadow-[0_10px_40px_-24px_rgba(0,0,0,0.35)] backdrop-blur-2xl"
-          : "border-neutral-200/60 bg-white/80 backdrop-blur-xl",
+        "z-40 border-b transition-[background,box-shadow,border-color] duration-300",
+        isHome && !scrolled ? "absolute inset-x-0 top-0" : "sticky top-0",
+        isHome
+          ? scrolled
+            ? "border-[#d4af37]/20 bg-[#070707]/92 shadow-[0_16px_40px_-28px_rgba(0,0,0,0.85)] backdrop-blur-2xl"
+            : "border-transparent bg-transparent"
+          : scrolled
+            ? "border-neutral-200/90 bg-white/92 shadow-[0_10px_40px_-24px_rgba(0,0,0,0.35)] backdrop-blur-2xl"
+            : "border-neutral-200/60 bg-white/80 backdrop-blur-xl",
       )}
     >
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#c9a227]/35 to-transparent" />
@@ -72,7 +78,7 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
           className="min-w-0 justify-self-start rounded-full outline-none transition focus-visible:ring-2 focus-visible:ring-[#c9a227]/40"
           aria-label={siteName}
         >
-          <BrandLockup name={siteName} />
+          <BrandLockup name={siteName} light={isHome} />
         </Link>
 
         <nav className="hidden items-center justify-center gap-1 xl:gap-1.5 lg:flex" aria-label="Primary">
@@ -85,10 +91,14 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
                 prefetch
                 aria-current={current ? "page" : undefined}
                 className={cn(
-                  "relative rounded-full px-3 py-2 text-[13px] tracking-wide transition duration-200 xl:px-3.5",
-                  current
-                    ? "font-semibold text-neutral-950"
-                    : "font-medium text-neutral-500 hover:bg-neutral-100/80 hover:text-neutral-900",
+                  "relative rounded-full px-3 py-2 text-[12px] font-medium uppercase leading-normal tracking-[0.16em] transition duration-200 xl:px-3.5",
+                  isHome
+                    ? current
+                      ? "text-[#e8d48a]"
+                      : "text-[#cfc6b8] hover:bg-white/5 hover:text-[#f3eee4]"
+                    : current
+                      ? "font-semibold text-neutral-950"
+                      : "text-neutral-500 hover:bg-neutral-100/80 hover:text-neutral-900",
                 )}
               >
                 {item.label}
@@ -101,7 +111,14 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
         </nav>
 
         <div className="col-start-2 flex items-center justify-self-end gap-1 sm:col-start-3 sm:gap-1.5 lg:col-start-auto">
-          <div className="flex items-center gap-0.5 rounded-full border border-neutral-200/90 bg-neutral-50/80 p-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] sm:p-1">
+          <div
+            className={cn(
+              "flex items-center gap-0.5 rounded-full p-0.5 sm:p-1",
+              isHome
+                ? "border border-white/15 bg-white/[0.04]"
+                : "border border-neutral-200/90 bg-neutral-50/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]",
+            )}
+          >
             <button
               type="button"
               aria-label="Search"
@@ -111,8 +128,10 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
                 setOpen(false);
               }}
               className={cn(
-                "grid h-9 w-9 place-items-center rounded-full text-neutral-700 transition hover:bg-white hover:text-black",
-                searchOpen && "bg-white text-black shadow-sm",
+                "grid h-9 w-9 place-items-center rounded-full transition",
+                isHome
+                  ? cn("text-[#d7cfc2] hover:bg-white/10 hover:text-[#e8d48a]", searchOpen && "bg-white/10 text-[#e8d48a]")
+                  : cn("text-neutral-700 hover:bg-white hover:text-black", searchOpen && "bg-white text-black shadow-sm"),
               )}
             >
               <SearchIcon />
@@ -121,11 +140,19 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
               href="/cart"
               prefetch
               aria-label="Cart"
-              className="relative grid h-9 w-9 place-items-center rounded-full text-neutral-700 transition hover:bg-white hover:text-black"
+              className={cn(
+                "relative grid h-9 w-9 place-items-center rounded-full transition",
+                isHome ? "text-[#d7cfc2] hover:bg-white/10 hover:text-[#e8d48a]" : "text-neutral-700 hover:bg-white hover:text-black",
+              )}
             >
               <BagIcon />
               {shop.cart.length ? (
-                <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-neutral-950 px-1 text-[10px] font-semibold text-white shadow-sm">
+                <span
+                  className={cn(
+                    "absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[10px] font-semibold shadow-sm",
+                    isHome ? "bg-[#c9a227] text-[#14110e]" : "bg-neutral-950 text-white",
+                  )}
+                >
                   {shop.cart.length}
                 </span>
               ) : null}
@@ -137,8 +164,10 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
                 aria-label={accountLabel}
                 title={accountLabel}
                 className={cn(
-                  "grid h-9 w-9 place-items-center rounded-full text-neutral-700 transition hover:bg-white hover:text-black",
-                  pathname.startsWith("/account") && "bg-white text-black shadow-sm",
+                  "grid h-9 w-9 place-items-center rounded-full transition",
+                  isHome
+                    ? cn("text-[#d7cfc2] hover:bg-white/10 hover:text-[#e8d48a]", pathname.startsWith("/account") && "bg-white/10 text-[#e8d48a]")
+                    : cn("text-neutral-700 hover:bg-white hover:text-black", pathname.startsWith("/account") && "bg-white text-black shadow-sm"),
                 )}
               >
                 <UserIcon />
@@ -149,7 +178,10 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
                 aria-label="Log in"
                 title="Log in"
                 onClick={() => shop.openAuth("login")}
-                className="grid h-9 w-9 place-items-center rounded-full text-neutral-700 transition hover:bg-white hover:text-black"
+                className={cn(
+                  "grid h-9 w-9 place-items-center rounded-full transition",
+                  isHome ? "text-[#d7cfc2] hover:bg-white/10 hover:text-[#e8d48a]" : "text-neutral-700 hover:bg-white hover:text-black",
+                )}
               >
                 <UserIcon />
               </button>
@@ -159,8 +191,16 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
           <button
             type="button"
             className={cn(
-              "grid h-9 w-9 place-items-center rounded-full border border-neutral-200 bg-white text-neutral-800 transition hover:border-neutral-300 hover:bg-neutral-50 sm:h-10 sm:w-10 lg:hidden",
-              open && "border-neutral-900 bg-neutral-950 text-white hover:bg-neutral-900 hover:text-white",
+              "grid h-9 w-9 place-items-center rounded-full transition sm:h-10 sm:w-10 lg:hidden",
+              isHome
+                ? cn(
+                    "border border-white/15 bg-white/[0.04] text-[#e8e2d6] hover:border-[#d4af37]/40 hover:text-[#e8d48a]",
+                    open && "border-[#d4af37]/50 bg-[#c9a227]/10 text-[#e8d48a]",
+                  )
+                : cn(
+                    "border border-neutral-200 bg-white text-neutral-800 hover:border-neutral-300 hover:bg-neutral-50",
+                    open && "border-neutral-900 bg-neutral-950 text-white hover:bg-neutral-900 hover:text-white",
+                  ),
             )}
             aria-expanded={open}
             aria-label={open ? "Close menu" : "Open menu"}

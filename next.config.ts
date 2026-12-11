@@ -20,8 +20,8 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
-    qualities: [70, 75, 80, 85],
-    deviceSizes: [640, 750, 828, 1080, 1200, 1600],
+    qualities: [70, 75, 80, 85, 90],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1600, 1920, 2400],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     formats: ["image/webp", "image/avif"],
     minimumCacheTTL: 60 * 60 * 24 * 30,

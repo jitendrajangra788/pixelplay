@@ -1,110 +1,156 @@
+import Image from "next/image";
 import Link from "next/link";
+import { BrandSeal } from "@/components/site/brand-lockup";
 import { Cover } from "@/components/site/cover";
+import { HomeGoldStreaks } from "@/components/site/home-gold-streaks";
 import { HomeProductCard } from "@/components/site/home-product-card";
 import { HomeReveal } from "@/components/site/home-reveal";
 import { NewsletterForm } from "@/components/site/newsletter";
-import { PremiumBadge } from "@/components/site/premium-badge";
 import { getHomePage } from "@/lib/queries";
 
-const trustItems = [
-  { title: "Premium Quality", text: "Solid wood, precise cut" },
-  { title: "Fast Shipping", text: "Free over ₹4,200" },
-  { title: "Secure Payment", text: "Protected checkout" },
-  { title: "Solution Guides", text: "Help when you get stuck" },
+const pillars = [
+  {
+    title: "Precision Engineering",
+    icon: (
+      <svg viewBox="0 0 24 24" className="h-6 w-6 sm:h-7 sm:w-7" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+        <circle cx="12" cy="12" r="3" />
+        <path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" />
+      </svg>
+    ),
+  },
+  {
+    title: "Builds IQ & Focus",
+    icon: (
+      <svg viewBox="0 0 24 24" className="h-6 w-6 sm:h-7 sm:w-7" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+        <path d="M7 9.5a5 5 0 0 1 10 0v1.2c0 1.4.6 2.4 1.5 3.3H5.5c.9-.9 1.5-1.9 1.5-3.3V9.5Z" />
+        <path d="M9.5 18.2h5M10.5 20.2h3" />
+      </svg>
+    ),
+  },
+  {
+    title: "Premium Materials",
+    icon: (
+      <svg viewBox="0 0 24 24" className="h-6 w-6 sm:h-7 sm:w-7" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+        <path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5v-7Z" />
+        <path d="M12 12 20 8.5M12 12v8M12 12 4 8.5" />
+      </svg>
+    ),
+  },
+  {
+    title: "For Every Generation",
+    icon: (
+      <svg viewBox="0 0 24 24" className="h-6 w-6 sm:h-7 sm:w-7" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+        <path d="M7 12a5 5 0 0 1 8.5-3.5" />
+        <path d="M17 12a5 5 0 0 1-8.5 3.5" />
+        <path d="M14.5 6.2 15.8 4.2 17.6 5.7" />
+        <path d="M9.5 17.8 8.2 19.8 6.4 18.3" />
+      </svg>
+    ),
+  },
 ] as const;
 
 export default async function HomePage() {
-  const { categories, featured, heroImage, heroAlt } = await getHomePage();
-  const showcase = featured.filter((item) => item.kind === "puzzle").slice(0, 4);
-  const heroSrc = heroImage || showcase[0]?.image || "/media/puzzle/img_1995.webp";
+  const { categories, featured } = await getHomePage();
+  const showcase = featured.slice(0, 8);
   const featuredImages = new Set(showcase.map((item) => item.image).filter(Boolean));
   const bannerSrc =
     [...categories.map((category) => category.coverImage), ...featured.map((item) => item.image)].find(
       (src) => src && !featuredImages.has(src),
-    ) || "/media/open-world.webp";
+    ) ||
+    showcase[0]?.image ||
+    "/media/puzzle/img_1937.webp";
 
   return (
-    <>
-      <section className="home-hero relative overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_18%_0%,rgba(0,0,0,0.045),transparent_42%),radial-gradient(ellipse_at_88%_12%,rgba(0,0,0,0.03),transparent_36%),linear-gradient(180deg,#ffffff_0%,#f7f7f8_58%,#ffffff_100%)]"
-        />
-        <div
-          aria-hidden="true"
-          className="home-grid-fade pointer-events-none absolute inset-0 opacity-[0.35]"
-        />
-
-        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-8 px-4 pb-10 pt-8 sm:gap-10 sm:px-6 sm:pb-16 sm:pt-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:pb-20 lg:pt-14">
-          <div className="home-enter max-w-xl">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-neutral-500 sm:text-[11px] sm:tracking-[0.28em]">
-              Challenge · Solve · Evolve
-            </p>
-            <h1 className="mt-3 font-[family-name:var(--font-syne)] text-[clamp(2.05rem,9vw,4.25rem)] font-bold leading-[0.98] tracking-[-0.04em] text-neutral-950 sm:mt-4">
-              Premium Wooden
-              <span className="mt-1 block">IQ Puzzles</span>
-            </h1>
-            <p className="mt-4 max-w-md text-[0.95rem] leading-7 text-neutral-500 sm:mt-5 sm:text-[1.05rem]">
-              Sharpen your mind with beautifully crafted brain teasers.
-            </p>
-            <div className="mt-7 flex flex-wrap items-center gap-2.5 sm:mt-8 sm:gap-3">
-              <Link href="/puzzles" prefetch className="home-btn-primary group">
-                Shop Now
-                <span aria-hidden="true" className="transition duration-300 group-hover:translate-x-0.5">
-                  →
-                </span>
-              </Link>
-              <Link href="/solutions" prefetch className="home-btn-ghost">
-                Solution guides
-              </Link>
-            </div>
-          </div>
-
-          <div className="home-enter home-enter-delay relative mx-auto w-full max-w-lg lg:max-w-none">
-            <div className="home-hero-stage relative aspect-[5/4] overflow-hidden rounded-[1.75rem] bg-[#f0f0f2]">
-              <Cover
-                src={heroSrc}
-                alt={heroAlt || "Premium wooden IQ puzzle"}
-                priority
-                quality={75}
-                sizes="(min-width: 1024px) 42vw, 92vw"
-                className="home-hero-photo scale-[1.02]"
-              />
-              <PremiumBadge className="absolute left-4 top-4 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.45)] sm:left-5 sm:top-5" />
-            </div>
-            <div
-              aria-hidden="true"
-              className="mx-auto mt-[-0.35rem] h-3 w-[72%] rounded-full bg-black/[0.07] blur-[10px]"
-            />
-          </div>
+    <div className="relative bg-[#050505] text-[#f3eee4]">
+      <section className="home-hero relative isolate flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden">
+        <div aria-hidden="true" className="absolute inset-0">
+          <Image
+            src="/brand/home-hero-bg.webp"
+            alt=""
+            fill
+            priority
+            quality={80}
+            sizes="100vw"
+            className="home-hero-photo scale-[1.04] object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,5,5,0.62)_0%,rgba(5,5,5,0.22)_38%,rgba(5,5,5,0.5)_70%,rgba(5,5,5,0.94)_100%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,transparent_0%,rgba(5,5,5,0.45)_70%,rgba(5,5,5,0.85)_100%)]" />
+          <HomeGoldStreaks variant="footer" />
         </div>
-      </section>
 
-      <section className="border-y border-neutral-200/80 bg-white" aria-label="Why shop with us">
-        <div className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-px bg-neutral-200/70 sm:grid-cols-4">
-          {trustItems.map((item) => (
-            <div key={item.title} className="bg-white px-4 py-5 sm:px-5 sm:py-6">
-              <div className="flex items-start gap-3">
-                <span className="mt-1 inline-flex h-5 w-5 shrink-0 items-center justify-center text-neutral-950" aria-hidden="true">
-                  <svg viewBox="0 0 12 12" className="h-3.5 w-3.5" fill="currentColor">
-                    <path d="M6 1.2 10.2 6 6 10.8 1.8 6 6 1.2Z" />
-                  </svg>
-                </span>
-                <div>
-                  <p className="text-sm font-semibold text-neutral-950">{item.title}</p>
-                  <p className="mt-1 text-xs leading-5 text-neutral-500 sm:text-[13px]">{item.text}</p>
-                </div>
+        <div className="relative z-[1] flex min-h-0 flex-1 flex-col">
+          <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col items-center justify-center px-5 pb-4 pt-16 text-center sm:px-6 sm:pb-5 sm:pt-[4.25rem]">
+            <div className="home-enter relative flex w-full flex-col items-center">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-1/2 top-[36%] h-[16rem] w-[16rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(232,212,106,0.2)_0%,transparent_68%)] blur-2xl sm:h-[20rem] sm:w-[20rem]"
+              />
+
+              <BrandSeal size="sm" />
+
+              <p className="relative mt-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#e8d48a] sm:mt-4 sm:text-[11px] sm:tracking-[0.32em]">
+                Challenge · Solve · Evolve
+              </p>
+
+              <h1 className="relative mt-2 max-w-[17rem] font-[family-name:var(--font-syne)] text-[1.15rem] font-bold uppercase leading-[1.28] tracking-[0.1em] text-white sm:mt-2 sm:max-w-2xl sm:text-[clamp(1.45rem,3.4vw,2.05rem)] sm:leading-[1.22] sm:tracking-[0.14em]">
+                Premium Intelligence Puzzles
+              </h1>
+
+              <p className="relative mt-2 text-[10px] font-medium uppercase tracking-[0.2em] text-[#d7cfc2] sm:text-[11px] sm:tracking-[0.26em]">
+                Mechanical <span className="mx-1.5 text-[#c9a227]">·</span> Logical{" "}
+                <span className="mx-1.5 text-[#c9a227]">·</span> Educational
+              </p>
+
+              <div className="relative mt-4 flex w-full max-w-sm flex-col items-stretch gap-2.5 sm:mt-5 sm:max-w-none sm:w-auto sm:flex-row sm:items-center sm:justify-center sm:gap-3">
+                <Link
+                  href="/categories"
+                  prefetch
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#e4c65a] px-6 py-3.5 font-[family-name:var(--font-syne)] text-[0.78rem] font-bold uppercase leading-none tracking-[0.1em] text-[#1a1408] shadow-[0_10px_28px_-10px_rgba(228,198,90,0.75)] transition hover:bg-[#f0d56a] active:scale-[0.98] sm:px-7 sm:text-[0.82rem]"
+                >
+                  Explore Categories
+                  <span aria-hidden="true" className="text-base leading-none">
+                    →
+                  </span>
+                </Link>
+                <Link
+                  href="/puzzles"
+                  prefetch
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-white/5 px-6 py-3.5 font-[family-name:var(--font-syne)] text-[0.78rem] font-bold uppercase leading-none tracking-[0.1em] text-[#f3eee4] backdrop-blur-md transition hover:border-[#e8d48a]/70 hover:bg-white/10 hover:text-white active:scale-[0.98] sm:px-7 sm:text-[0.82rem]"
+                >
+                  Shop Now
+                </Link>
               </div>
             </div>
-          ))}
+          </div>
+
+          <div className="home-hero-dock relative z-[2] shrink-0 border-t border-[#d4af37]/25">
+            <div className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-3 px-4 py-4 sm:grid-cols-4 sm:gap-0 sm:px-6 sm:py-5 lg:px-8">
+              {pillars.map((item, index) => (
+                <div
+                  key={item.title}
+                  className={`flex items-center gap-3 rounded-xl border border-[#d4af37]/20 bg-white/[0.03] px-3 py-3 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-4 sm:py-1 sm:justify-center lg:gap-3.5 lg:px-5 ${
+                    index > 0 ? "sm:border-l sm:border-[#d4af37]/20" : ""
+                  }`}
+                >
+                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#c9a227]/15 text-[#f0d56a] ring-1 ring-[#d4af37]/45 sm:h-12 sm:w-12">
+                    {item.icon}
+                  </span>
+                  <p className="text-left font-[family-name:var(--font-syne)] text-[11px] font-bold uppercase leading-snug tracking-[0.08em] text-[#f3eee4] sm:text-[12px] sm:tracking-[0.1em] lg:text-[13px]">
+                    {item.title}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="bg-white">
-        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
+      <section className="relative border-b border-[#d4af37]/12 bg-[#080808]">
+        <div className="mx-auto w-full max-w-6xl px-4 py-7 sm:px-6 sm:py-12 lg:py-16">
           <HomeReveal className="flex items-end justify-between gap-4">
             <div>
-              <h2 className="font-[family-name:var(--font-syne)] text-[1.7rem] font-bold tracking-[-0.03em] text-neutral-950 sm:text-[2.15rem]">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c9a227] sm:text-[11px] sm:tracking-[0.24em]">Catalog</p>
+              <h2 className="mt-1 font-[family-name:var(--font-syne)] text-[1.4rem] font-bold leading-[1.35] tracking-[-0.03em] text-white sm:mt-2 sm:text-[2.15rem]">
                 Explore Categories
               </h2>
             </div>
@@ -114,12 +160,12 @@ export default async function HomePage() {
             </Link>
           </HomeReveal>
 
-          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 lg:gap-4">
+          <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-6 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6 lg:gap-4">
             {categories.map((category, index) => (
               <HomeReveal key={category.id} delay={index * 45}>
                 <Link href={`/categories/${category.slug}`} prefetch className="home-category group block">
-                  <span className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-[#f3f3f5] ring-1 ring-black/[0.04] transition duration-500 group-hover:-translate-y-1 group-hover:bg-[#ececef] group-hover:ring-black/10 group-hover:shadow-[0_22px_40px_-28px_rgba(0,0,0,0.35)]">
-                    <span className="relative block h-[68%] w-[68%] overflow-hidden rounded-xl bg-white shadow-[0_10px_24px_-18px_rgba(0,0,0,0.35)]">
+                  <span className="relative flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-[#14110e] ring-1 ring-[#d4af37]/25 transition duration-500 group-hover:-translate-y-1 group-hover:ring-[#d4af37]/60 group-hover:shadow-[0_22px_40px_-28px_rgba(201,162,39,0.55)] sm:rounded-2xl">
+                    <span className="relative block h-[70%] w-[70%] overflow-hidden rounded-lg bg-[#1a1612] sm:rounded-xl">
                       <Cover
                         src={category.coverImage || (category.slug === "iq-puzzles" ? "/media/puzzle/img_1937.webp" : "/media/puzzle/img_1995.webp")}
                         alt={category.name}
@@ -129,27 +175,22 @@ export default async function HomePage() {
                       />
                     </span>
                   </span>
-                  <span className="mt-3 block text-center text-sm font-semibold tracking-tight text-neutral-900">
+                  <span className="mt-1.5 block px-0.5 text-center text-xs font-semibold leading-snug tracking-tight text-[#f3eee4] transition group-hover:text-[#f0d56a] sm:mt-2.5 sm:text-sm sm:leading-normal">
                     {category.name}
                   </span>
                 </Link>
               </HomeReveal>
             ))}
           </div>
-
-          <Link href="/categories" prefetch className="home-inline-link mt-6 inline-flex sm:hidden">
-            View All
-            <span aria-hidden="true">→</span>
-          </Link>
         </div>
       </section>
 
-      <section className="bg-[#fafafa]">
-        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
+      <section className="relative bg-[#050505]">
+        <div className="mx-auto w-full max-w-6xl px-4 py-7 sm:px-6 sm:py-12 lg:py-16">
           <HomeReveal className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-neutral-400">Bestsellers</p>
-              <h2 className="mt-2 font-[family-name:var(--font-syne)] text-[1.7rem] font-bold tracking-[-0.03em] text-neutral-950 sm:text-[2.15rem]">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c9a227] sm:text-[11px] sm:tracking-[0.24em]">Bestsellers</p>
+              <h2 className="mt-1 font-[family-name:var(--font-syne)] text-[1.4rem] font-bold leading-[1.35] tracking-[-0.03em] text-white sm:mt-2 sm:text-[2.15rem]">
                 Featured puzzles
               </h2>
             </div>
@@ -159,19 +200,22 @@ export default async function HomePage() {
             </Link>
           </HomeReveal>
 
-          <div className="mt-8">
+          <div className="mt-4 sm:mt-6">
             {showcase.length ? (
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 lg:gap-5">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
                 {showcase.map((item, index) => (
-                  <HomeReveal key={item.id} delay={index * 70}>
+                  <HomeReveal key={item.id} delay={index * 50}>
                     <HomeProductCard item={item} />
                   </HomeReveal>
                 ))}
               </div>
             ) : (
-              <div className="rounded-2xl border border-dashed border-[#d9c9a8] bg-[#fbf7f0] px-5 py-10 text-center">
-                <p className="text-sm text-neutral-600">No puzzles have been published yet. Publish products from admin to show them here.</p>
-                <Link href="/categories" className="mt-4 inline-flex rounded-full bg-[#1c1f26] px-4 py-2 text-xs font-semibold text-[#e4c65a]">
+              <div className="rounded-2xl border border-dashed border-[#d4af37]/30 bg-[#14110e] px-5 py-8 text-center">
+                <p className="text-sm text-[#b7aea0]">No puzzles published yet.</p>
+                <Link
+                  href="/categories"
+                  className="mt-3 inline-flex rounded-full bg-gradient-to-b from-[#e4c65a] to-[#b8962e] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#1a1408]"
+                >
                   Browse categories
                 </Link>
               </div>
@@ -180,22 +224,27 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="bg-white">
-        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
+      <section className="relative border-y border-[#d4af37]/12 bg-[#0a0a0a]">
+        <div className="mx-auto w-full max-w-6xl px-4 py-7 sm:px-6 sm:py-12">
           <HomeReveal>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-neutral-400">Start here</p>
-            <h2 className="mt-2 font-[family-name:var(--font-syne)] text-[1.7rem] font-bold tracking-[-0.03em] text-neutral-950 sm:text-[2.15rem]">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c9a227] sm:text-[11px] sm:tracking-[0.24em]">Start here</p>
+            <h2 className="mt-1 font-[family-name:var(--font-syne)] text-[1.4rem] font-bold leading-[1.35] tracking-[-0.03em] text-white sm:mt-2 sm:text-[2.15rem]">
               How it works
             </h2>
-            <ol className="mt-8 grid gap-4 sm:grid-cols-3">
+            <ol className="mt-4 grid gap-2.5 sm:mt-6 sm:grid-cols-3 sm:gap-4">
               {[
-                ["01", "Choose a puzzle"],
-                ["02", "Solve at your pace"],
-                ["03", "Open the guide"],
-              ].map(([step, label]) => (
-                <li key={label} className="rounded-2xl bg-[#fafafa] px-5 py-6 ring-1 ring-black/[0.04]">
-                  <p className="text-xs font-semibold tracking-[0.16em] text-neutral-400">{step}</p>
-                  <p className="mt-2 text-base font-semibold text-neutral-950">{label}</p>
+                ["01", "Choose a puzzle", "Browse mechanical, logical, and educational shelves."],
+                ["02", "Solve at your pace", "Build focus with precision-crafted challenges."],
+                ["03", "Open the guide", "Stuck? Solution guides keep the journey moving."],
+              ].map(([step, label, text], index) => (
+                <li key={label} className="list-none">
+                  <HomeReveal delay={index * 90}>
+                    <div className="h-full rounded-xl border border-[#d4af37]/20 bg-[#12100c] px-4 py-4 transition hover:-translate-y-1 hover:border-[#d4af37]/45 sm:rounded-2xl sm:px-5 sm:py-5">
+                      <p className="text-xs font-semibold tracking-[0.16em] text-[#f0d56a]">{step}</p>
+                      <p className="mt-2 text-base font-semibold text-white">{label}</p>
+                      <p className="mt-2 text-sm leading-6 text-[#b7aea0]">{text}</p>
+                    </div>
+                  </HomeReveal>
                 </li>
               ))}
             </ol>
@@ -203,52 +252,47 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="border-y border-neutral-200/80 bg-[#fafafa]">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-10">
+      <section className="relative bg-[#080808]">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-7 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-10">
           <div>
-            <h2 className="font-[family-name:var(--font-syne)] text-xl font-bold tracking-tight text-neutral-950">Newsletter</h2>
-            <p className="mt-1 text-sm text-neutral-500">New puzzles and solution guides.</p>
+            <h2 className="font-[family-name:var(--font-syne)] text-lg font-bold tracking-tight text-white sm:text-xl">Newsletter</h2>
+            <p className="mt-0.5 text-sm text-[#9a9080]">New puzzles and solution guides.</p>
           </div>
           <NewsletterForm variant="home" />
         </div>
       </section>
 
-      <section className="bg-white">
-        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
+      <section className="relative bg-[#050505] pb-10 sm:pb-16">
+        <div className="mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
           <HomeReveal>
-            <div className="home-banner relative overflow-hidden rounded-[1.75rem] bg-neutral-950 text-white">
+            <div className="relative overflow-hidden rounded-2xl border border-[#d4af37]/30 bg-[#111111] sm:rounded-[1.75rem]">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_50%,rgba(255,255,255,0.12),transparent_42%)]"
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_50%,rgba(201,162,39,0.22),transparent_42%)]"
               />
-              <div className="relative grid items-center gap-6 px-5 py-8 sm:gap-8 sm:px-10 sm:py-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10 lg:px-12 lg:py-14">
+              <div className="relative grid items-center gap-4 px-4 py-6 sm:gap-8 sm:px-10 sm:py-10 lg:grid-cols-[1.15fr_0.85fr] lg:px-12 lg:py-12">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-white/45">
-                    Next challenge
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#f0d56a] sm:text-[11px] sm:tracking-[0.26em]">
+                    Challenge · Solve · Evolve
                   </p>
-                  <h2 className="mt-3 max-w-md font-[family-name:var(--font-syne)] text-[clamp(1.55rem,7vw,2.75rem)] font-bold leading-[1.05] tracking-[-0.03em]">
-                    Train Your Brain With Fun Puzzles!
+                  <h2 className="mt-2 max-w-md font-[family-name:var(--font-syne)] text-[clamp(1.35rem,6vw,2.5rem)] font-bold leading-[1.05] tracking-[-0.03em] text-white sm:mt-3">
+                    Think Deeper. Solve Smarter.
                   </h2>
-                  <p className="mt-4 max-w-md text-sm leading-6 text-white/60">
-                    Pick a wooden lock, solve at your pace, and keep a shelf that actually makes you think.
+                  <p className="mt-2.5 max-w-md text-sm leading-6 text-[#b7aea0] sm:mt-3">
+                    Premium mechanical, logical, and educational puzzles for every generation.
                   </p>
-                  <Link href="/puzzles" prefetch className="home-btn-on-dark group mt-6 sm:mt-7">
+                  <Link
+                    href="/puzzles"
+                    prefetch
+                    className="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#e4c65a] to-[#b8962e] px-5 py-2.5 text-[0.72rem] font-bold uppercase leading-normal tracking-[0.12em] text-[#1a1408] transition hover:brightness-110 sm:mt-6 sm:px-6 sm:py-3 sm:text-[0.75rem]"
+                  >
                     Shop Now
-                    <span aria-hidden="true" className="transition duration-300 group-hover:translate-x-0.5">
-                      →
-                    </span>
+                    <span aria-hidden="true">→</span>
                   </Link>
                 </div>
-
                 <div className="relative mx-auto hidden w-full max-w-sm sm:block lg:max-w-none">
-                  <div className="relative aspect-[5/4] overflow-hidden rounded-[1.35rem] bg-white">
-                    <Cover
-                      src={bannerSrc}
-                      alt=""
-                      quality={80}
-                      sizes="(min-width: 1024px) 28vw, 80vw"
-                      className="scale-[1.03]"
-                    />
+                  <div className="relative aspect-[5/4] overflow-hidden rounded-[1.35rem] bg-[#1a1612] ring-1 ring-[#d4af37]/35">
+                    <Cover src={bannerSrc} alt="" quality={80} sizes="(min-width: 1024px) 28vw, 80vw" className="scale-[1.03]" />
                   </div>
                 </div>
               </div>
@@ -256,6 +300,6 @@ export default async function HomePage() {
           </HomeReveal>
         </div>
       </section>
-    </>
+    </div>
   );
 }

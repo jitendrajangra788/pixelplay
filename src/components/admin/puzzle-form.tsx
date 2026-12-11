@@ -3,7 +3,8 @@
 import { useActionState } from "react";
 import type { ActionState } from "@/lib/action-state";
 import { initialState } from "@/lib/action-state";
-import { CheckField, FieldError, FormError, SelectField, SubmitButton, TextArea, TextField } from "@/components/admin/fields";
+import { CheckField, FormError, SelectField, SubmitButton, TextArea, TextField } from "@/components/admin/fields";
+import { PuzzleImageField } from "@/components/admin/puzzle-image-field";
 import { centsToDollars } from "@/lib/utils";
 
 type CategoryOption = { id: string; name: string };
@@ -43,8 +44,11 @@ export function PuzzleForm({
   puzzle?: {
     id: string;
     name: string;
+    nameHi?: string;
     description: string;
+    descriptionHi?: string;
     shortDescription: string;
+    shortDescriptionHi?: string;
     brand: string;
     sku: string;
     barcode: string;
@@ -68,6 +72,7 @@ export function PuzzleForm({
     featuresText: string;
     benefitsText: string;
     instructionsText: string;
+    instructionsTextHi?: string;
     warrantyText: string;
     featured: boolean;
     published: boolean;
@@ -94,10 +99,10 @@ export function PuzzleForm({
       <FormError message={state.message} />
       {puzzle ? <input type="hidden" name="id" value={puzzle.id} /> : null}
 
-      <Section title="Basics">
-        <TextField label="Name" name="name" defaultValue={puzzle?.name} error={errors.name} required />
-        <TextArea label="Short description" name="shortDescription" rows={2} defaultValue={puzzle?.shortDescription} error={errors.shortDescription} />
-        <TextArea label="Full description" name="description" rows={5} defaultValue={puzzle?.description} error={errors.description} required />
+      <Section title="Basics (English)">
+        <TextField label="Name (English)" name="name" defaultValue={puzzle?.name} error={errors.name} required />
+        <TextArea label="Short description (English)" name="shortDescription" rows={2} defaultValue={puzzle?.shortDescription} error={errors.shortDescription} />
+        <TextArea label="Full description (English)" name="description" rows={5} defaultValue={puzzle?.description} error={errors.description} required />
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField label="Brand" name="brand" defaultValue={puzzle?.brand} error={errors.brand} />
           <SelectField label="Category" name="categoryId" defaultValue={puzzle?.categoryId} error={errors.categoryId}>
@@ -154,32 +159,22 @@ export function PuzzleForm({
       </Section>
 
       <Section title="Media">
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-medium text-slate-200">Images</span>
-          <input name="images" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/heic,image/heif,.heic,.heif" multiple className="text-sm text-slate-200" />
-          <FieldError message={errors.images} />
-        </label>
-        {puzzle?.images.length ? (
-          <div className="grid grid-cols-3 gap-3">
-            {puzzle.images.map((image) => (
-              <label key={image.id} className="text-xs text-slate-300">
-                <img src={image.imageUrl} alt={image.alt} className="aspect-square w-full rounded-xl object-cover" />
-                <span className="mt-1 flex items-center gap-2">
-                  <input type="checkbox" name="removeImage" value={image.id} />
-                  Remove
-                </span>
-              </label>
-            ))}
-          </div>
-        ) : null}
+        <PuzzleImageField existing={puzzle?.images ?? []} error={errors.images} />
         <TextField label="Product video URL" name="productVideoUrl" defaultValue={puzzle?.productVideoUrl} error={errors.productVideoUrl} />
+      </Section>
+
+      <Section title="Hindi translation">
+        <TextField label="Name (Hindi)" name="nameHi" defaultValue={puzzle?.nameHi} error={errors.nameHi} />
+        <TextArea label="Short description (Hindi)" name="shortDescriptionHi" rows={2} defaultValue={puzzle?.shortDescriptionHi} error={errors.shortDescriptionHi} />
+        <TextArea label="Full description (Hindi)" name="descriptionHi" rows={5} defaultValue={puzzle?.descriptionHi} error={errors.descriptionHi} />
+        <TextArea label="Instructions / Puzzle target (Hindi)" name="instructionsTextHi" rows={4} defaultValue={puzzle?.instructionsTextHi} error={errors.instructionsTextHi} />
       </Section>
 
       <Section title="Product details">
         <TextArea label="Specifications" name="specsText" rows={3} defaultValue={puzzle?.specsText} error={errors.specsText} />
         <TextArea label="Features" name="featuresText" rows={3} defaultValue={puzzle?.featuresText} error={errors.featuresText} />
         <TextArea label="Benefits" name="benefitsText" rows={3} defaultValue={puzzle?.benefitsText} error={errors.benefitsText} />
-        <TextArea label="Instructions" name="instructionsText" rows={3} defaultValue={puzzle?.instructionsText} error={errors.instructionsText} />
+        <TextArea label="Instructions / Puzzle target (English)" name="instructionsText" rows={4} defaultValue={puzzle?.instructionsText} error={errors.instructionsText} />
         <TextArea label="Warranty" name="warrantyText" rows={2} defaultValue={puzzle?.warrantyText} error={errors.warrantyText} />
       </Section>
 

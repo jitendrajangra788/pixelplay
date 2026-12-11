@@ -23,7 +23,11 @@ export function HomeProductCard({ item, tag }: { item: CatalogCard; tag?: string
 
   return (
     <article className="group flex h-full flex-col">
-      <Link href={item.href} prefetch className="relative block aspect-[5/4] overflow-hidden rounded-xl bg-[#efe8dc]">
+      <Link
+        href={item.href}
+        prefetch
+        className="relative block aspect-[5/4] overflow-hidden rounded-xl bg-[#1a1612] ring-1 ring-[#d4af37]/20 transition group-hover:ring-[#d4af37]/45"
+      >
         <Cover
           src={item.image}
           alt={item.title}
@@ -37,17 +41,17 @@ export function HomeProductCard({ item, tag }: { item: CatalogCard; tag?: string
           </span>
         ) : null}
         {!canBuy ? (
-          <span className="absolute inset-x-2.5 bottom-2.5 rounded-full bg-white/95 px-2.5 py-1 text-center text-[11px] font-semibold text-neutral-700">
+          <span className="absolute inset-x-2.5 bottom-2.5 rounded-full bg-black/80 px-2.5 py-1 text-center text-[11px] font-semibold text-[#d7cfc2]">
             Out of stock
           </span>
         ) : null}
       </Link>
 
       <div className="flex flex-1 flex-col pt-3">
-        <Link href={item.href} className="line-clamp-2 text-sm font-medium leading-snug text-neutral-950 transition hover:opacity-70">
+        <Link href={item.href} className="line-clamp-2 text-sm font-medium leading-snug text-[#f3eee4] transition hover:text-[#e8d48a]">
           {item.title}
         </Link>
-        {item.priceCents ? <p className="mt-1 text-sm text-neutral-600">{formatMoney(item.priceCents)}</p> : null}
+        {item.priceCents ? <p className="mt-1 text-sm text-[#b7aea0]">{formatMoney(item.priceCents)}</p> : null}
         <button
           type="button"
           disabled={!canBuy}
@@ -55,7 +59,7 @@ export function HomeProductCard({ item, tag }: { item: CatalogCard; tag?: string
             if (!canBuy) return;
             shop.addCart(ref);
           }}
-          className="mt-3 w-full rounded-md border border-[#c4b49a] bg-white px-3 py-2 text-xs font-semibold text-neutral-950 transition hover:border-neutral-950 disabled:cursor-not-allowed disabled:border-neutral-200 disabled:text-neutral-400"
+          className="mt-3 w-full rounded-md border border-[#d4af37]/35 bg-[#14110e] px-3 py-2.5 text-xs font-semibold uppercase leading-normal tracking-[0.1em] text-[#e8d48a] transition hover:border-[#d4af37]/70 hover:bg-[#c9a227]/10 disabled:cursor-not-allowed disabled:border-white/10 disabled:text-[#7d766a]"
         >
           {!canBuy ? "Out of stock" : inCart ? "In cart" : "Add to Cart"}
         </button>

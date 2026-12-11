@@ -7,7 +7,7 @@ const columns = [
     title: "Shop",
     links: [
       { href: "/puzzles", label: "Shop puzzles" },
-      { href: "/categories", label: "Categories" },
+      { href: "/categories", label: "Collections" },
       { href: "/solutions", label: "Solutions" },
     ],
   },
@@ -25,25 +25,25 @@ const columns = [
 ] as const;
 
 export function Footer({ settings }: { settings: Setting }) {
-  const blurb = [settings.tagline, "Free shipping on orders over ₹4,200."].filter(Boolean).join(". ");
+  const blurb = [settings.tagline || "Challenge · Solve · Evolve", "Free shipping on orders over ₹4,200."].filter(Boolean).join(". ");
 
   return (
-    <footer className="mt-auto border-t border-neutral-200 bg-[#fafafa] text-black">
+    <footer className="mt-auto border-t border-[#d4af37]/15 bg-[#050505] text-[#f3eee4]">
       <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 sm:gap-10 sm:px-6 sm:py-14 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Link href="/" aria-label={settings.siteName}>
-            <BrandLockup name={settings.siteName} large />
+            <BrandLockup name={settings.siteName} large light />
           </Link>
-          <p className="mt-4 max-w-sm text-sm leading-6 text-neutral-500">{blurb}</p>
+          <p className="mt-4 max-w-sm text-sm leading-6 text-[#9a9080]">{blurb}</p>
         </div>
         <div className="grid grid-cols-2 gap-6 sm:contents">
           {columns.map((column) => (
             <div key={column.title}>
-              <p className="text-sm font-semibold text-black">{column.title}</p>
-              <ul className="mt-4 space-y-2.5 text-sm text-neutral-500">
+              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#e8d48a]">{column.title}</p>
+              <ul className="mt-4 space-y-2.5 text-sm text-[#b7aea0]">
                 {column.links.map((item) => (
                   <li key={item.href}>
-                    <Link href={item.href} prefetch className="transition hover:text-black">
+                    <Link href={item.href} prefetch className="transition hover:text-[#e8d48a]">
                       {item.label}
                     </Link>
                   </li>
@@ -53,9 +53,11 @@ export function Footer({ settings }: { settings: Setting }) {
           ))}
         </div>
       </div>
-      <div className="border-t border-neutral-200/80">
-        <div className="mx-auto flex w-full max-w-6xl px-4 py-4 text-xs leading-5 text-neutral-400 sm:px-6">
-          <p>© {new Date().getFullYear()} {settings.siteName}. All rights reserved.</p>
+      <div className="border-t border-white/5">
+        <div className="mx-auto flex w-full max-w-6xl px-4 py-4 text-xs leading-5 text-[#7d766a] sm:px-6">
+          <p>
+            © {new Date().getFullYear()} {settings.siteName}. All rights reserved.
+          </p>
         </div>
       </div>
     </footer>

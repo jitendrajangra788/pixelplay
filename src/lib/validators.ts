@@ -145,8 +145,11 @@ const optionalIntField = (message: string, max: number) =>
 
 export const puzzleSchema = z.object({
   name: required("Name", 2, 140),
-  description: required("Description", 10, 4000),
+  nameHi: optionalText(140),
+  description: required("Description", 10, 8000),
+  descriptionHi: optionalText(8000),
   shortDescription: optionalText(500),
+  shortDescriptionHi: optionalText(500),
   brand: optionalText(80),
   sku: optionalText(64),
   barcode: optionalText(64),
@@ -178,7 +181,8 @@ export const puzzleSchema = z.object({
   specsText: optionalText(4000),
   featuresText: optionalText(4000),
   benefitsText: optionalText(4000),
-  instructionsText: optionalText(4000),
+  instructionsText: optionalText(8000),
+  instructionsTextHi: optionalText(8000),
   warrantyText: optionalText(2000),
   featured: z.boolean(),
   published: z.boolean(),
