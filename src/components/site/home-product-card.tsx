@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import type { CatalogCard } from "@/lib/catalog";
 import { Cover } from "@/components/site/cover";
 import { useShop } from "@/components/site/shop-provider";
@@ -11,6 +12,7 @@ export function HomeProductCard({ item, tag }: { item: CatalogCard; tag?: string
   const shop = useShop();
   const ref = { kind: item.kind, id: item.id };
   const inCart = shop.has("cart", ref);
+  const [added, setAdded] = useState(false);
   const stockable = {
     trackInventory: Boolean(item.trackInventory),
     stockQty: item.stockQty ?? 0,
@@ -21,22 +23,30 @@ export function HomeProductCard({ item, tag }: { item: CatalogCard; tag?: string
   const low = item.kind === "puzzle" && isLowStock(stockable) && canBuy;
   const badge = tag || (item.featured ? "Featured" : low ? "Low stock" : undefined);
 
+  useEffect(() => {
+    if (!added) return;
+    const timer = window.setTimeout(() => setAdded(false), 1600);
+    return () => window.clearTimeout(timer);
+  }, [added]);
+
   return (
-    <article className="group flex h-full flex-col">
+    <article className="product-card group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-[#d4af37]/22 bg-[#12100c] shadow-[0_18px_40px_-32px_rgba(0,0,0,0.85)] transition-[border-color,box-shadow,transform] duration-300">
       <Link
         href={item.href}
-        prefetch
-        className="relative block aspect-[5/4] overflow-hidden rounded-xl bg-[#1a1612] ring-1 ring-[#d4af37]/20 transition group-hover:ring-[#d4af37]/45"
+        prefetch={false}
+        aria-label={item.title}
+        className="relative block aspect-[5/4] overflow-hidden bg-[#1a1612] outline-none focus-visible:ring-2 focus-visible:ring-[#e4c65a]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
       >
         <Cover
           src={item.image}
           alt={item.title}
           quality={80}
           sizes="(min-width: 1024px) 260px, (min-width: 640px) 30vw, 46vw"
-          className="transition duration-700 ease-out group-hover:scale-[1.04]"
+          className="product-card-media transition duration-700 ease-out"
         />
+        <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505]/55 via-transparent to-transparent opacity-80" />
         {badge ? (
-          <span className="absolute left-2.5 top-2.5 inline-flex rounded-full bg-[#1c1f26] px-2.5 py-1 text-[11px] font-medium text-[#e4c65a]">
+          <span className="absolute left-2.5 top-2.5 inline-flex rounded-full bg-[#1c1f26]/92 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#e4c65a] backdrop-blur-sm sm:text-[11px]">
             {badge}
           </span>
         ) : null}
@@ -47,21 +57,31 @@ export function HomeProductCard({ item, tag }: { item: CatalogCard; tag?: string
         ) : null}
       </Link>
 
-      <div className="flex flex-1 flex-col pt-3">
-        <Link href={item.href} className="line-clamp-2 text-sm font-medium leading-snug text-[#f3eee4] transition hover:text-[#e8d48a]">
-          {item.title}
-        </Link>
-        {item.priceCents ? <p className="mt-1 text-sm text-[#b7aea0]">{formatMoney(item.priceCents)}</p> : null}
+      <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 sm:p-3.5">
+        <div className="min-w-0 flex-1">
+          <Link
+            href={item.href}
+            prefetch={false}
+            className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug text-[#f3eee4] transition hover:text-[#e8d48a] sm:min-h-[2.75rem] sm:text-[0.95rem]"
+          >
+            {item.title}
+          </Link>
+          {item.priceCents ? (
+            <p className="mt-1.5 text-sm font-medium tabular-nums text-[#b7aea0]">{formatMoney(item.priceCents)}</p>
+          ) : null}
+        </div>
+
         <button
           type="button"
           disabled={!canBuy}
           onClick={() => {
             if (!canBuy) return;
             shop.addCart(ref);
+            setAdded(true);
           }}
-          className="mt-3 w-full rounded-md border border-[#d4af37]/35 bg-[#14110e] px-3 py-2.5 text-xs font-semibold uppercase leading-normal tracking-[0.1em] text-[#e8d48a] transition hover:border-[#d4af37]/70 hover:bg-[#c9a227]/10 disabled:cursor-not-allowed disabled:border-white/10 disabled:text-[#7d766a]"
+          className="product-card-cta mt-auto inline-flex h-10 w-full shrink-0 items-center justify-center rounded-lg border border-[#d4af37]/40 bg-[#14110e] px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#e8d48a] transition hover:border-[#d4af37]/75 hover:bg-[#c9a227]/12 hover:text-[#f0d56a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e4c65a]/60 disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-transparent disabled:text-[#7d766a] sm:h-11 sm:text-xs"
         >
-          {!canBuy ? "Out of stock" : inCart ? "In cart" : "Add to Cart"}
+          {!canBuy ? "Out of stock" : added ? "Added" : inCart ? "In cart · Add more" : "Add to cart"}
         </button>
       </div>
     </article>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { CheckField, FormError, SubmitButton, TextArea, TextField } from "@/components/admin/fields";
+import { CheckField, FormStatus, SubmitButton, TextArea, TextField } from "@/components/admin/fields";
 import { ImageField } from "@/components/admin/image-field";
 import { createCollection, updateCollection } from "@/lib/actions/collections";
 import { initialState } from "@/lib/action-state";
@@ -32,7 +32,7 @@ export function CollectionForm({
   return (
     <form action={action} className="max-w-3xl space-y-5">
       {collection ? <input type="hidden" name="id" value={collection.id} /> : null}
-      <FormError message={state.ok ? undefined : state.message} />
+      <FormStatus state={state} />
       <TextField label="Name" name="name" defaultValue={collection?.name} error={errors.name} required />
       <TextArea label="Description" name="description" rows={4} defaultValue={collection?.description} error={errors.description} required />
       <ImageField label="Cover image" current={collection?.coverImage} error={errors.image} />

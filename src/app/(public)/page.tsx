@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BrandSeal } from "@/components/site/brand-lockup";
+import { BlogCard, VideoCard } from "@/components/site/cards";
 import { Cover } from "@/components/site/cover";
 import { HomeGoldStreaks } from "@/components/site/home-gold-streaks";
 import { HomeProductCard } from "@/components/site/home-product-card";
@@ -50,7 +51,7 @@ const pillars = [
 ] as const;
 
 export default async function HomePage() {
-  const { categories, featured } = await getHomePage();
+  const { categories, featured, solution, posts } = await getHomePage();
   const showcase = featured.slice(0, 8);
   const featuredImages = new Set(showcase.map((item) => item.image).filter(Boolean));
   const bannerSrc =
@@ -69,7 +70,7 @@ export default async function HomePage() {
             alt=""
             fill
             priority
-            quality={80}
+            quality={70}
             sizes="100vw"
             className="home-hero-photo scale-[1.04] object-cover object-center"
           />
@@ -83,7 +84,7 @@ export default async function HomePage() {
             <div className="home-enter relative flex w-full flex-col items-center">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute left-1/2 top-[36%] h-[16rem] w-[16rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(232,212,106,0.2)_0%,transparent_68%)] blur-2xl sm:h-[20rem] sm:w-[20rem]"
+                className="pointer-events-none absolute left-1/2 top-[36%] h-[14rem] w-[14rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(232,212,106,0.18)_0%,transparent_68%)] sm:h-[18rem] sm:w-[18rem]"
               />
 
               <BrandSeal size="sm" />
@@ -147,31 +148,31 @@ export default async function HomePage() {
 
       <section className="relative border-b border-[#d4af37]/12 bg-[#080808]">
         <div className="mx-auto w-full max-w-6xl px-4 py-7 sm:px-6 sm:py-12 lg:py-16">
-          <HomeReveal className="flex items-end justify-between gap-4">
+          <HomeReveal className="flex items-start justify-between gap-4">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c9a227] sm:text-[11px] sm:tracking-[0.24em]">Catalog</p>
-              <h2 className="mt-1 font-[family-name:var(--font-syne)] text-[1.4rem] font-bold leading-[1.35] tracking-[-0.03em] text-white sm:mt-2 sm:text-[2.15rem]">
+              <h2 className="mt-2 font-[family-name:var(--font-syne)] text-[1.4rem] font-bold leading-normal tracking-[-0.02em] text-white sm:mt-2.5 sm:text-[2.15rem]">
                 Explore Categories
               </h2>
             </div>
-            <Link href="/categories" prefetch className="home-inline-link mb-1 hidden sm:inline-flex">
+            <Link href="/categories" prefetch className="home-inline-link mt-7 hidden shrink-0 sm:inline-flex sm:mt-9">
               View All
               <span aria-hidden="true">→</span>
             </Link>
           </HomeReveal>
 
-          <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-6 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6 lg:gap-4">
+          <div className="mt-5 grid grid-cols-2 gap-2 sm:mt-7 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6 lg:gap-4">
             {categories.map((category, index) => (
               <HomeReveal key={category.id} delay={index * 45}>
-                <Link href={`/categories/${category.slug}`} prefetch className="home-category group block">
-                  <span className="relative flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-[#14110e] ring-1 ring-[#d4af37]/25 transition duration-500 group-hover:-translate-y-1 group-hover:ring-[#d4af37]/60 group-hover:shadow-[0_22px_40px_-28px_rgba(201,162,39,0.55)] sm:rounded-2xl">
+                <Link href={`/categories/${category.slug}`} prefetch={false} className="home-category group block min-w-0">
+                  <span className="home-category-tile relative flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-[#14110e] ring-1 ring-[#d4af37]/25 transition duration-500 sm:rounded-2xl">
                     <span className="relative block h-[70%] w-[70%] overflow-hidden rounded-lg bg-[#1a1612] sm:rounded-xl">
                       <Cover
                         src={category.coverImage || (category.slug === "iq-puzzles" ? "/media/puzzle/img_1937.webp" : "/media/puzzle/img_1995.webp")}
                         alt={category.name}
                         quality={70}
                         sizes="140px"
-                        className="transition duration-700 ease-out group-hover:scale-[1.05]"
+                        className="home-category-media transition duration-700 ease-out"
                       />
                     </span>
                   </span>
@@ -190,7 +191,7 @@ export default async function HomePage() {
           <HomeReveal className="flex items-end justify-between gap-4">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c9a227] sm:text-[11px] sm:tracking-[0.24em]">Bestsellers</p>
-              <h2 className="mt-1 font-[family-name:var(--font-syne)] text-[1.4rem] font-bold leading-[1.35] tracking-[-0.03em] text-white sm:mt-2 sm:text-[2.15rem]">
+              <h2 className="mt-2 font-[family-name:var(--font-syne)] text-[1.4rem] font-bold leading-normal tracking-[-0.02em] text-white sm:mt-2.5 sm:text-[2.15rem]">
                 Featured puzzles
               </h2>
             </div>
@@ -204,7 +205,7 @@ export default async function HomePage() {
             {showcase.length ? (
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
                 {showcase.map((item, index) => (
-                  <HomeReveal key={item.id} delay={index * 50}>
+                  <HomeReveal key={item.id} delay={index * 50} className="h-full min-w-0">
                     <HomeProductCard item={item} />
                   </HomeReveal>
                 ))}
@@ -224,11 +225,78 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {solution ? (
+        <section className="relative border-y border-[#d4af37]/12 bg-[#0a0a0a]">
+          <div className="mx-auto w-full max-w-6xl px-4 py-7 sm:px-6 sm:py-12">
+            <HomeReveal className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c9a227] sm:text-[11px] sm:tracking-[0.24em]">
+                  Watch
+                </p>
+                <h2 className="mt-2 font-[family-name:var(--font-syne)] text-[1.4rem] font-bold leading-normal tracking-[-0.02em] text-white sm:mt-2.5 sm:text-[2.15rem]">
+                  Featured film
+                </h2>
+              </div>
+              <Link href="/videos" prefetch className="home-inline-link hidden sm:inline-flex">
+                All videos
+                <span aria-hidden="true">→</span>
+              </Link>
+            </HomeReveal>
+            <HomeReveal delay={80} className="mt-5 max-w-3xl sm:mt-6">
+              <VideoCard
+                href={solution.href}
+                title={solution.title}
+                category={solution.category}
+                image={solution.image}
+                videoUrl={solution.videoUrl || ""}
+                large
+              />
+              {solution.blurb ? <p className="mt-3 line-clamp-2 text-sm leading-6 text-[#9a9080]">{solution.blurb}</p> : null}
+            </HomeReveal>
+          </div>
+        </section>
+      ) : null}
+
+      {posts.length ? (
+        <section className="relative bg-[#050505]">
+          <div className="mx-auto w-full max-w-6xl px-4 py-7 sm:px-6 sm:py-12">
+            <HomeReveal className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c9a227] sm:text-[11px] sm:tracking-[0.24em]">
+                  From the studio
+                </p>
+                <h2 className="mt-2 font-[family-name:var(--font-syne)] text-[1.4rem] font-bold leading-normal tracking-[-0.02em] text-white sm:mt-2.5 sm:text-[2.15rem]">
+                  Latest stories
+                </h2>
+              </div>
+              <Link href="/blog" prefetch className="home-inline-link hidden sm:inline-flex">
+                All posts
+                <span aria-hidden="true">→</span>
+              </Link>
+            </HomeReveal>
+            <div className="mt-5 grid gap-6 sm:mt-6 sm:grid-cols-2 lg:grid-cols-3">
+              {posts.map((post, index) => (
+                <HomeReveal key={post.id} delay={index * 60} className="h-full min-w-0">
+                  <BlogCard
+                    href={`/blog/${post.slug}`}
+                    title={post.title}
+                    excerpt={post.excerpt}
+                    category={post.category.name}
+                    image={post.featuredImage}
+                    date={post.createdAt}
+                  />
+                </HomeReveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
       <section className="relative border-y border-[#d4af37]/12 bg-[#0a0a0a]">
         <div className="mx-auto w-full max-w-6xl px-4 py-7 sm:px-6 sm:py-12">
           <HomeReveal>
             <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c9a227] sm:text-[11px] sm:tracking-[0.24em]">Start here</p>
-            <h2 className="mt-1 font-[family-name:var(--font-syne)] text-[1.4rem] font-bold leading-[1.35] tracking-[-0.03em] text-white sm:mt-2 sm:text-[2.15rem]">
+            <h2 className="mt-2 font-[family-name:var(--font-syne)] text-[1.4rem] font-bold leading-normal tracking-[-0.02em] text-white sm:mt-2.5 sm:text-[2.15rem]">
               How it works
             </h2>
             <ol className="mt-4 grid gap-2.5 sm:mt-6 sm:grid-cols-3 sm:gap-4">

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { VideoForm } from "@/components/admin/forms";
 import { AdminHeader } from "@/components/admin/shell";
 import { prisma } from "@/lib/db";
 import type { IdProps } from "@/lib/page-types";
+import { ghostButtonClass } from "@/lib/styles";
 
 export const metadata: Metadata = { title: "Edit video" };
 
@@ -16,7 +18,28 @@ export default async function EditVideoPage({ params }: IdProps) {
   if (!video) notFound();
   return (
     <>
-      <AdminHeader title="Edit video" description={video.title} />
+      <AdminHeader
+        title="Edit video"
+        description={video.title}
+        action={
+          video.published ? (
+            <Link href={`/videos/${video.slug}`} target="_blank" className={ghostButtonClass}>
+              View live →
+            </Link>
+          ) : (
+            <span className="text-xs text-neutral-500">Draft — not published</span>
+          )
+        }
+      />
+      {!categories.length ? (
+        <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          No categories yet.{" "}
+          <Link href="/admin/categories/new" className="font-semibold underline">
+            Add a category
+          </Link>{" "}
+          before publishing.
+        </p>
+      ) : null}
       <VideoForm categories={categories} video={video} />
     </>
   );

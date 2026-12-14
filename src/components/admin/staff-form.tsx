@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { CheckField, FormError, SelectField, SubmitButton, TextField } from "@/components/admin/fields";
+import { CheckField, FormStatus, SelectField, SubmitButton, TextField } from "@/components/admin/fields";
 import { initialState } from "@/lib/action-state";
 import { createStaff, updateStaff } from "@/lib/actions/staff";
 import { ADMIN_ROLES, roleLabel, type AdminRole } from "@/lib/permissions";
@@ -21,9 +21,9 @@ export function StaffForm({
   const errors = state.fieldErrors ?? {};
 
   return (
-    <form action={action} className="grid max-w-xl gap-4 rounded-2xl border border-white/10 bg-white/5 p-5">
+    <form action={action} className="grid max-w-xl gap-4 rounded-2xl border border-neutral-200 bg-white p-5">
       {staff ? <input type="hidden" name="id" value={staff.id} /> : null}
-      <FormError message={state.message} />
+      <FormStatus state={state} />
       <TextField label="Name" name="name" defaultValue={staff?.name} error={errors.name} required />
       <TextField label="Email" name="email" type="email" defaultValue={staff?.email} error={errors.email} required />
       <TextField

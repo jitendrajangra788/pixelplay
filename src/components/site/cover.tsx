@@ -18,7 +18,7 @@ export function Cover({
   quality?: number;
 }) {
   if (!src) {
-    return <div className={`absolute inset-0 bg-neutral-100 ${className}`} />;
+    return <div className={`absolute inset-0 bg-[#1a1612] ${className}`} aria-hidden="true" />;
   }
 
   return (

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SalesChart } from "@/components/admin/sales-chart";
 import { AdminHeader } from "@/components/admin/shell";
 import { getAdminDashboard, parseDashboardRange, type DashboardRange } from "@/lib/admin-dashboard";
+import { prisma } from "@/lib/db";
 import type { SearchProps } from "@/lib/page-types";
 import { orderCode, statusLabel } from "@/lib/order-tracking";
 import { firstParam, formatDate, formatMoney } from "@/lib/utils";
@@ -20,7 +21,16 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
   const params = await searchParams;
   const denied = firstParam(params.denied) === "1";
   const range = parseDashboardRange(firstParam(params.range));
-  const data = await getAdminDashboard(range);
+  const [data, unreadOrders, latestAlerts] = await Promise.all([
+    getAdminDashboard(range),
+    prisma.adminNotification.count({ where: { type: "order.paid", readAt: null } }),
+    prisma.adminNotification.findMany({
+      where: { type: "order.paid" },
+      orderBy: { createdAt: "desc" },
+      take: 4,
+      select: { id: true, title: true, body: true, href: true, readAt: true, createdAt: true },
+    }),
+  ]);
 
   const metrics = [
     {
@@ -55,6 +65,22 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
         <p className="mb-4 rounded-xl border border-amber-300/40 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
           You do not have permission for that admin area. Ask an owner to update your role.
         </p>
+      ) : null}
+      {unreadOrders > 0 ? (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#c9a227]/40 bg-[#c9a227]/10 px-4 py-3">
+          <div>
+            <p className="text-sm font-semibold text-neutral-950">
+              {unreadOrders} new paid {unreadOrders === 1 ? "order" : "orders"} waiting
+            </p>
+            <p className="mt-0.5 text-xs text-neutral-600">Open Orders to pack, track, or mark read.</p>
+          </div>
+          <Link
+            href="/admin/orders?status=fulfill"
+            className="inline-flex rounded-full bg-[#1c1f26] px-4 py-2 text-xs font-semibold text-[#e4c65a]"
+          >
+            Review orders →
+          </Link>
+        </div>
       ) : null}
       <AdminHeader
         title="Dashboard"
@@ -142,7 +168,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          { label: "Needs packing", value: data.fulfillment.open, href: "/admin/orders?status=paid" },
+          { label: "Needs packing", value: data.fulfillment.open, href: "/admin/orders?status=fulfill" },
           { label: "Packing now", value: data.fulfillment.packing, href: "/admin/orders?status=packing" },
           { label: "In transit", value: data.fulfillment.shipped, href: "/admin/orders?status=shipped" },
           { label: "Delivered today", value: data.fulfillment.deliveredToday, href: "/admin/orders?status=delivered" },
@@ -206,6 +232,38 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
         </section>
 
         <div className="grid gap-6">
+          <section className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_10px_30px_-24px_rgba(15,23,42,0.35)]">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-display text-xl text-neutral-950">Order alerts</h2>
+              <Link href="/admin/orders?status=fulfill" className="text-sm font-medium text-[#9a7b1f] hover:underline">
+                To fulfill
+              </Link>
+            </div>
+            <ul className="mt-4 space-y-3">
+              {latestAlerts.length ? (
+                latestAlerts.map((alert) => (
+                  <li key={alert.id}>
+                    <Link
+                      href={alert.href || "/admin/orders"}
+                      className="block rounded-xl border border-neutral-100 bg-[#fafafa] px-3 py-2.5 transition hover:border-[#c9a227]/50"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-sm font-medium text-neutral-900">{alert.title}</p>
+                        {!alert.readAt ? (
+                          <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-[#c9a227]" aria-label="Unread" />
+                        ) : null}
+                      </div>
+                      {alert.body ? <p className="mt-1 line-clamp-2 text-xs text-neutral-500">{alert.body}</p> : null}
+                      <p className="mt-1 text-[11px] text-neutral-400">{formatDate(alert.createdAt)}</p>
+                    </Link>
+                  </li>
+                ))
+              ) : (
+                <li className="py-6 text-sm text-neutral-500">Paid-order alerts show up here as soon as checkout clears.</li>
+              )}
+            </ul>
+          </section>
+
           <section className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_10px_30px_-24px_rgba(15,23,42,0.35)]">
             <h2 className="font-display text-xl text-neutral-950">Top selling puzzles</h2>
             <ul className="mt-4 space-y-3">

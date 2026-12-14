@@ -4,10 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "dev:next": "next dev",
+    "dev:fast": "node scripts/dev-fast.mjs",
+    "dev:next": "next dev --turbopack",
     "build": "prisma generate && node scripts/migrate.mjs && next build",
     "start": "next start",
     "lint": "eslint",
+    "test:links": "node scripts/check-public-admin-link.mjs",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",

@@ -16,10 +16,10 @@ export default async function SettingsPage({ searchParams }: SearchProps) {
     <>
       <AdminHeader title="Website settings" description="The public name, hero, about section, contact details, and social links." />
       <div className="mb-4 flex flex-wrap gap-3 text-sm">
-        <span className="text-white">Website</span>
-        <Link href="/admin/settings/commerce" className="text-accent-soft">Commerce</Link>
-        <Link href="/admin/seo" className="text-accent-soft">SEO</Link>
-        <Link href="/admin/integrations" className="text-accent-soft">Integrations</Link>
+        <span className="font-semibold text-neutral-950">Website</span>
+        <Link href="/admin/settings/commerce" className="text-[#9a7b1f]">Commerce</Link>
+        <Link href="/admin/seo" className="text-[#9a7b1f]">SEO</Link>
+        <Link href="/admin/integrations" className="text-[#9a7b1f]">Integrations</Link>
       </div>
       <WebsiteForm settings={settings} saved={firstParam(params.saved) === "1"} />
     </>

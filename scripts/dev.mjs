@@ -4,6 +4,10 @@ import path from "node:path";
 import EmbeddedPostgres from "embedded-postgres";
 
 const databaseDir = path.join(process.cwd(), "data", "pg");
+const prismaClient = path.join(process.cwd(), "node_modules", ".prisma", "client", "index.js");
+const forceSeed = process.env.FORCE_SEED === "1";
+const skipSeed = process.env.SKIP_SEED === "1";
+
 const pg = new EmbeddedPostgres({
   databaseDir,
   user: "postgres",
@@ -54,11 +58,34 @@ async function shutdown(code = 0) {
 }
 
 await ensureDatabase();
-await run("npx", ["prisma", "generate"]);
-await run("npx", ["prisma", "migrate", "deploy"]);
-await run("npx", ["tsx", "prisma/seed.ts"]);
 
-const next = spawn("npx", ["next", "dev"], { stdio: "inherit", shell: true, env: process.env });
+if (!fs.existsSync(prismaClient)) {
+  console.log("Generating Prisma Client...");
+  await run("npx", ["prisma", "generate"]);
+} else {
+  console.log("Prisma Client already generated — skipping.");
+}
+
+await run("npx", ["prisma", "migrate", "deploy"]);
+
+if (skipSeed) {
+  console.log("SKIP_SEED=1 — not seeding.");
+} else if (forceSeed) {
+  console.log("FORCE_SEED=1 — running seed...");
+  await run("npx", ["tsx", "prisma/seed.ts"]);
+} else {
+  // Seed script exits immediately when content already exists.
+  await run("npx", ["tsx", "prisma/seed.ts"]);
+}
+
+const next = spawn("npx", ["next", "dev", "--turbopack"], {
+  stdio: "inherit",
+  shell: true,
+  env: {
+    ...process.env,
+    NEXT_TELEMETRY_DISABLED: "1",
+  },
+});
 next.on("exit", (code) => {
   shutdown(code ?? 0);
 });

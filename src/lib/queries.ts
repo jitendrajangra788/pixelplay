@@ -23,6 +23,7 @@ type VideoWithCategory = {
   thumbnail: string;
   description: string;
   featured: boolean;
+  videoUrl?: string;
   category: { name: string; slug: string };
 };
 
@@ -79,7 +80,7 @@ function puzzleCard(puzzle: {
   };
 }
 
-function videoCard(video: VideoWithCategory): CatalogCard {
+function videoCard(video: VideoWithCategory & { videoUrl?: string }): CatalogCard {
   return {
     id: video.id,
     kind: "video",
@@ -93,6 +94,7 @@ function videoCard(video: VideoWithCategory): CatalogCard {
     priceCents: null,
     rating: 0,
     reviewCount: 0,
+    videoUrl: video.videoUrl,
   };
 }
 
@@ -183,9 +185,22 @@ export async function getCatalogCards(refs: CatalogRef[]) {
 }
 
 async function loadHomePage() {
-  const [settings, categories, solution, puzzles] = await Promise.all([
+  const [settings, categories, solution, puzzles, posts] = await Promise.all([
     getSettings(),
-    getActiveCategories(),
+    prisma.category.findMany({
+      where: { active: true },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        coverImage: true,
+        description: true,
+        showOnHome: true,
+        parentId: true,
+      },
+      take: 24,
+    }),
     prisma.video.findFirst({
       where: { published: true, category: { active: true } },
       select: {
@@ -193,6 +208,7 @@ async function loadHomePage() {
         title: true,
         slug: true,
         thumbnail: true,
+        videoUrl: true,
         description: true,
         featured: true,
         category: { select: { name: true, slug: true } },
@@ -214,10 +230,24 @@ async function loadHomePage() {
         lowStockAt: true,
         category: { select: { name: true, slug: true } },
         images: { orderBy: { sortOrder: "asc" }, take: 1, select: { imageUrl: true } },
-        reviews: { select: { rating: true } },
+        reviews: { select: { rating: true }, take: 50 },
       },
       orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
-      take: 16,
+      take: 12,
+    }),
+    prisma.blog.findMany({
+      where: { ...blogLiveWhere(), category: { active: true } },
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        excerpt: true,
+        featuredImage: true,
+        createdAt: true,
+        category: { select: { name: true } },
+      },
+      orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
+      take: 3,
     }),
   ]);
 
@@ -274,10 +304,11 @@ async function loadHomePage() {
     heroImage: settings.heroImage || heroFromPuzzle,
     heroAlt: featured[0]?.title || settings.siteName,
     solution: solution ? videoCard(solution) : null,
+    posts,
   };
 }
 
-export const getHomePage = unstable_cache(loadHomePage, ["home-page-v3"], {
+export const getHomePage = unstable_cache(loadHomePage, ["home-page-v5"], {
   revalidate: 60,
-  tags: ["home", "settings"],
+  tags: ["home", "settings", "blog-list"],
 });

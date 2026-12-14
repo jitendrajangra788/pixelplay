@@ -8,6 +8,12 @@ import { prisma } from "@/lib/db";
 import { checked } from "@/lib/utils";
 import { faqSchema } from "@/lib/validators";
 
+function revalidateFaqs() {
+  revalidatePath("/faq");
+  revalidatePath("/admin/faqs");
+  revalidatePath("/", "layout");
+}
+
 function readFaq(formData: FormData) {
   const parsed = faqSchema.safeParse({
     question: formData.get("question"),
@@ -24,7 +30,7 @@ export async function createFaq(_prev: ActionState, formData: FormData): Promise
   const result = readFaq(formData);
   if (!result.ok) return result.state;
   await prisma.faq.create({ data: result.data });
-  revalidatePath("/", "layout");
+  revalidateFaqs();
   redirect("/admin/faqs");
 }
 
@@ -36,14 +42,29 @@ export async function updateFaq(_prev: ActionState, formData: FormData): Promise
   const result = readFaq(formData);
   if (!result.ok) return result.state;
   await prisma.faq.update({ where: { id }, data: result.data });
-  revalidatePath("/", "layout");
+  revalidateFaqs();
   redirect("/admin/faqs");
 }
 
 export async function deleteFaq(_prev: ActionState, formData: FormData): Promise<ActionState> {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
-  await prisma.faq.delete({ where: { id } }).catch(() => null);
-  revalidatePath("/", "layout");
+  const existing = await prisma.faq.findUnique({ where: { id }, select: { id: true } });
+  if (!existing) return fail("That question no longer exists.");
+  await prisma.faq.delete({ where: { id } });
+  revalidateFaqs();
   redirect("/admin/faqs");
+}
+
+export async function toggleFaqActive(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const existing = await prisma.faq.findUnique({ where: { id }, select: { id: true, active: true } });
+  if (!existing) return fail("That question no longer exists.");
+  await prisma.faq.update({ where: { id }, data: { active: !existing.active } });
+  revalidateFaqs();
+  return {
+    ok: true,
+    message: existing.active ? "Hidden on the public FAQ page." : "Now visible on the public FAQ page.",
+  };
 }

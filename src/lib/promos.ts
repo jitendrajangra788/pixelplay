@@ -58,7 +58,7 @@ export async function evaluatePromo(input: {
       where: {
         email: input.email.toLowerCase(),
         promoCode: code,
-        status: { in: ["paid", "packing", "shipped", "delivered"] },
+        status: { notIn: ["cancelled"] },
       },
     });
     if (prior > 0) return { ok: false, message: "This promo can only be used once per email." };
@@ -66,7 +66,7 @@ export async function evaluatePromo(input: {
 
   const rates = input.rates ?? (await getStoreCommerce());
   const type = parsePromoType(promo.type);
-  let baseShipping = shippingFor(input.subtotalCents, rates);
+  const baseShipping = shippingFor(input.subtotalCents, rates);
   let discountCents = 0;
   let shippingCents = baseShipping;
 

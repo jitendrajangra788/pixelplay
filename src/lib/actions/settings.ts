@@ -59,7 +59,8 @@ export async function updateWebsite(_prev: ActionState, formData: FormData): Pro
       aboutImage = nextAbout;
     }
   } catch (error) {
-    return fail(error instanceof Error ? error.message : "An image could not be saved.");
+    const message = error instanceof Error ? error.message : "An image could not be saved.";
+    return fail(message, { heroImage: message, aboutImage: message });
   }
 
   await prisma.setting.update({
@@ -131,7 +132,9 @@ export async function updateCommerce(_prev: ActionState, formData: FormData): Pr
   });
   if (!parsed.success) return fail("Check the commerce fields.", fieldErrors(parsed.error.issues));
   if (!parsed.data.enableUpi && !parsed.data.enableCard && !parsed.data.enableNetbanking && !parsed.data.enableWallet) {
-    return fail("Enable at least one payment method.");
+    return fail("Enable at least one payment method.", {
+      enableUpi: "Turn on UPI, Card, Netbanking, or Wallet.",
+    });
   }
 
   await prisma.setting.update({
@@ -179,7 +182,9 @@ export async function updateIntegrations(_prev: ActionState, formData: FormData)
   });
   if (!parsed.success) return fail("Check the integration fields.", fieldErrors(parsed.error.issues));
   if (!parsed.data.enableUpi && !parsed.data.enableCard && !parsed.data.enableNetbanking && !parsed.data.enableWallet) {
-    return fail("Enable at least one payment method.");
+    return fail("Enable at least one payment method.", {
+      enableUpi: "Turn on UPI, Card, Netbanking, or Wallet.",
+    });
   }
 
   await prisma.setting.update({

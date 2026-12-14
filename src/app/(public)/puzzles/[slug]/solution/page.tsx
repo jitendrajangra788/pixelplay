@@ -4,10 +4,12 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { unlockSolution } from "@/lib/actions/solutions";
 import { SolutionGate } from "@/components/site/solution-gate";
+import { EmptyNote, PageHeader, PageShell, SectionTitle, SurfaceCard } from "@/components/site/chrome";
 import { prisma } from "@/lib/db";
 import { SOLUTION_COOKIE } from "@/lib/solution-access";
 import type { SlugProps } from "@/lib/page-types";
 import { parseVideo } from "@/lib/video";
+import { storeButtonClass } from "@/lib/styles";
 
 type Props = SlugProps;
 
@@ -42,32 +44,42 @@ export default async function PuzzleSolutionPage({ params }: Props) {
   const video = solution?.videoUrl ? parseVideo(solution.videoUrl) : null;
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
-      <p className="text-sm text-[#5d6b88]">
-        <Link href={`/puzzles/${puzzle.slug}`} className="hover:text-[#9a7428]">{puzzle.name}</Link>
+    <PageShell narrow>
+      <p className="text-sm text-[#9a9080]">
+        <Link href={`/puzzles/${puzzle.slug}`} className="font-medium text-[#d7cfc2] transition hover:text-[#e8d48a]">
+          ← {puzzle.name}
+        </Link>
       </p>
-      <h1 className="mt-3 font-display text-[1.85rem] font-semibold text-[#172044] sm:text-4xl">Solution</h1>
+      <PageHeader className="mt-4" eyebrow="Guide" title="Solution" text="Step-by-step help when you are ready to see the answer." />
+
       {!solution ? (
-        <p className="mt-6 rounded-2xl border border-dashed border-[#e1e4ef] bg-white px-5 py-8 text-sm text-[#5d6b88]">
-          A solution for this puzzle has not been published yet.
-        </p>
+        <div className="mt-8">
+          <EmptyNote href={`/puzzles/${puzzle.slug}`} action="Back to puzzle">
+            A solution for this puzzle has not been published yet.
+          </EmptyNote>
+        </div>
       ) : null}
+
       {solution && !unlocked ? <SolutionGate action={unlockSolution} slug={puzzle.slug} /> : null}
+
       {solution && unlocked ? (
-        <div className="mt-6 space-y-6">
-          {solution.summary ? <p className="leading-7 text-[#5d6b88]">{solution.summary}</p> : null}
+        <div className="mt-8 space-y-6 sm:mt-10">
+          {solution.summary ? <p className="leading-7 text-[#b7aea0]">{solution.summary}</p> : null}
           {solution.steps.length ? (
             <ol className="space-y-4">
-              {solution.steps.map((step) => (
-                <li key={step.id} className="rounded-2xl border border-[#e7e9f2] bg-white p-4">
-                  <p className="font-semibold text-[#172044]">{step.title}</p>
-                  <p className="mt-1 text-sm leading-6 text-[#5d6b88]">{step.body}</p>
+              {solution.steps.map((step, index) => (
+                <li key={step.id}>
+                  <SurfaceCard>
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7d766a]">Step {index + 1}</p>
+                    <p className="mt-1 font-semibold text-[#f3eee4]">{step.title}</p>
+                    <p className="mt-2 text-sm leading-6 text-[#b7aea0]">{step.body}</p>
+                  </SurfaceCard>
                 </li>
               ))}
             </ol>
           ) : null}
           {video ? (
-            <div className="overflow-hidden rounded-2xl border border-[#e7e9f2] bg-black">
+            <div className="overflow-hidden rounded-2xl border border-[#d4af37]/20 bg-black">
               {video.provider === "file" ? (
                 <video controls src={video.embedUrl} className="aspect-video w-full" />
               ) : (
@@ -76,26 +88,31 @@ export default async function PuzzleSolutionPage({ params }: Props) {
             </div>
           ) : null}
           {solution.pdfUrl ? (
-            <a href={`/api/puzzles/${puzzle.slug}/download`} className="inline-flex rounded-full bg-[#c6a15b] px-5 py-2.5 text-sm font-semibold text-white">
+            <a href={`/api/puzzles/${puzzle.slug}/download`} className={storeButtonClass}>
               Download PDF
             </a>
           ) : (
-            <p className="text-sm text-[#5d6b88]">No PDF has been uploaded for this solution.</p>
+            <p className="text-sm text-[#9a9080]">No PDF is available for this solution yet.</p>
           )}
           {related.length ? (
-            <div>
-              <h2 className="font-display text-2xl text-[#172044]">More solutions</h2>
-              <ul className="mt-3 space-y-2">
+            <section className="pt-4">
+              <SectionTitle title="More solutions" />
+              <ul className="space-y-2">
                 {related.map((item) => (
                   <li key={item.slug}>
-                    <Link href={`/puzzles/${item.slug}/solution`} className="text-sm font-semibold text-[#9a7428]">{item.name}</Link>
+                    <Link
+                      href={`/puzzles/${item.slug}/solution`}
+                      className="text-sm font-semibold text-[#e8d48a] transition hover:text-[#f0d56a]"
+                    >
+                      {item.name}
+                    </Link>
                   </li>
                 ))}
               </ul>
-            </div>
+            </section>
           ) : null}
         </div>
       ) : null}
-    </div>
+    </PageShell>
   );
 }

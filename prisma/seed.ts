@@ -312,12 +312,48 @@ async function main() {
 
   await prisma.faq.createMany({
     data: [
-      { question: "What belongs in a category?", answer: "A category is a public shelf. It can hold videos, photos, journal posts, and links out to a game or a team site.", sortOrder: 1, active: true },
-      { question: "Why is a video missing from the site?", answer: "Only published videos on an active category are public. Drafts and inactive shelves stay in the admin.", sortOrder: 2, active: true },
-      { question: "Which video links can I paste?", answer: "YouTube, Vimeo, and direct MP4, WebM, or OGG URLs. Other hosts are rejected so the player on the video page always has something it can open.", sortOrder: 3, active: true },
-      { question: "Can I upload more than one photo?", answer: "Yes. The photo form accepts up to twelve images at once. Give the set a shared title and choose one category.", sortOrder: 4, active: true },
-      { question: "Do blog drafts get a public URL?", answer: "No. A draft keeps its admin record and its slug, and the public journal ignores it until you mark it published.", sortOrder: 5, active: true },
-      { question: "Where do contact messages go?", answer: "The contact form stores the name, email, phone, subject, and message. Editors read them in the admin inbox and can mark each one as handled.", sortOrder: 6, active: true },
+      {
+        question: "How long does shipping take?",
+        answer:
+          "Orders are packed after payment confirms. Delivery time depends on your pincode — check Shipping & returns for the current flat shipping rate and what to expect after dispatch.",
+        sortOrder: 10,
+        active: true,
+      },
+      {
+        question: "Do you include solutions with the puzzles?",
+        answer:
+          "Many puzzles have a published solution on their product page once you own them or when the studio has released it. If a solution is not listed yet, contact us with your order number.",
+        sortOrder: 20,
+        active: true,
+      },
+      {
+        question: "Can I return or exchange a puzzle?",
+        answer:
+          "Unused items in original condition can be returned within the window on our Shipping & returns page. Open a return request from your order or write to the studio with photos if something arrived damaged.",
+        sortOrder: 30,
+        active: true,
+      },
+      {
+        question: "Do I need an account to buy?",
+        answer:
+          "Yes. Sign in (or create a free account) to add puzzles to your cart and check out. That keeps your orders, address, and order status in one place.",
+        sortOrder: 40,
+        active: true,
+      },
+      {
+        question: "How do I track my order?",
+        answer:
+          "After you place an order, open My orders from your account. Status updates there as we move from paid to packing, shipped, and delivered.",
+        sortOrder: 50,
+        active: true,
+      },
+      {
+        question: "Still stuck — how do I reach you?",
+        answer:
+          "Use the Contact page with your name, email, and order number if you have one. Messages land in the studio inbox and we reply from the contact email on the site.",
+        sortOrder: 60,
+        active: true,
+      },
     ],
   });
 

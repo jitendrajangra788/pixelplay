@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { initialState } from "@/lib/action-state";
 import { setCustomerDisabled, updateCustomerNote, updateCustomerTags } from "@/lib/actions/customers-admin";
-import { FormError, SubmitButton, TextArea, TextField } from "@/components/admin/fields";
+import { FormStatus, SubmitButton, TextArea, TextField } from "@/components/admin/fields";
 import { buttonClass } from "@/lib/styles";
 
 export function CustomerNoteForm({ id, adminNote }: { id: string; adminNote: string }) {
@@ -11,8 +11,7 @@ export function CustomerNoteForm({ id, adminNote }: { id: string; adminNote: str
   return (
     <form action={action} className="grid gap-3">
       <input type="hidden" name="id" value={id} />
-      <FormError message={state.ok ? undefined : state.message} />
-      {state.ok && state.message ? <p className="text-sm text-emerald-300">{state.message}</p> : null}
+      <FormStatus state={state} />
       <TextArea label="Internal note" name="adminNote" rows={4} defaultValue={adminNote} error={state.fieldErrors?.adminNote} />
       <SubmitButton>Save note</SubmitButton>
     </form>
@@ -24,8 +23,7 @@ export function CustomerTagsForm({ id, tags }: { id: string; tags: string }) {
   return (
     <form action={action} className="grid gap-3">
       <input type="hidden" name="id" value={id} />
-      <FormError message={state.ok ? undefined : state.message} />
-      {state.ok && state.message ? <p className="text-sm text-emerald-300">{state.message}</p> : null}
+      <FormStatus state={state} />
       <TextField
         label="Tags"
         name="tags"
@@ -48,7 +46,9 @@ export function CustomerDisableForm({ id, disabled }: { id: string; disabled: bo
       <button type="submit" className={buttonClass}>
         {disabled ? "Enable account" : "Disable account"}
       </button>
-      {state.message ? <span className={`text-xs ${state.ok ? "text-emerald-300" : "text-rose-300"}`}>{state.message}</span> : null}
+      {state.message ? (
+        <span className={`text-xs ${state.ok ? "text-emerald-700" : "text-rose-600"}`}>{state.message}</span>
+      ) : null}
     </form>
   );
 }

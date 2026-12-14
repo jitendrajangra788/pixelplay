@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Container, EmptyNote, PageHero } from "@/components/site/chrome";
+import { EmptyNote, PageHeader, PageShell } from "@/components/site/chrome";
 import { GalleryGrid } from "@/components/site/gallery";
 import { Pagination } from "@/components/site/pagination";
 import { PUBLIC_PAGE_SIZE } from "@/lib/constants";
@@ -11,7 +11,7 @@ import { cn, firstParam, pageCount, parsePage, withQuery } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Gallery",
-  description: "A photo gallery of setups, events, and game stills.",
+  description: "Photos from events, setups, and the puzzle studio.",
 };
 
 export default async function GalleryPage({ searchParams }: SearchProps) {
@@ -38,25 +38,38 @@ export default async function GalleryPage({ searchParams }: SearchProps) {
   });
 
   return (
-    <>
-      <PageHero eyebrow="Stills" title="Photo gallery" text="Published photos from active categories. Click a still to open it." />
-      <Container className="py-12">
-        <form className="mb-5 flex max-w-xl flex-col gap-2 sm:flex-row" method="get">
-          {category ? <input type="hidden" name="category" value={category} /> : null}
-          <input name="q" defaultValue={q} placeholder="Search photos" className={storeFieldClass} />
-          <button className={storeGhostClass}>Search</button>
-        </form>
-        <div className="mb-8 flex flex-wrap gap-2">
-          <Link href={withQuery("/gallery", { q })} className={cn(!category ? storeChipActiveClass : storeChipClass)}>
-            All
+    <PageShell>
+      <PageHeader
+        eyebrow="Stills"
+        title="Photo gallery"
+        text="Browse published photos by category. Tap a still to open the full image."
+      />
+
+      <form className="mt-7 flex max-w-xl flex-col gap-2 sm:mt-8 sm:flex-row sm:items-center" method="get">
+        {category ? <input type="hidden" name="category" value={category} /> : null}
+        <input name="q" defaultValue={q} placeholder="Search photos" className={storeFieldClass} aria-label="Search photos" />
+        <button type="submit" className={`${storeGhostClass} sm:shrink-0`}>
+          Search
+        </button>
+      </form>
+
+      <div className="-mx-1 mt-6 flex gap-2 overflow-x-auto px-1 pb-1 sm:mt-7 sm:flex-wrap sm:overflow-visible">
+        <Link href={withQuery("/gallery", { q })} className={cn("shrink-0", !category ? storeChipActiveClass : storeChipClass)}>
+          All
+        </Link>
+        {categories.map((item) => (
+          <Link
+            key={item.slug}
+            href={withQuery("/gallery", { q, category: item.slug })}
+            className={cn("shrink-0", category === item.slug ? storeChipActiveClass : storeChipClass)}
+          >
+            {item.name}
           </Link>
-          {categories.map((item) => (
-            <Link key={item.slug} href={withQuery("/gallery", { q, category: item.slug })} className={cn(category === item.slug ? storeChipActiveClass : storeChipClass)}>
-              {item.name}
-            </Link>
-          ))}
-        </div>
-        {photos.length ? (
+        ))}
+      </div>
+
+      {photos.length ? (
+        <div className="mt-8 sm:mt-10">
           <GalleryGrid
             items={photos.map((photo) => ({
               id: photo.id,
@@ -66,13 +79,15 @@ export default async function GalleryPage({ searchParams }: SearchProps) {
               category: photo.category.name,
             }))}
           />
-        ) : (
+        </div>
+      ) : (
+        <div className="mt-10">
           <EmptyNote href="/categories" action="Browse categories">
-            No photos match this view.
+            No photos match this filter. Try another category or clear your search.
           </EmptyNote>
-        )}
-        <Pagination page={page} pages={pages} hrefFor={(next) => withQuery("/gallery", { q, category }, next)} />
-      </Container>
-    </>
+        </div>
+      )}
+      <Pagination page={page} pages={pages} hrefFor={(next) => withQuery("/gallery", { q, category }, next)} />
+    </PageShell>
   );
 }

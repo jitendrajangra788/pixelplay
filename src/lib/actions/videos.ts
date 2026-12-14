@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
 import { requireAdmin } from "@/lib/auth";
@@ -10,6 +10,13 @@ import { removeUpload, saveImage } from "@/lib/uploads";
 import { checked } from "@/lib/utils";
 import { parseVideo } from "@/lib/video";
 import { videoSchema } from "@/lib/validators";
+
+function revalidateVideos() {
+  revalidateTag("home", "max");
+  revalidatePath("/", "layout");
+  revalidatePath("/videos");
+  revalidatePath("/admin/videos");
+}
 
 async function readVideo(formData: FormData) {
   const parsed = videoSchema.safeParse({
@@ -55,7 +62,11 @@ export async function createVideo(_prev: ActionState, formData: FormData): Promi
   try {
     thumbnail = (await saveImage(formData.get("image") as File)) ?? "";
   } catch (error) {
-    return fail(error instanceof Error ? error.message : "The thumbnail could not be saved.");
+    const message = error instanceof Error ? error.message : "The thumbnail could not be saved.";
+    return fail(message, { image: message });
+  }
+  if (!thumbnail) {
+    thumbnail = parseVideo(result.data.videoUrl)?.thumbnail ?? "";
   }
 
   const slug = await uniqueSlug(result.data.title, async (candidate) => {
@@ -64,7 +75,7 @@ export async function createVideo(_prev: ActionState, formData: FormData): Promi
   });
 
   await prisma.video.create({ data: { ...result.data, slug, thumbnail } });
-  revalidatePath("/", "layout");
+  revalidateVideos();
   redirect("/admin/videos");
 }
 
@@ -85,11 +96,16 @@ export async function updateVideo(_prev: ActionState, formData: FormData): Promi
       thumbnail = uploaded;
     }
   } catch (error) {
-    return fail(error instanceof Error ? error.message : "The thumbnail could not be saved.");
+    const message = error instanceof Error ? error.message : "The thumbnail could not be saved.";
+    return fail(message, { image: message });
+  }
+  if (!thumbnail) {
+    thumbnail = parseVideo(result.data.videoUrl)?.thumbnail ?? "";
   }
 
   await prisma.video.update({ where: { id }, data: { ...result.data, thumbnail } });
-  revalidatePath("/", "layout");
+  revalidateVideos();
+  revalidatePath(`/videos/${existing.slug}`);
   redirect("/admin/videos");
 }
 
@@ -100,6 +116,7 @@ export async function deleteVideo(_prev: ActionState, formData: FormData): Promi
   if (!existing) return fail("That video no longer exists.");
   await prisma.video.delete({ where: { id } });
   await removeUpload(existing.thumbnail);
-  revalidatePath("/", "layout");
+  revalidateVideos();
+  revalidatePath(`/videos/${existing.slug}`);
   redirect("/admin/videos");
 }

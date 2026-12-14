@@ -12,27 +12,27 @@ export function OrderTracker({ order }: { order: TrackableOrder }) {
             <span
               aria-hidden="true"
               className={`absolute left-[0.7rem] top-7 h-[calc(100%-1.25rem)] w-px ${
-                step.state === "done" ? "bg-black" : "bg-neutral-200"
+                step.state === "done" ? "bg-[#c9a227]" : "bg-[#d4af37]/20"
               }`}
             />
           ) : null}
           <span
             className={`relative mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border text-[10px] font-bold ${
               step.state === "done"
-                ? "border-black bg-black text-[#fff]"
+                ? "border-[#c9a227] bg-gradient-to-b from-[#e4c65a] to-[#b8962e] text-[#1a1408]"
                 : step.state === "current"
-                  ? "border-black bg-white text-black"
-                  : "border-neutral-300 bg-neutral-50 text-neutral-400"
+                  ? "border-[#e8d48a] bg-[#14110e] text-[#e8d48a]"
+                  : "border-[#d4af37]/25 bg-[#12100c] text-[#7d766a]"
             }`}
           >
             {step.state === "done" ? "✓" : index + 1}
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className={`text-sm font-semibold ${step.state === "todo" ? "text-neutral-400" : "text-black"}`}>{step.label}</p>
-              {step.at ? <p className="text-xs text-neutral-500">{formatDate(step.at)}</p> : null}
+              <p className={`text-sm font-semibold ${step.state === "todo" ? "text-[#7d766a]" : "text-[#f3eee4]"}`}>{step.label}</p>
+              {step.at ? <p className="text-xs text-[#9a9080]">{formatDate(step.at)}</p> : null}
             </div>
-            <p className={`mt-1 text-sm ${step.state === "todo" ? "text-neutral-400" : "text-neutral-600"}`}>{step.detail}</p>
+            <p className={`mt-1 text-sm ${step.state === "todo" ? "text-[#7d766a]" : "text-[#b7aea0]"}`}>{step.detail}</p>
           </div>
         </li>
       ))}

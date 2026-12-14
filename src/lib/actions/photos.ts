@@ -62,7 +62,8 @@ export async function createPhotos(_prev: ActionState, formData: FormData): Prom
     }
   } catch (error) {
     await Promise.all(created.map((photo) => removeUpload(photo.imageUrl)));
-    return fail(error instanceof Error ? error.message : "The images could not be saved.");
+    const message = error instanceof Error ? error.message : "The images could not be saved.";
+    return fail(message, { images: message });
   }
 
   if (!created.length) return fail("Choose at least one image.", { images: "Choose at least one image." });
@@ -88,7 +89,8 @@ export async function updatePhoto(_prev: ActionState, formData: FormData): Promi
       imageUrl = uploaded;
     }
   } catch (error) {
-    return fail(error instanceof Error ? error.message : "The image could not be saved.");
+    const message = error instanceof Error ? error.message : "The image could not be saved.";
+    return fail(message, { image: message });
   }
 
   await prisma.photo.update({ where: { id }, data: { ...result.data, imageUrl } });

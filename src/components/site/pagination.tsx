@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { storeChipActiveClass, storeChipClass } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
 export function Pagination({
@@ -16,17 +17,14 @@ export function Pagination({
   const numbers = Array.from({ length: end - start + 1 }, (_, index) => start + index);
 
   return (
-    <nav className="mt-10 flex flex-wrap items-center gap-2" aria-label="Pagination">
+    <nav className="mt-10 flex flex-wrap items-center justify-center gap-2 sm:justify-start" aria-label="Pagination">
       <PageLink href={page > 1 ? hrefFor(page - 1) : undefined}>Previous</PageLink>
       {numbers.map((number) => (
         <Link
           key={number}
           href={hrefFor(number)}
           aria-current={number === page ? "page" : undefined}
-          className={cn(
-            "grid h-10 min-w-10 place-items-center rounded-full px-3 text-sm",
-            number === page ? "bg-black text-[#fff]" : "border border-neutral-300 bg-white text-neutral-800 hover:border-black",
-          )}
+          className={cn("grid h-10 min-w-10 place-items-center rounded-full px-3 text-sm", number === page ? storeChipActiveClass : storeChipClass)}
         >
           {number}
         </Link>
@@ -38,10 +36,10 @@ export function Pagination({
 
 function PageLink({ href, children }: { href?: string; children: React.ReactNode }) {
   if (!href) {
-    return <span className="rounded-full border border-neutral-200 px-4 py-2 text-sm text-neutral-300">{children}</span>;
+    return <span className={`${storeChipClass} opacity-40`}>{children}</span>;
   }
   return (
-    <Link href={href} className="rounded-full border border-neutral-300 bg-white px-4 py-2 text-sm text-neutral-800 hover:border-black">
+    <Link href={href} className={storeChipClass}>
       {children}
     </Link>
   );

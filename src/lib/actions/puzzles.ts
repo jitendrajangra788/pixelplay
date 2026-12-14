@@ -210,7 +210,8 @@ export async function createPuzzle(_prev: ActionState, formData: FormData): Prom
     }
   } catch (error) {
     await Promise.all(images.map((url) => removeUpload(url)));
-    return fail(error instanceof Error ? error.message : "The images could not be saved.");
+    const message = error instanceof Error ? error.message : "The images could not be saved.";
+    return fail(message, { images: message });
   }
 
   let pdfUrl = "";
@@ -218,7 +219,8 @@ export async function createPuzzle(_prev: ActionState, formData: FormData): Prom
     pdfUrl = (await savePdf(formData.get("pdf"))) ?? "";
   } catch (error) {
     await Promise.all(images.map((url) => removeUpload(url)));
-    return fail(error instanceof Error ? error.message : "The PDF could not be saved.");
+    const message = error instanceof Error ? error.message : "The PDF could not be saved.";
+    return fail(message, { pdf: message });
   }
 
   const slug = await uniqueSlug(result.data.name, async (value) => Boolean(await prisma.puzzle.findUnique({ where: { slug: value }, select: { id: true } })));
@@ -273,7 +275,8 @@ export async function updatePuzzle(_prev: ActionState, formData: FormData): Prom
     }
   } catch (error) {
     await Promise.all(uploaded.map((url) => removeUpload(url)));
-    return fail(error instanceof Error ? error.message : "The images could not be saved.");
+    const message = error instanceof Error ? error.message : "The images could not be saved.";
+    return fail(message, { images: message });
   }
   if (!kept.length && !uploaded.length) return fail("Keep at least one image.", { images: "Keep at least one image." });
 
@@ -286,9 +289,10 @@ export async function updatePuzzle(_prev: ActionState, formData: FormData): Prom
     }
   } catch (error) {
     await Promise.all(uploaded.map((url) => removeUpload(url)));
-    return fail(error instanceof Error ? error.message : "The PDF could not be saved.");
+    const message = error instanceof Error ? error.message : "The PDF could not be saved.";
+    return fail(message, { pdf: message });
   }
-  if (formData.get("removePdf") === "true") {
+  if (checked(formData, "removePdf")) {
     await removeUpload(pdfUrl);
     pdfUrl = "";
   }

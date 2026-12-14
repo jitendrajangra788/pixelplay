@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { OrderNoteForm, OrderTrackingForm, RestockOrderButton } from "@/components/admin/order-fulfillment-forms";
 import { OrderStatusForm } from "@/components/admin/order-status-form";
 import { AdminHeader } from "@/components/admin/shell";
+import { markOrderAlertsRead } from "@/lib/admin-notifications";
 import { prisma } from "@/lib/db";
 import type { IdProps } from "@/lib/page-types";
 import { orderCode, orderTimeline, paymentLabel, statusLabel, statusTone } from "@/lib/order-tracking";
@@ -19,6 +20,7 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
     include: { items: true, user: { select: { id: true, name: true, email: true } } },
   });
   if (!order) notFound();
+  await markOrderAlertsRead(order.id);
 
   const timeline = orderTimeline(order);
   const subtotal = order.items.reduce((sum, item) => sum + item.priceCents * item.quantity, 0);
@@ -31,14 +33,14 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
       />
 
       <div className="mb-6 flex flex-wrap gap-3">
-        <Link href="/admin/orders" className="text-sm text-accent-soft">
+        <Link href="/admin/orders" className="text-sm text-[#9a7b1f]">
           ← All orders
         </Link>
         <Link href={`/admin/orders/${order.id}/slip`} className={buttonClass} target="_blank">
           Print packing slip
         </Link>
         {order.user ? (
-          <Link href={`/admin/customers/${order.user.id}`} className="text-sm text-accent-soft">
+          <Link href={`/admin/customers/${order.user.id}`} className="text-sm text-[#9a7b1f]">
             Customer: {order.user.name || order.user.email}
           </Link>
         ) : (
@@ -48,9 +50,9 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
 
       <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
         <div className="grid gap-5">
-          <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+          <section className="rounded-2xl border border-neutral-200 bg-white p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-display text-xl text-white">Fulfillment</h2>
+              <h2 className="font-display text-xl font-semibold text-neutral-950">Fulfillment</h2>
               <span className={`rounded-full border px-3 py-1 text-xs font-medium ${statusTone(order.status)}`}>
                 {statusLabel(order.status)}
               </span>
@@ -62,29 +64,29 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
               <p className="mt-3 text-xs text-muted">Demo auto-progress is still enabled until you update this order.</p>
             )}
             {order.status === "cancelled" ? (
-              <div className="mt-4 border-t border-white/10 pt-4">
+              <div className="mt-4 border-t border-neutral-200 pt-4">
                 <RestockOrderButton orderId={order.id} restocked={order.restocked} />
               </div>
             ) : null}
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
-            <h2 className="font-display text-xl text-white">Line items</h2>
-            <ul className="mt-4 divide-y divide-white/10">
+          <section className="rounded-2xl border border-neutral-200 bg-white p-5">
+            <h2 className="font-display text-xl font-semibold text-neutral-950">Line items</h2>
+            <ul className="mt-4 divide-y divide-neutral-200">
               {order.items.map((item) => (
                 <li key={item.id} className="flex items-start justify-between gap-3 py-3 text-sm">
                   <div>
-                    <p className="text-white">{item.title}</p>
+                    <p className="text-neutral-900">{item.title}</p>
                     <p className="mt-1 text-muted">Qty {item.quantity}</p>
                   </div>
-                  <p className="text-white">{formatMoney(item.priceCents * item.quantity)}</p>
+                  <p className="text-neutral-900">{formatMoney(item.priceCents * item.quantity)}</p>
                 </li>
               ))}
             </ul>
-            <dl className="mt-4 space-y-2 border-t border-white/10 pt-4 text-sm">
+            <dl className="mt-4 space-y-2 border-t border-neutral-200 pt-4 text-sm">
               <div className="flex justify-between gap-3">
                 <dt className="text-muted">Subtotal</dt>
-                <dd className="text-white">{formatMoney(subtotal)}</dd>
+                <dd className="text-neutral-900">{formatMoney(subtotal)}</dd>
               </div>
               {order.discountCents > 0 || order.promoCode ? (
                 <div className="flex justify-between gap-3">
@@ -94,17 +96,17 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
               ) : null}
               <div className="flex justify-between gap-3">
                 <dt className="text-muted">Shipping</dt>
-                <dd className="text-white">{formatMoney(order.shippingCents)}</dd>
+                <dd className="text-neutral-900">{order.shippingCents ? formatMoney(order.shippingCents) : "Free"}</dd>
               </div>
               <div className="flex justify-between gap-3 text-base font-semibold">
-                <dt className="text-white">Total</dt>
-                <dd className="text-white">{formatMoney(order.totalCents)}</dd>
+                <dt className="font-medium text-neutral-950">Total</dt>
+                <dd className="text-neutral-900">{formatMoney(order.totalCents)}</dd>
               </div>
             </dl>
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
-            <h2 className="font-display text-xl text-white">Timeline</h2>
+          <section className="rounded-2xl border border-neutral-200 bg-white p-5">
+            <h2 className="font-display text-xl font-semibold text-neutral-950">Timeline</h2>
             <ol className="mt-4 space-y-3">
               {timeline.map((step) => (
                 <li key={step.id} className="flex gap-3 text-sm">
@@ -114,7 +116,7 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
                     }`}
                   />
                   <div>
-                    <p className="text-white">{step.label}</p>
+                    <p className="text-neutral-900">{step.label}</p>
                     <p className="text-muted">{step.detail}</p>
                     {step.at ? <p className="mt-1 text-xs text-muted">{formatDate(step.at)}</p> : null}
                   </div>
@@ -125,16 +127,16 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
         </div>
 
         <div className="grid gap-5">
-          <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
-            <h2 className="font-display text-xl text-white">Customer & shipping</h2>
+          <section className="rounded-2xl border border-neutral-200 bg-white p-5">
+            <h2 className="font-display text-xl font-semibold text-neutral-950">Customer & shipping</h2>
             <dl className="mt-4 space-y-3 text-sm">
               <div>
                 <dt className="text-muted">Email</dt>
-                <dd className="text-white">{order.email}</dd>
+                <dd className="text-neutral-900">{order.email}</dd>
               </div>
               <div>
                 <dt className="text-muted">Ship to</dt>
-                <dd className="text-white">
+                <dd className="text-neutral-900">
                   {order.shippingName}
                   <br />
                   {order.address1}
@@ -152,23 +154,23 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
               </div>
               <div>
                 <dt className="text-muted">Phone</dt>
-                <dd className="text-white">{order.phone || "—"}</dd>
+                <dd className="text-neutral-900">{order.phone || "—"}</dd>
               </div>
               <div>
                 <dt className="text-muted">Payment</dt>
-                <dd className="text-white">{order.status === "pending" ? "Awaiting payment" : paymentLabel(order)}</dd>
+                <dd className="text-neutral-900">{order.status === "pending" ? "Awaiting payment" : paymentLabel(order)}</dd>
               </div>
               {order.customerNote ? (
                 <div>
                   <dt className="text-muted">Customer note</dt>
-                  <dd className="whitespace-pre-line text-white">{order.customerNote}</dd>
+                  <dd className="whitespace-pre-line text-neutral-900">{order.customerNote}</dd>
                 </div>
               ) : null}
             </dl>
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
-            <h2 className="font-display text-xl text-white">Shipping tracking</h2>
+          <section className="rounded-2xl border border-neutral-200 bg-white p-5">
+            <h2 className="font-display text-xl font-semibold text-neutral-950">Shipping tracking</h2>
             <div className="mt-4">
               <OrderTrackingForm
                 orderId={order.id}
@@ -179,8 +181,8 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
-            <h2 className="font-display text-xl text-white">Internal note</h2>
+          <section className="rounded-2xl border border-neutral-200 bg-white p-5">
+            <h2 className="font-display text-xl font-semibold text-neutral-950">Internal note</h2>
             <div className="mt-4">
               <OrderNoteForm orderId={order.id} adminNote={order.adminNote} />
             </div>

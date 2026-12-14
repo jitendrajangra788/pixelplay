@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
 import { getAccount } from "@/lib/account";
+import { notifyPaidOrder } from "@/lib/admin-notifications";
 import { CHECKOUT_COOKIE } from "@/lib/checkout-cookie";
 import { prisma } from "@/lib/db";
 import { evaluatePromo, incrementPromoUsage } from "@/lib/promos";
@@ -136,6 +137,7 @@ export async function confirmPayment(_prev: ActionState, formData: FormData): Pr
   });
   if (!order) return fail("This checkout expired. Start again from the cart.");
   if (order.status === "paid") redirect(`/checkout/confirmation/${order.accessToken}`);
+  if (order.status !== "pending") return fail("This checkout can no longer be paid. Start again from the cart.");
 
   const puzzleIds = [...new Set(order.items.map((item) => item.puzzleId).filter(Boolean))] as string[];
   const stockRows = puzzleIds.length
@@ -154,9 +156,18 @@ export async function confirmPayment(_prev: ActionState, formData: FormData): Pr
     }
   }
 
-  await prisma.$transaction(async (tx) => {
-    await tx.shopOrder.update({
-      where: { id: order.id },
+  if (order.promoCode) {
+    const promo = await evaluatePromo({
+      code: order.promoCode,
+      subtotalCents: Math.max(0, order.totalCents - order.shippingCents + order.discountCents),
+      email: order.email,
+    });
+    if (!promo.ok) return fail(promo.message, { promoCode: promo.message });
+  }
+
+  const paid = await prisma.$transaction(async (tx) => {
+    const claimed = await tx.shopOrder.updateMany({
+      where: { id: order.id, status: "pending" },
       data: {
         status: "paid",
         paymentMethod: method,
@@ -165,6 +176,7 @@ export async function confirmPayment(_prev: ActionState, formData: FormData): Pr
         paidAt: new Date(),
       },
     });
+    if (claimed.count !== 1) return false;
     for (const item of order.items) {
       if (!item.puzzleId) continue;
       const puzzle = stockMap.get(item.puzzleId);
@@ -174,8 +186,22 @@ export async function confirmPayment(_prev: ActionState, formData: FormData): Pr
         data: { stockQty: Math.max(0, puzzle.stockQty - item.quantity) },
       });
     }
+    return true;
   });
+
+  if (!paid) {
+    const again = await prisma.shopOrder.findUnique({ where: { id: order.id }, select: { status: true, accessToken: true } });
+    if (again?.status === "paid") redirect(`/checkout/confirmation/${again.accessToken}`);
+    return fail("This checkout was already processed. Check your confirmation email or cart.");
+  }
+
   if (order.promoCode) await incrementPromoUsage(order.promoCode);
+  await notifyPaidOrder({
+    id: order.id,
+    email: order.email,
+    totalCents: order.totalCents,
+    shippingName: order.shippingName,
+  }).catch(() => undefined);
   if (commerce.orderNotifyEmail) {
     console.info(`[order-notify] ${commerce.orderNotifyEmail} · order ${order.id} paid · ${order.totalCents} cents`);
   }

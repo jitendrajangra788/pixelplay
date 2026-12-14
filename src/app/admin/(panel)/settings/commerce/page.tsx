@@ -16,13 +16,13 @@ export default async function CommerceSettingsPage({ searchParams }: SearchProps
     <>
       <AdminHeader
         title="Commerce settings"
-        description="Shipping thresholds, tax display, checkout payment toggles, and policy copy."
+        description="Set flat shipping (0 = free for everyone), free-shipping threshold, tax note, payment methods, and policy copy. Checkout uses these rates live."
       />
       <div className="mb-4 flex flex-wrap gap-3 text-sm">
-        <Link href="/admin/settings" className="text-accent-soft">Website</Link>
-        <span className="text-white">Commerce</span>
-        <Link href="/admin/seo" className="text-accent-soft">SEO</Link>
-        <Link href="/admin/integrations" className="text-accent-soft">Integrations</Link>
+        <Link href="/admin/settings" className="text-[#9a7b1f]">Website</Link>
+        <span className="font-semibold text-neutral-950">Commerce</span>
+        <Link href="/admin/seo" className="text-[#9a7b1f]">SEO</Link>
+        <Link href="/admin/integrations" className="text-[#9a7b1f]">Integrations</Link>
       </div>
       <CommerceForm settings={settings} saved={firstParam(params.saved) === "1"} />
     </>

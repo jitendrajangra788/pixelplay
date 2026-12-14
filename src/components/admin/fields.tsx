@@ -5,31 +5,69 @@ import { useActionState } from "react";
 import type { ActionState } from "@/lib/action-state";
 import { initialState } from "@/lib/action-state";
 import { buttonClass, dangerButtonClass, fieldClass, labelClass } from "@/lib/styles";
+import { cn } from "@/lib/utils";
 
 export function FormError({ message }: { message?: string }) {
   if (!message) return null;
   return (
-    <p className="rounded-xl border border-rose-300/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-100" role="alert">
+    <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700" role="alert">
       {message}
+    </p>
+  );
+}
+
+export function FormSuccess({ message }: { message?: string }) {
+  if (!message) return null;
+  return (
+    <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">
+      {message}
+    </p>
+  );
+}
+
+/** Prefer this over raw FormError — only shows error chrome when !ok. */
+export function FormStatus({ state, className }: { state: ActionState; className?: string }) {
+  if (!state.message) return null;
+  if (state.ok) {
+    return (
+      <p className={cn("rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800", className)} role="status">
+        {state.message}
+      </p>
+    );
+  }
+  return (
+    <p className={cn("rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700", className)} role="alert">
+      {state.message}
+      {state.fieldErrors && Object.keys(state.fieldErrors).length ? (
+        <span className="mt-1 block text-xs text-rose-600/90">Fix the highlighted fields below, then try again.</span>
+      ) : null}
     </p>
   );
 }
 
 export function FieldError({ message }: { message?: string }) {
   if (!message) return null;
-  return <span className="mt-1 block text-sm text-rose-300">{message}</span>;
+  return <span className="mt-1 block text-sm text-rose-600">{message}</span>;
 }
 
 export function TextField({
   label,
   name,
   error,
+  hint,
+  className,
   ...props
-}: { label: string; name: string; error?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+}: { label: string; name: string; error?: string; hint?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <label className="block">
       <span className={labelClass}>{label}</span>
-      <input name={name} className={fieldClass} {...props} />
+      <input
+        name={name}
+        aria-invalid={error ? true : undefined}
+        className={cn(fieldClass, error ? "border-rose-400 focus:border-rose-500 focus:ring-rose-200/40" : "", className)}
+        {...props}
+      />
+      {hint && !error ? <span className="mt-1 block text-xs text-neutral-500">{hint}</span> : null}
       <FieldError message={error} />
     </label>
   );
@@ -39,12 +77,20 @@ export function TextArea({
   label,
   name,
   error,
+  hint,
+  className,
   ...props
-}: { label: string; name: string; error?: string } & React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+}: { label: string; name: string; error?: string; hint?: string } & React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <label className="block">
       <span className={labelClass}>{label}</span>
-      <textarea name={name} className={fieldClass} {...props} />
+      <textarea
+        name={name}
+        aria-invalid={error ? true : undefined}
+        className={cn(fieldClass, error ? "border-rose-400 focus:border-rose-500 focus:ring-rose-200/40" : "", className)}
+        {...props}
+      />
+      {hint && !error ? <span className="mt-1 block text-xs text-neutral-500">{hint}</span> : null}
       <FieldError message={error} />
     </label>
   );
@@ -55,12 +101,18 @@ export function SelectField({
   name,
   error,
   children,
+  className,
   ...props
 }: { label: string; name: string; error?: string; children: React.ReactNode } & React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <label className="block">
       <span className={labelClass}>{label}</span>
-      <select name={name} className={fieldClass} {...props}>
+      <select
+        name={name}
+        aria-invalid={error ? true : undefined}
+        className={cn(fieldClass, error ? "border-rose-400 focus:border-rose-500 focus:ring-rose-200/40" : "", className)}
+        {...props}
+      >
         {children}
       </select>
       <FieldError message={error} />
@@ -68,13 +120,33 @@ export function SelectField({
   );
 }
 
-export function CheckField({ label, name, defaultChecked }: { label: string; name: string; defaultChecked?: boolean }) {
+export function CheckField({
+  label,
+  name,
+  defaultChecked,
+  error,
+}: {
+  label: string;
+  name: string;
+  defaultChecked?: boolean;
+  error?: string;
+}) {
   return (
-    <label className="flex items-center gap-2 text-sm text-slate-200">
-      <input type="hidden" name={name} value="false" />
-      <input type="checkbox" name={name} value="true" defaultChecked={defaultChecked} className="h-4 w-4 accent-violet-500" />
-      {label}
-    </label>
+    <div>
+      <label className={cn("flex items-center gap-2.5 text-sm font-medium text-neutral-700", error ? "text-rose-700" : "")}>
+        <input type="hidden" name={name} value="false" />
+        <input
+          type="checkbox"
+          name={name}
+          value="true"
+          defaultChecked={defaultChecked}
+          aria-invalid={error ? true : undefined}
+          className="h-4 w-4 rounded border-neutral-300 accent-[#c9a227]"
+        />
+        {label}
+      </label>
+      <FieldError message={error} />
+    </div>
   );
 }
 
@@ -108,7 +180,7 @@ export function DeleteButton({
       <button type="submit" className={dangerButtonClass}>
         {label}
       </button>
-      {state.message && !state.ok ? <span className="mt-1 block max-w-48 text-xs text-rose-300">{state.message}</span> : null}
+      {state.message && !state.ok ? <span className="mt-1 block max-w-48 text-xs text-rose-600">{state.message}</span> : null}
     </form>
   );
 }

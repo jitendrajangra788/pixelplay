@@ -17,6 +17,7 @@ export type CatalogCard = {
   stockQty?: number;
   allowBackorder?: boolean;
   lowStockAt?: number;
+  videoUrl?: string;
 };
 
 export type CartLine = CatalogRef & { qty: number };

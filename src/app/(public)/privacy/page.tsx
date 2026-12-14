@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader, PageShell, SurfaceCard } from "@/components/site/chrome";
 import { getSettings } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Privacy Policy" };
@@ -6,14 +7,26 @@ export const metadata: Metadata = { title: "Privacy Policy" };
 export default async function PrivacyPage() {
   const settings = await getSettings();
   return (
-    <article className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
-      <h1 className="font-display text-[1.85rem] font-semibold sm:text-4xl text-[#172044]">Privacy Policy</h1>
-      <div className="mt-6 space-y-4 leading-7 text-[#5d6b88]">
-        <p>{settings.siteName} stores the messages you send through the contact form and the newsletter, including your name and email address, so the studio can reply.</p>
-        <p>Checkout orders store shipping details and payment method metadata needed to fulfill purchases. Card numbers are not kept by the studio.</p>
-        <p>Your cart and wishlist stay in this browser. They are not written to the studio database.</p>
-        <p>Questions about this page can go to <a className="text-[#9a7428]" href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a>.</p>
-      </div>
-    </article>
+    <PageShell narrow>
+      <PageHeader eyebrow="Legal" title="Privacy Policy" text="What we collect when you contact us or place an order." />
+      <SurfaceCard className="mt-8 space-y-4 p-6 leading-7 text-[#b7aea0] sm:mt-10 sm:p-8">
+        <p>
+          When you use the contact form or newsletter, we store your name and email so the studio can reply. We do not sell this
+          information.
+        </p>
+        <p>
+          Orders keep shipping details and payment metadata needed to fulfill your purchase. Card numbers are handled by the
+          payment provider — we do not store them.
+        </p>
+        <p>Your cart and wishlist stay in this browser only. They are not saved to our servers unless you check out.</p>
+        <p>
+          Questions about this policy? Email{" "}
+          <a className="text-[#e8d48a] transition hover:text-[#f0d56a]" href={`mailto:${settings.contactEmail}`}>
+            {settings.contactEmail}
+          </a>
+          .
+        </p>
+      </SurfaceCard>
+    </PageShell>
   );
 }

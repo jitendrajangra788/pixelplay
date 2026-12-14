@@ -5,8 +5,8 @@ import { mkdir, unlink } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
-const MAX_BYTES = 10 * 1024 * 1024;
-const MAX_EDGE = 2400;
+const MAX_BYTES = 20 * 1024 * 1024;
+const MAX_EDGE = 3840; // keep up to 4K long edge for HD product photos
 const WEBP_QUALITY = 90;
 
 const HEIC_TYPES = new Set([

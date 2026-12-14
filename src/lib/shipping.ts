@@ -1,5 +1,6 @@
 export const FREE_SHIPPING_CENTS = 420000;
-export const FLAT_SHIPPING_CENTS = 49900;
+/** Default off — set a flat rate in Admin → Commerce when you want to charge shipping. */
+export const FLAT_SHIPPING_CENTS = 0;
 
 export const COUNTRIES = [
   ["IN", "India"],

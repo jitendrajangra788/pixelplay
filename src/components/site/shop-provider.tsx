@@ -96,6 +96,22 @@ export function ShopProvider({ children, loggedIn = false }: { children: React.R
     });
   }, []);
 
+  // After full-page login, flush any cart item queued before the auth modal.
+  useEffect(() => {
+    if (!loggedIn || !ready) return;
+    try {
+      const raw = localStorage.getItem(PENDING_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as { item?: unknown; qty?: unknown };
+      localStorage.removeItem(PENDING_KEY);
+      if (!isRef(parsed.item)) return;
+      const qty = Number(parsed.qty);
+      commitCart(parsed.item, Number.isInteger(qty) && qty > 0 ? qty : 1);
+    } catch {
+      /* ignore */
+    }
+  }, [loggedIn, ready, commitCart]);
+
   const openAuth = useCallback((mode: AuthMode = "login") => {
     setAuthMode(mode);
     setAuthOpen(true);
@@ -124,10 +140,10 @@ export function ShopProvider({ children, loggedIn = false }: { children: React.R
       loggedIn,
       addCart(item, qty = 1) {
         if (!loggedIn) {
-          const amount = Math.min(Math.max(1, qty), 20);
-          setPending({ item, qty: amount });
+          const queued = { item, qty };
+          setPending(queued);
           try {
-            localStorage.setItem(PENDING_KEY, JSON.stringify({ item, qty: amount }));
+            localStorage.setItem(PENDING_KEY, JSON.stringify(queued));
           } catch {
             /* ignore */
           }
@@ -148,6 +164,12 @@ export function ShopProvider({ children, loggedIn = false }: { children: React.R
         });
       },
       toggleWish(item) {
+        if (!loggedIn) {
+          setPending(null);
+          setAuthMode("login");
+          setAuthOpen(true);
+          return;
+        }
         setWishlist((current) => {
           const next = current.some((entry) => catalogKey(entry) === catalogKey(item))
             ? current.filter((entry) => catalogKey(entry) !== catalogKey(item))

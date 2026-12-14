@@ -1,14 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DeleteButton } from "@/components/admin/fields";
+import {
+  AdminBadge,
+  AdminEmpty,
+  AdminFilterChips,
+  AdminListCard,
+  AdminResultMeta,
+  AdminSearchBar,
+  AdminStat,
+  AdminStatGrid,
+} from "@/components/admin/list-ui";
 import { AdminHeader } from "@/components/admin/shell";
-import { StatusPill } from "@/components/admin/search";
 import { deletePromo } from "@/lib/actions/promos";
 import { prisma } from "@/lib/db";
-import { buttonClass } from "@/lib/styles";
-import { formatDate, formatMoney } from "@/lib/utils";
+import type { SearchProps } from "@/lib/page-types";
+import { buttonClass, compactGhostButtonClass } from "@/lib/styles";
+import { firstParam, formatDate, formatMoney } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Promotions" };
+
+type FilterId = "all" | "active" | "inactive" | "expired";
+
+function parseFilter(raw: string): FilterId {
+  const allowed: FilterId[] = ["all", "active", "inactive", "expired"];
+  return (allowed.includes(raw as FilterId) ? raw : "all") as FilterId;
+}
 
 function typeLabel(type: string) {
   if (type === "fixed") return "Fixed amount";
@@ -22,9 +39,43 @@ function valueLabel(promo: { type: string; percentOff: number; amountCents: numb
   return "Free ship";
 }
 
-export default async function AdminPromosPage() {
+function isExpired(promo: { endsAt: Date | null }, now: Date) {
+  return Boolean(promo.endsAt && promo.endsAt < now);
+}
+
+function bucket(promo: { active: boolean; endsAt: Date | null }, now: Date): Exclude<FilterId, "all"> {
+  if (isExpired(promo, now)) return "expired";
+  if (!promo.active) return "inactive";
+  return "active";
+}
+
+function badgeFor(promo: { active: boolean; startsAt: Date | null; endsAt: Date | null }, now: Date) {
+  if (isExpired(promo, now)) return { label: "Expired", tone: "danger" as const };
+  if (!promo.active) return { label: "Inactive", tone: "neutral" as const };
+  if (promo.startsAt && promo.startsAt > now) return { label: "Scheduled", tone: "warn" as const };
+  return { label: "Active", tone: "ok" as const };
+}
+
+export default async function AdminPromosPage({ searchParams }: SearchProps) {
+  const params = await searchParams;
+  const q = firstParam(params.q);
+  const filter = parseFilter(firstParam(params.status) || "all");
+
   const promos = await prisma.promoCode.findMany({ orderBy: { createdAt: "desc" } });
   const now = new Date();
+
+  const active = promos.filter((p) => bucket(p, now) === "active");
+  const inactive = promos.filter((p) => bucket(p, now) === "inactive");
+  const expired = promos.filter((p) => bucket(p, now) === "expired");
+
+  const filtered = promos.filter((promo) => {
+    if (filter !== "all" && bucket(promo, now) !== filter) return false;
+    if (q) {
+      const hay = `${promo.code} ${promo.label}`.toLowerCase();
+      if (!hay.includes(q.toLowerCase())) return false;
+    }
+    return true;
+  });
 
   return (
     <>
@@ -37,63 +88,73 @@ export default async function AdminPromosPage() {
           </Link>
         }
       />
-      <div className="overflow-hidden rounded-2xl border border-white/10">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-white/10 text-xs uppercase tracking-wide text-muted">
-            <tr>
-              <th className="px-4 py-3">Code</th>
-              <th className="px-4 py-3">Offer</th>
-              <th className="px-4 py-3">Usage</th>
-              <th className="px-4 py-3">Window</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3" />
-            </tr>
-          </thead>
-          <tbody>
-            {promos.map((promo) => {
-              const expired = Boolean(promo.endsAt && promo.endsAt < now);
-              const upcoming = Boolean(promo.startsAt && promo.startsAt > now);
-              return (
-                <tr key={promo.id} className="border-b border-white/10">
-                  <td className="px-4 py-3">
-                    <p className="font-medium text-white">{promo.code}</p>
-                    <p className="mt-1 text-xs text-muted">{promo.label || typeLabel(promo.type)}</p>
-                  </td>
-                  <td className="px-4 py-3 text-muted">
-                    {valueLabel(promo)}
-                    {promo.minSubtotalCents ? ` · min ${formatMoney(promo.minSubtotalCents)}` : ""}
-                  </td>
-                  <td className="px-4 py-3 text-muted">
+
+      <AdminStatGrid cols={5}>
+        <AdminStat label="Promos" value={promos.length} />
+        <AdminStat label="Active" value={active.length} tone="ok" />
+        <AdminStat label="Inactive" value={inactive.length} tone={inactive.length ? "neutral" : "neutral"} />
+        <AdminStat label="Expired" value={expired.length} tone={expired.length ? "warn" : "neutral"} />
+        <AdminStat
+          label="Total uses"
+          value={promos.reduce((sum, p) => sum + p.usedCount, 0)}
+          className="col-span-2 sm:col-span-1"
+        />
+      </AdminStatGrid>
+
+      <AdminSearchBar action="/admin/promos" q={q} placeholder="Search code or label…" hidden={{ status: filter === "all" ? "" : filter }} />
+
+      <AdminFilterChips
+        pathname="/admin/promos"
+        active={filter}
+        q={q}
+        items={[
+          { id: "all", label: "All", count: promos.length },
+          { id: "active", label: "Active", count: active.length },
+          { id: "inactive", label: "Inactive", count: inactive.length },
+          { id: "expired", label: "Expired", count: expired.length },
+        ]}
+      />
+
+      <AdminResultMeta shown={filtered.length} total={promos.length} q={q} filter={filter} clearHref="/admin/promos" />
+
+      <div className="space-y-3">
+        {filtered.map((promo) => {
+          const badge = badgeFor(promo, now);
+          return (
+            <AdminListCard key={promo.id}>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-base font-semibold text-neutral-950">{promo.code}</h3>
+                    <AdminBadge tone={badge.tone}>{badge.label}</AdminBadge>
+                    <AdminBadge tone="neutral">{typeLabel(promo.type)}</AdminBadge>
+                  </div>
+                  <p className="mt-1 text-xs text-neutral-500">{promo.label || typeLabel(promo.type)}</p>
+                  <p className="mt-2 text-sm text-neutral-700">
+                    <span className="font-medium tabular-nums">{valueLabel(promo)}</span>
+                    {promo.minSubtotalCents ? <span className="text-neutral-500"> · min {formatMoney(promo.minSubtotalCents)}</span> : null}
+                  </p>
+                  <p className="mt-1 text-xs text-neutral-500">
                     {promo.usedCount}
-                    {promo.usageLimit != null ? ` / ${promo.usageLimit}` : ""}
-                    {promo.oncePerEmail ? " · 1/email" : ""}
-                  </td>
-                  <td className="px-4 py-3 text-muted">
+                    {promo.usageLimit != null ? ` / ${promo.usageLimit} uses` : " uses"}
+                    {promo.oncePerEmail ? " · 1 per email" : ""}
+                    {" · "}
                     {promo.startsAt || promo.endsAt
                       ? `${promo.startsAt ? formatDate(promo.startsAt) : "—"} → ${promo.endsAt ? formatDate(promo.endsAt) : "—"}`
-                      : "Always"}
-                  </td>
-                  <td className="px-4 py-3">
-                    <StatusPill
-                      on={promo.active && !expired}
-                      onLabel={upcoming ? "Scheduled" : "Active"}
-                      offLabel={expired ? "Expired" : "Inactive"}
-                    />
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <Link href={`/admin/promos/${promo.id}/edit`} className="text-accent-soft">
-                      Edit
-                    </Link>
-                    <div className="mt-2">
-                      <DeleteButton action={deletePromo} id={promo.id} />
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        {promos.length ? null : <p className="px-4 py-8 text-sm text-muted">No promo codes yet.</p>}
+                      : "Always on"}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                  <Link href={`/admin/promos/${promo.id}/edit`} className={compactGhostButtonClass}>
+                    Edit
+                  </Link>
+                  <DeleteButton action={deletePromo} id={promo.id} />
+                </div>
+              </div>
+            </AdminListCard>
+          );
+        })}
+        {!filtered.length ? <AdminEmpty>{promos.length ? "No promo codes match these filters." : "No promo codes yet."}</AdminEmpty> : null}
       </div>
     </>
   );

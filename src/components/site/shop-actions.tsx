@@ -40,19 +40,19 @@ export function ShopActions({
 
   function buyNow() {
     shop.addCart(ref, qty);
-    router.push("/cart");
+    router.push("/checkout");
   }
 
   return (
     <div className="mt-6 space-y-4">
       <div className="flex items-center gap-3">
-        <span className="text-sm font-medium text-neutral-600">Qty</span>
-        <div className="inline-flex items-center overflow-hidden rounded-xl border border-neutral-300 bg-white">
+        <span className="text-sm font-medium text-[#9a9080]">Qty</span>
+        <div className="inline-flex items-center overflow-hidden rounded-xl border border-[#d4af37]/25 bg-[#12100c]">
           <button
             type="button"
             aria-label="Decrease quantity"
             onClick={() => bump(-1)}
-            className="grid h-11 w-11 place-items-center text-lg text-neutral-700 transition hover:bg-neutral-100"
+            className="grid h-11 w-11 place-items-center text-lg text-[#d7cfc2] transition hover:bg-white/10"
           >
             −
           </button>
@@ -63,13 +63,13 @@ export function ShopActions({
             value={qty}
             aria-label="Quantity"
             onChange={(event) => setQty(Math.min(20, Math.max(1, Number(event.target.value) || 1)))}
-            className="h-11 w-12 border-x border-neutral-300 bg-white text-center text-sm font-semibold text-black outline-none"
+            className="h-11 w-12 border-x border-[#d4af37]/25 bg-[#12100c] text-center text-sm font-semibold text-[#f3eee4] outline-none"
           />
           <button
             type="button"
             aria-label="Increase quantity"
             onClick={() => bump(1)}
-            className="grid h-11 w-11 place-items-center text-lg text-neutral-700 transition hover:bg-neutral-100"
+            className="grid h-11 w-11 place-items-center text-lg text-[#d7cfc2] transition hover:bg-white/10"
           >
             +
           </button>
@@ -81,20 +81,20 @@ export function ShopActions({
           <button
             type="button"
             onClick={addToCart}
-            className="inline-flex h-12 items-center justify-center rounded-xl bg-[#14110e] px-5 text-sm font-semibold text-white transition hover:bg-neutral-800"
+            className="store-gold-cta inline-flex h-12 items-center justify-center rounded-xl bg-gradient-to-b from-[#e4c65a] to-[#b8962e] px-5 text-sm font-semibold text-[#1a1408] transition hover:brightness-110"
           >
             {inCart || added ? "Added · Add more" : "Add to cart"}
           </button>
           <button
             type="button"
             onClick={buyNow}
-            className="inline-flex h-12 items-center justify-center rounded-xl border border-[#c9a227] bg-[linear-gradient(105deg,#f8efd2_0%,#e8d48a_45%,#c9a227_100%)] px-5 text-sm font-semibold text-[#14110e] transition hover:brightness-[0.98]"
+            className="store-gold-cta inline-flex h-12 items-center justify-center rounded-xl border border-[#c9a227]/70 bg-gradient-to-b from-[#f0d56a] to-[#c9a227] px-5 text-sm font-semibold text-[#1a1408] transition hover:brightness-110"
           >
             Buy now
           </button>
         </div>
       ) : priced ? (
-        <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
+        <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-300">
           {stockNote || "Currently out of stock"}
         </p>
       ) : (
@@ -107,7 +107,7 @@ export function ShopActions({
         {(inCart || added) && priced ? (
           <Link
             href="/cart"
-            className="text-sm font-semibold text-[#14110e] underline decoration-neutral-300 underline-offset-4 hover:decoration-[#c9a227]"
+            className="text-sm font-semibold text-[#e8d48a] underline decoration-[#d4af37]/30 underline-offset-4 hover:decoration-[#c9a227]"
           >
             Review cart →
           </Link>
@@ -116,29 +116,27 @@ export function ShopActions({
           type="button"
           onClick={() => shop.toggleWish(ref)}
           aria-pressed={saved}
-          className="text-sm font-medium text-neutral-600 transition hover:text-black"
+          className="text-sm font-medium text-[#9a9080] transition hover:text-[#e8d48a]"
         >
           {saved ? "♥ Saved to wishlist" : "♡ Save to wishlist"}
         </button>
       </div>
 
-      <ul className="grid gap-2.5 rounded-2xl border border-neutral-200 bg-[#fafaf8] p-4 text-sm text-neutral-700 sm:grid-cols-3">
-        {["Secure checkout", "Free ship over ₹4,200"].map((item) => (
+      <ul className="grid gap-2.5 rounded-2xl border border-[#d4af37]/20 bg-[#14110e] p-4 text-sm text-[#d7cfc2] sm:grid-cols-3">
+        {["Secure checkout", "Easy returns"].map((item) => (
           <li key={item} className="inline-flex items-center gap-2">
             <span className="grid h-5 w-5 place-items-center rounded-full bg-[#c9a227]/20 text-[10px] font-bold text-[#8f7320]">
               ✓
             </span>
-            {item}
+            {item === "Easy returns" ? (
+              <Link href="/shipping" className="transition hover:text-[#e8d48a]">
+                {item}
+              </Link>
+            ) : (
+              item
+            )}
           </li>
         ))}
-        <li className="inline-flex items-center gap-2">
-          <span className="grid h-5 w-5 place-items-center rounded-full bg-[#c9a227]/20 text-[10px] font-bold text-[#8f7320]">
-            ✓
-          </span>
-          <Link href="/shipping" className="transition hover:text-black">
-            Easy returns
-          </Link>
-        </li>
       </ul>
       <span className="sr-only">{title}</span>
     </div>

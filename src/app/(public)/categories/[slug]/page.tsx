@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Cover } from "@/components/site/cover";
+import { EmptyNote, PageShell, SectionTitle } from "@/components/site/chrome";
 import { ProductCard } from "@/components/site/product-card";
 import { categoryBreadcrumb } from "@/lib/category-tree";
 import { prisma } from "@/lib/db";
 import type { SlugProps } from "@/lib/page-types";
-import { excerpt, ratingOf } from "@/lib/utils";
+import { excerpt, ratingOf, tally } from "@/lib/utils";
 
 type Props = SlugProps;
 
@@ -63,18 +64,20 @@ export default async function CategoryPage({ params }: Props) {
   });
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
-      <nav className="flex flex-wrap items-center gap-2 text-sm text-neutral-500">
-        <Link href="/categories" className="hover:text-black">
+    <PageShell>
+      <nav className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[#9a9080]" aria-label="Breadcrumb">
+        <Link href="/categories" className="transition hover:text-[#e8d48a]">
           Categories
         </Link>
         {crumbs.map((crumb, index) => (
           <span key={crumb.id} className="contents">
-            <span>/</span>
+            <span aria-hidden className="text-[#7d766a]">
+              /
+            </span>
             {index === crumbs.length - 1 ? (
-              <span className="text-neutral-800">{crumb.name}</span>
+              <span className="text-[#d7cfc2]">{crumb.name}</span>
             ) : (
-              <Link href={`/categories/${crumb.slug}`} className="hover:text-black">
+              <Link href={`/categories/${crumb.slug}`} className="transition hover:text-[#e8d48a]">
                 {crumb.name}
               </Link>
             )}
@@ -82,8 +85,8 @@ export default async function CategoryPage({ params }: Props) {
         ))}
       </nav>
 
-      <div className="mt-8 grid items-center gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-neutral-100">
+      <div className="mt-8 grid items-center gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-10">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-[1.25rem] bg-[#1a1612] sm:rounded-[1.5rem]">
           <Cover
             src={category.bannerImage || category.coverImage || "/media/puzzle/img_1995.webp"}
             alt=""
@@ -91,31 +94,33 @@ export default async function CategoryPage({ params }: Props) {
             sizes="(min-width: 1024px) 40vw, 100vw"
           />
         </div>
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-400">Category</p>
-          <h1 className="mt-2 text-[1.85rem] font-semibold tracking-tight text-black sm:text-4xl">{category.name}</h1>
-          <p className="mt-4 max-w-xl text-sm leading-7 text-neutral-600">{category.description}</p>
-          <p className="mt-4 text-sm font-medium text-neutral-800">
-            {category.puzzles.length} published puzzle{category.puzzles.length === 1 ? "" : "s"}
-            {category.children.length ? ` · ${category.children.length} subcategor${category.children.length === 1 ? "y" : "ies"}` : ""}
+        <div className="min-w-0">
+          <p className="page-eyebrow">Collection</p>
+          <h1 className="page-title mt-2.5 [text-wrap:balance] sm:mt-3">{category.name}</h1>
+          <p className="page-lead mt-3 max-w-xl sm:mt-3.5">{category.description}</p>
+          <p className="mt-4 text-sm font-medium text-[#7d766a]">
+            {tally(category.puzzles.length, "puzzle", "puzzles")}
+            {category.children.length
+              ? ` · ${tally(category.children.length, "subcategory", "subcategories")}`
+              : ""}
           </p>
         </div>
       </div>
 
       {category.children.length ? (
-        <section className="mt-14">
-          <h2 className="text-2xl font-semibold tracking-tight text-black">Subcategories</h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <section className="mt-12 sm:mt-14">
+          <SectionTitle title="Subcategories" text="Narrow down within this collection." />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {category.children.map((child) => (
               <Link
                 key={child.id}
                 href={`/categories/${child.slug}`}
-                className="rounded-2xl border border-neutral-200 bg-white p-5 transition hover:border-black"
+                className="rounded-2xl border border-[#d4af37]/20 bg-[#12100c] p-5 transition hover:-translate-y-0.5 hover:border-[#c9a227]/50"
               >
-                <p className="font-semibold text-black">{child.name}</p>
-                <p className="mt-2 line-clamp-2 text-sm text-neutral-500">{child.description}</p>
-                <p className="mt-3 text-xs font-medium uppercase tracking-[0.14em] text-neutral-400">
-                  {child._count.puzzles} puzzles
+                <p className="font-semibold text-[#f3eee4]">{child.name}</p>
+                <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#9a9080]">{child.description}</p>
+                <p className="mt-3 text-xs font-medium uppercase tracking-[0.14em] text-[#7d766a]">
+                  {tally(child._count.puzzles, "puzzle", "puzzles")}
                 </p>
               </Link>
             ))}
@@ -123,15 +128,10 @@ export default async function CategoryPage({ params }: Props) {
         </section>
       ) : null}
 
-      <section className="mt-14">
-        <div className="mb-6 flex items-end justify-between gap-3">
-          <h2 className="text-2xl font-semibold tracking-tight text-black">Puzzles in this shelf</h2>
-          <Link href="/puzzles" className="text-sm font-medium text-neutral-500 hover:text-black">
-            Shop all →
-          </Link>
-        </div>
+      <section className="mt-12 sm:mt-14">
+        <SectionTitle title="Puzzles here" href="/puzzles" action="Shop all →" />
         {category.puzzles.length ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {category.puzzles.map((puzzle) => {
               const rating = ratingOf(puzzle.reviews);
               return (
@@ -160,24 +160,21 @@ export default async function CategoryPage({ params }: Props) {
             })}
           </div>
         ) : (
-          <div className="rounded-2xl border border-dashed border-[#d9c9a8] bg-[#fbf7f0] px-5 py-10 text-center">
-            <p className="text-sm text-neutral-600">No published puzzles in this category yet.</p>
-            <Link href="/puzzles" className="mt-4 inline-flex rounded-full bg-[#1c1f26] px-4 py-2 text-xs font-semibold text-[#e4c65a]">
-              Browse all puzzles
-            </Link>
-          </div>
+          <EmptyNote href="/puzzles" action="Browse all puzzles">
+            No published puzzles in this category yet.
+          </EmptyNote>
         )}
       </section>
 
       {siblings.length ? (
-        <section className="mt-14 border-t border-neutral-200 pt-10">
-          <h2 className="text-lg font-semibold text-black">More in this level</h2>
-          <div className="mt-4 flex flex-wrap gap-2">
+        <section className="mt-12 border-t border-[#d4af37]/15 pt-10 sm:mt-14">
+          <h2 className="font-[family-name:var(--font-syne)] text-lg font-bold text-[#f3eee4]">Related collections</h2>
+          <div className="-mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible">
             {siblings.map((item) => (
               <Link
                 key={item.slug}
                 href={`/categories/${item.slug}`}
-                className="rounded-full border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition hover:border-black hover:text-black"
+                className="shrink-0 rounded-full border border-[#d4af37]/25 bg-[#12100c] px-4 py-2 text-sm font-medium text-[#d7cfc2] transition hover:border-[#d4af37]/50 hover:text-[#e8d48a]"
               >
                 {item.name}
               </Link>
@@ -185,6 +182,6 @@ export default async function CategoryPage({ params }: Props) {
           </div>
         </section>
       ) : null}
-    </div>
+    </PageShell>
   );
 }

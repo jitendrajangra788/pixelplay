@@ -38,7 +38,8 @@ export async function createCollection(_prev: ActionState, formData: FormData): 
   try {
     cover = (await saveImage(formData.get("image") as File)) ?? "";
   } catch (error) {
-    return fail(error instanceof Error ? error.message : "The cover image could not be saved.");
+    const message = error instanceof Error ? error.message : "The cover image could not be saved.";
+    return fail(message, { image: message });
   }
 
   const slug = await uniqueSlug(result.data.name, async (candidate) => {
@@ -85,7 +86,8 @@ export async function updateCollection(_prev: ActionState, formData: FormData): 
       cover = uploaded;
     }
   } catch (error) {
-    return fail(error instanceof Error ? error.message : "The cover image could not be saved.");
+    const message = error instanceof Error ? error.message : "The cover image could not be saved.";
+    return fail(message, { image: message });
   }
 
   await prisma.$transaction([

@@ -374,7 +374,10 @@ export async function getCategoryReport(filter: ReportFilter, page = 1, pageSize
   }
 
   const categories = [...map.values()]
-    .map(({ orderKeys: _orderKeys, ...row }) => row)
+    .map(({ orderKeys, ...row }) => {
+      void orderKeys;
+      return row;
+    })
     .sort((a, b) => b.revenueCents - a.revenueCents);
 
   return {

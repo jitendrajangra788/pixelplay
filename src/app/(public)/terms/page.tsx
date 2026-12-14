@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader, PageShell, SurfaceCard } from "@/components/site/chrome";
 import { getSettings } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Terms & Conditions" };
@@ -6,14 +7,29 @@ export const metadata: Metadata = { title: "Terms & Conditions" };
 export default async function TermsPage() {
   const settings = await getSettings();
   return (
-    <article className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
-      <h1 className="font-display text-[1.85rem] font-semibold sm:text-4xl text-[#172044]">Terms & Conditions</h1>
-      <div className="mt-6 space-y-4 leading-7 text-[#5d6b88]">
-        <p>Photos, videos, and stories on {settings.siteName} are published by the studio for visitors to browse. Puzzle pages open the real catalog records.</p>
-        <p>Paid checkout creates a real order record. Shipping rates, free-shipping thresholds, and enabled payment methods follow the store commerce settings at the time of purchase.</p>
-        <p>The cart keeps a personal list of catalog items in this browser until checkout. Promo codes and taxes display according to current store configuration.</p>
-        <p>Contact {settings.contactEmail} if a page should be corrected or removed.</p>
-      </div>
-    </article>
+    <PageShell narrow>
+      <PageHeader eyebrow="Legal" title="Terms & Conditions" text="How browsing, checkout, and content on this site work." />
+      <SurfaceCard className="mt-8 space-y-4 p-6 leading-7 text-[#b7aea0] sm:mt-10 sm:p-8">
+        <p>
+          Photos, videos, and stories on {settings.siteName} are published so visitors can explore the catalog. Puzzle pages show
+          the same products you can add to cart.
+        </p>
+        <p>
+          Checkout creates a real order. Shipping rates, free-shipping thresholds, and payment options follow the store settings
+          at the time you pay.
+        </p>
+        <p>
+          Your cart and wishlist live in this browser until you check out. Promo codes and taxes appear at checkout according to
+          current store rules.
+        </p>
+        <p>
+          Spot something that should be corrected? Contact{" "}
+          <a className="text-[#e8d48a] transition hover:text-[#f0d56a]" href={`mailto:${settings.contactEmail}`}>
+            {settings.contactEmail}
+          </a>
+          .
+        </p>
+      </SurfaceCard>
+    </PageShell>
   );
 }

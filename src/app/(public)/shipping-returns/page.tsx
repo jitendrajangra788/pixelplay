@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EmptyNote, PageHeader, PageShell } from "@/components/site/chrome";
 
 export const metadata: Metadata = {
   title: "Shipping & Returns",
@@ -7,11 +8,13 @@ export const metadata: Metadata = {
 
 export default function ShippingReturnsPage() {
   return (
-    <article className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
-      <h1 className="font-display text-[1.85rem] font-semibold text-[#172044] sm:text-4xl">Shipping & Returns</h1>
-      <div className="mt-6 space-y-4 leading-7 text-[#5d6b88]">
-        <p>Shipping and returns details will be published here.</p>
+    <PageShell narrow>
+      <PageHeader eyebrow="Policy" title="Shipping & returns" text="Full policy details live on our main shipping page." />
+      <div className="mt-8 sm:mt-10">
+        <EmptyNote href="/shipping" action="Read shipping policy">
+          This page is a shortcut. For rates, delivery times, and returns, see the shipping & returns policy.
+        </EmptyNote>
       </div>
-    </article>
+    </PageShell>
   );
 }

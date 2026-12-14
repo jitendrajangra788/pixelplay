@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { initialState } from "@/lib/action-state";
 import { restockCancelledOrder, updateOrderNote, updateOrderTracking } from "@/lib/actions/orders-admin";
-import { FormError, SubmitButton, TextArea, TextField } from "@/components/admin/fields";
+import { FormStatus, SubmitButton, TextArea, TextField } from "@/components/admin/fields";
 import { buttonClass } from "@/lib/styles";
 
 export function OrderTrackingForm({
@@ -23,8 +23,7 @@ export function OrderTrackingForm({
   return (
     <form action={action} className="grid gap-3">
       <input type="hidden" name="orderId" value={orderId} />
-      <FormError message={state.ok ? undefined : state.message} />
-      {state.ok && state.message ? <p className="text-sm text-emerald-300">{state.message}</p> : null}
+      <FormStatus state={state} />
       <div className="grid gap-3 sm:grid-cols-2">
         <TextField label="Tracking code" name="trackingCode" defaultValue={trackingCode} error={errors.trackingCode} />
         <TextField label="Carrier" name="carrier" defaultValue={carrier} error={errors.carrier} placeholder="Delhivery, Bluedart…" />
@@ -40,8 +39,7 @@ export function OrderNoteForm({ orderId, adminNote }: { orderId: string; adminNo
   return (
     <form action={action} className="grid gap-3">
       <input type="hidden" name="orderId" value={orderId} />
-      <FormError message={state.ok ? undefined : state.message} />
-      {state.ok && state.message ? <p className="text-sm text-emerald-300">{state.message}</p> : null}
+      <FormStatus state={state} />
       <TextArea label="Internal note" name="adminNote" rows={4} defaultValue={adminNote} error={state.fieldErrors?.adminNote} />
       <SubmitButton>Save note</SubmitButton>
     </form>
@@ -55,7 +53,9 @@ export function RestockOrderButton({ orderId, restocked }: { orderId: string; re
     <form action={action} className="flex flex-wrap items-center gap-3">
       <input type="hidden" name="orderId" value={orderId} />
       <button className={buttonClass}>Restock inventory</button>
-      {state.message ? <span className={`text-xs ${state.ok ? "text-emerald-300" : "text-rose-300"}`}>{state.message}</span> : null}
+      {state.message ? (
+        <span className={`text-xs ${state.ok ? "text-emerald-700" : "text-rose-600"}`}>{state.message}</span>
+      ) : null}
     </form>
   );
 }

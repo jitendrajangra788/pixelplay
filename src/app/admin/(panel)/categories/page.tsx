@@ -1,17 +1,34 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CategoryTree } from "@/components/admin/category-tree";
+import {
+  AdminFilterChips,
+  AdminResultMeta,
+  AdminSearchBar,
+  AdminStat,
+  AdminStatGrid,
+} from "@/components/admin/list-ui";
 import { QuickCategoryForm } from "@/components/admin/quick-category-form";
 import { AdminHeader } from "@/components/admin/shell";
 import { prisma } from "@/lib/db";
 import type { SearchProps } from "@/lib/page-types";
+import { buttonClass, ghostButtonClass } from "@/lib/styles";
 import { firstParam } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Categories" };
 
+type FilterId = "all" | "active" | "inactive" | "nested" | "featured";
+
+function parseFilter(raw: string): FilterId {
+  const allowed: FilterId[] = ["all", "active", "inactive", "nested", "featured"];
+  return (allowed.includes(raw as FilterId) ? raw : "all") as FilterId;
+}
+
 export default async function AdminCategoriesPage({ searchParams }: SearchProps) {
   const params = await searchParams;
   const q = firstParam(params.q);
+  const filter = parseFilter(firstParam(params.status) || "all");
+
   const categories = await prisma.category.findMany({
     where: q
       ? {
@@ -27,8 +44,17 @@ export default async function AdminCategoriesPage({ searchParams }: SearchProps)
   });
 
   const activeCount = categories.filter((row) => row.active).length;
+  const inactiveCount = categories.filter((row) => !row.active).length;
   const nestedCount = categories.filter((row) => row.parentId).length;
   const featuredCount = categories.filter((row) => row.featured).length;
+
+  const visible = categories.filter((row) => {
+    if (filter === "active") return row.active;
+    if (filter === "inactive") return !row.active;
+    if (filter === "nested") return Boolean(row.parentId);
+    if (filter === "featured") return row.featured;
+    return true;
+  });
 
   return (
     <>
@@ -37,64 +63,50 @@ export default async function AdminCategoriesPage({ searchParams }: SearchProps)
         description="Nest shelves, reorder, and keep products safe before deleting. Changes sync to the public shop."
         action={
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap">
-            <Link
-              href="/admin/collections"
-              className="inline-flex items-center justify-center rounded-full border border-neutral-300 bg-white px-4 py-2.5 text-sm font-semibold text-neutral-900"
-            >
+            <Link href="/admin/collections" className={ghostButtonClass}>
               Collections
             </Link>
-            <Link
-              href="/admin/categories/new"
-              className="inline-flex items-center justify-center rounded-full bg-[#1c1f26] px-4 py-2.5 text-sm font-semibold text-[#e4c65a]"
-            >
+            <Link href="/admin/categories/new" className={buttonClass}>
               Add category
             </Link>
           </div>
         }
       />
 
-      <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-        <Stat label="Total" value={String(categories.length)} />
-        <Stat label="Active" value={String(activeCount)} />
-        <Stat label="Nested" value={String(nestedCount)} />
-        <Stat label="Featured" value={String(featuredCount)} />
-      </div>
+      <AdminStatGrid>
+        <AdminStat label="Total" value={categories.length} />
+        <AdminStat label="Active" value={activeCount} tone="ok" />
+        <AdminStat label="Nested" value={nestedCount} />
+        <AdminStat label="Featured" value={featuredCount} tone="accent" />
+      </AdminStatGrid>
 
       <div className="mb-4 sm:mb-6">
         <QuickCategoryForm />
       </div>
 
-      <form method="get" className="mb-4 flex flex-col gap-2 sm:max-w-xl sm:flex-row">
-        <input
-          name="q"
-          defaultValue={q}
-          placeholder="Search name, slug, description…"
-          className="w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-950 outline-none placeholder:text-neutral-400 focus:border-neutral-950"
-        />
-        <button className="inline-flex items-center justify-center rounded-full border border-neutral-300 bg-white px-4 py-2.5 text-sm font-semibold text-neutral-900 sm:shrink-0">
-          Search
-        </button>
-      </form>
+      <AdminSearchBar
+        action="/admin/categories"
+        q={q}
+        placeholder="Search name, slug, description…"
+        hidden={{ status: filter === "all" ? "" : filter }}
+      />
 
-      {q ? (
-        <p className="mb-3 text-xs text-neutral-500">
-          Showing results for “{q}” ·{" "}
-          <Link href="/admin/categories" className="font-medium text-[#9a7b1f] hover:underline">
-            Clear
-          </Link>
-        </p>
-      ) : null}
+      <AdminFilterChips
+        pathname="/admin/categories"
+        active={filter}
+        q={q}
+        items={[
+          { id: "all", label: "All", count: categories.length },
+          { id: "active", label: "Active", count: activeCount },
+          { id: "inactive", label: "Inactive", count: inactiveCount },
+          { id: "nested", label: "Nested", count: nestedCount },
+          { id: "featured", label: "Featured", count: featuredCount },
+        ]}
+      />
 
-      <CategoryTree categories={categories} />
+      <AdminResultMeta shown={visible.length} total={categories.length} q={q} filter={filter} clearHref="/admin/categories" />
+
+      <CategoryTree categories={visible} />
     </>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-2xl border border-neutral-200 bg-white px-3 py-3 sm:px-4">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-400">{label}</p>
-      <p className="mt-1 text-xl font-semibold text-neutral-950 sm:text-2xl">{value}</p>
-    </div>
   );
 }

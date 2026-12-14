@@ -199,6 +199,20 @@ model Enquiry {
   @@index([read, createdAt])
 }
 
+model AdminNotification {
+  id        String    @id @default(cuid())
+  type      String
+  title     String
+  body      String    @default("")
+  href      String    @default("/admin")
+  entityId  String    @default("")
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([readAt, createdAt])
+  @@index([type, createdAt])
+}
+
 model User {
   id           String      @id @default(cuid())
   email        String      @unique
@@ -459,7 +473,7 @@ model Setting {
   seoKeywords         String   @default("")
   currency            String   @default("INR")
   freeShippingCents   Int      @default(420000)
-  flatShippingCents   Int      @default(49900)
+  flatShippingCents   Int      @default(0)
   defaultTaxPercent   Float    @default(0)
   taxEnabled          Boolean  @default(false)
   paymentGatewayName  String   @default("A3 Pay")

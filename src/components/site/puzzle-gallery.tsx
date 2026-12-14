@@ -14,7 +14,7 @@ export function PuzzleGallery({
   const current = images[active] ?? images[0];
   const multi = images.length > 1;
   if (!current) {
-    return <div className="aspect-[4/5] rounded-3xl bg-neutral-100 sm:aspect-square" />;
+    return <div className="aspect-[4/5] rounded-3xl bg-[#1a1612] sm:aspect-square" />;
   }
 
   return (
@@ -28,10 +28,10 @@ export function PuzzleGallery({
               aria-label={`Show image ${index + 1}`}
               aria-pressed={index === active}
               onClick={() => setActive(index)}
-              className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border bg-white transition lg:h-[4.5rem] lg:w-[4.5rem] ${
+              className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border bg-[#14110e] transition lg:h-[4.5rem] lg:w-[4.5rem] ${
                 index === active
                   ? "border-[#c9a227] shadow-[0_0_0_1px_rgba(201,162,39,0.35)]"
-                  : "border-neutral-200 hover:border-neutral-400"
+                  : "border-[#d4af37]/20 hover:border-[#d4af37]/45"
               }`}
             >
               <Cover src={image.imageUrl} alt="" fit="cover" quality={80} sizes="72px" />
@@ -41,7 +41,7 @@ export function PuzzleGallery({
       ) : null}
 
       <div className={multi ? "order-1 lg:order-2" : ""}>
-        <div className="relative overflow-hidden rounded-[1.75rem] border border-neutral-200/80 bg-[linear-gradient(180deg,#ffffff_0%,#f7f7f5_100%)] shadow-[0_24px_60px_-40px_rgba(20,17,14,0.45)]">
+        <div className="relative overflow-hidden rounded-[1.75rem] border border-[#d4af37]/25 bg-[linear-gradient(180deg,#14110e_0%,#1a1612_100%)] shadow-[0_24px_60px_-40px_rgba(201,162,39,0.15)]">
           <div className="relative aspect-[4/5] sm:aspect-square">
             <div className="absolute inset-3 sm:inset-6">
               <Cover

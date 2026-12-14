@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useActionState } from "react";
 import { initialState } from "@/lib/action-state";
 import { confirmPayment } from "@/lib/actions/checkout";
@@ -77,6 +77,10 @@ export function PaymentForm({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  useEffect(() => {
+    if (!state.ok && state.message) setBusy(false);
+  }, [state]);
+
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     const form = event.currentTarget;
     (form.elements.namedItem("method") as HTMLInputElement).value = method;
@@ -88,7 +92,8 @@ export function PaymentForm({
         return;
       }
       (form.elements.namedItem("brand") as HTMLInputElement).value = "UPI";
-      (form.elements.namedItem("last4") as HTMLInputElement).value = upi.trim().slice(-4).padStart(4, "X");
+      const upiToken = upi.trim().replace(/[^A-Za-z0-9]/g, "");
+      (form.elements.namedItem("last4") as HTMLInputElement).value = (upiToken.slice(-4) || "UPIX").padStart(4, "X").slice(-4);
     } else if (method === "card") {
       const card = digitsOnly(number);
       const code = digitsOnly(cvc);
@@ -116,13 +121,13 @@ export function PaymentForm({
   }
 
   return (
-    <form action={action} onSubmit={onSubmit} className="overflow-hidden rounded-[1.5rem] border border-neutral-200 bg-white shadow-[0_24px_60px_-40px_rgba(0,0,0,0.35)]">
+    <form action={action} onSubmit={onSubmit} className="overflow-hidden rounded-[1.5rem] border border-[#d4af37]/20 bg-[#12100c] shadow-[0_24px_60px_-40px_rgba(201,162,39,0.12)]">
       <input type="hidden" name="orderId" value={orderId} />
       <input type="hidden" name="method" defaultValue={method} />
       <input type="hidden" name="brand" defaultValue="" />
       <input type="hidden" name="last4" defaultValue="" />
 
-      <div className="flex items-center justify-between gap-3 border-b border-neutral-200 bg-neutral-950 px-5 py-4 text-[#fff]">
+      <div className="flex items-center justify-between gap-3 border-b border-[#d4af37]/20 bg-[#080808] px-5 py-4 text-[#fff]">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/50">{gatewayName}</p>
           <p className="mt-1 text-sm text-white/80">Secure payment gateway</p>
@@ -130,7 +135,7 @@ export function PaymentForm({
         <p className="text-lg font-semibold">{totalLabel}</p>
       </div>
 
-      <div className={`grid gap-2 border-b border-neutral-200 p-3 ${available.length > 2 ? "sm:grid-cols-4" : "sm:grid-cols-2"}`}>
+      <div className={`grid gap-2 border-b border-[#d4af37]/15 p-3 ${available.length > 2 ? "sm:grid-cols-4" : "sm:grid-cols-2"}`}>
         {available.map((item) => (
           <button
             key={item.id}
@@ -140,22 +145,26 @@ export function PaymentForm({
               setError("");
             }}
             className={`rounded-xl px-3 py-3 text-left transition ${
-              method === item.id ? "bg-black text-[#fff]" : "bg-neutral-50 text-neutral-700 hover:bg-neutral-100"
+              method === item.id
+                ? "bg-gradient-to-b from-[#e4c65a] to-[#b8962e] text-[#1a1408]"
+                : "border border-[#d4af37]/15 bg-[#14110e] text-[#d7cfc2] hover:border-[#d4af37]/35 hover:bg-[#1a1612]"
             }`}
           >
             <span className="block text-sm font-semibold">{item.label}</span>
-            <span className={`mt-0.5 block text-[11px] ${method === item.id ? "text-white/60" : "text-neutral-500"}`}>{item.hint}</span>
+            <span className={`mt-0.5 block text-[11px] ${method === item.id ? "text-[#1a1408]/70" : "text-[#9a9080]"}`}>{item.hint}</span>
           </button>
         ))}
       </div>
 
       <div className="p-5 sm:p-6">
-        {error || state.message ? (
-          <p className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error || state.message}</p>
+        {error || (state.message && !state.ok) ? (
+          <p className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300" role="alert">
+            {error || state.message}
+          </p>
         ) : null}
 
         {method === "upi" ? (
-          <label className="grid gap-1 text-sm font-medium text-black">
+          <label className="grid gap-1 text-sm font-medium text-[#f3eee4]">
             UPI ID
             <input
               value={upi}
@@ -170,11 +179,11 @@ export function PaymentForm({
 
         {method === "card" ? (
           <div className="grid gap-4">
-            <label className="grid gap-1 text-sm font-medium text-black">
+            <label className="grid gap-1 text-sm font-medium text-[#f3eee4]">
               Name on card
               <input value={holder} onChange={(event) => setHolder(event.target.value)} autoComplete="cc-name" className={storeFieldClass} />
             </label>
-            <label className="grid gap-1 text-sm font-medium text-black">
+            <label className="grid gap-1 text-sm font-medium text-[#f3eee4]">
               Card number
               <input
                 inputMode="numeric"
@@ -189,7 +198,7 @@ export function PaymentForm({
               />
             </label>
             <div className="grid grid-cols-2 gap-4">
-              <label className="grid gap-1 text-sm font-medium text-black">
+              <label className="grid gap-1 text-sm font-medium text-[#f3eee4]">
                 Expiry
                 <input
                   inputMode="numeric"
@@ -203,7 +212,7 @@ export function PaymentForm({
                   className={storeFieldClass}
                 />
               </label>
-              <label className="grid gap-1 text-sm font-medium text-black">
+              <label className="grid gap-1 text-sm font-medium text-[#f3eee4]">
                 CVC
                 <input
                   inputMode="numeric"
@@ -220,7 +229,7 @@ export function PaymentForm({
         ) : null}
 
         {method === "netbanking" ? (
-          <label className="grid gap-1 text-sm font-medium text-black">
+          <label className="grid gap-1 text-sm font-medium text-[#f3eee4]">
             Choose bank
             <select value={bank} onChange={(event) => setBank(event.target.value)} className={storeFieldClass}>
               {banks.map((item) => (
@@ -233,9 +242,9 @@ export function PaymentForm({
         ) : null}
 
         {method === "wallet" ? (
-          <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4">
-            <p className="text-sm font-semibold text-black">Demo Wallet</p>
-            <p className="mt-1 text-sm text-neutral-600">Available balance covers this order. Confirm to finish payment instantly.</p>
+          <div className="rounded-2xl border border-[#d4af37]/20 bg-[#14110e] p-4">
+            <p className="text-sm font-semibold text-[#f3eee4]">Demo Wallet</p>
+            <p className="mt-1 text-sm text-[#b7aea0]">Available balance covers this order. Confirm to finish payment instantly.</p>
           </div>
         ) : null}
 

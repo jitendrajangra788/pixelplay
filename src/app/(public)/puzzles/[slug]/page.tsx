@@ -71,18 +71,18 @@ export default async function PuzzlePage({ params }: Props) {
   ].filter((block) => block.body.trim());
 
   return (
-    <div className="bg-[linear-gradient(180deg,#ffffff_0%,#fafaf8_42%,#ffffff_100%)]">
+    <div>
       <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
-        <nav className="flex flex-wrap items-center gap-2 text-xs text-neutral-500 sm:text-sm">
-          <Link href="/puzzles" className="transition hover:text-black">
+        <nav className="flex flex-wrap items-center gap-2 text-xs text-[#9a9080] sm:text-sm" aria-label="Breadcrumb">
+          <Link href="/puzzles" className="transition hover:text-[#e8d48a]">
             Shop
           </Link>
-          <span className="text-neutral-300">/</span>
-          <Link href={`/categories/${puzzle.category.slug}`} className="transition hover:text-black">
+          <span className="text-[#7d766a]">/</span>
+          <Link href={`/categories/${puzzle.category.slug}`} className="transition hover:text-[#e8d48a]">
             {puzzle.category.name}
           </Link>
-          <span className="text-neutral-300">/</span>
-          <span className="min-w-0 break-words text-neutral-800">{puzzle.name}</span>
+          <span className="text-[#7d766a]">/</span>
+          <span className="min-w-0 break-words text-[#d7cfc2]">{puzzle.name}</span>
         </nav>
 
         <div className="mt-6 grid items-start gap-8 lg:mt-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14">
@@ -94,17 +94,17 @@ export default async function PuzzlePage({ params }: Props) {
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <Link
                 href={`/categories/${puzzle.category.slug}`}
-                className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8f7320] transition hover:text-[#14110e]"
+                className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8f7320] transition hover:text-[#e8d48a]"
               >
                 {puzzle.category.name}
               </Link>
-              <span className="text-neutral-300">·</span>
+              <span className="text-[#7d766a]">·</span>
               {available ? (
-                <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-100">
+                <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-500/30">
                   In stock
                 </span>
               ) : (
-                <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 ring-1 ring-rose-100">
+                <span className="rounded-full bg-rose-500/15 px-2.5 py-1 text-[11px] font-semibold text-rose-300 ring-1 ring-rose-500/30">
                   Out of stock
                 </span>
               )}
@@ -130,22 +130,22 @@ export default async function PuzzlePage({ params }: Props) {
                     <Stars value={summary.rating} count={summary.reviewCount} />
                   </div>
 
-                  <div className="mt-5 rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_12px_40px_-28px_rgba(20,17,14,0.45)] sm:p-5">
+                  <div className="mt-5 rounded-2xl border border-[#d4af37]/20 bg-[#12100c] p-4 shadow-[0_12px_40px_-28px_rgba(201,162,39,0.12)] sm:p-5">
                     <div className="flex flex-wrap items-end justify-between gap-3">
                       <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-400">Price</p>
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7d766a]">Price</p>
                         <div className="mt-1 flex flex-wrap items-baseline gap-3">
-                          <p className="text-3xl font-semibold tracking-tight text-[#14110e] sm:text-[2.1rem]">
+                          <p className="text-3xl font-semibold tracking-tight text-[#f3eee4] sm:text-[2.1rem]">
                             {puzzle.priceCents ? formatMoney(puzzle.priceCents) : "Price not set"}
                           </p>
                           {puzzle.compareAtCents > puzzle.priceCents ? (
-                            <p className="text-base text-neutral-400 line-through">{formatMoney(puzzle.compareAtCents)}</p>
+                            <p className="text-base text-[#7d766a] line-through">{formatMoney(puzzle.compareAtCents)}</p>
                           ) : null}
                         </div>
-                        <p className="mt-1 text-xs text-neutral-500">Inclusive of taxes · Free shipping over ₹4,200</p>
+                        <p className="mt-1 text-xs text-[#9a9080]">Inclusive of taxes · Free shipping over ₹4,200</p>
                       </div>
                       {puzzle.brand || puzzle.sku ? (
-                        <p className="text-xs text-neutral-500">
+                        <p className="text-xs text-[#9a9080]">
                           {[puzzle.brand, puzzle.sku ? `SKU ${puzzle.sku}` : ""].filter(Boolean).join(" · ")}
                         </p>
                       ) : null}
@@ -154,15 +154,15 @@ export default async function PuzzlePage({ params }: Props) {
                     {puzzle.difficulty || puzzle.solveMinutes ? (
                       <dl className="mt-4 grid grid-cols-2 gap-2.5 text-sm">
                         {puzzle.difficulty ? (
-                          <div className="rounded-xl bg-[#fafaf8] px-3 py-3 ring-1 ring-neutral-200/80">
-                            <dt className="text-[11px] uppercase tracking-[0.14em] text-neutral-500">Difficulty</dt>
-                            <dd className="mt-1 text-base font-semibold text-[#14110e]">{puzzle.difficulty} / 10</dd>
+                          <div className="rounded-xl bg-[#14110e] px-3 py-3 ring-1 ring-[#d4af37]/20">
+                            <dt className="text-[11px] uppercase tracking-[0.14em] text-[#9a9080]">Difficulty</dt>
+                            <dd className="mt-1 text-base font-semibold text-[#f3eee4]">{puzzle.difficulty} / 10</dd>
                           </div>
                         ) : null}
                         {puzzle.solveMinutes ? (
-                          <div className="rounded-xl bg-[#fafaf8] px-3 py-3 ring-1 ring-neutral-200/80">
-                            <dt className="text-[11px] uppercase tracking-[0.14em] text-neutral-500">Solve time</dt>
-                            <dd className="mt-1 text-base font-semibold text-[#14110e]">{puzzle.solveMinutes} min</dd>
+                          <div className="rounded-xl bg-[#14110e] px-3 py-3 ring-1 ring-[#d4af37]/20">
+                            <dt className="text-[11px] uppercase tracking-[0.14em] text-[#9a9080]">Solve time</dt>
+                            <dd className="mt-1 text-base font-semibold text-[#f3eee4]">{puzzle.solveMinutes} min</dd>
                           </div>
                         ) : null}
                       </dl>
@@ -181,26 +181,26 @@ export default async function PuzzlePage({ params }: Props) {
                   {puzzle.solution?.published ? (
                     <Link
                       href={`/puzzles/${puzzle.slug}/solution`}
-                      className="mt-4 inline-flex text-sm font-semibold text-[#14110e] underline decoration-[#c9a227]/60 underline-offset-4 hover:decoration-[#c9a227]"
+                      className="mt-4 inline-flex text-sm font-semibold text-[#e8d48a] underline decoration-[#c9a227]/60 underline-offset-4 hover:decoration-[#c9a227]"
                     >
                       Get written solution →
                     </Link>
                   ) : (
-                    <p className="mt-4 text-sm text-neutral-500">Solution guide coming soon.</p>
+                    <p className="mt-4 text-sm text-[#9a9080]">Solution guide coming soon.</p>
                   )}
                 </>
               }
             />
 
             {detailBlocks.length ? (
-              <div className="mt-2 divide-y divide-neutral-200 border-b border-neutral-200">
+              <div className="mt-2 divide-y divide-[#d4af37]/15 border-b border-[#d4af37]/15">
                 {detailBlocks.map((block) => (
                   <details key={block.title} className="group py-1">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-4 text-sm font-semibold tracking-wide text-[#14110e]">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-4 text-sm font-semibold tracking-wide text-[#f3eee4]">
                       <span>{block.title}</span>
-                      <span className="text-lg text-neutral-400 transition group-open:rotate-45">+</span>
+                      <span className="text-lg text-[#7d766a] transition group-open:rotate-45">+</span>
                     </summary>
-                    <p className="pb-5 whitespace-pre-line text-[0.95rem] leading-7 text-neutral-700">{block.body}</p>
+                    <p className="pb-5 whitespace-pre-line text-[0.95rem] leading-7 text-[#b7aea0]">{block.body}</p>
                   </details>
                 ))}
               </div>
@@ -213,13 +213,13 @@ export default async function PuzzlePage({ params }: Props) {
             <div className="flex items-end justify-between gap-3">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8f7320]">You may also like</p>
-                <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-[#14110e]">
+                <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-[#f3eee4]">
                   Related puzzles
                 </h2>
               </div>
               <Link
                 href={`/categories/${puzzle.category.slug}`}
-                className="text-sm font-medium text-neutral-500 transition hover:text-black"
+                className="text-sm font-medium text-[#9a9080] transition hover:text-[#e8d48a]"
               >
                 View all →
               </Link>
@@ -231,9 +231,9 @@ export default async function PuzzlePage({ params }: Props) {
                   <li key={item.id}>
                     <Link
                       href={`/puzzles/${item.slug}`}
-                      className="group block overflow-hidden rounded-2xl border border-neutral-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-neutral-300 hover:shadow-[0_22px_50px_-34px_rgba(20,17,14,0.55)]"
+                      className="group block overflow-hidden rounded-2xl border border-[#d4af37]/20 bg-[#12100c] transition duration-300 hover:-translate-y-1 hover:border-[#d4af37]/45 hover:shadow-[0_22px_50px_-34px_rgba(201,162,39,0.2)]"
                     >
-                      <span className="relative block aspect-square overflow-hidden bg-[#f7f7f5] p-3">
+                      <span className="relative block aspect-square overflow-hidden bg-[#1a1612] p-3">
                         <span className="relative block h-full w-full">
                           <Cover
                             src={item.images[0]?.imageUrl}
@@ -245,9 +245,9 @@ export default async function PuzzlePage({ params }: Props) {
                         </span>
                       </span>
                       <span className="block p-3.5">
-                        <span className="block text-sm font-semibold text-[#14110e]">{item.name}</span>
+                        <span className="block text-sm font-semibold text-[#f3eee4]">{item.name}</span>
                         {item.priceCents ? (
-                          <span className="mt-1 block text-sm font-medium text-neutral-700">{formatMoney(item.priceCents)}</span>
+                          <span className="mt-1 block text-sm font-medium text-[#d7cfc2]">{formatMoney(item.priceCents)}</span>
                         ) : null}
                         <span className="mt-1.5 block">
                           <Stars value={rating.rating} count={rating.reviewCount} />
@@ -263,10 +263,10 @@ export default async function PuzzlePage({ params }: Props) {
 
         <section className="mt-16 max-w-3xl sm:mt-20">
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8f7320]">Reviews</p>
-          <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-[#14110e]">
+          <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-[#f3eee4]">
             Customer ratings
           </h2>
-          <div className="mt-6 rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_16px_40px_-32px_rgba(20,17,14,0.4)] sm:p-6">
+          <div className="mt-6 rounded-2xl border border-[#d4af37]/20 bg-[#12100c] p-5 shadow-[0_16px_40px_-32px_rgba(201,162,39,0.12)] sm:p-6">
             <ReviewForm
               puzzleId={puzzle.id}
               returnPath={`/puzzles/${puzzle.slug}`}
@@ -274,17 +274,17 @@ export default async function PuzzlePage({ params }: Props) {
               current={mine ? { rating: mine.rating, body: mine.body } : undefined}
             />
             {puzzle.reviews.length ? (
-              <ul className="mt-6 space-y-3 border-t border-neutral-100 pt-6">
+              <ul className="mt-6 space-y-3 border-t border-[#d4af37]/15 pt-6">
                 {puzzle.reviews.map((review) => (
-                  <li key={review.id} className="rounded-2xl border border-neutral-200 bg-[#fafaf8] p-4">
+                  <li key={review.id} className="rounded-2xl border border-[#d4af37]/20 bg-[#14110e] p-4">
                     <Stars value={review.rating} compact />
-                    <p className="mt-2 text-sm font-semibold text-[#14110e]">{review.user.name || "Customer"}</p>
-                    {review.body ? <p className="mt-1 text-sm leading-6 text-neutral-600">{review.body}</p> : null}
+                    <p className="mt-2 text-sm font-semibold text-[#f3eee4]">{review.user.name || "Customer"}</p>
+                    {review.body ? <p className="mt-1 text-sm leading-6 text-[#9a9080]">{review.body}</p> : null}
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="mt-4 text-sm text-neutral-500">Be the first to review this puzzle.</p>
+              <p className="mt-4 text-sm text-[#9a9080]">Be the first to review this puzzle.</p>
             )}
           </div>
         </section>

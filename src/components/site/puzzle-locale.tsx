@@ -56,12 +56,12 @@ export function PuzzleLocalizedContent({
   return (
     <div>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="min-w-0 flex-1 font-[family-name:var(--font-display)] text-[2rem] font-semibold leading-[1.12] tracking-tight text-[#14110e] sm:text-[2.55rem]">
+        <h1 className="min-w-0 flex-1 overflow-visible pb-[0.1em] font-[family-name:var(--font-display)] text-[2rem] font-semibold leading-[1.22] tracking-tight text-[#f3eee4] sm:text-[2.55rem]">
           {copy.name}
         </h1>
         {hasHindi ? (
           <div
-            className="inline-flex shrink-0 rounded-full border border-neutral-200 bg-white p-0.5 text-[11px] font-semibold shadow-sm"
+            className="inline-flex shrink-0 rounded-full border border-[#d4af37]/25 bg-[#14110e] p-0.5 text-[11px] font-semibold shadow-sm"
             role="group"
             aria-label="Language"
           >
@@ -69,7 +69,7 @@ export function PuzzleLocalizedContent({
               type="button"
               onClick={() => setLocale("en")}
               className={`rounded-full px-3 py-1.5 transition ${
-                locale === "en" ? "bg-[#14110e] text-white" : "text-neutral-600 hover:text-black"
+                locale === "en" ? "bg-gradient-to-b from-[#e4c65a] to-[#b8962e] text-[#1a1408]" : "text-[#9a9080] hover:text-[#e8d48a]"
               }`}
             >
               English
@@ -78,7 +78,7 @@ export function PuzzleLocalizedContent({
               type="button"
               onClick={() => setLocale("hi")}
               className={`rounded-full px-3 py-1.5 transition ${
-                locale === "hi" ? "bg-[#14110e] text-white" : "text-neutral-600 hover:text-black"
+                locale === "hi" ? "bg-gradient-to-b from-[#e4c65a] to-[#b8962e] text-[#1a1408]" : "text-[#9a9080] hover:text-[#e8d48a]"
               }`}
             >
               हिंदी
@@ -93,9 +93,9 @@ export function PuzzleLocalizedContent({
 
       {actions}
 
-      <div className="mt-9 divide-y divide-neutral-200 border-y border-neutral-200">
+      <div className="mt-9 divide-y divide-[#d4af37]/15 border-y border-[#d4af37]/15">
         <details open className="group py-1">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-4 text-sm font-semibold tracking-wide text-[#14110e]">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-4 text-sm font-semibold tracking-wide text-[#f3eee4]">
             <span>{copy.descriptionTitle}</span>
             <span className="text-lg text-neutral-400 transition group-open:rotate-45">+</span>
           </summary>
@@ -104,7 +104,7 @@ export function PuzzleLocalizedContent({
 
         {copy.instructions ? (
           <details className="group py-1">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-4 text-sm font-semibold tracking-wide text-[#14110e]">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-4 text-sm font-semibold tracking-wide text-[#f3eee4]">
               <span>{copy.instructionsTitle}</span>
               <span className="text-lg text-neutral-400 transition group-open:rotate-45">+</span>
             </summary>

@@ -1,104 +1,173 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DeleteButton } from "@/components/admin/fields";
-import { AdminSearch, StatusPill } from "@/components/admin/search";
+import { FaqActiveToggle } from "@/components/admin/faq-active-toggle";
+import {
+  AdminAttention,
+  AdminBadge,
+  AdminEmpty,
+  AdminFilterChips,
+  AdminListCard,
+  AdminResultMeta,
+  AdminSearchBar,
+  AdminStat,
+  AdminStatGrid,
+} from "@/components/admin/list-ui";
 import { AdminHeader } from "@/components/admin/shell";
 import { deleteFaq } from "@/lib/actions/faqs";
 import { prisma } from "@/lib/db";
 import type { SearchProps } from "@/lib/page-types";
-import { buttonClass } from "@/lib/styles";
-import { firstParam, withQuery } from "@/lib/utils";
+import { buttonClass, compactGhostButtonClass, ghostButtonClass } from "@/lib/styles";
+import { firstParam } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "FAQ" };
+
+type FilterId = "all" | "active" | "hidden";
 
 export default async function AdminFaqsPage({ searchParams }: SearchProps) {
   const params = await searchParams;
   const q = firstParam(params.q);
-  const status = firstParam(params.status) || "all";
-  const faqs = await prisma.faq.findMany({
-    where: {
-      ...(status === "active" ? { active: true } : {}),
-      ...(status === "hidden" ? { active: false } : {}),
-      ...(q
-        ? {
-            OR: [
-              { question: { contains: q, mode: "insensitive" } },
-              { answer: { contains: q, mode: "insensitive" } },
-            ],
-          }
-        : {}),
-    },
-    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-  });
+  const status = (firstParam(params.status) || "all") as FilterId;
 
-  const filters = [
-    { id: "all", label: "All" },
-    { id: "active", label: "Active" },
-    { id: "hidden", label: "Hidden" },
-  ];
+  const searchWhere = q
+    ? {
+        OR: [
+          { question: { contains: q, mode: "insensitive" as const } },
+          { answer: { contains: q, mode: "insensitive" as const } },
+        ],
+      }
+    : {};
+
+  const where = {
+    ...searchWhere,
+    ...(status === "active" ? { active: true } : {}),
+    ...(status === "hidden" ? { active: false } : {}),
+  };
+
+  const [totalAll, activeCount, hiddenCount, faqs] = await Promise.all([
+    prisma.faq.count(),
+    prisma.faq.count({ where: { active: true } }),
+    prisma.faq.count({ where: { active: false } }),
+    prisma.faq.findMany({
+      where,
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    }),
+  ]);
+
+  const attention =
+    !q && status === "all"
+      ? await prisma.faq.findMany({
+          where: { active: false },
+          select: { id: true, question: true },
+          orderBy: { sortOrder: "asc" },
+          take: 6,
+        })
+      : [];
 
   return (
     <>
       <AdminHeader
         title="FAQ"
-        description="Questions render as an accordion on the site. Inactive questions are hidden."
+        description="Everything on the public /faq page comes from here — add, edit, hide, or delete questions."
         action={
-          <Link href="/admin/faqs/new" className={buttonClass}>
-            New question
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/faq" target="_blank" className={ghostButtonClass}>
+              View public FAQ
+            </Link>
+            <Link href="/admin/faqs/new" className={buttonClass}>
+              New question
+            </Link>
+          </div>
         }
       />
-      <AdminSearch placeholder="Search FAQ" query={q} hidden={{ status: status === "all" ? "" : status }} />
-      <div className="mb-4 flex flex-wrap gap-2">
-        {filters.map((filter) => (
-          <Link
-            key={filter.id}
-            href={withQuery("/admin/faqs", { q, status: filter.id === "all" ? "" : filter.id })}
-            className={`rounded-full border px-3 py-1.5 text-xs ${
-              status === filter.id ? "border-white bg-white text-neutral-950" : "border-white/15 text-muted hover:border-white/40"
-            }`}
-          >
-            {filter.label}
-          </Link>
-        ))}
-      </div>
-      <div className="overflow-x-auto rounded-2xl border border-white/10">
-        <table className="w-full min-w-[720px] text-left text-sm">
-          <thead className="bg-white/5 text-xs uppercase tracking-wide text-muted">
-            <tr>
-              <th className="px-4 py-3 font-medium">Order</th>
-              <th className="px-4 py-3 font-medium">Question</th>
-              <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 font-medium">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-white/10">
-            {faqs.map((faq) => (
-              <tr key={faq.id}>
-                <td className="px-4 py-3 text-muted">{faq.sortOrder}</td>
-                <td className="px-4 py-3 text-white">{faq.question}</td>
-                <td className="px-4 py-3">
-                  <StatusPill on={faq.active} onLabel="Active" offLabel="Hidden" />
-                </td>
-                <td className="px-4 py-3">
-                  <div className="flex items-center gap-3">
-                    <Link href={`/admin/faqs/${faq.id}/edit`} className="text-accent-soft hover:text-white">
-                      Edit
-                    </Link>
-                    <DeleteButton action={deleteFaq} id={faq.id} />
-                  </div>
-                </td>
-              </tr>
+
+      <AdminStatGrid cols={3}>
+        <AdminStat label="Questions" value={totalAll} />
+        <AdminStat label="Live on site" value={activeCount} tone="ok" />
+        <AdminStat label="Hidden" value={hiddenCount} tone={hiddenCount ? "warn" : "neutral"} />
+      </AdminStatGrid>
+
+      <AdminSearchBar
+        action="/admin/faqs"
+        q={q}
+        placeholder="Search question or answer"
+        hidden={{ status: status === "all" ? "" : status }}
+      />
+
+      <AdminFilterChips
+        pathname="/admin/faqs"
+        active={status}
+        q={q}
+        items={[
+          { id: "all", label: "All", count: totalAll },
+          { id: "active", label: "Live", count: activeCount },
+          { id: "hidden", label: "Hidden", count: hiddenCount },
+        ]}
+      />
+
+      <AdminResultMeta shown={faqs.length} total={totalAll} q={q} filter={status} clearHref="/admin/faqs" />
+
+      {attention.length ? (
+        <AdminAttention
+          description="Hidden questions do not appear on /faq until you show them again."
+          action={
+            <Link href="/admin/faqs?status=hidden" className="text-xs font-semibold text-[#8f7320] hover:underline">
+              View hidden
+            </Link>
+          }
+        >
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {attention.map((faq) => (
+              <li key={faq.id}>
+                <Link
+                  href={`/admin/faqs/${faq.id}/edit`}
+                  className="block rounded-xl border border-amber-100 bg-white/90 px-3 py-2.5 transition hover:border-amber-300"
+                >
+                  <p className="line-clamp-2 text-sm font-medium text-neutral-900">{faq.question}</p>
+                  <p className="mt-0.5 text-xs text-neutral-500">Hidden · Edit</p>
+                </Link>
+              </li>
             ))}
-            {!faqs.length ? (
-              <tr>
-                <td colSpan={4} className="px-4 py-8 text-muted">
-                  No questions match these filters.
-                </td>
-              </tr>
-            ) : null}
-          </tbody>
-        </table>
+          </ul>
+        </AdminAttention>
+      ) : null}
+
+      <div className="space-y-3">
+        {faqs.map((faq) => (
+          <AdminListCard key={faq.id}>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-medium tabular-nums text-neutral-400">#{faq.sortOrder}</span>
+                  <AdminBadge tone={faq.active ? "ok" : "neutral"}>{faq.active ? "Live" : "Hidden"}</AdminBadge>
+                </div>
+                <h3 className="mt-1 text-base font-semibold text-neutral-950">{faq.question}</h3>
+                <p className="mt-2 line-clamp-2 text-sm leading-6 text-neutral-500">{faq.answer}</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                <Link href={`/admin/faqs/${faq.id}/edit`} className={compactGhostButtonClass}>
+                  Edit
+                </Link>
+                <FaqActiveToggle id={faq.id} active={faq.active} />
+                <DeleteButton action={deleteFaq} id={faq.id} />
+              </div>
+            </div>
+          </AdminListCard>
+        ))}
+        {!faqs.length ? (
+          <AdminEmpty>
+            {totalAll === 0 ? (
+              <>
+                No FAQ questions yet.{" "}
+                <Link href="/admin/faqs/new" className="font-semibold text-[#9a7b1f] hover:underline">
+                  Add the first question
+                </Link>
+              </>
+            ) : (
+              "No questions match these filters."
+            )}
+          </AdminEmpty>
+        ) : null}
       </div>
     </>
   );

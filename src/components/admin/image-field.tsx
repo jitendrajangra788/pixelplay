@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { fieldClass, labelClass } from "@/lib/styles";
+import { fileFieldClass, labelClass } from "@/lib/styles";
 import { FieldError } from "@/components/admin/fields";
 
 type Preview = { key: string; src?: string; name?: string };
@@ -63,14 +63,14 @@ export function ImageField({
       {previews.length ? (
         <div className="mb-3 grid grid-cols-3 gap-2">
           {previews.map((preview) => (
-            <div key={preview.key} className="relative aspect-video overflow-hidden rounded-xl border border-white/10">
+            <div key={preview.key} className="relative aspect-video overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50">
               {preview.src ? (
                 // blob and local previews are not passed through the image optimizer
                 <img src={preview.src} alt="" className="h-full w-full object-cover" />
               ) : (
-                <div className="flex h-full flex-col items-center justify-center gap-1 bg-white/5 px-2 text-center">
-                  <p className="w-full truncate text-[11px] font-medium text-white">{preview.name}</p>
-                  <p className="text-[10px] text-muted">Converts on save</p>
+                <div className="flex h-full flex-col items-center justify-center gap-1 px-2 text-center">
+                  <p className="w-full truncate text-[11px] font-medium text-neutral-800">{preview.name}</p>
+                  <p className="text-[10px] text-neutral-500">Converts on save</p>
                 </div>
               )}
             </div>
@@ -83,7 +83,7 @@ export function ImageField({
         accept={ACCEPT}
         multiple={multiple}
         required={required}
-        className={`${fieldClass} file:mr-3 file:rounded-full file:border-0 file:bg-white file:px-3 file:py-1 file:text-xs file:font-semibold file:text-navy-950`}
+        className={fileFieldClass}
         onChange={onChange}
       />
       <p className="mt-2 text-xs text-muted">PNG, JPG, WEBP, GIF, or iPhone HEIC. Images are stored as WebP.</p>

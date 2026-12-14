@@ -20,13 +20,6 @@ export function HomeGoldStreaks({ variant = "hero" }: { variant?: "hero" | "foot
             <stop offset="70%" stopColor="#e4c65a" stopOpacity="0.7" />
             <stop offset="100%" stopColor="#8f7320" stopOpacity="0" />
           </linearGradient>
-          <filter id={`goldGlow-${variant}`} x="-20%" y="-300%" width="140%" height="700%">
-            <feGaussianBlur stdDeviation="7" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
         </defs>
 
         <path
@@ -35,7 +28,6 @@ export function HomeGoldStreaks({ variant = "hero" }: { variant?: "hero" | "foot
           fill="none"
           stroke={`url(#goldBeamA-${variant})`}
           strokeWidth={isFooter ? "3" : "2"}
-          filter={`url(#goldGlow-${variant})`}
         />
         <path
           className="home-gold-beam home-gold-beam-b"
@@ -44,7 +36,6 @@ export function HomeGoldStreaks({ variant = "hero" }: { variant?: "hero" | "foot
           stroke={`url(#goldBeamA-${variant})`}
           strokeWidth="1.6"
           opacity="0.65"
-          filter={`url(#goldGlow-${variant})`}
         />
       </svg>
     </div>

@@ -23,11 +23,11 @@ export default async function IntegrationsPage({ searchParams }: SearchProps) {
       />
       <div className="mb-6 grid gap-3 sm:grid-cols-2">
         {status.map((item) => (
-          <div key={item.id} className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+          <div key={item.id} className="rounded-2xl border border-neutral-200 bg-white p-4">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-xs uppercase tracking-wide text-muted">{item.kind}</p>
-                <p className="mt-1 font-medium text-white">{item.name}</p>
+                <p className="mt-1 font-medium text-neutral-950">{item.name}</p>
               </div>
               <span
                 className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
@@ -46,9 +46,9 @@ export default async function IntegrationsPage({ searchParams }: SearchProps) {
         ))}
       </div>
       <div className="mb-4 flex flex-wrap gap-3 text-sm">
-        <Link href="/admin/settings" className="text-accent-soft">Website</Link>
-        <Link href="/admin/settings/commerce" className="text-accent-soft">Commerce</Link>
-        <span className="text-white">Integrations</span>
+        <Link href="/admin/settings" className="text-[#9a7b1f]">Website</Link>
+        <Link href="/admin/settings/commerce" className="text-[#9a7b1f]">Commerce</Link>
+        <span className="font-semibold text-neutral-950">Integrations</span>
       </div>
       <IntegrationsForm settings={settings} saved={firstParam(params.saved) === "1"} />
     </>

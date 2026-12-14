@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { VideoCard } from "@/components/site/cards";
-import { Container, EmptyNote, PageHero } from "@/components/site/chrome";
+import { EmptyNote, PageHeader, PageShell } from "@/components/site/chrome";
 import { Pagination } from "@/components/site/pagination";
 import { PUBLIC_PAGE_SIZE } from "@/lib/constants";
 import { prisma } from "@/lib/db";
@@ -11,7 +11,7 @@ import { cn, firstParam, pageCount, parsePage, withQuery } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Videos",
-  description: "Watch featured gaming videos, trailers, and desk footage.",
+  description: "Solution films and shop videos from the studio.",
 };
 
 export default async function VideosPage({ searchParams }: SearchProps) {
@@ -38,37 +38,57 @@ export default async function VideosPage({ searchParams }: SearchProps) {
   });
 
   return (
-    <>
-      <PageHero eyebrow="Watch" title="Videos" text="Solution films and shop videos from active categories. Open one to play it on the page." />
-      <Container className="py-12">
-        <form className="mb-5 flex max-w-xl flex-col gap-2 sm:flex-row" method="get">
-          {category ? <input type="hidden" name="category" value={category} /> : null}
-          <input name="q" defaultValue={q} placeholder="Search videos" className={storeFieldClass} />
-          <button className={storeGhostClass}>Search</button>
-        </form>
-        <div className="mb-8 flex flex-wrap gap-2">
-          <Link href={withQuery("/videos", { q })} className={cn(!category ? storeChipActiveClass : storeChipClass)}>
-            All
+    <PageShell>
+      <PageHeader
+        eyebrow="Watch"
+        title="Videos"
+        text="Solution walkthroughs and clips from the shop. Open any card to play on the page."
+      />
+
+      <form className="mt-7 flex max-w-xl flex-col gap-2 sm:mt-8 sm:flex-row sm:items-center" method="get">
+        {category ? <input type="hidden" name="category" value={category} /> : null}
+        <input name="q" defaultValue={q} placeholder="Search videos" className={storeFieldClass} aria-label="Search videos" />
+        <button type="submit" className={`${storeGhostClass} sm:shrink-0`}>
+          Search
+        </button>
+      </form>
+
+      <div className="-mx-1 mt-6 flex gap-2 overflow-x-auto px-1 pb-1 sm:mt-7 sm:flex-wrap sm:overflow-visible">
+        <Link href={withQuery("/videos", { q })} className={cn("shrink-0", !category ? storeChipActiveClass : storeChipClass)}>
+          All
+        </Link>
+        {categories.map((item) => (
+          <Link
+            key={item.slug}
+            href={withQuery("/videos", { q, category: item.slug })}
+            className={cn("shrink-0", category === item.slug ? storeChipActiveClass : storeChipClass)}
+          >
+            {item.name}
           </Link>
-          {categories.map((item) => (
-            <Link key={item.slug} href={withQuery("/videos", { q, category: item.slug })} className={cn(category === item.slug ? storeChipActiveClass : storeChipClass)}>
-              {item.name}
-            </Link>
+        ))}
+      </div>
+
+      {videos.length ? (
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 sm:mt-10 lg:grid-cols-3">
+          {videos.map((video) => (
+            <VideoCard
+              key={video.id}
+              href={`/videos/${video.slug}`}
+              title={video.title}
+              category={video.category.name}
+              image={video.thumbnail}
+              videoUrl={video.videoUrl}
+            />
           ))}
         </div>
-        {videos.length ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {videos.map((video) => (
-              <VideoCard key={video.id} href={`/videos/${video.slug}`} title={video.title} category={video.category.name} image={video.thumbnail} videoUrl={video.videoUrl} />
-            ))}
-          </div>
-        ) : (
+      ) : (
+        <div className="mt-10">
           <EmptyNote href="/puzzles" action="Browse puzzles">
-            No videos match this view.
+            No videos match this filter. Try another category or clear your search.
           </EmptyNote>
-        )}
-        <Pagination page={page} pages={pages} hrefFor={(next) => withQuery("/videos", { q, category }, next)} />
-      </Container>
-    </>
+        </div>
+      )}
+      <Pagination page={page} pages={pages} hrefFor={(next) => withQuery("/videos", { q, category }, next)} />
+    </PageShell>
   );
 }

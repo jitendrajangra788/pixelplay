@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { PageHeader } from "@/components/site/chrome";
 import { ProfileForm } from "@/components/site/profile-form";
 import { getAccount } from "@/lib/account";
 
@@ -11,9 +12,11 @@ export default async function AccountProfilePage() {
 
   return (
     <div>
-      <h2 className="text-2xl font-semibold tracking-tight text-black">Profile & shipping</h2>
-      <p className="mt-1 text-sm text-neutral-500">These details prefill checkout the next time you order.</p>
-      <div className="mt-6">
+      <PageHeader
+        title="Profile & shipping"
+        text="We use these details to prefill checkout and delivery on your next order."
+      />
+      <div className="mt-6 sm:mt-8">
         <ProfileForm
           defaults={{
             name: account.name,

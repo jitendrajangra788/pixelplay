@@ -30,20 +30,20 @@ export default async function ShopPhotoPage({ params }: Props) {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
-      <p className="text-sm text-[#5d6b88]">
+      <p className="text-sm text-[#9a9080]">
         <Link href="/gallery" className="hover:text-[#9a7428]">Shop</Link>
         <span className="px-2">/</span>
         <Link href={`/categories/${photo.category.slug}`} className="hover:text-[#9a7428]">{photo.category.name}</Link>
       </p>
       <div className="mt-6 grid items-start gap-8 lg:grid-cols-2">
-        <div className="relative aspect-square overflow-hidden rounded-[1.75rem] border border-[#e7e9f2] bg-[#f6f7fb]">
+        <div className="relative aspect-square overflow-hidden rounded-[1.75rem] border border-[#d4af37]/20 bg-[#1a1612]">
           <Cover src={photo.imageUrl} alt={photo.title} priority sizes="(min-width: 1024px) 45vw, 100vw" />
         </div>
         <div>
           <p className="text-sm font-semibold text-[#9a7428]">{photo.category.name}</p>
-          <h1 className="mt-2 font-display text-[1.85rem] font-semibold text-[#172044] sm:text-4xl">{photo.title}</h1>
+          <h1 className="mt-2 font-display text-[1.85rem] font-semibold text-[#f3eee4] sm:text-4xl">{photo.title}</h1>
           <p className="mt-3 text-sm font-medium text-emerald-700">Available</p>
-          {photo.description ? <p className="mt-4 max-w-xl leading-7 text-[#5d6b88]">{photo.description}</p> : null}
+          {photo.description ? <p className="mt-4 max-w-xl leading-7 text-[#9a9080]">{photo.description}</p> : null}
           <ShopActions id={photo.id} kind="photo" title={photo.title} />
           <Link href={`/categories/${photo.category.slug}`} className="mt-6 inline-flex text-sm font-semibold text-[#9a7428]">
             More in {photo.category.name}
@@ -52,7 +52,7 @@ export default async function ShopPhotoPage({ params }: Props) {
       </div>
       {related.length ? (
         <section className="mt-14">
-          <h2 className="font-display text-2xl font-semibold text-[#172044]">Related puzzles</h2>
+          <h2 className="font-display text-2xl font-semibold text-[#f3eee4]">Related puzzles</h2>
           <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
             {related.map((item) => (
               <ProductCard

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AccountForm } from "@/components/site/account-form";
+import { PageHeader } from "@/components/site/chrome";
 import { getAccount, safeReturnPath } from "@/lib/account";
 import type { SearchProps } from "@/lib/page-types";
 import { firstParam } from "@/lib/utils";
@@ -14,9 +15,14 @@ export default async function RegisterPage({ searchParams }: SearchProps) {
 
   return (
     <div className="mx-auto w-full max-w-md">
-      <h1 className="text-[1.85rem] font-semibold tracking-tight text-black sm:text-4xl">Create account</h1>
-      <p className="mt-2 text-sm text-neutral-500">Save your details for order tracking and faster checkout.</p>
-      <AccountForm mode="register" next={next} />
+      <PageHeader
+        eyebrow="Account"
+        title="Create account"
+        text="Save your details for order tracking and a quicker checkout."
+      />
+      <div className="mt-6 sm:mt-8">
+        <AccountForm mode="register" next={next} />
+      </div>
     </div>
   );
 }

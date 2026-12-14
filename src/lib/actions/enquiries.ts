@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
+import { notifyNewEnquiry } from "@/lib/admin-notifications";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { enquirySchema } from "@/lib/validators";
@@ -19,7 +20,7 @@ export async function createEnquiry(_prev: ActionState, formData: FormData): Pro
   });
   if (!parsed.success) return fail("Check the highlighted fields.", fieldErrors(parsed.error.issues));
 
-  await prisma.enquiry.create({
+  const enquiry = await prisma.enquiry.create({
     data: {
       name: parsed.data.name,
       email: parsed.data.email.toLowerCase(),
@@ -28,6 +29,7 @@ export async function createEnquiry(_prev: ActionState, formData: FormData): Pro
       message: parsed.data.message,
     },
   });
+  await notifyNewEnquiry({ id: enquiry.id, name: enquiry.name, subject: enquiry.subject }).catch(() => undefined);
   revalidatePath("/admin/enquiries");
   revalidatePath("/admin");
   return { ok: true, message: "Thanks. Your message is with the studio." };
@@ -38,6 +40,11 @@ export async function setEnquiryRead(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const read = formData.get("read") === "true";
   await prisma.enquiry.update({ where: { id }, data: { read } }).catch(() => null);
+  if (read) {
+    await prisma.adminNotification
+      .updateMany({ where: { type: "enquiry.new", entityId: id, readAt: null }, data: { readAt: new Date() } })
+      .catch(() => null);
+  }
   revalidatePath("/admin/enquiries");
   revalidatePath("/admin");
 }

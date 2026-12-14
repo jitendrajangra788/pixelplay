@@ -1,23 +1,35 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DeleteButton } from "@/components/admin/fields";
-import { AdminSearch, StatusPill } from "@/components/admin/search";
+import {
+  AdminAttention,
+  AdminBadge,
+  AdminEmpty,
+  AdminFilterChips,
+  AdminListCard,
+  AdminResultMeta,
+  AdminSearchBar,
+  AdminStat,
+  AdminStatGrid,
+} from "@/components/admin/list-ui";
 import { AdminHeader } from "@/components/admin/shell";
 import { Pagination } from "@/components/site/pagination";
 import { deleteVideo } from "@/lib/actions/videos";
 import { ADMIN_PAGE_SIZE } from "@/lib/constants";
 import { prisma } from "@/lib/db";
 import type { SearchProps } from "@/lib/page-types";
-import { buttonClass } from "@/lib/styles";
+import { buttonClass, compactGhostButtonClass } from "@/lib/styles";
 import { firstParam, pageCount, parsePage, withQuery } from "@/lib/utils";
 import { Prisma } from "@prisma/client";
 
 export const metadata: Metadata = { title: "Videos" };
 
+type FilterId = "all" | "published" | "draft" | "featured";
+
 export default async function AdminVideosPage({ searchParams }: SearchProps) {
   const params = await searchParams;
   const q = firstParam(params.q);
-  const status = firstParam(params.status) || "all";
+  const status = (firstParam(params.status) || "all") as FilterId;
   const where: Prisma.VideoWhereInput = {
     ...(q
       ? {
@@ -33,7 +45,14 @@ export default async function AdminVideosPage({ searchParams }: SearchProps) {
   if (status === "draft") where.published = false;
   if (status === "featured") where.featured = true;
 
-  const total = await prisma.video.count({ where });
+  const [totalAll, publishedCount, draftCount, featuredCount, total] = await Promise.all([
+    prisma.video.count(),
+    prisma.video.count({ where: { published: true } }),
+    prisma.video.count({ where: { published: false } }),
+    prisma.video.count({ where: { featured: true } }),
+    prisma.video.count({ where }),
+  ]);
+
   const pages = pageCount(total, ADMIN_PAGE_SIZE);
   const page = Math.min(parsePage(params.page), pages);
   const videos = await prisma.video.findMany({
@@ -44,12 +63,15 @@ export default async function AdminVideosPage({ searchParams }: SearchProps) {
     take: ADMIN_PAGE_SIZE,
   });
 
-  const filters = [
-    { id: "all", label: "All" },
-    { id: "published", label: "Published" },
-    { id: "draft", label: "Drafts" },
-    { id: "featured", label: "Featured" },
-  ];
+  const attention =
+    !q && status === "all"
+      ? await prisma.video.findMany({
+          where: { published: false },
+          select: { id: true, title: true },
+          orderBy: { updatedAt: "desc" },
+          take: 6,
+        })
+      : [];
 
   return (
     <>
@@ -62,62 +84,79 @@ export default async function AdminVideosPage({ searchParams }: SearchProps) {
           </Link>
         }
       />
-      <AdminSearch placeholder="Search videos" query={q} hidden={{ status: status === "all" ? "" : status }} />
-      <div className="mb-4 flex flex-wrap gap-2">
-        {filters.map((filter) => (
-          <Link
-            key={filter.id}
-            href={withQuery("/admin/videos", { q, status: filter.id === "all" ? "" : filter.id })}
-            className={`rounded-full border px-3 py-1.5 text-xs ${
-              status === filter.id ? "border-white bg-white text-neutral-950" : "border-white/15 text-muted hover:border-white/40"
-            }`}
-          >
-            {filter.label}
-          </Link>
-        ))}
-      </div>
-      <div className="overflow-x-auto rounded-2xl border border-white/10">
-        <table className="w-full min-w-[760px] text-left text-sm">
-          <thead className="bg-white/5 text-xs uppercase tracking-wide text-muted">
-            <tr>
-              <th className="px-4 py-3 font-medium">Title</th>
-              <th className="px-4 py-3 font-medium">Category</th>
-              <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 font-medium">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-white/10">
-            {videos.map((video) => (
-              <tr key={video.id}>
-                <td className="px-4 py-3">
-                  <p className="text-white">{video.title}</p>
-                  {video.featured ? <p className="mt-1 text-xs text-accent-soft">Featured</p> : null}
-                </td>
-                <td className="px-4 py-3 text-muted">{video.category.name}</td>
-                <td className="px-4 py-3">
-                  <StatusPill on={video.published} onLabel="Published" offLabel="Draft" />
-                </td>
-                <td className="px-4 py-3">
-                  <div className="flex items-center gap-3">
-                    <Link href={`/admin/videos/${video.id}/edit`} className="text-accent-soft hover:text-white">
-                      Edit
-                    </Link>
-                    <DeleteButton action={deleteVideo} id={video.id} />
-                  </div>
-                </td>
-              </tr>
+
+      <AdminStatGrid>
+        <AdminStat label="Videos" value={totalAll} />
+        <AdminStat label="Published" value={publishedCount} tone="ok" />
+        <AdminStat label="Drafts" value={draftCount} tone={draftCount ? "warn" : "neutral"} />
+        <AdminStat label="Featured" value={featuredCount} tone="accent" />
+      </AdminStatGrid>
+
+      <AdminSearchBar
+        action="/admin/videos"
+        q={q}
+        placeholder="Search videos"
+        hidden={{ status: status === "all" ? "" : status }}
+      />
+
+      <AdminFilterChips
+        pathname="/admin/videos"
+        active={status}
+        q={q}
+        items={[
+          { id: "all", label: "All", count: totalAll },
+          { id: "published", label: "Published", count: publishedCount },
+          { id: "draft", label: "Drafts", count: draftCount },
+          { id: "featured", label: "Featured", count: featuredCount },
+        ]}
+      />
+
+      <AdminResultMeta shown={total} total={totalAll} q={q} filter={status} clearHref="/admin/videos" />
+
+      {attention.length ? (
+        <AdminAttention description="Draft videos are not shown on the public site.">
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {attention.map((video) => (
+              <li key={video.id} className="rounded-xl border border-amber-100 bg-white/90 px-3 py-2.5">
+                <p className="truncate text-sm font-medium text-neutral-900">{video.title}</p>
+                <p className="mt-0.5 text-xs text-neutral-500">Draft</p>
+              </li>
             ))}
-            {!videos.length ? (
-              <tr>
-                <td colSpan={4} className="px-4 py-8 text-muted">
-                  No videos match these filters.
-                </td>
-              </tr>
-            ) : null}
-          </tbody>
-        </table>
+          </ul>
+        </AdminAttention>
+      ) : null}
+
+      <div className="space-y-3">
+        {videos.map((video) => (
+          <AdminListCard key={video.id}>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="truncate text-base font-semibold text-neutral-950">{video.title}</h3>
+                  <AdminBadge tone={video.published ? "ok" : "neutral"}>
+                    {video.published ? "Published" : "Draft"}
+                  </AdminBadge>
+                  {video.featured ? <AdminBadge tone="accent">Featured</AdminBadge> : null}
+                </div>
+                <p className="mt-1 text-xs text-neutral-500">{video.category.name}</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                <Link href={`/admin/videos/${video.id}/edit`} className={compactGhostButtonClass}>
+                  Edit
+                </Link>
+                <DeleteButton action={deleteVideo} id={video.id} />
+              </div>
+            </div>
+          </AdminListCard>
+        ))}
+        {!videos.length ? <AdminEmpty>No videos match these filters.</AdminEmpty> : null}
       </div>
-      <Pagination page={page} pages={pages} hrefFor={(next) => withQuery("/admin/videos", { q, status: status === "all" ? "" : status }, next)} />
+
+      <Pagination
+        page={page}
+        pages={pages}
+        hrefFor={(next) => withQuery("/admin/videos", { q, status: status === "all" ? "" : status }, next)}
+      />
     </>
   );
 }

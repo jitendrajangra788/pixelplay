@@ -62,8 +62,8 @@ export async function getStoreCommerce(): Promise<StoreCommerce> {
   if (!setting) return fallback;
   return {
     currency: setting.currency || "INR",
-    freeShippingCents: setting.freeShippingCents || ratesFallback.freeShippingCents,
-    flatShippingCents: setting.flatShippingCents || ratesFallback.flatShippingCents,
+    freeShippingCents: setting.freeShippingCents ?? ratesFallback.freeShippingCents,
+    flatShippingCents: setting.flatShippingCents ?? ratesFallback.flatShippingCents,
     defaultTaxPercent: setting.defaultTaxPercent,
     taxEnabled: setting.taxEnabled,
     paymentGatewayName: setting.paymentGatewayName || "A3 Pay",

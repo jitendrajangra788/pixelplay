@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { AdminAlertsBell } from "@/components/admin/alerts-bell";
 import { logout } from "@/lib/actions/auth";
 import { adminNav } from "@/lib/constants";
 import { can, navPermissionFor, roleLabel, type AdminRole } from "@/lib/permissions";
+import { ghostButtonClass } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
 const groupIcons: Record<string, React.ReactNode> = {
@@ -40,12 +42,14 @@ export function AdminShell({
   email,
   role,
   unread,
+  unreadOrders = 0,
   children,
 }: {
   name: string;
   email: string;
   role: AdminRole;
   unread: number;
+  unreadOrders?: number;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -155,7 +159,12 @@ export function AdminShell({
             {visibleNav.map((group) => {
               const isOpen = currentOpen === group.title;
               const groupActive = group.items.some((item) => active(item.href));
-              const groupUnread = group.items.some((item) => "badge" in item && item.badge === "enquiries") && unread > 0;
+              const groupUnread =
+                (group.items.some((item) => "badge" in item && item.badge === "enquiries") && unread > 0) ||
+                (group.items.some((item) => "badge" in item && item.badge === "orders") && unreadOrders > 0);
+              const groupBadgeCount =
+                (group.items.some((item) => "badge" in item && item.badge === "enquiries") ? unread : 0) +
+                (group.items.some((item) => "badge" in item && item.badge === "orders") ? unreadOrders : 0);
               const icon = groupIcons[group.title];
 
               if (collapsed) {
@@ -205,7 +214,7 @@ export function AdminShell({
                     </span>
                     <span className="min-w-0 flex-1 truncate font-medium tracking-tight">{group.title}</span>
                     {groupUnread ? (
-                      <span className="rounded-full bg-[#c9a227]/20 px-1.5 py-0.5 text-[10px] font-semibold text-[#e4c65a]">{unread}</span>
+                      <span className="rounded-full bg-[#c9a227]/20 px-1.5 py-0.5 text-[10px] font-semibold text-[#e4c65a]">{groupBadgeCount}</span>
                     ) : null}
                     <ChevronIcon open={isOpen} />
                   </button>
@@ -220,7 +229,9 @@ export function AdminShell({
                       <div className="relative ml-[1.15rem] mt-1 space-y-0.5 border-l border-white/10 pb-1.5 pl-3.5">
                         {group.items.map((item) => {
                           const isActive = active(item.href);
-                          const showBadge = "badge" in item && item.badge === "enquiries" && unread > 0;
+                          const enquiryBadge = "badge" in item && item.badge === "enquiries" && unread > 0;
+                          const orderBadge = "badge" in item && item.badge === "orders" && unreadOrders > 0;
+                          const badgeCount = enquiryBadge ? unread : orderBadge ? unreadOrders : 0;
                           return (
                             <Link
                               key={item.href}
@@ -239,14 +250,14 @@ export function AdminShell({
                                 )}
                               />
                               <span className="truncate">{item.label}</span>
-                              {showBadge ? (
+                              {badgeCount ? (
                                 <span
                                   className={cn(
                                     "ml-auto rounded-full px-1.5 py-0.5 text-[9px] font-semibold",
                                     isActive ? "bg-[#1c1f26] text-[#c9a227]" : "bg-[#c9a227]/20 text-[#e4c65a]",
                                   )}
                                 >
-                                  {unread}
+                                  {badgeCount}
                                 </span>
                               ) : null}
                             </Link>
@@ -329,19 +340,11 @@ export function AdminShell({
               ) : null}
             </div>
 
-            <Link href="/" className="hidden rounded-xl border border-neutral-200 px-3 py-2 text-sm font-medium text-neutral-700 transition hover:border-neutral-400 sm:inline-flex">
+            <Link href="/" className={cn(ghostButtonClass, "hidden px-3 py-2 sm:inline-flex")}>
               View site
             </Link>
 
-            <Link
-              href="/admin/enquiries"
-              className="relative grid h-10 w-10 place-items-center rounded-xl border border-neutral-200 text-neutral-700 transition hover:border-neutral-400"
-              aria-label={unread ? `${unread} unread enquiries` : "Enquiries"}
-              title="Enquiries"
-            >
-              <BellIcon />
-              {unread > 0 ? <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-rose-500" /> : null}
-            </Link>
+            <AdminAlertsBell initialUnreadEnquiries={unread} initialUnreadOrders={unreadOrders} />
 
             <div className="relative">
               <button
@@ -408,15 +411,6 @@ export function AdminHeader({
       </div>
       {action ? <div className="w-full sm:w-auto">{action}</div> : null}
     </div>
-  );
-}
-
-function BellIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-      <path d="M6 9a6 6 0 1 1 12 0c0 7 3 7 3 7H3s3 0 3-7" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M10 19a2 2 0 0 0 4 0" strokeLinecap="round" />
-    </svg>
   );
 }
 

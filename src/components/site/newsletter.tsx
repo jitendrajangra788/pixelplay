@@ -42,11 +42,16 @@ export function NewsletterForm({
             required
             placeholder="Email address"
             aria-label="Email address"
+            aria-invalid={state.fieldErrors?.email ? true : undefined}
             className="w-full rounded-full border border-white/15 bg-white/[0.04] px-4 py-3 text-sm text-[#f3eee4] outline-none placeholder:text-[#8a8276] focus:border-[#c9a227]/50"
           />
         </label>
         <Submit className="home-btn-on-dark disabled:opacity-60" />
-        {state.message ? <p className="text-sm text-rose-300 sm:basis-full">{state.message}</p> : null}
+        {state.message && !state.ok ? (
+          <p className="text-sm text-rose-300 sm:basis-full" role="alert">
+            {state.fieldErrors?.email || state.message}
+          </p>
+        ) : null}
       </form>
     );
   }
@@ -62,11 +67,16 @@ export function NewsletterForm({
           name="email"
           required
           placeholder="Email address"
-          className="w-full rounded-full border border-[#e4e7f2] bg-white px-4 py-3 text-sm text-[#172044] outline-none placeholder:text-[#8b95b2] focus:border-[#9a7428]"
+          aria-invalid={state.fieldErrors?.email ? true : undefined}
+          className="w-full rounded-full border border-[#d4af37]/25 bg-[#12100c] px-4 py-3 text-sm text-[#f3eee4] outline-none placeholder:text-[#7d766a] focus:border-[#c9a227]/60"
         />
       </label>
-      <Submit className="rounded-full bg-[#c6a15b] px-5 py-3 text-sm font-semibold text-white disabled:opacity-60" />
-      {state.message ? <p className="text-sm text-rose-600 sm:basis-full">{state.message}</p> : null}
+      <Submit className="rounded-full bg-gradient-to-b from-[#e4c65a] to-[#b8962e] px-5 py-3 text-sm font-semibold text-[#1a1408] disabled:opacity-60" />
+      {state.message && !state.ok ? (
+        <p className="text-sm text-rose-400 sm:basis-full" role="alert">
+          {state.fieldErrors?.email || state.message}
+        </p>
+      ) : null}
     </form>
   );
 }

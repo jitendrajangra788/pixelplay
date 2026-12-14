@@ -32,7 +32,7 @@ export const adminNav = [
   {
     title: "Sales",
     items: [
-      { href: "/admin/orders", label: "Orders" },
+      { href: "/admin/orders", label: "Orders", badge: "orders" as const },
       { href: "/admin/promos", label: "Promotions" },
       { href: "/admin/customers", label: "Customers" },
       { href: "/admin/subscribers", label: "Subscribers" },

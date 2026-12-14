@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { DeleteButton } from "@/components/admin/fields";
+import { compactGhostButtonClass } from "@/lib/styles";
 import { StatusPill } from "@/components/admin/search";
 import { deleteCategory, reorderCategories } from "@/lib/actions/categories";
 import { buildCategoryTree, type CategoryNode } from "@/lib/category-tree";
@@ -155,10 +156,7 @@ function TreeLevel({
                 </div>
 
                 <div className="hidden shrink-0 items-center gap-2 md:flex">
-                  <Link
-                    href={`/admin/categories/${node.id}/edit`}
-                    className="rounded-full border border-neutral-200 px-3 py-1.5 text-xs font-semibold text-[#9a7b1f] hover:border-[#c9a227]"
-                  >
+                  <Link href={`/admin/categories/${node.id}/edit`} className={compactGhostButtonClass}>
                     Edit
                   </Link>
                   <DeleteButton action={deleteCategory} id={node.id} />
@@ -166,10 +164,7 @@ function TreeLevel({
               </div>
 
               <div className="mt-3 grid grid-cols-2 gap-2 border-t border-neutral-100 pt-3 md:hidden">
-                <Link
-                  href={`/admin/categories/${node.id}/edit`}
-                  className="inline-flex items-center justify-center rounded-full border border-neutral-200 px-3 py-2 text-xs font-semibold text-[#9a7b1f]"
-                >
+                <Link href={`/admin/categories/${node.id}/edit`} className={`${compactGhostButtonClass} w-full`}>
                   Edit
                 </Link>
                 <div className="[&_button]:w-full [&_form]:w-full">

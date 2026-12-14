@@ -1,11 +1,11 @@
 "use client";
 
 import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
+import { FormStatus, TextField } from "@/components/admin/fields";
 import { login } from "@/lib/actions/auth";
 import { initialState } from "@/lib/action-state";
-import { buttonClass, fieldClass, labelClass } from "@/lib/styles";
-import { FormError } from "@/components/admin/fields";
-import { useFormStatus } from "react-dom";
+import { buttonClass } from "@/lib/styles";
 
 function Submit() {
   const { pending } = useFormStatus();
@@ -18,21 +18,16 @@ function Submit() {
 
 export function LoginForm({ nextPath }: { nextPath: string }) {
   const [state, action] = useActionState(login, initialState);
+  const errors = state.fieldErrors ?? {};
   return (
-    <form action={action} className="w-full max-w-md space-y-4 rounded-3xl border border-white/10 bg-navy-900 p-8">
+    <form action={action} className="w-full max-w-md space-y-4 rounded-3xl border border-neutral-200 bg-white p-8 shadow-xl">
       <img src="/brand/a3-iq-puzzles.webp" alt="A3 IQ Puzzles" className="h-24 w-24 rounded-2xl object-contain" />
-      <h1 className="font-display text-3xl text-white">Admin sign in</h1>
-      <p className="text-sm text-muted">Use the studio account to manage categories, media, stories, and enquiries.</p>
-      <FormError message={state.ok ? undefined : state.message} />
+      <h1 className="font-display text-3xl font-semibold text-neutral-950">Admin sign in</h1>
+      <p className="text-sm text-neutral-500">Use the studio account to manage categories, media, stories, and enquiries.</p>
+      <FormStatus state={state} />
       <input type="hidden" name="next" value={nextPath} />
-      <label className="block">
-        <span className={labelClass}>Email</span>
-        <input name="email" type="email" autoComplete="username" className={fieldClass} required />
-      </label>
-      <label className="block">
-        <span className={labelClass}>Password</span>
-        <input name="password" type="password" autoComplete="current-password" className={fieldClass} required />
-      </label>
+      <TextField label="Email" name="email" type="email" autoComplete="username" required error={errors.email} />
+      <TextField label="Password" name="password" type="password" autoComplete="current-password" required error={errors.password} />
       <Submit />
     </form>
   );

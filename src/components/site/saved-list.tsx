@@ -9,16 +9,20 @@ import { Cover } from "@/components/site/cover";
 import { Stars } from "@/components/site/stars";
 import { useShop } from "@/components/site/shop-provider";
 import { storeButtonClass, storeGhostClass } from "@/lib/styles";
-import { FREE_SHIPPING_CENTS } from "@/lib/shipping";
-import { formatMoney } from "@/lib/utils";
+import { cn, formatMoney } from "@/lib/utils";
 
 export function SavedList({ mode }: { mode: "cart" | "wishlist" }) {
   const shop = useShop();
   const entries = mode === "cart" ? shop.cart : shop.wishlist;
   const savedKey = entries.map((item) => catalogKey(item)).join(",");
+  const qtyKey = mode === "cart" ? shop.cart.map((line) => `${catalogKey(line)}:${line.qty}`).join(",") : savedKey;
   const [items, setItems] = useState<CatalogCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [confirmed, setConfirmed] = useState(false);
+
+  useEffect(() => {
+    setConfirmed(false);
+  }, [qtyKey]);
 
   useEffect(() => {
     if (!shop.ready) return;
@@ -49,13 +53,17 @@ export function SavedList({ mode }: { mode: "cart" | "wishlist" }) {
   }, [shop.ready, savedKey]);
 
   if (!shop.ready || loading) {
-    return <p className="text-sm text-neutral-500">Loading your {mode}…</p>;
+    return <p className="text-sm text-[#9a9080]">Loading your {mode}…</p>;
   }
 
   if (!items.length) {
     return (
-      <div className="rounded-2xl border border-dashed border-neutral-300 bg-white px-5 py-10">
-        <p className="text-sm text-neutral-500">Nothing is saved here yet.</p>
+      <div className="rounded-2xl border border-dashed border-[#d4af37]/30 bg-[#14110e] px-5 py-10">
+        <p className="text-sm text-[#9a9080]">
+          {mode === "cart"
+            ? "Your cart is empty. Add a puzzle from the shop to continue checkout."
+            : "Nothing saved here yet. Browse the catalog and tap the heart on any puzzle."}
+        </p>
         <Link href="/puzzles" className={`${storeButtonClass} mt-4`}>
           Browse puzzles
         </Link>
@@ -83,44 +91,44 @@ export function SavedList({ mode }: { mode: "cart" | "wishlist" }) {
         {items.map((item) => {
           const qty = shop.cart.find((line) => catalogKey(line) === catalogKey(item))?.qty ?? 1;
           return (
-            <li key={catalogKey(item)} className="flex gap-3 rounded-2xl border border-neutral-200 bg-white p-2.5 shadow-[0_12px_30px_-28px_rgba(0,0,0,0.45)] sm:gap-4 sm:p-3">
-              <Link href={item.href} className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-neutral-100 sm:h-24 sm:w-24">
+            <li key={catalogKey(item)} className="flex gap-3 rounded-2xl border border-[#d4af37]/20 bg-[#12100c] p-2.5 shadow-[0_12px_30px_-28px_rgba(201,162,39,0.1)] sm:gap-4 sm:p-3">
+              <Link href={item.href} className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[#1a1612] sm:h-24 sm:w-24">
                 <Cover src={item.image} alt="" sizes="96px" />
               </Link>
               <div className="min-w-0 flex-1">
-                <Link href={item.href} className="line-clamp-2 font-semibold text-black hover:opacity-70">
+                <Link href={item.href} className="line-clamp-2 font-semibold text-[#f3eee4] hover:text-[#e8d48a]">
                   {item.title}
                 </Link>
-                <p className="mt-1 text-sm text-neutral-500">{item.category}</p>
+                <p className="mt-1 text-sm text-[#9a9080]">{item.category}</p>
                 {item.kind === "puzzle" ? (
                   <div className="mt-2">
                     <Stars value={item.rating} count={item.reviewCount} />
                   </div>
                 ) : null}
                 {item.priceCents ? (
-                  <p className="mt-2 text-sm font-semibold text-black">
+                  <p className="mt-2 text-sm font-semibold text-[#f3eee4]">
                     {formatMoney(item.priceCents)}
                     {mode === "cart" && qty > 1 ? ` · ${formatMoney(item.priceCents * qty)}` : ""}
                   </p>
                 ) : (
-                  <p className="mt-2 text-sm text-neutral-500">No store price</p>
+                  <p className="mt-2 text-sm text-[#7d766a]">No store price</p>
                 )}
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   {mode === "cart" ? (
-                    <div className="inline-flex items-center overflow-hidden rounded-full border border-neutral-300">
+                    <div className="inline-flex items-center overflow-hidden rounded-full border border-[#d4af37]/25">
                       <button
                         type="button"
                         aria-label="Decrease quantity"
-                        className="grid h-9 w-9 place-items-center text-neutral-700 hover:bg-neutral-100"
+                        className="grid h-9 w-9 place-items-center text-[#d7cfc2] hover:bg-white/10"
                         onClick={() => shop.setQty(item, Math.max(0, qty - 1))}
                       >
                         −
                       </button>
-                      <span className="min-w-8 text-center text-sm font-semibold">{qty}</span>
+                      <span className="min-w-8 text-center text-sm font-semibold text-[#f3eee4]">{qty}</span>
                       <button
                         type="button"
                         aria-label="Increase quantity"
-                        className="grid h-9 w-9 place-items-center text-neutral-700 hover:bg-neutral-100"
+                        className="grid h-9 w-9 place-items-center text-[#d7cfc2] hover:bg-white/10"
                         onClick={() => shop.setQty(item, Math.min(20, qty + 1))}
                       >
                         +
@@ -141,44 +149,61 @@ export function SavedList({ mode }: { mode: "cart" | "wishlist" }) {
         })}
       </ul>
       {mode === "cart" ? (
-        <div className="mt-6 rounded-2xl border border-neutral-200 bg-white p-5">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <p className="text-sm text-neutral-500">{itemCount} item{itemCount === 1 ? "" : "s"} · Subtotal</p>
-              <p className="mt-1 text-3xl font-semibold tracking-tight text-black">{formatMoney(subtotal)}</p>
-              <p className="mt-1 text-sm text-neutral-500">
-                {subtotal >= FREE_SHIPPING_CENTS
-                  ? "Shipping is free on this order."
-                  : `Add ${formatMoney(FREE_SHIPPING_CENTS - subtotal)} more for free shipping.`}
-              </p>
-            </div>
+        <div className="mt-6 overflow-hidden rounded-2xl border border-[#d4af37]/25 bg-gradient-to-b from-[#18140f] to-[#12100c]">
+          <div className="px-5 py-4 sm:px-6">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9a9080]">
+              {itemCount} item{itemCount === 1 ? "" : "s"} · Total
+            </p>
+            <p className="mt-1.5 font-[family-name:var(--font-syne)] text-3xl font-bold tracking-tight text-[#f3eee4] sm:text-4xl">
+              {formatMoney(subtotal)}
+            </p>
           </div>
 
           {orderLines ? (
-            <div className="mt-5 space-y-3 border-t border-neutral-200 pt-5">
-              <label className="flex items-start gap-3 text-sm text-neutral-700">
+            <div className="space-y-3 border-t border-[#d4af37]/15 bg-[#0e0c0a]/60 px-5 py-5 sm:px-6">
+              <label
+                className={cn(
+                  "flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 text-sm transition",
+                  confirmed
+                    ? "border-[#c9a227]/45 bg-[#c9a227]/10 text-[#f3eee4]"
+                    : "border-[#d4af37]/20 bg-[#14110e] text-[#d7cfc2] hover:border-[#d4af37]/40",
+                )}
+              >
                 <input
                   type="checkbox"
                   checked={confirmed}
                   onChange={(event) => setConfirmed(event.target.checked)}
-                  className="mt-1 h-4 w-4 rounded border-neutral-300"
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#d4af37]/40 bg-[#14110e] accent-[#c9a227]"
                 />
-                <span>
-                  I confirm this cart is correct and want to continue to delivery details and secure payment.
+                <span className="leading-5">
+                  Cart looks right — continue to delivery details and secure payment.
                 </span>
               </label>
+
               {confirmed ? (
-                <Link href="/checkout" className={`${storeButtonClass} w-full sm:w-auto`}>
-                  Confirm & continue to checkout
+                <Link
+                  href="/checkout"
+                  className="store-gold-cta inline-flex h-12 w-full items-center justify-center rounded-full bg-gradient-to-b from-[#e4c65a] to-[#b8962e] px-6 text-sm font-semibold text-[#1a1408] shadow-[0_12px_28px_-16px_rgba(201,162,39,0.85)] transition hover:brightness-110"
+                >
+                  Continue to checkout →
                 </Link>
               ) : (
-                <button type="button" disabled className={`${storeButtonClass} w-full opacity-50 sm:w-auto`}>
-                  Confirm cart to continue
+                <button
+                  type="button"
+                  disabled
+                  className="inline-flex h-12 w-full cursor-not-allowed items-center justify-center rounded-full border border-[#d4af37]/20 bg-[#1a1612] px-6 text-sm font-semibold text-[#6f675c]"
+                >
+                  Tick the box to continue
                 </button>
               )}
+              <p className="text-center text-[11px] leading-4 text-[#7d766a]">
+                Guests can checkout without an account. Payment stays on the next steps.
+              </p>
             </div>
           ) : (
-            <p className="mt-4 text-sm text-neutral-500">Add a priced puzzle before placing an order.</p>
+            <p className="border-t border-[#d4af37]/15 px-5 py-4 text-sm text-[#9a9080] sm:px-6">
+              Add a priced puzzle before placing an order.
+            </p>
           )}
         </div>
       ) : null}

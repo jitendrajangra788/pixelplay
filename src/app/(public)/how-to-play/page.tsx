@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FaqList } from "@/components/site/faq-list";
+import { PageHeader, PageShell, SectionTitle, SurfaceCard } from "@/components/site/chrome";
 import { prisma } from "@/lib/db";
 import { getSettings } from "@/lib/queries";
 
 export const metadata: Metadata = {
   title: "How to play",
-  description: "How to browse puzzles, open a solution, and get help from the studio.",
+  description: "Browse puzzles, read the details, and unlock solutions when you are ready.",
 };
 
 export default async function HowToPlayPage() {
@@ -15,30 +16,62 @@ export default async function HowToPlayPage() {
     prisma.faq.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
   ]);
 
+  const steps = [
+    {
+      title: "Browse the catalog",
+      text: "Open All puzzles and filter by category or difficulty to find something that fits your time and skill.",
+      href: "/puzzles",
+    },
+    {
+      title: "Read the puzzle page",
+      text: "Photos, materials, solve time, and instructions are on each product page before you add to cart.",
+      href: "/puzzles",
+    },
+    {
+      title: "Unlock a solution",
+      text: "When a solution is published, open it from the puzzle page. Some guides ask for your email first, then show steps or a PDF.",
+      href: "/puzzles?solution=yes",
+    },
+  ] as const;
+
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
-      <h1 className="font-display text-[1.85rem] font-semibold sm:text-4xl text-[#172044]">How to play</h1>
-      <ol className="mt-6 space-y-4">
-        {[
-          ["Browse the catalog", "Open All puzzles and filter by category or difficulty.", "/puzzles"],
-          ["Read the puzzle", "Each page shows the photos, description, and solving time when the studio has set them.", "/puzzles"],
-          ["Open a solution", "If a solution is published, enter your email when the puzzle asks for it, then follow the steps or download the PDF.", "/solutions"],
-        ].map(([title, text, href]) => (
-          <li key={title} className="rounded-2xl border border-[#e7e9f2] bg-white p-4">
-            <Link href={href} className="font-semibold text-[#172044] hover:text-[#9a7428]">{title}</Link>
-            <p className="mt-1 text-sm leading-6 text-[#5d6b88]">{text}</p>
+    <PageShell narrow>
+      <PageHeader
+        eyebrow="Guide"
+        title="How to play"
+        text="Everything you need to explore the shop, solve at your own pace, and get help from the studio."
+      />
+
+      <ol className="mt-8 space-y-4 sm:mt-10">
+        {steps.map((step, index) => (
+          <li key={step.title}>
+            <SurfaceCard className="flex gap-4">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#c9a227]/15 text-sm font-bold text-[#e8d48a] ring-1 ring-[#c9a227]/30">
+                {index + 1}
+              </span>
+              <div className="min-w-0">
+                <Link href={step.href} className="font-semibold text-[#e8d48a] transition hover:text-[#f0d56a]">
+                  {step.title}
+                </Link>
+                <p className="mt-1.5 text-sm leading-6 text-[#b7aea0]">{step.text}</p>
+              </div>
+            </SurfaceCard>
           </li>
         ))}
       </ol>
-      <p className="mt-6 text-sm text-[#5d6b88]">
-        Questions can go to <a className="text-[#9a7428]" href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a>.
+
+      <p className="mt-8 text-sm leading-6 text-[#9a9080]">
+        Still stuck? Write to{" "}
+        <a className="text-[#e8d48a] transition hover:text-[#f0d56a]" href={`mailto:${settings.contactEmail}`}>
+          {settings.contactEmail}
+        </a>
+        .
       </p>
-      <div className="mt-10">
-        <h2 className="font-display text-2xl text-[#172044]">Questions</h2>
-        <div className="mt-4">
-          <FaqList items={faqs} />
-        </div>
-      </div>
-    </div>
+
+      <section className="mt-12 sm:mt-14">
+        <SectionTitle title="Common questions" text="Quick answers about shipping, solutions, and checkout." />
+        <FaqList items={faqs} />
+      </section>
+    </PageShell>
   );
 }

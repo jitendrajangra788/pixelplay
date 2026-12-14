@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import type { ActionState } from "@/lib/action-state";
 import { initialState } from "@/lib/action-state";
-import { CheckField, FormError, SelectField, SubmitButton, TextArea, TextField } from "@/components/admin/fields";
+import { CheckField, FieldError, FormStatus, SelectField, SubmitButton, TextArea, TextField } from "@/components/admin/fields";
 import { PuzzleImageField } from "@/components/admin/puzzle-image-field";
 import { centsToDollars } from "@/lib/utils";
 
@@ -13,8 +13,8 @@ type VariantItem = { name: string; sku: string; optionLabel: string; priceCents:
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="grid gap-4 rounded-2xl border border-white/10 bg-white/[0.02] p-5">
-      <h2 className="font-display text-xl text-white">{title}</h2>
+    <section className="grid gap-4 rounded-2xl border border-neutral-200 bg-white p-5">
+      <h2 className="font-display text-xl font-semibold text-neutral-950">{title}</h2>
       {children}
     </section>
   );
@@ -96,7 +96,7 @@ export function PuzzleForm({
 
   return (
     <form action={formAction} className="grid max-w-4xl gap-5">
-      <FormError message={state.message} />
+      <FormStatus state={state} />
       {puzzle ? <input type="hidden" name="id" value={puzzle.id} /> : null}
 
       <Section title="Basics (English)">
@@ -194,9 +194,16 @@ export function PuzzleForm({
         <TextArea label="Steps, one per line" name="steps" rows={6} defaultValue={puzzle?.solution?.steps.map((step) => step.body).join("\n")} error={errors.steps} />
         <TextField label="YouTube or video URL" name="videoUrl" defaultValue={puzzle?.solution?.videoUrl} error={errors.videoUrl} />
         <label className="block">
-          <span className="mb-1.5 block text-sm font-medium text-slate-200">Solution PDF</span>
-          <input name="pdf" type="file" accept="application/pdf,.pdf" className="text-sm text-slate-200" />
-          {puzzle?.solution?.pdfUrl ? <span className="mt-1 block text-xs text-slate-400">Current file: {puzzle.solution.pdfUrl}</span> : null}
+          <span className="mb-1.5 block text-sm font-medium text-neutral-700">Solution PDF</span>
+          <input
+            name="pdf"
+            type="file"
+            accept="application/pdf,.pdf"
+            aria-invalid={errors.pdf ? true : undefined}
+            className="text-sm text-neutral-700"
+          />
+          {puzzle?.solution?.pdfUrl ? <span className="mt-1 block text-xs text-neutral-500">Current file: {puzzle.solution.pdfUrl}</span> : null}
+          <FieldError message={errors.pdf} />
         </label>
         {puzzle?.solution?.pdfUrl ? <CheckField label="Remove the current PDF" name="removePdf" /> : null}
         <CheckField label="Ask for an email before the solution" name="requireEmail" defaultChecked={puzzle?.solution?.requireEmail ?? true} />

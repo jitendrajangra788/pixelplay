@@ -21,8 +21,8 @@ export function ReviewForm({
 
   if (!signedIn) {
     return (
-      <p className="mt-4 text-sm text-[#5d6b88]">
-        <Link href={`/account/login?next=${encodeURIComponent(returnPath)}`} className="font-semibold text-[#9a7428]">Log in</Link> to rate this puzzle.
+      <p className="mt-4 text-sm text-[#9a9080]">
+        <Link href={`/account/login?next=${encodeURIComponent(returnPath)}`} className="font-semibold text-[#e8d48a]">Log in</Link> to rate this puzzle.
       </p>
     );
   }
@@ -31,21 +31,23 @@ export function ReviewForm({
     <form action={action} className="mt-4 grid gap-3">
       <input type="hidden" name="puzzleId" value={puzzleId} />
       {state.message ? (
-        <p className={`rounded-2xl px-4 py-3 text-sm ${state.ok ? "border border-emerald-200 bg-emerald-50 text-emerald-800" : "border border-rose-200 bg-rose-50 text-rose-700"}`}>
+        <p className={`rounded-2xl px-4 py-3 text-sm ${state.ok ? "border border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border border-rose-500/30 bg-rose-500/10 text-rose-300"}`}>
           {state.message}
         </p>
       ) : null}
-      <label className="grid gap-1 text-sm font-medium text-[#172044]">
+      <label className="grid gap-1 text-sm font-medium text-[#f3eee4]">
         Your rating
-        <select name="rating" defaultValue={current ? String(current.rating) : "5"} className={storeFieldClass}>
+        <select name="rating" defaultValue={current ? String(current.rating) : "5"} className={storeFieldClass} aria-invalid={state.fieldErrors?.rating ? true : undefined}>
           {[5, 4, 3, 2, 1].map((value) => (
             <option key={value} value={value}>{value} star{value === 1 ? "" : "s"}</option>
           ))}
         </select>
+        {state.fieldErrors?.rating ? <span className="text-sm text-rose-400">{state.fieldErrors.rating}</span> : null}
       </label>
-      <label className="grid gap-1 text-sm font-medium text-[#172044]">
+      <label className="grid gap-1 text-sm font-medium text-[#f3eee4]">
         Comment
-        <textarea name="body" rows={4} defaultValue={current?.body} placeholder="How did this puzzle play?" className="w-full rounded-2xl border border-[#e4e7f2] px-4 py-3 text-sm text-[#172044] outline-none focus:border-[#9a7428]" />
+        <textarea name="body" rows={4} defaultValue={current?.body} placeholder="How did this puzzle play?" className={storeFieldClass} aria-invalid={state.fieldErrors?.body ? true : undefined} />
+        {state.fieldErrors?.body ? <span className="text-sm text-rose-400">{state.fieldErrors.body}</span> : null}
       </label>
       <button className={`${storeButtonClass} w-fit`}>{current ? "Update rating" : "Save rating"}</button>
     </form>

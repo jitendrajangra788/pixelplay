@@ -1,7 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DeleteButton } from "@/components/admin/fields";
-import { AdminSearch, StatusPill } from "@/components/admin/search";
+import {
+  AdminAttention,
+  AdminBadge,
+  AdminEmpty,
+  AdminFilterChips,
+  AdminListCard,
+  AdminResultMeta,
+  AdminSearchBar,
+  AdminStat,
+  AdminStatGrid,
+} from "@/components/admin/list-ui";
 import { AdminHeader } from "@/components/admin/shell";
 import { Pagination } from "@/components/site/pagination";
 import { deleteBlog } from "@/lib/actions/blogs";
@@ -9,16 +19,24 @@ import { ADMIN_PAGE_SIZE } from "@/lib/constants";
 import { blogStatusLabel } from "@/lib/content-visibility";
 import { prisma } from "@/lib/db";
 import type { SearchProps } from "@/lib/page-types";
-import { buttonClass } from "@/lib/styles";
+import { buttonClass, compactGhostButtonClass } from "@/lib/styles";
 import { firstParam, formatDate, pageCount, parsePage, withQuery } from "@/lib/utils";
 import { Prisma } from "@prisma/client";
 
 export const metadata: Metadata = { title: "Blog" };
 
+type FilterId = "all" | "published" | "scheduled" | "draft" | "featured";
+
+function blogBadgeTone(label: string): "neutral" | "ok" | "warn" {
+  if (label === "Published") return "ok";
+  if (label === "Scheduled") return "warn";
+  return "neutral";
+}
+
 export default async function AdminBlogsPage({ searchParams }: SearchProps) {
   const params = await searchParams;
   const q = firstParam(params.q);
-  const status = firstParam(params.status) || "all";
+  const status = (firstParam(params.status) || "all") as FilterId;
   const now = new Date();
 
   const where: Prisma.BlogWhereInput = { AND: [] };
@@ -40,7 +58,21 @@ export default async function AdminBlogsPage({ searchParams }: SearchProps) {
   if (status === "featured") and.push({ featured: true });
   if (!and.length) delete where.AND;
 
-  const total = await prisma.blog.count({ where });
+  const liveWhere: Prisma.BlogWhereInput = {
+    published: true,
+    OR: [{ publishAt: null }, { publishAt: { lte: now } }],
+  };
+  const scheduledWhere: Prisma.BlogWhereInput = { published: true, publishAt: { gt: now } };
+
+  const [totalAll, liveCount, scheduledCount, draftCount, featuredCount, total] = await Promise.all([
+    prisma.blog.count(),
+    prisma.blog.count({ where: liveWhere }),
+    prisma.blog.count({ where: scheduledWhere }),
+    prisma.blog.count({ where: { published: false } }),
+    prisma.blog.count({ where: { featured: true } }),
+    prisma.blog.count({ where }),
+  ]);
+
   const pages = pageCount(total, ADMIN_PAGE_SIZE);
   const page = Math.min(parsePage(params.page), pages);
   const posts = await prisma.blog.findMany({
@@ -51,13 +83,17 @@ export default async function AdminBlogsPage({ searchParams }: SearchProps) {
     take: ADMIN_PAGE_SIZE,
   });
 
-  const filters = [
-    { id: "all", label: "All" },
-    { id: "published", label: "Live" },
-    { id: "scheduled", label: "Scheduled" },
-    { id: "draft", label: "Drafts" },
-    { id: "featured", label: "Featured" },
-  ];
+  const attention =
+    !q && status === "all"
+      ? await prisma.blog.findMany({
+          where: {
+            OR: [{ published: false }, { published: true, publishAt: { gt: now } }],
+          },
+          select: { id: true, title: true, published: true, publishAt: true },
+          orderBy: { updatedAt: "desc" },
+          take: 6,
+        })
+      : [];
 
   return (
     <>
@@ -70,70 +106,93 @@ export default async function AdminBlogsPage({ searchParams }: SearchProps) {
           </Link>
         }
       />
-      <AdminSearch placeholder="Search posts" query={q} hidden={{ status: status === "all" ? "" : status }} />
-      <div className="mb-4 flex flex-wrap gap-2">
-        {filters.map((filter) => (
-          <Link
-            key={filter.id}
-            href={withQuery("/admin/blogs", { q, status: filter.id === "all" ? "" : filter.id })}
-            className={`rounded-full border px-3 py-1.5 text-xs ${
-              status === filter.id ? "border-white bg-white text-neutral-950" : "border-white/15 text-muted hover:border-white/40"
-            }`}
-          >
-            {filter.label}
-          </Link>
-        ))}
-      </div>
-      <div className="overflow-x-auto rounded-2xl border border-white/10">
-        <table className="w-full min-w-[760px] text-left text-sm">
-          <thead className="bg-white/5 text-xs uppercase tracking-wide text-muted">
-            <tr>
-              <th className="px-4 py-3 font-medium">Title</th>
-              <th className="px-4 py-3 font-medium">Category</th>
-              <th className="px-4 py-3 font-medium">Updated</th>
-              <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 font-medium">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-white/10">
-            {posts.map((post) => {
+
+      <AdminStatGrid cols={5}>
+        <AdminStat label="Posts" value={totalAll} />
+        <AdminStat label="Live" value={liveCount} tone="ok" />
+        <AdminStat label="Scheduled" value={scheduledCount} tone={scheduledCount ? "warn" : "neutral"} />
+        <AdminStat label="Drafts" value={draftCount} tone={draftCount ? "warn" : "neutral"} />
+        <AdminStat label="Featured" value={featuredCount} tone="accent" className="col-span-2 sm:col-span-1" />
+      </AdminStatGrid>
+
+      <AdminSearchBar
+        action="/admin/blogs"
+        q={q}
+        placeholder="Search posts"
+        hidden={{ status: status === "all" ? "" : status }}
+      />
+
+      <AdminFilterChips
+        pathname="/admin/blogs"
+        active={status}
+        q={q}
+        items={[
+          { id: "all", label: "All", count: totalAll },
+          { id: "published", label: "Live", count: liveCount },
+          { id: "scheduled", label: "Scheduled", count: scheduledCount },
+          { id: "draft", label: "Drafts", count: draftCount },
+          { id: "featured", label: "Featured", count: featuredCount },
+        ]}
+      />
+
+      <AdminResultMeta shown={total} total={totalAll} q={q} filter={status} clearHref="/admin/blogs" />
+
+      {attention.length ? (
+        <AdminAttention description="Drafts and scheduled posts that are not live yet.">
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {attention.map((post) => {
               const label = blogStatusLabel(post, now);
               return (
-                <tr key={post.id}>
-                  <td className="px-4 py-3">
-                    <p className="text-white">{post.title}</p>
-                    {post.featured ? <p className="mt-1 text-xs text-accent-soft">Featured</p> : null}
-                  </td>
-                  <td className="px-4 py-3 text-muted">{post.category.name}</td>
-                  <td className="px-4 py-3 text-muted">{formatDate(post.updatedAt)}</td>
-                  <td className="px-4 py-3">
-                    <StatusPill on={label === "Published"} onLabel={label} offLabel={label} />
-                    {post.publishAt && label === "Scheduled" ? (
-                      <p className="mt-1 text-xs text-muted">{formatDate(post.publishAt)}</p>
-                    ) : null}
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <Link href={`/admin/blogs/${post.id}/edit`} className="text-accent-soft hover:text-white">
-                        Edit
-                      </Link>
-                      <DeleteButton action={deleteBlog} id={post.id} />
-                    </div>
-                  </td>
-                </tr>
+                <li key={post.id} className="rounded-xl border border-amber-100 bg-white/90 px-3 py-2.5">
+                  <p className="truncate text-sm font-medium text-neutral-900">{post.title}</p>
+                  <p className="mt-0.5 text-xs text-neutral-500">
+                    {label}
+                    {post.publishAt && label === "Scheduled" ? ` · ${formatDate(post.publishAt)}` : ""}
+                  </p>
+                </li>
               );
             })}
-            {!posts.length ? (
-              <tr>
-                <td colSpan={5} className="px-4 py-8 text-muted">
-                  No posts match these filters.
-                </td>
-              </tr>
-            ) : null}
-          </tbody>
-        </table>
+          </ul>
+        </AdminAttention>
+      ) : null}
+
+      <div className="space-y-3">
+        {posts.map((post) => {
+          const label = blogStatusLabel(post, now);
+          return (
+            <AdminListCard key={post.id}>
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="truncate text-base font-semibold text-neutral-950">{post.title}</h3>
+                    <AdminBadge tone={blogBadgeTone(label)}>{label}</AdminBadge>
+                    {post.featured ? <AdminBadge tone="accent">Featured</AdminBadge> : null}
+                  </div>
+                  <p className="mt-1 text-xs text-neutral-500">
+                    {post.category.name} · Updated {formatDate(post.updatedAt)}
+                  </p>
+                  {post.publishAt && label === "Scheduled" ? (
+                    <p className="mt-1 text-xs text-amber-800">Goes live {formatDate(post.publishAt)}</p>
+                  ) : null}
+                </div>
+                <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                  <Link href={`/admin/blogs/${post.id}/edit`} className={compactGhostButtonClass}>
+                    Edit
+                  </Link>
+                  <DeleteButton action={deleteBlog} id={post.id} />
+                </div>
+              </div>
+            </AdminListCard>
+          );
+        })}
+        {!posts.length ? <AdminEmpty>No posts match these filters.</AdminEmpty> : null}
       </div>
-      <Pagination page={page} pages={pages} hrefFor={(next) => withQuery("/admin/blogs", { q, status: status === "all" ? "" : status }, next)} />
+
+      <Pagination
+        page={page}
+        pages={pages}
+        hrefFor={(next) => withQuery("/admin/blogs", { q, status: status === "all" ? "" : status }, next)}
+      />
     </>
   );
 }

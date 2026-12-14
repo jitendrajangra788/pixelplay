@@ -82,7 +82,8 @@ export async function createCategory(_prev: ActionState, formData: FormData): Pr
     cover = (await saveImage(formData.get("image") as File)) ?? cover;
     banner = (await saveImage(formData.get("banner") as File)) ?? "";
   } catch (error) {
-    return fail(error instanceof Error ? error.message : "The image could not be saved.");
+    const message = error instanceof Error ? error.message : "The image could not be saved.";
+    return fail(message, { image: message });
   }
 
   const slug = await uniqueSlug(result.data.name, async (candidate) => {
@@ -139,7 +140,8 @@ export async function updateCategory(_prev: ActionState, formData: FormData): Pr
       banner = uploadedBanner;
     }
   } catch (error) {
-    return fail(error instanceof Error ? error.message : "The image could not be saved.");
+    const message = error instanceof Error ? error.message : "The image could not be saved.";
+    return fail(message, { image: message });
   }
 
   await prisma.$transaction([

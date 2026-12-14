@@ -12,32 +12,43 @@ export function AccountForm({ mode, next }: { mode: "login" | "register"; next: 
   return (
     <form action={action} className="mt-6 grid gap-3">
       <input type="hidden" name="next" value={next} />
-      {state.message ? <p className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{state.message}</p> : null}
+      {state.message ? (
+        <p
+          className={`rounded-2xl px-4 py-3 text-sm ${
+            state.ok
+              ? "border border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+              : "border border-rose-500/30 bg-rose-500/10 text-rose-300"
+          }`}
+          role={state.ok ? "status" : "alert"}
+        >
+          {state.message}
+        </p>
+      ) : null}
       {mode === "register" ? (
         <>
-          <label className="grid gap-1 text-sm font-medium text-black">
+          <label className="grid gap-1 text-sm font-medium text-[#f3eee4]">
             Name
             <input name="name" required autoComplete="name" className={storeFieldClass} />
-            {state.fieldErrors?.name ? <span className="text-rose-600">{state.fieldErrors.name}</span> : null}
+            {state.fieldErrors?.name ? <span className="text-rose-300">{state.fieldErrors.name}</span> : null}
           </label>
-          <label className="grid gap-1 text-sm font-medium text-black">
+          <label className="grid gap-1 text-sm font-medium text-[#f3eee4]">
             Email
             <input name="email" type="email" required autoComplete="email" className={storeFieldClass} />
-            {state.fieldErrors?.email ? <span className="text-rose-600">{state.fieldErrors.email}</span> : null}
+            {state.fieldErrors?.email ? <span className="text-rose-300">{state.fieldErrors.email}</span> : null}
           </label>
-          <label className="grid gap-1 text-sm font-medium text-black">
+          <label className="grid gap-1 text-sm font-medium text-[#f3eee4]">
             Phone number
             <input name="phone" type="tel" required autoComplete="tel" className={storeFieldClass} />
-            {state.fieldErrors?.phone ? <span className="text-rose-600">{state.fieldErrors.phone}</span> : null}
+            {state.fieldErrors?.phone ? <span className="text-rose-300">{state.fieldErrors.phone}</span> : null}
           </label>
-          <label className="grid gap-1 text-sm font-medium text-black">
+          <label className="grid gap-1 text-sm font-medium text-[#f3eee4]">
             Address
             <textarea name="address" required rows={3} className={storeFieldClass} />
-            {state.fieldErrors?.address ? <span className="text-rose-600">{state.fieldErrors.address}</span> : null}
+            {state.fieldErrors?.address ? <span className="text-rose-300">{state.fieldErrors.address}</span> : null}
           </label>
         </>
       ) : (
-        <label className="grid gap-1 text-sm font-medium text-black">
+        <label className="grid gap-1 text-sm font-medium text-[#f3eee4]">
           Email
           <input
             name="email"
@@ -47,10 +58,10 @@ export function AccountForm({ mode, next }: { mode: "login" | "register"; next: 
             defaultValue="demo@a3iq.gg"
             className={storeFieldClass}
           />
-          {state.fieldErrors?.email ? <span className="text-rose-600">{state.fieldErrors.email}</span> : null}
+          {state.fieldErrors?.email ? <span className="text-rose-300">{state.fieldErrors.email}</span> : null}
         </label>
       )}
-      <label className="grid gap-1 text-sm font-medium text-black">
+      <label className="grid gap-1 text-sm font-medium text-[#f3eee4]">
         Password
         <input
           name="password"
@@ -61,27 +72,27 @@ export function AccountForm({ mode, next }: { mode: "login" | "register"; next: 
           defaultValue={mode === "login" ? "Demo@12345" : undefined}
           className={storeFieldClass}
         />
-        {state.fieldErrors?.password ? <span className="text-rose-600">{state.fieldErrors.password}</span> : null}
+        {state.fieldErrors?.password ? <span className="text-rose-300">{state.fieldErrors.password}</span> : null}
       </label>
       {mode === "register" ? (
-        <label className="grid gap-1 text-sm font-medium text-black">
+        <label className="grid gap-1 text-sm font-medium text-[#f3eee4]">
           Confirm password
           <input name="confirm" type="password" required minLength={8} autoComplete="new-password" className={storeFieldClass} />
-          {state.fieldErrors?.confirm ? <span className="text-rose-600">{state.fieldErrors.confirm}</span> : null}
+          {state.fieldErrors?.confirm ? <span className="text-rose-300">{state.fieldErrors.confirm}</span> : null}
         </label>
       ) : null}
       <button className={storeButtonClass}>{mode === "login" ? "Log in" : "Create account"}</button>
       {mode === "login" ? (
         <p className="text-sm text-neutral-500">
           New here?{" "}
-          <Link href={`/account/register?next=${encodeURIComponent(next)}`} className="font-semibold text-black underline underline-offset-2">
+          <Link href={`/account/register?next=${encodeURIComponent(next)}`} className="font-semibold text-[#e8d48a] underline underline-offset-2">
             Create an account
           </Link>
         </p>
       ) : (
         <p className="text-sm text-neutral-500">
           Already registered?{" "}
-          <Link href={`/account/login?next=${encodeURIComponent(next)}`} className="font-semibold text-black underline underline-offset-2">
+          <Link href={`/account/login?next=${encodeURIComponent(next)}`} className="font-semibold text-[#e8d48a] underline underline-offset-2">
             Log in
           </Link>
         </p>

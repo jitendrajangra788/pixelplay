@@ -1,11 +1,25 @@
 "use client";
 
 import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
+import { FieldError, FormStatus } from "@/components/admin/fields";
 import { initialState } from "@/lib/action-state";
 import { createCategory } from "@/lib/actions/categories";
+import { buttonClass, fieldClass } from "@/lib/styles";
+import { cn } from "@/lib/utils";
+
+function AddButton() {
+  const { pending } = useFormStatus();
+  return (
+    <button className={`${buttonClass} w-full lg:w-auto`} disabled={pending}>
+      {pending ? "Adding…" : "Add"}
+    </button>
+  );
+}
 
 export function QuickCategoryForm() {
   const [state, action] = useActionState(createCategory, initialState);
+  const errors = state.fieldErrors ?? {};
 
   return (
     <form action={action} className="rounded-2xl border border-neutral-200 bg-white p-3 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:p-4">
@@ -16,7 +30,9 @@ export function QuickCategoryForm() {
           <p className="mt-0.5 text-xs text-neutral-500">Name + short description. Cover optional.</p>
         </div>
       </div>
-      {state.message && !state.ok ? <p className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{state.message}</p> : null}
+      <div className="mt-3">
+        <FormStatus state={state} />
+      </div>
       <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1.3fr_auto]">
         <label className="block">
           <span className="mb-1.5 block text-xs font-medium text-neutral-600">Name</span>
@@ -24,9 +40,11 @@ export function QuickCategoryForm() {
             name="name"
             required
             minLength={2}
-            className="w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-950 outline-none transition placeholder:text-neutral-400 focus:border-neutral-950"
+            aria-invalid={errors.name ? true : undefined}
+            className={cn(fieldClass, errors.name ? "border-rose-400" : "")}
             placeholder="Brain teasers"
           />
+          <FieldError message={errors.name} />
         </label>
         <label className="block">
           <span className="mb-1.5 block text-xs font-medium text-neutral-600">Description</span>
@@ -34,14 +52,14 @@ export function QuickCategoryForm() {
             name="description"
             required
             minLength={10}
-            className="w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-950 outline-none transition placeholder:text-neutral-400 focus:border-neutral-950"
+            aria-invalid={errors.description ? true : undefined}
+            className={cn(fieldClass, errors.description ? "border-rose-400" : "")}
             placeholder="Short shelf description for the shop"
           />
+          <FieldError message={errors.description} />
         </label>
         <div className="flex items-end sm:col-span-2 lg:col-span-1">
-          <button className="inline-flex w-full items-center justify-center rounded-full bg-[#1c1f26] px-4 py-2.5 text-sm font-semibold text-[#e4c65a] transition hover:bg-black lg:w-auto">
-            Add
-          </button>
+          <AddButton />
         </div>
       </div>
     </form>

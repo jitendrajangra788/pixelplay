@@ -27,6 +27,7 @@ export function CheckoutForm({
   const savedKey = shop.cart.map((item) => catalogKey(item)).join(",");
   const [items, setItems] = useState<CatalogCard[]>([]);
   const [loading, setLoading] = useState(true);
+  const [catalogError, setCatalogError] = useState(false);
   const [promoInput, setPromoInput] = useState("");
   const [promoApplied, setPromoApplied] = useState("");
   const [promoMessage, setPromoMessage] = useState("");
@@ -39,17 +40,25 @@ export function CheckoutForm({
     if (!shop.ready) return;
     if (!savedKey) {
       setItems([]);
+      setCatalogError(false);
       setLoading(false);
       return;
     }
     let active = true;
+    setCatalogError(false);
     fetch(`/api/catalog?items=${encodeURIComponent(savedKey)}`)
-      .then((response) => response.json())
-      .then((data: CatalogCard[]) => {
+      .then(async (response) => {
+        if (!response.ok) throw new Error("catalog");
+        return response.json() as Promise<CatalogCard[]>;
+      })
+      .then((data) => {
         if (active) setItems(Array.isArray(data) ? data : []);
       })
       .catch(() => {
-        if (active) setItems([]);
+        if (active) {
+          setItems([]);
+          setCatalogError(true);
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -112,10 +121,14 @@ export function CheckoutForm({
     <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-8 sm:gap-8 sm:px-6 sm:py-10 lg:grid-cols-[1.15fr_0.85fr]">
       <div>
         <CheckoutSteps current="details" />
-        <h1 className="mt-5 text-[1.85rem] font-semibold tracking-tight text-black sm:mt-6 sm:text-4xl">Delivery details</h1>
-        <p className="mt-2 text-sm text-neutral-500">Where should we ship this order? Payment gateway is next.</p>
-        {state.message ? <p className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{state.message}</p> : null}
-        <form action={action} className="mt-6 grid gap-4 rounded-[1.35rem] border border-neutral-200 bg-white p-4 sm:rounded-3xl sm:p-6">
+        <h1 className="mt-5 text-[1.85rem] font-semibold tracking-tight text-[#f3eee4] sm:mt-6 sm:text-4xl">Delivery details</h1>
+        <p className="mt-2 text-sm text-[#9a9080]">Where should we ship this order? Payment gateway is next.</p>
+        {state.message && !state.ok ? (
+          <p className="mt-4 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300" role="alert">
+            {state.message}
+          </p>
+        ) : null}
+        <form action={action} className="mt-6 grid gap-4 rounded-[1.35rem] border border-[#d4af37]/20 bg-[#12100c] p-4 sm:rounded-3xl sm:p-6">
           <input type="hidden" name="lines" value={lines} />
           <input type="hidden" name="promoCode" value={promoApplied} />
           <div className="grid gap-4 sm:grid-cols-2">
@@ -130,13 +143,14 @@ export function CheckoutForm({
             />
             <Field label="Full name" name="shippingName" defaultValue={defaults?.name} error={state.fieldErrors?.shippingName} autoComplete="name" />
             <Field label="Phone" name="phone" defaultValue={defaults?.phone} autoComplete="tel" error={state.fieldErrors?.phone} />
-            <label className="grid gap-1 text-sm font-medium text-black">
+            <label className="grid gap-1 text-sm font-medium text-[#f3eee4]">
               Country
-              <select name="country" defaultValue="IN" className={storeFieldClass}>
+              <select name="country" defaultValue="IN" className={storeFieldClass} aria-invalid={state.fieldErrors?.country ? true : undefined}>
                 {COUNTRIES.map(([code, label]) => (
                   <option key={code} value={code}>{label}</option>
                 ))}
               </select>
+              {state.fieldErrors?.country ? <span className="text-sm text-rose-400">{state.fieldErrors.country}</span> : null}
             </label>
             <div className="sm:col-span-2">
               <Field label="Address" name="address1" defaultValue={defaults?.address} autoComplete="address-line1" error={state.fieldErrors?.address1} />
@@ -149,8 +163,8 @@ export function CheckoutForm({
             <Field label="Postal code" name="postalCode" autoComplete="postal-code" error={state.fieldErrors?.postalCode} />
           </div>
 
-          <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4">
-            <p className="text-sm font-semibold text-black">Promo code</p>
+          <div className="rounded-2xl border border-[#d4af37]/20 bg-[#14110e] p-4">
+            <p className="text-sm font-semibold text-[#f3eee4]">Promo code</p>
             <div className="mt-2 flex flex-col gap-2 sm:flex-row">
               <input
                 value={promoInput}
@@ -163,20 +177,20 @@ export function CheckoutForm({
                 Apply
               </button>
               {promoApplied ? (
-                <button type="button" onClick={clearPromo} className="text-sm font-medium text-neutral-500 hover:text-black">
+                <button type="button" onClick={clearPromo} className="text-sm font-medium text-[#9a9080] hover:text-[#e8d48a]">
                   Clear
                 </button>
               ) : null}
             </div>
             {promoMessage ? (
-              <p className={`mt-2 text-sm ${promoApplied ? "text-emerald-700" : "text-rose-600"}`}>{promoMessage}</p>
+              <p className={`mt-2 text-sm ${promoApplied ? "text-emerald-400" : "text-rose-300"}`}>{promoMessage}</p>
             ) : null}
-            {state.fieldErrors?.promoCode ? <p className="mt-2 text-sm text-rose-600">{state.fieldErrors.promoCode}</p> : null}
+            {state.fieldErrors?.promoCode ? <p className="mt-2 text-sm text-rose-300">{state.fieldErrors.promoCode}</p> : null}
           </div>
 
-          {taxNote ? <p className="text-xs text-neutral-500">{taxNote}</p> : null}
+          {taxNote ? <p className="text-xs text-[#7d766a]">{taxNote}</p> : null}
           <button className={storeButtonClass} disabled={!lines || loading}>Continue to payment gateway</button>
-          <Link href="/cart" className="text-center text-sm font-medium text-neutral-500 hover:text-black">← Back to cart</Link>
+          <Link href="/cart" className="text-center text-sm font-medium text-[#9a9080] hover:text-[#e8d48a]">← Back to cart</Link>
         </form>
       </div>
       <OrderSummary
@@ -187,6 +201,7 @@ export function CheckoutForm({
         discountCents={discountCents}
         promoCode={promoApplied}
         loading={!shop.ready || loading}
+        catalogError={catalogError}
         freeShippingAt={rates.freeShippingCents}
       />
     </div>
@@ -200,10 +215,10 @@ function Field({
   ...props
 }: { label: string; name: string; error?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <label className="grid gap-1 text-sm font-medium text-black">
+    <label className="grid gap-1 text-sm font-medium text-[#f3eee4]">
       {label}
       <input name={name} required={name !== "address2"} className={storeFieldClass} {...props} />
-      {error ? <span className="text-rose-600">{error}</span> : null}
+      {error ? <span className="text-rose-300">{error}</span> : null}
     </label>
   );
 }
@@ -216,6 +231,7 @@ export function OrderSummary({
   discountCents = 0,
   promoCode = "",
   loading,
+  catalogError = false,
   freeShippingAt,
 }: {
   items: CatalogCard[];
@@ -225,19 +241,25 @@ export function OrderSummary({
   discountCents?: number;
   promoCode?: string;
   loading: boolean;
+  catalogError?: boolean;
   freeShippingAt?: number;
 }) {
   const total = Math.max(0, subtotal - discountCents) + shipping;
   return (
-    <aside className="h-fit rounded-3xl border border-neutral-200 bg-white p-5 lg:sticky lg:top-24">
-      <h2 className="text-2xl font-semibold tracking-tight text-black">Order summary</h2>
+    <aside className="h-fit rounded-3xl border border-[#d4af37]/20 bg-[#12100c] p-5 lg:sticky lg:top-24">
+      <h2 className="text-2xl font-semibold tracking-tight text-[#f3eee4]">Order summary</h2>
       {freeShippingAt && shipping > 0 ? (
-        <p className="mt-2 text-xs text-neutral-500">Free shipping from {formatMoney(freeShippingAt)}.</p>
+        <p className="mt-2 text-xs text-[#9a9080]">Free shipping from {formatMoney(freeShippingAt)}.</p>
       ) : null}
-      {loading ? <p className="mt-4 text-sm text-neutral-500">Loading your cart…</p> : null}
-      {!loading && !items.length ? (
-        <p className="mt-4 text-sm text-neutral-500">
-          Your cart has no priced puzzles. <Link href="/puzzles" className="font-semibold text-black underline">Browse puzzles</Link>
+      {loading ? <p className="mt-4 text-sm text-[#9a9080]">Loading your cart…</p> : null}
+      {!loading && catalogError ? (
+        <p className="mt-4 text-sm text-rose-300" role="alert">
+          Couldn’t load your cart. Refresh and try again.
+        </p>
+      ) : null}
+      {!loading && !catalogError && !items.length ? (
+        <p className="mt-4 text-sm text-[#9a9080]">
+          Your cart has no priced puzzles. <Link href="/puzzles" className="font-semibold text-[#e8d48a] underline">Browse puzzles</Link>
         </p>
       ) : null}
       <ul className="mt-4 space-y-3">
@@ -245,28 +267,28 @@ export function OrderSummary({
           const qty = cart.find((line) => catalogKey(line) === catalogKey(item))?.qty ?? 1;
           return (
             <li key={item.id} className="flex gap-3">
-              <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-neutral-100">
+              <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[#1a1612]">
                 <Cover src={item.image} alt="" sizes="64px" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold text-black">{item.title}</span>
-                <span className="block text-xs text-neutral-500">Qty {qty}</span>
+                <span className="block truncate text-sm font-semibold text-[#f3eee4]">{item.title}</span>
+                <span className="block text-xs text-[#9a9080]">Qty {qty}</span>
               </span>
-              <span className="text-sm font-semibold text-black">{formatMoney((item.priceCents ?? 0) * qty)}</span>
+              <span className="text-sm font-semibold text-[#f3eee4]">{formatMoney((item.priceCents ?? 0) * qty)}</span>
             </li>
           );
         })}
       </ul>
-      <dl className="mt-5 space-y-2 border-t border-neutral-200 pt-4 text-sm">
-        <div className="flex justify-between text-neutral-500"><dt>Subtotal</dt><dd>{formatMoney(subtotal)}</dd></div>
+      <dl className="mt-5 space-y-2 border-t border-[#d4af37]/15 pt-4 text-sm">
+        <div className="flex justify-between text-[#9a9080]"><dt>Subtotal</dt><dd>{formatMoney(subtotal)}</dd></div>
         {discountCents > 0 ? (
-          <div className="flex justify-between text-emerald-700">
+          <div className="flex justify-between text-emerald-400">
             <dt>Discount{promoCode ? ` (${promoCode})` : ""}</dt>
             <dd>−{formatMoney(discountCents)}</dd>
           </div>
         ) : null}
-        <div className="flex justify-between text-neutral-500"><dt>Shipping</dt><dd>{shipping ? formatMoney(shipping) : "Free"}</dd></div>
-        <div className="flex justify-between text-base font-semibold text-black"><dt>Total</dt><dd>{formatMoney(total)}</dd></div>
+        <div className="flex justify-between text-[#9a9080]"><dt>Shipping</dt><dd>{shipping ? formatMoney(shipping) : "Free"}</dd></div>
+        <div className="flex justify-between text-base font-semibold text-[#f3eee4]"><dt>Total</dt><dd>{formatMoney(total)}</dd></div>
       </dl>
     </aside>
   );

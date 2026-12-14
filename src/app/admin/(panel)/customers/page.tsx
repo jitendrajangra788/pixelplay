@@ -1,10 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import {
+  AdminBadge,
+  AdminEmpty,
+  AdminSearchBar,
+  AdminStat,
+  AdminStatGrid,
+} from "@/components/admin/list-ui";
 import { AdminHeader } from "@/components/admin/shell";
 import { getAdminCustomers, parseCustomerSegment } from "@/lib/admin-customers";
 import type { SearchProps } from "@/lib/page-types";
-import { fieldClass } from "@/lib/styles";
-import { firstParam, formatDate, formatMoney } from "@/lib/utils";
+import {
+  adminFilterChipActiveClass,
+  adminFilterChipClass,
+  compactGhostButtonClass,
+  ghostButtonClass,
+} from "@/lib/styles";
+import { cn, firstParam, formatDate, formatMoney } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Customers" };
 
@@ -42,27 +54,34 @@ export default async function AdminCustomersPage({ searchParams }: SearchProps) 
         description="Search accounts, spend, tags, and linked activity. Solution unlock stubs appear here too."
       />
 
-      <form className="flex flex-wrap gap-2">
-        {segment !== "all" ? <input type="hidden" name="segment" value={segment} /> : null}
-        <input
-          name="q"
-          defaultValue={q}
-          placeholder="Search name, email, phone, tags…"
-          className={`${fieldClass} min-w-[16rem] flex-1`}
+      <AdminStatGrid cols={5}>
+        <AdminStat label="Customers" value={data.counts.all} />
+        <AdminStat label="Registered" value={data.counts.accounts} tone="ok" />
+        <AdminStat label="Buyers" value={data.counts.buyers} tone="accent" />
+        <AdminStat label="Subscribers" value={data.counts.subscribers} />
+        <AdminStat
+          label="Disabled"
+          value={data.counts.disabled}
+          tone={data.counts.disabled ? "danger" : "neutral"}
+          className="col-span-2 sm:col-span-1"
         />
-        <button className="rounded-xl bg-white px-4 py-2 text-sm font-semibold text-neutral-950">Search</button>
-      </form>
+      </AdminStatGrid>
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <AdminSearchBar
+        action="/admin/customers"
+        q={q}
+        placeholder="Search name, email, phone, tags…"
+        hidden={{ segment: segment !== "all" ? segment : "" }}
+      />
+
+      <div className="mb-4 flex flex-wrap gap-2">
         {filters.map((filter) => {
           const active = segment === filter.id;
           return (
             <Link
               key={filter.id}
               href={hrefFor({ segment: filter.id, page: 1 })}
-              className={`rounded-full border px-3 py-1.5 text-xs ${
-                active ? "border-white bg-white text-neutral-950" : "border-white/15 text-muted hover:border-white/40"
-              }`}
+              className={cn(active ? adminFilterChipActiveClass : adminFilterChipClass)}
             >
               {filter.label} · {filter.count}
             </Link>
@@ -70,55 +89,56 @@ export default async function AdminCustomersPage({ searchParams }: SearchProps) 
         })}
       </div>
 
-      <div className="mt-6 overflow-hidden rounded-2xl border border-white/10">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-white/10 text-xs uppercase tracking-wide text-muted">
-            <tr>
-              <th className="px-4 py-3">Customer</th>
-              <th className="px-4 py-3">Orders</th>
-              <th className="px-4 py-3">Lifetime</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3" />
-            </tr>
-          </thead>
-          <tbody>
-            {data.customers.map((customer) => (
-              <tr key={customer.id} className="border-b border-white/10">
-                <td className="px-4 py-3">
-                  <p className="text-white">{customer.name || "Unnamed"}</p>
-                  <p className="mt-1 text-xs text-muted">{customer.email}</p>
-                  {customer.tags ? <p className="mt-1 text-xs text-accent-soft">{customer.tags}</p> : null}
-                </td>
-                <td className="px-4 py-3 text-muted">{customer.orderCount}</td>
-                <td className="px-4 py-3 text-muted">{formatMoney(customer.lifetimeCents)}</td>
-                <td className="px-4 py-3 text-muted">
-                  {customer.disabled ? "Disabled" : customer.hasAccount ? "Registered" : "Contact only"}
-                  <span className="mt-1 block text-xs">Joined {formatDate(customer.createdAt)}</span>
-                </td>
-                <td className="px-4 py-3 text-right">
-                  <Link href={`/admin/customers/${customer.id}`} className="text-accent-soft">
-                    Open
-                  </Link>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {data.customers.length ? null : <p className="px-4 py-8 text-sm text-muted">No customers match these filters.</p>}
+      <div className="space-y-3">
+        {data.customers.map((customer) => (
+          <article key={customer.id} className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:p-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-base font-semibold text-neutral-950">{customer.name || "Unnamed"}</h3>
+                  {customer.disabled ? (
+                    <AdminBadge tone="danger">Disabled</AdminBadge>
+                  ) : customer.hasAccount ? (
+                    <AdminBadge tone="ok">Registered</AdminBadge>
+                  ) : (
+                    <AdminBadge>Contact only</AdminBadge>
+                  )}
+                  {customer.orderCount > 0 ? <AdminBadge tone="accent">Buyer</AdminBadge> : null}
+                </div>
+                <p className="mt-1 text-sm text-neutral-600">{customer.email}</p>
+                {customer.tags ? <p className="mt-1 text-xs text-[#9a7b1f]">{customer.tags}</p> : null}
+                <p className="mt-2 text-xs text-neutral-500">Joined {formatDate(customer.createdAt)}</p>
+              </div>
+              <div className="flex flex-wrap items-end gap-4 sm:flex-col sm:items-end">
+                <div className="text-sm">
+                  <p className="tabular-nums text-neutral-900">
+                    <span className="font-semibold">{customer.orderCount}</span>
+                    <span className="text-neutral-500"> orders</span>
+                  </p>
+                  <p className="mt-0.5 font-semibold tabular-nums text-neutral-950">{formatMoney(customer.lifetimeCents)}</p>
+                </div>
+                <Link href={`/admin/customers/${customer.id}`} className={compactGhostButtonClass}>
+                  Open
+                </Link>
+              </div>
+            </div>
+          </article>
+        ))}
+        {!data.customers.length ? <AdminEmpty>No customers match these filters.</AdminEmpty> : null}
       </div>
 
       {data.pageCount > 1 ? (
-        <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-muted">
+        <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-neutral-500">
           <span>
             Page {data.page} of {data.pageCount} · {data.total} customers
           </span>
           {data.page > 1 ? (
-            <Link href={hrefFor({ page: data.page - 1 })} className="text-accent-soft">
+            <Link href={hrefFor({ page: data.page - 1 })} className={ghostButtonClass}>
               Previous
             </Link>
           ) : null}
           {data.page < data.pageCount ? (
-            <Link href={hrefFor({ page: data.page + 1 })} className="text-accent-soft">
+            <Link href={hrefFor({ page: data.page + 1 })} className={ghostButtonClass}>
               Next
             </Link>
           ) : null}

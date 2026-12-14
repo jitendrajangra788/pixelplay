@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import type { ActionState } from "@/lib/action-state";
 import { initialState } from "@/lib/action-state";
-import { CheckField, FormError, SelectField, SubmitButton, TextField } from "@/components/admin/fields";
+import { CheckField, FormStatus, SelectField, SubmitButton, TextField } from "@/components/admin/fields";
 import { toDatetimeLocalValue } from "@/lib/content-visibility";
 import { centsToDollars } from "@/lib/utils";
 
@@ -32,7 +32,7 @@ export function PromoForm({
 
   return (
     <form action={formAction} className="grid max-w-3xl gap-4">
-      <FormError message={state.message} />
+      <FormStatus state={state} />
       {promo ? <input type="hidden" name="id" value={promo.id} /> : null}
       <TextField label="Code" name="code" defaultValue={promo?.code} error={errors.code} required placeholder="WELCOME10" />
       <TextField label="Label" name="label" defaultValue={promo?.label} error={errors.label} placeholder="Welcome discount" />

@@ -14,7 +14,7 @@ export default async function NewStaffPage() {
         title="Add staff"
         description="Create an admin login with a role. Only owners can manage staff."
         action={
-          <Link href="/admin/staff" className="text-sm text-accent-soft">
+          <Link href="/admin/staff" className="text-sm text-[#9a7b1f]">
             Back to staff
           </Link>
         }

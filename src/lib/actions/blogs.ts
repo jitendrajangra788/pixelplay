@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
 import { requireAdmin } from "@/lib/auth";
@@ -11,6 +11,14 @@ import { removeUpload, saveImage } from "@/lib/uploads";
 import { parsePublishAt } from "@/lib/content-visibility";
 import { checked } from "@/lib/utils";
 import { blogSchema } from "@/lib/validators";
+
+function revalidateBlogs() {
+  revalidateTag("home", "max");
+  revalidateTag("blog-list", "max");
+  revalidatePath("/", "layout");
+  revalidatePath("/blog");
+  revalidatePath("/admin/blogs");
+}
 
 async function readBlog(formData: FormData) {
   const content = sanitizeContent(String(formData.get("content") ?? ""));
@@ -34,15 +42,20 @@ async function readBlog(formData: FormData) {
   if (rawSchedule && !publishAt) {
     return { ok: false as const, state: fail("Enter a valid publish date and time.", { publishAt: "Use a valid date and time." }) };
   }
+  const title = parsed.data.title;
+  const excerpt = parsed.data.excerpt;
+  const seoTitle = (parsed.data.seoTitle ?? "").trim() || title.slice(0, 60);
+  const seoDescription = (parsed.data.seoDescription ?? "").trim() || excerpt.slice(0, 155);
+
   return {
     ok: true as const,
     data: {
-      title: parsed.data.title,
-      excerpt: parsed.data.excerpt,
+      title,
+      excerpt,
       content: parsed.data.content,
       categoryId: parsed.data.categoryId,
-      seoTitle: parsed.data.seoTitle ?? "",
-      seoDescription: parsed.data.seoDescription ?? "",
+      seoTitle,
+      seoDescription,
       focusKeyword: parsed.data.focusKeyword ?? "",
       featured: parsed.data.featured,
       published: parsed.data.published,
@@ -60,7 +73,8 @@ export async function createBlog(_prev: ActionState, formData: FormData): Promis
   try {
     featuredImage = (await saveImage(formData.get("image") as File)) ?? "";
   } catch (error) {
-    return fail(error instanceof Error ? error.message : "The featured image could not be saved.");
+    const message = error instanceof Error ? error.message : "The featured image could not be saved.";
+    return fail(message, { image: message });
   }
   if (!featuredImage) return fail("Add a featured image.", { image: "A featured image is required." });
 
@@ -76,7 +90,7 @@ export async function createBlog(_prev: ActionState, formData: FormData): Promis
       featuredImage,
     },
   });
-  revalidatePath("/", "layout");
+  revalidateBlogs();
   redirect("/admin/blogs");
 }
 
@@ -97,7 +111,8 @@ export async function updateBlog(_prev: ActionState, formData: FormData): Promis
       featuredImage = uploaded;
     }
   } catch (error) {
-    return fail(error instanceof Error ? error.message : "The featured image could not be saved.");
+    const message = error instanceof Error ? error.message : "The featured image could not be saved.";
+    return fail(message, { image: message });
   }
 
   await prisma.blog.update({
@@ -107,7 +122,8 @@ export async function updateBlog(_prev: ActionState, formData: FormData): Promis
       featuredImage,
     },
   });
-  revalidatePath("/", "layout");
+  revalidateBlogs();
+  revalidatePath(`/blog/${existing.slug}`);
   redirect("/admin/blogs");
 }
 
@@ -118,6 +134,7 @@ export async function deleteBlog(_prev: ActionState, formData: FormData): Promis
   if (!existing) return fail("That post no longer exists.");
   await prisma.blog.delete({ where: { id } });
   await removeUpload(existing.featuredImage);
-  revalidatePath("/", "layout");
+  revalidateBlogs();
+  revalidatePath(`/blog/${existing.slug}`);
   redirect("/admin/blogs");
 }

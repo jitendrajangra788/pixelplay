@@ -10,9 +10,10 @@ export type OrderListFilter = {
 
 const PAGE_SIZE = 25;
 
-export function parseOrderStatusFilter(value: string | undefined): OrderStatus | "all" | "open" {
+export function parseOrderStatusFilter(value: string | undefined): OrderStatus | "all" | "open" | "fulfill" {
   if (!value || value === "all") return "all";
   if (value === "open") return "open";
+  if (value === "fulfill" || value === "to-fulfill") return "fulfill";
   if ((ORDER_STATUSES as readonly string[]).includes(value)) return value as OrderStatus;
   return "all";
 }
@@ -25,6 +26,8 @@ export async function getAdminOrders(filter: OrderListFilter) {
   const where: Prisma.ShopOrderWhereInput = {};
   if (status === "open") {
     where.status = { in: ["pending", "paid", "packing", "shipped"] };
+  } else if (status === "fulfill") {
+    where.status = { in: ["paid", "packing"] };
   } else if (status !== "all") {
     where.status = status;
   }
@@ -70,6 +73,7 @@ export async function getAdminOrders(filter: OrderListFilter) {
     pageCount: Math.max(1, Math.ceil(total / PAGE_SIZE)),
     byStatus,
     openCount: byStatus.pending + byStatus.paid + byStatus.packing + byStatus.shipped,
+    fulfillCount: byStatus.paid + byStatus.packing,
   };
 }
 

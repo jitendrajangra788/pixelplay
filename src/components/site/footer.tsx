@@ -9,6 +9,8 @@ const columns = [
       { href: "/puzzles", label: "Shop puzzles" },
       { href: "/categories", label: "Collections" },
       { href: "/solutions", label: "Solutions" },
+      { href: "/videos", label: "Videos" },
+      { href: "/blog", label: "Blog" },
     ],
   },
   {
@@ -25,7 +27,7 @@ const columns = [
 ] as const;
 
 export function Footer({ settings }: { settings: Setting }) {
-  const blurb = [settings.tagline || "Challenge · Solve · Evolve", "Free shipping on orders over ₹4,200."].filter(Boolean).join(". ");
+  const blurb = [settings.tagline || "Challenge · Solve · Evolve", "Studio films, guides, and premium puzzles."].filter(Boolean).join(". ");
 
   return (
     <footer className="mt-auto border-t border-[#d4af37]/15 bg-[#050505] text-[#f3eee4]">

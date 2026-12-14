@@ -1,8 +1,48 @@
 import Link from "next/link";
 import { storeGhostClass } from "@/lib/styles";
+import { cn } from "@/lib/utils";
 
 export function Container({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`mx-auto w-full max-w-6xl px-4 sm:px-6 ${className}`}>{children}</div>;
+  return <div className={cn("mx-auto w-full max-w-6xl px-4 sm:px-6", className)}>{children}</div>;
+}
+
+export function PageShell({
+  children,
+  className = "",
+  narrow = false,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  narrow?: boolean;
+}) {
+  return (
+    <div className={cn("page-shell mx-auto w-full px-5 py-9 sm:px-6 sm:py-12 lg:py-14", narrow ? "max-w-3xl" : "max-w-6xl", className)}>
+      {children}
+    </div>
+  );
+}
+
+export function PageHeader({
+  eyebrow,
+  title,
+  text,
+  actions,
+  className = "",
+}: {
+  eyebrow?: string;
+  title: string;
+  text?: string;
+  actions?: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <header className={cn("page-header max-w-3xl", className)}>
+      {eyebrow ? <p className="page-eyebrow">{eyebrow}</p> : null}
+      <h1 className={cn("page-title", eyebrow ? "mt-2.5 sm:mt-3" : "")}>{title}</h1>
+      {text ? <p className="page-lead mt-3 sm:mt-3.5">{text}</p> : null}
+      {actions ? <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-6">{actions}</div> : null}
+    </header>
+  );
 }
 
 export function SectionTitle({
@@ -19,14 +59,16 @@ export function SectionTitle({
   action?: string;
 }) {
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-7 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
       <div className="max-w-2xl">
-        {eyebrow ? <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{eyebrow}</p> : null}
-        <h2 className={`font-semibold tracking-tight text-black ${eyebrow ? "mt-2" : ""} text-2xl sm:text-3xl`}>{title}</h2>
-        {text ? <p className="mt-3 leading-7 text-neutral-500">{text}</p> : null}
+        {eyebrow ? <p className="page-eyebrow">{eyebrow}</p> : null}
+        <h2 className={cn("overflow-visible pb-[0.1em] font-[family-name:var(--font-syne)] text-xl font-bold leading-[1.25] tracking-tight text-[#f3eee4] sm:text-2xl sm:leading-[1.22] md:text-[1.75rem]", eyebrow ? "mt-2" : "")}>
+          {title}
+        </h2>
+        {text ? <p className="mt-2.5 text-sm leading-6 text-[#9a9080] sm:text-[0.95rem] sm:leading-7">{text}</p> : null}
       </div>
       {href && action ? (
-        <Link href={href} className="text-sm font-medium text-neutral-600 transition hover:text-black">
+        <Link href={href} className="text-sm font-medium text-[#c9a227] transition hover:text-[#e8d48a]">
           {action}
         </Link>
       ) : null}
@@ -34,12 +76,11 @@ export function SectionTitle({
   );
 }
 
-export function PageHero({ title, text }: { eyebrow?: string; title: string; text: string }) {
+export function PageHero({ eyebrow, title, text }: { eyebrow?: string; title: string; text: string }) {
   return (
-    <section className="border-b border-neutral-200 bg-white">
-      <Container className="py-8 sm:py-12 md:py-16">
-        <h1 className="max-w-3xl text-[1.85rem] font-semibold tracking-tight text-black sm:text-4xl md:text-5xl">{title}</h1>
-        <p className="mt-3 max-w-2xl text-sm leading-7 text-neutral-500 sm:mt-4 sm:text-base">{text}</p>
+    <section className="border-b border-[#d4af37]/15 bg-[#080808]">
+      <Container className="py-9 sm:py-12 md:py-16">
+        <PageHeader eyebrow={eyebrow} title={title} text={text} />
       </Container>
     </section>
   );
@@ -55,10 +96,13 @@ export function EmptyNote({
   action?: string;
 }) {
   return (
-    <div className="rounded-2xl border border-dashed border-[#d9c9a8] bg-[#fbf7f0] px-5 py-10 text-center">
-      <p className="text-sm leading-6 text-neutral-600">{children}</p>
+    <div className="rounded-2xl border border-dashed border-[#d4af37]/30 bg-[#14110e] px-5 py-10 text-center sm:px-8 sm:py-12">
+      <p className="mx-auto max-w-md text-sm leading-6 text-[#b7aea0] sm:text-[0.95rem] sm:leading-7">{children}</p>
       {href && action ? (
-        <Link href={href} className="mt-4 inline-flex rounded-full bg-[#1c1f26] px-4 py-2 text-xs font-semibold text-[#e4c65a]">
+        <Link
+          href={href}
+          className="mt-5 inline-flex rounded-full bg-gradient-to-b from-[#e4c65a] to-[#b8962e] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#1a1408] transition hover:brightness-110"
+        >
           {action}
         </Link>
       ) : null}
@@ -71,5 +115,13 @@ export function GhostLink({ href, children }: { href: string; children: React.Re
     <Link href={href} className={storeGhostClass}>
       {children}
     </Link>
+  );
+}
+
+export function SurfaceCard({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn("rounded-2xl border border-[#d4af37]/20 bg-[#12100c] p-4 sm:rounded-[1.35rem] sm:p-5", className)}>
+      {children}
+    </div>
   );
 }

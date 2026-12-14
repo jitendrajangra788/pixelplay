@@ -1,15 +1,22 @@
 import type { Metadata } from "next";
-import { Container, PageHero } from "@/components/site/chrome";
+import Link from "next/link";
 import { FaqList } from "@/components/site/faq-list";
+import { EmptyNote, PageHeader, PageShell, SurfaceCard } from "@/components/site/chrome";
 import { prisma } from "@/lib/db";
+import { getSettings } from "@/lib/queries";
+import { storeButtonClass, storeGhostClass } from "@/lib/styles";
 
 export const metadata: Metadata = {
   title: "FAQ",
-  description: "Answers to common questions about A3 IQ Puzzles.",
+  description: "Answers to common questions about shipping, solutions, returns, and the A3 IQ Puzzles shop.",
 };
 
 export default async function FaqPage() {
-  const faqs = await prisma.faq.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } });
+  const [faqs, settings] = await Promise.all([
+    prisma.faq.findMany({ where: { active: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] }),
+    getSettings(),
+  ]);
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -23,12 +30,38 @@ export default async function FaqPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <PageHero eyebrow="Help" title="Frequently asked questions" text="Shipping, solutions, and how the shop works." />
-      <Container className="py-12">
-        <div className="mx-auto max-w-3xl">
-          <FaqList items={faqs} />
+      <PageShell narrow>
+        <PageHeader
+          eyebrow="Help"
+          title="Frequently asked questions"
+          text="Shipping, solutions, returns, and how the shop works — answers are managed from the studio admin."
+        />
+
+        <div className="mt-8 sm:mt-10">
+          {faqs.length ? (
+            <FaqList items={faqs} />
+          ) : (
+            <EmptyNote href="/contact" action="Contact us">
+              No published questions right now. Message the studio and we will help.
+            </EmptyNote>
+          )}
         </div>
-      </Container>
+
+        <SurfaceCard className="mt-8 p-5 sm:mt-10 sm:p-6">
+          <h2 className="text-lg font-semibold text-[#f3eee4]">Still need help?</h2>
+          <p className="mt-2 text-sm leading-6 text-[#9a9080]">
+            Write to {settings.contactEmail || "the studio"} and we will get back with a clear answer.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link href="/contact" className={storeButtonClass}>
+              Contact
+            </Link>
+            <Link href="/shipping" className={storeGhostClass}>
+              Shipping & returns
+            </Link>
+          </div>
+        </SurfaceCard>
+      </PageShell>
     </>
   );
 }

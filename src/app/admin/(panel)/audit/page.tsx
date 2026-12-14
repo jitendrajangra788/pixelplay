@@ -4,7 +4,7 @@ import { AdminHeader } from "@/components/admin/shell";
 import { listAuditLogs } from "@/lib/admin-audit";
 import { requirePermission } from "@/lib/auth";
 import type { SearchProps } from "@/lib/page-types";
-import { fieldClass } from "@/lib/styles";
+import { fieldClass, ghostButtonClass } from "@/lib/styles";
 import { firstParam, formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Audit log" };
@@ -40,14 +40,14 @@ export default async function AuditPage({ searchParams }: SearchProps) {
         {action ? <input type="hidden" name="action" value={action} /> : null}
         {entityType ? <input type="hidden" name="entityType" value={entityType} /> : null}
         <input name="q" defaultValue={q} placeholder="Search actor, action, entity…" className={`${fieldClass} min-w-[16rem] flex-1`} />
-        <button className="rounded-xl bg-white px-4 py-2 text-sm font-semibold text-neutral-950">Search</button>
+        <button className={ghostButtonClass}>Search</button>
       </form>
 
       {data.entityTypes.length ? (
         <div className="mt-4 flex flex-wrap gap-2">
           <Link
             href={hrefFor({ entityType: "", page: 1 })}
-            className={`rounded-full border px-3 py-1.5 text-xs ${!entityType ? "border-white bg-white text-neutral-950" : "border-white/15 text-muted hover:border-white/40"}`}
+            className={`rounded-full border px-3 py-1.5 text-xs ${!entityType ? "border-[#c9a227] bg-[#c9a227]/12 font-medium text-[#8f7320]" : "border-neutral-300 text-neutral-600 hover:border-[#c9a227] hover:text-[#8f7320]"}`}
           >
             All entities
           </Link>
@@ -56,7 +56,7 @@ export default async function AuditPage({ searchParams }: SearchProps) {
               key={type}
               href={hrefFor({ entityType: type, page: 1 })}
               className={`rounded-full border px-3 py-1.5 text-xs ${
-                entityType === type ? "border-white bg-white text-neutral-950" : "border-white/15 text-muted hover:border-white/40"
+                entityType === type ? "border-[#c9a227] bg-[#c9a227]/12 font-medium text-[#8f7320]" : "border-neutral-300 text-neutral-600 hover:border-[#c9a227] hover:text-[#8f7320]"
               }`}
             >
               {type}
@@ -65,9 +65,9 @@ export default async function AuditPage({ searchParams }: SearchProps) {
         </div>
       ) : null}
 
-      <div className="mt-6 overflow-hidden rounded-2xl border border-white/10">
+      <div className="mt-6 overflow-hidden rounded-2xl border border-neutral-200 bg-white">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-white/10 text-xs uppercase tracking-wide text-muted">
+          <thead className="border-b border-neutral-200 text-xs uppercase tracking-wide text-muted">
             <tr>
               <th className="px-4 py-3">When</th>
               <th className="px-4 py-3">Actor</th>
@@ -84,13 +84,13 @@ export default async function AuditPage({ searchParams }: SearchProps) {
               </tr>
             ) : (
               data.rows.map((row) => (
-                <tr key={row.id} className="border-b border-white/5 align-top last:border-0">
+                <tr key={row.id} className="border-b border-neutral-100 align-top last:border-0">
                   <td className="px-4 py-3 text-muted">{formatDate(row.createdAt)}</td>
                   <td className="px-4 py-3">{row.actorEmail || "—"}</td>
-                  <td className="px-4 py-3 font-medium text-white">{row.action}</td>
+                  <td className="px-4 py-3 font-medium text-neutral-950">{row.action}</td>
                   <td className="px-4 py-3 text-muted">
                     {row.entityType}
-                    {row.entityId ? <span className="mt-0.5 block font-mono text-[11px] text-white/40">{row.entityId}</span> : null}
+                    {row.entityId ? <span className="mt-0.5 block font-mono text-[11px] text-neutral-400">{row.entityId}</span> : null}
                   </td>
                 </tr>
               ))
@@ -102,7 +102,7 @@ export default async function AuditPage({ searchParams }: SearchProps) {
       {data.pages > 1 ? (
         <div className="mt-4 flex gap-2">
           {page > 1 ? (
-            <Link href={hrefFor({ page: page - 1 })} className="rounded-xl border border-white/15 px-3 py-1.5 text-sm">
+            <Link href={hrefFor({ page: page - 1 })} className="rounded-full border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-800 hover:border-[#c9a227]">
               Previous
             </Link>
           ) : null}
@@ -110,7 +110,7 @@ export default async function AuditPage({ searchParams }: SearchProps) {
             Page {data.page} of {data.pages} · {data.total} events
           </span>
           {page < data.pages ? (
-            <Link href={hrefFor({ page: page + 1 })} className="rounded-xl border border-white/15 px-3 py-1.5 text-sm">
+            <Link href={hrefFor({ page: page + 1 })} className="rounded-full border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-800 hover:border-[#c9a227]">
               Next
             </Link>
           ) : null}

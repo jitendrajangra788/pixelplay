@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ACCOUNT_COOKIE } from "@/lib/session-token";
 
-export async function POST(request: Request) {
+function clearAccount(request: Request) {
   const response = NextResponse.redirect(new URL("/", request.url), 303);
   response.cookies.set({
     name: ACCOUNT_COOKIE,
@@ -13,4 +13,12 @@ export async function POST(request: Request) {
     maxAge: 0,
   });
   return response;
+}
+
+export async function GET(request: Request) {
+  return clearAccount(request);
+}
+
+export async function POST(request: Request) {
+  return clearAccount(request);
 }

@@ -21,7 +21,7 @@ export default async function EditStaffPage({ params }: { params: Promise<{ id: 
         title={staff.name}
         description={`${staff.email} · created ${formatDate(staff.createdAt)}${staff.lastLoginAt ? ` · last login ${formatDate(staff.lastLoginAt)}` : ""}`}
         action={
-          <Link href="/admin/staff" className="text-sm text-accent-soft">
+          <Link href="/admin/staff" className="text-sm text-[#9a7b1f]">
             Back to staff
           </Link>
         }

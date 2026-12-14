@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { unstable_cache } from "next/cache";
 import Link from "next/link";
-import { EmptyNote } from "@/components/site/chrome";
+import { EmptyNote, PageHeader, PageShell } from "@/components/site/chrome";
 import { Pagination } from "@/components/site/pagination";
 import { ProductCard } from "@/components/site/product-card";
 import { prisma } from "@/lib/db";
@@ -12,7 +12,7 @@ import { cn, firstParam, pageCount, parsePage, ratingOf, withQuery } from "@/lib
 
 export const metadata: Metadata = {
   title: "Shop Puzzles",
-  description: "Wooden IQ puzzles to challenge, solve, and evolve.",
+  description: "Browse premium wooden IQ puzzles — mechanical, logical, and educational.",
 };
 
 export default async function PuzzlesPage({ searchParams }: SearchProps) {
@@ -34,14 +34,14 @@ export default async function PuzzlesPage({ searchParams }: SearchProps) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#9a7b1f]">Catalog</p>
-      <h1 className="mt-2 text-[1.85rem] font-semibold tracking-tight text-black sm:text-4xl md:text-5xl">Shop Puzzles</h1>
-      <p className="mt-3 max-w-2xl text-sm text-neutral-500 sm:text-base">
-        Published puzzles from active admin categories — prices and stock stay in sync with inventory.
-      </p>
+    <PageShell>
+      <PageHeader
+        eyebrow="Catalog"
+        title="Shop Puzzles"
+        text="Premium wooden IQ puzzles for every skill level. Free shipping on orders over ₹4,200."
+      />
 
-      <div className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:mt-8 sm:flex-wrap sm:overflow-visible sm:px-0">
+      <div className="-mx-4 mt-7 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:mt-8 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
         <Link href={withQuery("/puzzles", { ...query, category: undefined }, 1)} className={cn("shrink-0", !category ? storeChipActiveClass : storeChipClass)}>
           All
         </Link>
@@ -57,9 +57,9 @@ export default async function PuzzlesPage({ searchParams }: SearchProps) {
       </div>
 
       {cards.length ? (
-        <ul className="mt-8 grid grid-cols-1 gap-5 sm:mt-10 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+        <ul className="mt-8 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4">
           {cards.map((item) => (
-            <li key={item.id}>
+            <li key={item.id} className="min-w-0 h-full">
               <ProductCard item={item} />
             </li>
           ))}
@@ -72,7 +72,7 @@ export default async function PuzzlesPage({ searchParams }: SearchProps) {
         </div>
       )}
       <Pagination page={page} pages={pages} hrefFor={(next) => withQuery("/puzzles", query, next)} />
-    </div>
+    </PageShell>
   );
 }
 

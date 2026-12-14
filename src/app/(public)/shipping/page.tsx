@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { PageHeader, PageShell, SurfaceCard } from "@/components/site/chrome";
 import { getSettings } from "@/lib/queries";
 import { formatMoney } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Shipping & Returns",
-  description: "Shipping rates, delivery, and how easy returns work at A3 IQ Puzzles.",
+  description: "Shipping rates, delivery, and returns at A3 IQ Puzzles.",
 };
 
 export default async function ShippingPage() {
@@ -13,33 +14,39 @@ export default async function ShippingPage() {
   const flat = formatMoney(settings.flatShippingCents);
 
   return (
-    <article className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
-      <h1 className="font-display text-[1.85rem] font-semibold text-[#172044] sm:text-4xl">Shipping & Returns</h1>
-      <div className="mt-6 space-y-4 leading-7 text-[#5d6b88]">
+    <PageShell narrow>
+      <PageHeader
+        eyebrow="Policy"
+        title="Shipping & returns"
+        text="When we ship, what it costs, and how returns work if something goes wrong."
+      />
+      <SurfaceCard className="mt-8 space-y-4 p-6 leading-7 text-[#b7aea0] sm:mt-10 sm:p-8">
+        <p>Orders from {settings.siteName} ship after payment is confirmed, to the name and address you enter at checkout.</p>
         <p>
-          Orders from {settings.siteName} ship after payment is confirmed. Delivery is to the name and address entered at checkout.
+          {settings.flatShippingCents <= 0
+            ? "Shipping is free on every order."
+            : `Shipping is free on orders of ${freeAt} or more. Smaller orders include a flat ${flat} fee, shown before you pay.`}
         </p>
-        <p>
-          Shipping is free on orders of {freeAt} or more. Smaller orders pay a flat {flat} shipping charge, shown before you pay.
-        </p>
-        {settings.shippingPolicy.trim() ? (
-          <p className="whitespace-pre-line">{settings.shippingPolicy}</p>
-        ) : null}
+        {settings.shippingPolicy.trim() ? <p className="whitespace-pre-line">{settings.shippingPolicy}</p> : null}
         {settings.returnsPolicy.trim() ? (
           <p className="whitespace-pre-line">{settings.returnsPolicy}</p>
         ) : (
           <>
             <p>
-              Easy returns: if a puzzle arrives damaged, incomplete, or is not the piece you ordered, write to{" "}
-              <a className="text-[#9a7428]" href={`mailto:${settings.contactEmail}`}>
+              If a puzzle arrives damaged, incomplete, or is not what you ordered, email{" "}
+              <a className="text-[#e8d48a] transition hover:text-[#f0d56a]" href={`mailto:${settings.contactEmail}`}>
                 {settings.contactEmail}
               </a>{" "}
-              within 7 days of delivery. Include your order number and a photo of the piece. We will replace it or refund the puzzle price once we confirm the problem. Return shipping on a damaged or wrong item is on us.
+              within 7 days of delivery with your order number and a photo. We will replace it or refund the puzzle price once we
+              confirm the issue. Return shipping on damaged or wrong items is on us.
             </p>
-            <p>Opened solution guides and downloaded PDFs are not returnable. Change-of-mind returns need the puzzle unused, in its original packing, and are accepted within those same 7 days.</p>
+            <p>
+              Opened solution guides and downloaded PDFs cannot be returned. Change-of-mind returns need the puzzle unused in
+              original packing, within the same 7-day window.
+            </p>
           </>
         )}
-      </div>
-    </article>
+      </SurfaceCard>
+    </PageShell>
   );
 }
