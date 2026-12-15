@@ -36,7 +36,7 @@ export function SocialIconRow({
       {items.map((item) => {
         const external = item.href.startsWith("http");
         const className =
-          "grid h-10 w-10 place-items-center rounded-full border border-[#d4af37]/25 bg-[#14110e] text-[#e8d48a] shadow-[0_10px_24px_-18px_rgba(201,162,39,0.55)] transition hover:-translate-y-0.5 hover:border-[#c9a227]/55 hover:bg-[#1a1612] hover:text-[#f3eee4]";
+          "grid h-11 w-11 place-items-center rounded-full border border-[#d4af37]/30 bg-gradient-to-b from-[#1a1612] to-[#100e0b] text-[#e8d48a] shadow-[0_12px_28px_-16px_rgba(201,162,39,0.65)] transition hover:-translate-y-0.5 hover:border-[#e4c65a]/70 hover:text-[#f6e7a8] hover:shadow-[0_16px_32px_-14px_rgba(201,162,39,0.85)]";
         const icon = <SocialGlyph name={item.label} />;
         return (
           <li key={item.label}>
