@@ -34,6 +34,7 @@ const trust = [
 ] as const;
 
 export function Footer({ settings }: { settings: Setting }) {
+  const tagline = settings.tagline || "Challenge · Solve · Evolve";
   const socials = socialLinksFromSettings(settings);
   const phoneDigits = settings.contactPhone?.replace(/\D/g, "") || "";
 
@@ -55,9 +56,10 @@ export function Footer({ settings }: { settings: Setting }) {
       <div className="relative mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:gap-12 sm:px-6 sm:py-16 lg:grid-cols-[1.45fr_0.9fr_0.9fr]">
         <div>
           <Link href="/" aria-label={settings.siteName} className="inline-flex">
-            <BrandLockup name={settings.siteName} footer light />
+            <BrandLockup name={settings.siteName} large light />
           </Link>
-          <p className="mt-5 max-w-sm text-sm leading-7 text-[#9a9080]">
+          <p className="mt-5 max-w-sm text-[11px] font-semibold uppercase tracking-[0.22em] text-[#e8d48a]">{tagline}</p>
+          <p className="mt-3 max-w-sm text-sm leading-7 text-[#9a9080]">
             Premium wooden IQ puzzles from the Jaipur studio — mechanical, logical, and educational pieces with clear solution
             guides.
           </p>
