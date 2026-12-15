@@ -58,7 +58,7 @@ export function sanitizeContent(html: string) {
             },
           };
         }
-        return { tagName: "span", text: "" };
+        return { tagName: "span", attribs: {}, text: "" };
       },
     },
   }).trim();
