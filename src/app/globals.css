@@ -97,6 +97,13 @@ body {
     0 0 0 3px rgba(212, 175, 55, 0.06);
 }
 
+/* Footer seal: keep the mark crisp — no heavy inset that muddies the logo art */
+.storefront footer .brand-mark {
+  box-shadow:
+    0 16px 36px -16px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(232, 212, 106, 0.28);
+}
+
 .storefront .group:hover .brand-mark {
   box-shadow:
     0 8px 22px rgba(20, 17, 14, 0.22),
