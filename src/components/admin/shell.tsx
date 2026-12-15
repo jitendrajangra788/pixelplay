@@ -58,10 +58,6 @@ export function AdminShell({
   const [profileOpen, setProfileOpen] = useState(false);
   const [query, setQuery] = useState("");
 
-  function active(href: string) {
-    return href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
-  }
-
   const visibleNav = useMemo(
     () =>
       adminNav
@@ -76,12 +72,28 @@ export function AdminShell({
     [role],
   );
 
+  const navHrefs = useMemo(
+    () => visibleNav.flatMap((group) => group.items.map((item) => item.href)),
+    [visibleNav],
+  );
+
+  /** Longest matching href wins — so /admin/settings is not active on /admin/settings/commerce */
+  function active(href: string) {
+    if (href === "/admin") return pathname === "/admin";
+    const matches = navHrefs.filter(
+      (candidate) => pathname === candidate || (candidate !== "/admin" && pathname.startsWith(`${candidate}/`)),
+    );
+    if (!matches.length) return pathname === href;
+    const best = matches.reduce((a, b) => (a.length >= b.length ? a : b));
+    return best === href;
+  }
+
   const activeGroupTitle = useMemo(() => {
     for (const group of visibleNav) {
       if (group.items.some((item) => active(item.href))) return group.title;
     }
     return visibleNav[0]?.title ?? "";
-  }, [visibleNav, pathname]);
+  }, [visibleNav, pathname, navHrefs]);
 
   const [openGroup, setOpenGroup] = useState<string | null>(null);
 
@@ -274,14 +286,14 @@ export function AdminShell({
 
         <div className={cn("shrink-0 border-t border-white/[0.07] p-2.5", collapsed && "lg:px-1.5")}>
           {!collapsed ? (
-            <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-2">
+            <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-2.5">
               <div className="flex items-center gap-2.5">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#c9a227]/15 text-xs font-semibold text-[#e4c65a] ring-1 ring-[#c9a227]/25">
                   {name.slice(0, 1).toUpperCase()}
                 </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[12px] font-semibold text-white">{name}</p>
-                  <p className="truncate text-[10px] text-white/40">{email}</p>
+                <div className="min-w-0 flex-1 overflow-visible">
+                  <p className="truncate text-[12px] font-semibold leading-5 text-white">{name}</p>
+                  <p className="truncate pb-0.5 text-[10px] leading-4 text-white/45">{email}</p>
                 </div>
               </div>
               <div className="mt-2 flex items-center justify-between gap-2 border-t border-white/[0.06] pt-2">
@@ -355,9 +367,9 @@ export function AdminShell({
                 <span className="grid h-8 w-8 place-items-center rounded-full bg-[#1c1f26] text-xs font-semibold text-[#c9a227]">
                   {name.slice(0, 1).toUpperCase()}
                 </span>
-                <span className="hidden sm:block">
-                  <span className="block text-sm font-medium text-neutral-900">{roleLabel(role)}</span>
-                  <span className="block max-w-[9rem] truncate text-[11px] text-neutral-500">{email}</span>
+                <span className="hidden overflow-visible sm:block">
+                  <span className="block text-sm font-medium leading-5 text-neutral-900">{roleLabel(role)}</span>
+                  <span className="block max-w-[9rem] truncate pb-0.5 text-[11px] leading-4 text-neutral-500">{email}</span>
                 </span>
               </button>
               {profileOpen ? (
