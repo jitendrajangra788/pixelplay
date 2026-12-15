@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandLockup } from "@/components/site/brand-lockup";
+import { SocialIconRow, socialLinksFromSettings } from "@/components/site/social-icons";
 import type { Setting } from "@prisma/client";
 
 const columns = [
@@ -28,12 +29,7 @@ const columns = [
 
 export function Footer({ settings }: { settings: Setting }) {
   const blurb = [settings.tagline || "Challenge · Solve · Evolve", "Studio films, guides, and premium puzzles."].filter(Boolean).join(". ");
-  const socials = [
-    settings.instagram ? { label: "Instagram", href: settings.instagram } : null,
-    settings.facebook ? { label: "Facebook", href: settings.facebook } : null,
-    settings.discord?.includes("wa.me") ? { label: "WhatsApp", href: settings.discord } : null,
-    settings.youtube ? { label: "YouTube", href: settings.youtube } : null,
-  ].filter(Boolean) as Array<{ label: string; href: string }>;
+  const socials = socialLinksFromSettings(settings);
 
   return (
     <footer className="mt-auto border-t border-[#d4af37]/15 bg-[#050505] text-[#f3eee4]">
@@ -58,17 +54,7 @@ export function Footer({ settings }: { settings: Setting }) {
               ) : null}
             </p>
           ) : null}
-          {socials.length ? (
-            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#b7aea0]">
-              {socials.map((item) => (
-                <li key={item.label}>
-                  <a href={item.href} target="_blank" rel="noreferrer" className="transition hover:text-[#e8d48a]">
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          <SocialIconRow items={socials} className="mt-4" />
         </div>
         <div className="grid grid-cols-2 gap-6 sm:contents">
           {columns.map((column) => (

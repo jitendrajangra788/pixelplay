@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/site/contact-form";
 import { PageHeader, PageShell, StoreTrustStrip, SurfaceCard } from "@/components/site/chrome";
+import { SocialIconRow, socialLinksFromSettings } from "@/components/site/social-icons";
 import { getSettings } from "@/lib/queries";
 
 export const metadata: Metadata = {
@@ -23,12 +24,7 @@ function whatsappHref(phone: string, discordOrWa: string) {
 export default async function ContactPage() {
   const settings = await getSettings();
   const wa = whatsappHref(settings.contactPhone, settings.discord);
-  const socials = [
-    settings.instagram ? { label: "Instagram", href: settings.instagram } : null,
-    settings.facebook ? { label: "Facebook", href: settings.facebook } : null,
-    wa ? { label: "WhatsApp", href: wa } : null,
-    settings.youtube ? { label: "YouTube", href: settings.youtube } : null,
-  ].filter(Boolean) as Array<{ label: string; href: string }>;
+  const socials = socialLinksFromSettings(settings);
 
   return (
     <PageShell>
@@ -74,12 +70,8 @@ export default async function ContactPage() {
             {socials.length ? (
               <div>
                 <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7d766a]">Social</dt>
-                <dd className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
-                  {socials.map((item) => (
-                    <a key={item.label} className="text-[#d7cfc2] transition hover:text-[#e8d48a]" href={item.href} target="_blank" rel="noreferrer">
-                      {item.label}
-                    </a>
-                  ))}
+                <dd className="mt-2.5">
+                  <SocialIconRow items={socials} />
                 </dd>
               </div>
             ) : null}
