@@ -1,7 +1,7 @@
 import "server-only";
 
 import { randomBytes } from "node:crypto";
-import { mkdir, unlink } from "node:fs/promises";
+import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
@@ -42,10 +42,42 @@ async function heicToPng(bytes: Buffer) {
   return Buffer.from(png);
 }
 
+function canUseBlob() {
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
+}
+
+function isVercelRuntime() {
+  return Boolean(process.env.VERCEL);
+}
+
+async function persistUpload(filename: string, data: Buffer, contentType: string) {
+  if (canUseBlob()) {
+    const { put } = await import("@vercel/blob");
+    const blob = await put(`uploads/${filename}`, data, {
+      access: "public",
+      contentType,
+      addRandomSuffix: false,
+    });
+    return blob.url;
+  }
+
+  // Vercel serverless filesystem is read-only — public/uploads cannot be created there.
+  if (isVercelRuntime()) {
+    throw new Error(
+      "Live uploads need Vercel Blob storage. In the Vercel project open Storage → Blob → Connect, then redeploy.",
+    );
+  }
+
+  const directory = path.join(process.cwd(), "public", "uploads");
+  await mkdir(directory, { recursive: true });
+  await writeFile(path.join(directory, filename), data);
+  return `/uploads/${filename}`;
+}
+
 export async function saveImage(file: FormDataEntryValue | File | null) {
   if (!(file instanceof File) || file.size === 0) return null;
   if (file.size > MAX_BYTES) {
-    throw new Error("Each image must be 10MB or smaller.");
+    throw new Error("Each image must be 20MB or smaller.");
   }
 
   const original = Buffer.from(await file.arrayBuffer());
@@ -75,10 +107,7 @@ export async function saveImage(file: FormDataEntryValue | File | null) {
   }
 
   const filename = `${Date.now()}-${randomBytes(4).toString("hex")}.webp`;
-  const directory = path.join(process.cwd(), "public", "uploads");
-  await mkdir(directory, { recursive: true });
-  await sharp(optimized).toFile(path.join(directory, filename));
-  return `/uploads/${filename}`;
+  return persistUpload(filename, optimized, "image/webp");
 }
 
 export async function savePdf(file: FormDataEntryValue | File | null) {
@@ -90,15 +119,20 @@ export async function savePdf(file: FormDataEntryValue | File | null) {
   const bytes = Buffer.from(await file.arrayBuffer());
   if (bytes.subarray(0, 4).toString("ascii") !== "%PDF") throw new Error("That file is not a PDF.");
   const filename = `${Date.now()}-${randomBytes(4).toString("hex")}.pdf`;
-  const directory = path.join(process.cwd(), "public", "uploads");
-  await mkdir(directory, { recursive: true });
-  const { writeFile } = await import("node:fs/promises");
-  await writeFile(path.join(directory, filename), bytes);
-  return `/uploads/${filename}`;
+  return persistUpload(filename, bytes, "application/pdf");
 }
 
 export async function removeUpload(url: string | null | undefined) {
-  if (!url || !/^\/uploads\/[a-zA-Z0-9._-]+$/.test(url)) return;
+  if (!url) return;
+
+  if (/^https?:\/\//i.test(url) && /blob\.vercel-storage\.com/i.test(url)) {
+    if (!canUseBlob()) return;
+    const { del } = await import("@vercel/blob");
+    await del(url).catch(() => undefined);
+    return;
+  }
+
+  if (!/^\/uploads\/[a-zA-Z0-9._-]+$/.test(url)) return;
   const full = path.join(process.cwd(), "public", url);
   await unlink(full).catch(() => undefined);
 }
