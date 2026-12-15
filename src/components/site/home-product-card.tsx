@@ -62,7 +62,7 @@ export function HomeProductCard({ item, tag }: { item: CatalogCard; tag?: string
           <Link
             href={item.href}
             prefetch={false}
-            className="line-clamp-2 min-h-[2.5rem] text-sm font-normal leading-snug text-[#f3eee4] transition hover:text-[#e8d48a] hover:underline sm:min-h-[2.75rem] sm:text-[0.95rem]"
+            className="line-clamp-2 min-h-[2.5rem] font-sans text-sm font-normal leading-snug text-[#f3eee4] transition hover:text-[#e8d48a] hover:underline sm:min-h-[2.75rem] sm:text-[0.95rem]"
           >
             {item.title}
           </Link>

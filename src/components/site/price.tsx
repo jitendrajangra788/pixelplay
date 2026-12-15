@@ -30,7 +30,7 @@ export function PriceDisplay({
   const saved = hasDeal ? moneyParts(compareAtCents - cents) : null;
 
   return (
-    <div className={cn("min-w-0", className)}>
+    <div className={cn("min-w-0 font-sans", className)}>
       <div className={cn("flex flex-wrap items-baseline", styles.row)}>
         <span className={cn("font-semibold text-[#f3eee4]", styles.symbol)}>{symbol}</span>
         <span className={cn("tabular-nums tracking-tight text-[#f3eee4]", styles.amount)}>{amount}</span>
@@ -60,7 +60,7 @@ export function PriceDisplay({
 export function PriceInline({ cents, className = "" }: { cents: number; className?: string }) {
   const { symbol, amount } = moneyParts(cents);
   return (
-    <span className={cn("inline-flex items-baseline gap-0.5 tabular-nums tracking-tight", className)}>
+    <span className={cn("inline-flex items-baseline gap-0.5 font-sans tabular-nums tracking-tight", className)}>
       <span className="text-[0.85em] font-semibold">{symbol}</span>
       <span className="font-bold">{amount}</span>
     </span>

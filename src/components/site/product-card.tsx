@@ -66,7 +66,7 @@ export function ProductCard({ item }: { item: CatalogCard }) {
         <Link
           href={item.href}
           prefetch={false}
-          className="mt-1 line-clamp-2 min-h-[2.6rem] break-words text-[0.95rem] font-normal leading-snug text-[#f3eee4] transition hover:text-[#e8d48a] hover:underline sm:text-[0.98rem]"
+          className="mt-1 line-clamp-2 min-h-[2.6rem] break-words font-sans text-[0.95rem] font-normal leading-snug text-[#f3eee4] transition hover:text-[#e8d48a] hover:underline sm:text-[0.98rem]"
         >
           {item.title}
         </Link>
