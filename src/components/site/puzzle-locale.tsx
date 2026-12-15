@@ -70,7 +70,7 @@ export function PuzzleLocalizedContent({
   return (
     <div>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="min-w-0 flex-1 overflow-visible pb-[0.1em] font-[family-name:var(--font-display)] text-[2rem] font-semibold leading-[1.22] tracking-tight text-[#f3eee4] sm:text-[2.55rem]">
+        <h1 className="min-w-0 flex-1 overflow-visible pb-[0.12em] text-[1.45rem] font-normal leading-[1.35] tracking-normal text-[#f3eee4] sm:text-[1.75rem] sm:leading-[1.32]">
           {copy.name}
         </h1>
         {hasHindi ? (

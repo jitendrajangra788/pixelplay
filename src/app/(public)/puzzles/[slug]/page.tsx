@@ -11,7 +11,8 @@ import { getAccountSession } from "@/lib/account";
 import { prisma } from "@/lib/db";
 import type { SlugProps } from "@/lib/page-types";
 import { isInStock, stockLabel } from "@/lib/inventory";
-import { formatMoney, ratingOf } from "@/lib/utils";
+import { PriceDisplay, PriceInline } from "@/components/site/price";
+import { ratingOf } from "@/lib/utils";
 import { parseVideo } from "@/lib/video";
 
 type Props = SlugProps;
@@ -135,20 +136,22 @@ export default async function PuzzlePage({ params }: Props) {
                   <div className="mt-5 rounded-2xl border border-[#d4af37]/20 bg-[#12100c] p-4 shadow-[0_12px_40px_-28px_rgba(201,162,39,0.12)] sm:p-5">
                     <div className="flex flex-wrap items-end justify-between gap-3">
                       <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7d766a]">Price</p>
-                        <div className="mt-1 flex flex-wrap items-baseline gap-3">
-                          <p className="text-3xl font-semibold tracking-tight text-[#f3eee4] sm:text-[2.1rem]">
-                            {puzzle.priceCents ? formatMoney(puzzle.priceCents) : "Price not set"}
-                          </p>
-                          {puzzle.compareAtCents > puzzle.priceCents ? (
-                            <p className="text-base text-[#7d766a] line-through">{formatMoney(puzzle.compareAtCents)}</p>
-                          ) : null}
-                        </div>
-                        <p className="mt-1 text-xs text-[#9a9080]">Inclusive of taxes · Free shipping over ₹4,200</p>
+                        {puzzle.priceCents ? (
+                          <PriceDisplay
+                            cents={puzzle.priceCents}
+                            compareAtCents={puzzle.compareAtCents}
+                            size="lg"
+                          />
+                        ) : (
+                          <p className="text-lg text-[#9a9080]">Price not set</p>
+                        )}
+                        <p className="mt-2 text-xs text-[#9a9080]">Inclusive of all taxes · Free shipping over ₹4,200</p>
                       </div>
                       {puzzle.brand || puzzle.sku ? (
                         <p className="text-xs text-[#9a9080]">
-                          {[puzzle.brand, puzzle.sku ? `SKU ${puzzle.sku}` : ""].filter(Boolean).join(" · ")}
+                          {[puzzle.brand ? `Brand: ${puzzle.brand}` : "", puzzle.sku ? `SKU: ${puzzle.sku}` : ""]
+                            .filter(Boolean)
+                            .join(" · ")}
                         </p>
                       ) : null}
                     </div>
@@ -249,7 +252,9 @@ export default async function PuzzlePage({ params }: Props) {
                       <span className="block p-3.5">
                         <span className="block text-sm font-semibold text-[#f3eee4]">{item.name}</span>
                         {item.priceCents ? (
-                          <span className="mt-1 block text-sm font-medium text-[#d7cfc2]">{formatMoney(item.priceCents)}</span>
+                          <span className="mt-1 block text-[#d7cfc2]">
+                            <PriceInline cents={item.priceCents} className="text-sm" />
+                          </span>
                         ) : null}
                         <span className="mt-1.5 block">
                           <Stars value={rating.rating} count={rating.reviewCount} />

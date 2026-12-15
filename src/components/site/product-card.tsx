@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { CatalogCard } from "@/lib/catalog";
 import { Cover } from "@/components/site/cover";
+import { PriceInline } from "@/components/site/price";
 import { Stars } from "@/components/site/stars";
 import { useShop } from "@/components/site/shop-provider";
 import { isInStock, isLowStock } from "@/lib/inventory";
-import { formatMoney } from "@/lib/utils";
 
 export function ProductCard({ item }: { item: CatalogCard }) {
   const shop = useShop();
@@ -62,25 +62,23 @@ export function ProductCard({ item }: { item: CatalogCard }) {
       </Link>
 
       <div className="flex min-w-0 flex-1 flex-col px-1.5 pb-1 pt-3">
-        <p className="truncate text-[11px] font-medium uppercase tracking-[0.14em] text-[#7d766a]">{item.category}</p>
+        <p className="truncate text-[11px] font-medium text-[#9a9080]">{item.category}</p>
         <Link
           href={item.href}
           prefetch={false}
-          className="mt-1 line-clamp-2 min-h-[2.6rem] break-words text-[0.95rem] font-semibold leading-snug text-[#f3eee4] transition hover:text-[#e8d48a] sm:text-base"
+          className="mt-1 line-clamp-2 min-h-[2.6rem] break-words text-[0.95rem] font-normal leading-snug text-[#f3eee4] transition hover:text-[#e8d48a] hover:underline sm:text-[0.98rem]"
         >
           {item.title}
         </Link>
         {item.reviewCount ? (
-          <div className="mt-2">
+          <div className="mt-1.5">
             <Stars value={item.rating} count={item.reviewCount} compact />
           </div>
         ) : null}
 
         <div className="mt-auto flex flex-col gap-2.5 pt-3">
           {item.priceCents ? (
-            <p className="font-[family-name:var(--font-syne)] text-base font-bold tabular-nums tracking-tight text-[#f3eee4]">
-              {formatMoney(item.priceCents)}
-            </p>
+            <PriceInline cents={item.priceCents} className="text-[1.15rem] text-[#f3eee4]" />
           ) : null}
           <button
             type="button"

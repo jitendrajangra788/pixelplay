@@ -29,6 +29,20 @@ export function formatMoney(cents: number) {
   }).format(cents / 100);
 }
 
+/** Amazon-style parts: symbol + amount without ₹ glued awkwardly */
+export function moneyParts(cents: number) {
+  const amount = new Intl.NumberFormat("en-IN", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(cents / 100);
+  return { symbol: "₹", amount };
+}
+
+export function discountPercent(priceCents: number, compareAtCents: number) {
+  if (compareAtCents <= priceCents || priceCents <= 0) return 0;
+  return Math.round(((compareAtCents - priceCents) / compareAtCents) * 100);
+}
+
 export function dollarsToCents(value: string) {
   const [whole, fraction = ""] = value.split(".");
   return Number(whole) * 100 + Number(fraction.padEnd(2, "0").slice(0, 2));

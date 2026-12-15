@@ -6,7 +6,7 @@ import type { CatalogCard } from "@/lib/catalog";
 import { Cover } from "@/components/site/cover";
 import { useShop } from "@/components/site/shop-provider";
 import { isInStock, isLowStock } from "@/lib/inventory";
-import { formatMoney } from "@/lib/utils";
+import { PriceInline } from "@/components/site/price";
 
 export function HomeProductCard({ item, tag }: { item: CatalogCard; tag?: string }) {
   const shop = useShop();
@@ -62,12 +62,14 @@ export function HomeProductCard({ item, tag }: { item: CatalogCard; tag?: string
           <Link
             href={item.href}
             prefetch={false}
-            className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug text-[#f3eee4] transition hover:text-[#e8d48a] sm:min-h-[2.75rem] sm:text-[0.95rem]"
+            className="line-clamp-2 min-h-[2.5rem] text-sm font-normal leading-snug text-[#f3eee4] transition hover:text-[#e8d48a] hover:underline sm:min-h-[2.75rem] sm:text-[0.95rem]"
           >
             {item.title}
           </Link>
           {item.priceCents ? (
-            <p className="mt-1.5 text-sm font-medium tabular-nums text-[#b7aea0]">{formatMoney(item.priceCents)}</p>
+            <p className="mt-1.5">
+              <PriceInline cents={item.priceCents} className="text-base text-[#f3eee4]" />
+            </p>
           ) : null}
         </div>
 
