@@ -51,12 +51,17 @@ export function flattenCategoryOptions(
   excludeId?: string,
 ) {
   const tree = buildCategoryTree(rows);
-  const options: Array<{ id: string; name: string; depth: number }> = [];
+  const options: Array<{ id: string; name: string; depth: number; parentId: string | null }> = [];
 
   const walk = (nodes: typeof tree, depth: number) => {
     for (const node of nodes) {
       if (node.id === excludeId) continue;
-      options.push({ id: node.id, name: `${"— ".repeat(depth)}${node.name}`, depth });
+      options.push({
+        id: node.id,
+        name: `${"— ".repeat(depth)}${node.name}`,
+        depth,
+        parentId: node.parentId,
+      });
       walk(node.children as typeof tree, depth + 1);
     }
   };

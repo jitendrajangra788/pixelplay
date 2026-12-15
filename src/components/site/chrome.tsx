@@ -39,6 +39,10 @@ export function PageHeader({
     <header className={cn("page-header max-w-3xl", className)}>
       {eyebrow ? <p className="page-eyebrow">{eyebrow}</p> : null}
       <h1 className={cn("page-title", eyebrow ? "mt-2.5 sm:mt-3" : "")}>{title}</h1>
+      <span
+        aria-hidden="true"
+        className="mt-3 block h-0.5 w-12 rounded-full bg-gradient-to-r from-[#c9a227] to-transparent sm:mt-3.5 sm:w-14"
+      />
       {text ? <p className="page-lead mt-3 sm:mt-3.5">{text}</p> : null}
       {actions ? <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-6">{actions}</div> : null}
     </header>
@@ -62,7 +66,12 @@ export function SectionTitle({
     <div className="mb-7 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
       <div className="max-w-2xl">
         {eyebrow ? <p className="page-eyebrow">{eyebrow}</p> : null}
-        <h2 className={cn("overflow-visible pb-[0.1em] font-[family-name:var(--font-syne)] text-xl font-bold leading-[1.25] tracking-tight text-[#f3eee4] sm:text-2xl sm:leading-[1.22] md:text-[1.75rem]", eyebrow ? "mt-2" : "")}>
+        <h2
+          className={cn(
+            "overflow-visible pb-[0.1em] font-[family-name:var(--font-syne)] text-xl font-bold leading-[1.25] tracking-tight text-[#f3eee4] sm:text-2xl sm:leading-[1.22] md:text-[1.75rem]",
+            eyebrow ? "mt-2" : "",
+          )}
+        >
           {title}
         </h2>
         {text ? <p className="mt-2.5 text-sm leading-6 text-[#9a9080] sm:text-[0.95rem] sm:leading-7">{text}</p> : null}
@@ -83,6 +92,32 @@ export function PageHero({ eyebrow, title, text }: { eyebrow?: string; title: st
         <PageHeader eyebrow={eyebrow} title={title} text={text} />
       </Container>
     </section>
+  );
+}
+
+export function StoreTrustStrip({ className = "" }: { className?: string }) {
+  const items = [
+    { label: "Online pay only", detail: "No cash / COD" },
+    { label: "Exchange only", detail: "No returns / refunds" },
+    { label: "Jaipur studio", detail: "Ships across India" },
+  ] as const;
+  return (
+    <ul
+      className={cn(
+        "grid gap-2 rounded-2xl border border-[#d4af37]/20 bg-[#12100c]/80 p-2 sm:grid-cols-3 sm:gap-2.5 sm:p-2.5",
+        className,
+      )}
+    >
+      {items.map((item) => (
+        <li
+          key={item.label}
+          className="rounded-xl border border-[#d4af37]/12 bg-[#0e0c0a]/70 px-3.5 py-3 text-center sm:text-left"
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e8d48a]">{item.label}</p>
+          <p className="mt-1 text-xs text-[#9a9080]">{item.detail}</p>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -120,7 +155,12 @@ export function GhostLink({ href, children }: { href: string; children: React.Re
 
 export function SurfaceCard({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("rounded-2xl border border-[#d4af37]/20 bg-[#12100c] p-4 sm:rounded-[1.35rem] sm:p-5", className)}>
+    <div
+      className={cn(
+        "rounded-2xl border border-[#d4af37]/20 bg-[#12100c] p-4 shadow-[0_18px_40px_-32px_rgba(0,0,0,0.7)] sm:rounded-[1.35rem] sm:p-5",
+        className,
+      )}
+    >
       {children}
     </div>
   );

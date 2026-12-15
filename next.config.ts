@@ -18,7 +18,8 @@ const nextConfig: NextConfig = {
       static: 180,
     },
     serverActions: {
-      bodySizeLimit: "20mb",
+      // Multiple product photos + optional video in one publish.
+      bodySizeLimit: "64mb",
     },
   },
   images: {

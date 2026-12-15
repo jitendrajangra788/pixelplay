@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { OrderNoteForm, OrderTrackingForm, RestockOrderButton } from "@/components/admin/order-fulfillment-forms";
 import { OrderStatusForm } from "@/components/admin/order-status-form";
+import { AdminFormCard } from "@/components/admin/list-ui";
 import { AdminHeader } from "@/components/admin/shell";
 import { markOrderAlertsRead } from "@/lib/admin-notifications";
 import { prisma } from "@/lib/db";
@@ -30,112 +31,107 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
       <AdminHeader
         title={`Order ${orderCode(order.id)}`}
         description={`${statusLabel(order.status)} · ${formatDate(order.createdAt)}`}
+        action={
+          <div className="flex flex-wrap gap-2">
+            <Link href="/admin/orders" className="inline-flex items-center rounded-full border border-neutral-200 px-3 py-1.5 text-xs font-semibold text-neutral-700 hover:border-neutral-400">
+              ← Orders
+            </Link>
+            <Link href={`/admin/orders/${order.id}/slip`} className={buttonClass} target="_blank">
+              Print slip
+            </Link>
+          </div>
+        }
       />
 
-      <div className="mb-6 flex flex-wrap gap-3">
-        <Link href="/admin/orders" className="text-sm text-[#9a7b1f]">
-          ← All orders
-        </Link>
-        <Link href={`/admin/orders/${order.id}/slip`} className={buttonClass} target="_blank">
-          Print packing slip
-        </Link>
-        {order.user ? (
-          <Link href={`/admin/customers/${order.user.id}`} className="text-sm text-[#9a7b1f]">
-            Customer: {order.user.name || order.user.email}
+      {order.user ? (
+        <p className="mb-3 text-xs text-neutral-500">
+          Customer:{" "}
+          <Link href={`/admin/customers/${order.user.id}`} className="font-medium text-[#9a7b1f] hover:underline">
+            {order.user.name || order.user.email}
           </Link>
-        ) : (
-          <span className="text-sm text-muted">Guest checkout</span>
-        )}
-      </div>
+        </p>
+      ) : (
+        <p className="mb-3 text-xs text-neutral-500">Guest checkout</p>
+      )}
 
-      <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
-        <div className="grid gap-5">
-          <section className="rounded-2xl border border-neutral-200 bg-white p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-display text-xl font-semibold text-neutral-950">Fulfillment</h2>
-              <span className={`rounded-full border px-3 py-1 text-xs font-medium ${statusTone(order.status)}`}>
+      <div className="grid gap-3 xl:grid-cols-[1.4fr_1fr]">
+        <div className="grid gap-3">
+          <AdminFormCard title="Fulfillment">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${statusTone(order.status)}`}>
                 {statusLabel(order.status)}
               </span>
+              <p className="text-[11px] text-neutral-500">
+                {order.autoProgress ? "Demo auto-progress on" : "Manual fulfillment"}
+              </p>
             </div>
             <OrderStatusForm orderId={order.id} status={order.status} showRestock />
-            {!order.autoProgress ? (
-              <p className="mt-3 text-xs text-muted">Manual fulfillment — demo auto-progress is off for this order.</p>
-            ) : (
-              <p className="mt-3 text-xs text-muted">Demo auto-progress is still enabled until you update this order.</p>
-            )}
-            {order.status === "cancelled" ? (
-              <div className="mt-4 border-t border-neutral-200 pt-4">
-                <RestockOrderButton orderId={order.id} restocked={order.restocked} />
-              </div>
-            ) : null}
-          </section>
+            {order.status === "cancelled" ? <RestockOrderButton orderId={order.id} restocked={order.restocked} /> : null}
+          </AdminFormCard>
 
-          <section className="rounded-2xl border border-neutral-200 bg-white p-5">
-            <h2 className="font-display text-xl font-semibold text-neutral-950">Line items</h2>
-            <ul className="mt-4 divide-y divide-neutral-200">
+          <AdminFormCard title="Line items">
+            <ul className="divide-y divide-neutral-100">
               {order.items.map((item) => (
-                <li key={item.id} className="flex items-start justify-between gap-3 py-3 text-sm">
+                <li key={item.id} className="flex items-start justify-between gap-3 py-2 text-sm">
                   <div>
                     <p className="text-neutral-900">{item.title}</p>
-                    <p className="mt-1 text-muted">Qty {item.quantity}</p>
+                    <p className="text-[11px] text-neutral-500">Qty {item.quantity}</p>
                   </div>
-                  <p className="text-neutral-900">{formatMoney(item.priceCents * item.quantity)}</p>
+                  <p className="tabular-nums text-neutral-900">{formatMoney(item.priceCents * item.quantity)}</p>
                 </li>
               ))}
             </ul>
-            <dl className="mt-4 space-y-2 border-t border-neutral-200 pt-4 text-sm">
+            <dl className="space-y-1.5 border-t border-neutral-100 pt-2.5 text-sm">
               <div className="flex justify-between gap-3">
-                <dt className="text-muted">Subtotal</dt>
-                <dd className="text-neutral-900">{formatMoney(subtotal)}</dd>
+                <dt className="text-neutral-500">Subtotal</dt>
+                <dd className="tabular-nums">{formatMoney(subtotal)}</dd>
               </div>
               {order.discountCents > 0 || order.promoCode ? (
                 <div className="flex justify-between gap-3">
-                  <dt className="text-muted">Discount{order.promoCode ? ` (${order.promoCode})` : ""}</dt>
-                  <dd className="text-emerald-300">−{formatMoney(order.discountCents)}</dd>
+                  <dt className="text-neutral-500">Discount{order.promoCode ? ` (${order.promoCode})` : ""}</dt>
+                  <dd className="tabular-nums text-emerald-700">−{formatMoney(order.discountCents)}</dd>
                 </div>
               ) : null}
               <div className="flex justify-between gap-3">
-                <dt className="text-muted">Shipping</dt>
-                <dd className="text-neutral-900">{order.shippingCents ? formatMoney(order.shippingCents) : "Free"}</dd>
+                <dt className="text-neutral-500">Shipping</dt>
+                <dd className="tabular-nums">{order.shippingCents ? formatMoney(order.shippingCents) : "Free"}</dd>
               </div>
               <div className="flex justify-between gap-3 text-base font-semibold">
-                <dt className="font-medium text-neutral-950">Total</dt>
-                <dd className="text-neutral-900">{formatMoney(order.totalCents)}</dd>
+                <dt>Total</dt>
+                <dd className="tabular-nums">{formatMoney(order.totalCents)}</dd>
               </div>
             </dl>
-          </section>
+          </AdminFormCard>
 
-          <section className="rounded-2xl border border-neutral-200 bg-white p-5">
-            <h2 className="font-display text-xl font-semibold text-neutral-950">Timeline</h2>
-            <ol className="mt-4 space-y-3">
+          <AdminFormCard title="Timeline">
+            <ol className="space-y-2.5">
               {timeline.map((step) => (
-                <li key={step.id} className="flex gap-3 text-sm">
+                <li key={step.id} className="flex gap-2.5 text-sm">
                   <span
-                    className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${
-                      step.state === "done" ? "bg-emerald-400" : step.state === "current" ? "bg-sky-400" : "bg-white/20"
+                    className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
+                      step.state === "done" ? "bg-emerald-500" : step.state === "current" ? "bg-sky-500" : "bg-neutral-300"
                     }`}
                   />
                   <div>
                     <p className="text-neutral-900">{step.label}</p>
-                    <p className="text-muted">{step.detail}</p>
-                    {step.at ? <p className="mt-1 text-xs text-muted">{formatDate(step.at)}</p> : null}
+                    <p className="text-[11px] text-neutral-500">{step.detail}</p>
+                    {step.at ? <p className="text-[10px] text-neutral-400">{formatDate(step.at)}</p> : null}
                   </div>
                 </li>
               ))}
             </ol>
-          </section>
+          </AdminFormCard>
         </div>
 
-        <div className="grid gap-5">
-          <section className="rounded-2xl border border-neutral-200 bg-white p-5">
-            <h2 className="font-display text-xl font-semibold text-neutral-950">Customer & shipping</h2>
-            <dl className="mt-4 space-y-3 text-sm">
+        <div className="grid gap-3">
+          <AdminFormCard title="Customer & shipping">
+            <dl className="space-y-2.5 text-sm">
               <div>
-                <dt className="text-muted">Email</dt>
+                <dt className="text-[11px] text-neutral-500">Email</dt>
                 <dd className="text-neutral-900">{order.email}</dd>
               </div>
               <div>
-                <dt className="text-muted">Ship to</dt>
+                <dt className="text-[11px] text-neutral-500">Ship to</dt>
                 <dd className="text-neutral-900">
                   {order.shippingName}
                   <br />
@@ -153,40 +149,34 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
                 </dd>
               </div>
               <div>
-                <dt className="text-muted">Phone</dt>
-                <dd className="text-neutral-900">{order.phone || "—"}</dd>
+                <dt className="text-[11px] text-neutral-500">Phone</dt>
+                <dd>{order.phone || "—"}</dd>
               </div>
               <div>
-                <dt className="text-muted">Payment</dt>
-                <dd className="text-neutral-900">{order.status === "pending" ? "Awaiting payment" : paymentLabel(order)}</dd>
+                <dt className="text-[11px] text-neutral-500">Payment</dt>
+                <dd>{order.status === "pending" ? "Awaiting payment" : paymentLabel(order)}</dd>
               </div>
               {order.customerNote ? (
                 <div>
-                  <dt className="text-muted">Customer note</dt>
-                  <dd className="whitespace-pre-line text-neutral-900">{order.customerNote}</dd>
+                  <dt className="text-[11px] text-neutral-500">Customer note</dt>
+                  <dd className="whitespace-pre-line">{order.customerNote}</dd>
                 </div>
               ) : null}
             </dl>
-          </section>
+          </AdminFormCard>
 
-          <section className="rounded-2xl border border-neutral-200 bg-white p-5">
-            <h2 className="font-display text-xl font-semibold text-neutral-950">Shipping tracking</h2>
-            <div className="mt-4">
-              <OrderTrackingForm
-                orderId={order.id}
-                trackingCode={order.trackingCode}
-                carrier={order.carrier}
-                trackingUrl={order.trackingUrl}
-              />
-            </div>
-          </section>
+          <AdminFormCard title="Tracking">
+            <OrderTrackingForm
+              orderId={order.id}
+              trackingCode={order.trackingCode}
+              carrier={order.carrier}
+              trackingUrl={order.trackingUrl}
+            />
+          </AdminFormCard>
 
-          <section className="rounded-2xl border border-neutral-200 bg-white p-5">
-            <h2 className="font-display text-xl font-semibold text-neutral-950">Internal note</h2>
-            <div className="mt-4">
-              <OrderNoteForm orderId={order.id} adminNote={order.adminNote} />
-            </div>
-          </section>
+          <AdminFormCard title="Internal note">
+            <OrderNoteForm orderId={order.id} adminNote={order.adminNote} />
+          </AdminFormCard>
         </div>
       </div>
     </>

@@ -34,7 +34,7 @@ export default async function AuditPage({ searchParams }: SearchProps) {
 
   return (
     <>
-      <AdminHeader title="Audit log" description="Append-only record of staff changes to settings, orders, catalog, and accounts." />
+      <AdminHeader title="Audit log" description="Staff changes to settings, orders, catalog & accounts." />
 
       <form className="flex flex-wrap gap-2">
         {action ? <input type="hidden" name="action" value={action} /> : null}

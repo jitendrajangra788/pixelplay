@@ -34,7 +34,7 @@ export default async function CategoryPage({ params }: Props) {
           images: { orderBy: { sortOrder: "asc" }, take: 1 },
           reviews: { select: { rating: true } },
         },
-        orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
+        orderBy: { createdAt: "desc" },
       },
       children: {
         where: { active: true },

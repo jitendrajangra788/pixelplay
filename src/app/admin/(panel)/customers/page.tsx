@@ -91,7 +91,7 @@ export default async function AdminCustomersPage({ searchParams }: SearchProps) 
 
       <div className="space-y-3">
         {data.customers.map((customer) => (
-          <article key={customer.id} className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:p-5">
+          <article key={customer.id} className="rounded-xl border border-neutral-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">

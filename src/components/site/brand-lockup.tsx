@@ -94,7 +94,7 @@ export function BrandSeal({
       />
       <Image
         src={LOGO_SRC}
-        alt="A3 IQ Puzzles"
+        alt="A3 IQ Puzzle"
         width={520}
         height={520}
         priority

@@ -12,6 +12,7 @@ import { prisma } from "@/lib/db";
 import type { SlugProps } from "@/lib/page-types";
 import { isInStock, stockLabel } from "@/lib/inventory";
 import { formatMoney, ratingOf } from "@/lib/utils";
+import { parseVideo } from "@/lib/video";
 
 type Props = SlugProps;
 
@@ -63,6 +64,7 @@ export default async function PuzzlePage({ params }: Props) {
   ]);
   const mine = account ? puzzle.reviews.find((review) => review.user.id === account.id) : undefined;
   const available = isInStock(puzzle);
+  const productVideo = puzzle.productVideoUrl ? parseVideo(puzzle.productVideoUrl) : null;
   const detailBlocks = [
     { title: "Specifications", body: puzzle.specsText },
     { title: "Features", body: puzzle.featuresText },
@@ -87,7 +89,7 @@ export default async function PuzzlePage({ params }: Props) {
 
         <div className="mt-6 grid items-start gap-8 lg:mt-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14">
           <div className="lg:sticky lg:top-24">
-            <PuzzleGallery images={puzzle.images} name={puzzle.name} />
+            <PuzzleGallery images={puzzle.images} name={puzzle.name} video={productVideo} />
           </div>
 
           <div>

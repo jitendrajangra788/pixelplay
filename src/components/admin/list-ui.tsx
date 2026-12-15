@@ -23,7 +23,7 @@ export function AdminStat({
   return (
     <div
       className={cn(
-        "rounded-2xl border px-3 py-3 sm:px-4",
+        "rounded-xl border px-3 py-2.5",
         tone === "danger"
           ? "border-rose-200 bg-rose-50/70"
           : tone === "warn"
@@ -31,17 +31,17 @@ export function AdminStat({
             : tone === "ok"
               ? "border-emerald-200 bg-emerald-50/60"
               : tone === "accent"
-              ? "border-[#e8d48a] bg-[#fffbeb]/80"
-              : tone === "info"
-                ? "border-sky-200 bg-sky-50/60"
-                : "border-neutral-200 bg-white",
+                ? "border-[#e8d48a] bg-[#fffbeb]/80"
+                : tone === "info"
+                  ? "border-sky-200 bg-sky-50/60"
+                  : "border-neutral-200 bg-white",
         className,
       )}
     >
-      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-400">{label}</p>
+      <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">{label}</p>
       <p
         className={cn(
-          "mt-1 text-xl font-semibold sm:text-2xl",
+          "mt-0.5 text-lg font-semibold tabular-nums sm:text-xl",
           tone === "danger"
             ? "text-rose-700"
             : tone === "warn"
@@ -57,7 +57,7 @@ export function AdminStat({
       >
         {value}
       </p>
-      {hint ? <p className="mt-1 text-[11px] text-neutral-500">{hint}</p> : null}
+      {hint ? <p className="mt-0.5 text-[10px] text-neutral-500">{hint}</p> : null}
     </div>
   );
 }
@@ -66,7 +66,7 @@ export function AdminStatGrid({ children, cols = 4 }: { children: React.ReactNod
   return (
     <div
       className={cn(
-        "mb-4 grid grid-cols-2 gap-2 sm:gap-3",
+        "mb-3 grid grid-cols-2 gap-2",
         cols === 3 ? "sm:grid-cols-3" : cols === 5 ? "sm:grid-cols-3 lg:grid-cols-5" : "sm:grid-cols-4",
       )}
     >
@@ -87,14 +87,14 @@ export function AdminSearchBar({
   hidden?: Record<string, string | undefined>;
 }) {
   return (
-    <form method="get" action={action} className="mb-4 flex flex-col gap-2 sm:max-w-xl sm:flex-row">
+    <form method="get" action={action} className="mb-3 flex flex-col gap-2 sm:max-w-xl sm:flex-row">
       {hidden
         ? Object.entries(hidden).map(([key, value]) =>
             value ? <input key={key} type="hidden" name={key} value={value} /> : null,
           )
         : null}
-      <input name="q" defaultValue={q} placeholder={placeholder} className={fieldClass} />
-      <button className={`${ghostButtonClass} sm:shrink-0`}>Search</button>
+      <input name="q" defaultValue={q} placeholder={placeholder} className={cn(fieldClass, "py-2 text-sm")} />
+      <button className={`${ghostButtonClass} px-3 py-2 text-xs sm:shrink-0`}>Search</button>
     </form>
   );
 }
@@ -113,7 +113,7 @@ export function AdminFilterChips({
   param?: string;
 }) {
   return (
-    <div className="mb-4 flex flex-wrap gap-2">
+    <div className="mb-3 flex flex-wrap gap-1.5">
       {items.map((item) => {
         const isActive = active === item.id || (!active && item.id === "all");
         return (
@@ -146,10 +146,10 @@ export function AdminResultMeta({
 }) {
   if (!q && (!filter || filter === "all")) return null;
   return (
-    <p className="mb-3 text-xs text-neutral-500">
+    <p className="mb-2.5 text-[11px] text-neutral-500">
       Showing {shown} of {total}
       {q ? ` for “${q}”` : ""}
-      {filter && filter !== "all" ? ` · filter ${filter}` : ""}
+      {filter && filter !== "all" ? ` · ${filter}` : ""}
       {" · "}
       <Link href={clearHref} className="font-medium text-[#9a7b1f] hover:underline">
         Clear
@@ -160,7 +160,7 @@ export function AdminResultMeta({
 
 export function AdminEmpty({ children }: { children: React.ReactNode }) {
   return (
-    <p className="rounded-2xl border border-dashed border-neutral-300 bg-white px-5 py-10 text-center text-sm text-neutral-500">
+    <p className="rounded-xl border border-dashed border-neutral-300 bg-white px-4 py-8 text-center text-sm text-neutral-500">
       {children}
     </p>
   );
@@ -178,15 +178,15 @@ export function AdminAttention({
   children: React.ReactNode;
 }) {
   return (
-    <section className="mb-5 rounded-2xl border border-amber-200/80 bg-gradient-to-br from-[#fffbeb] to-white p-4 sm:p-5">
+    <section className="mb-3 rounded-xl border border-amber-200/80 bg-gradient-to-br from-[#fffbeb] to-white p-3 sm:p-3.5">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="text-sm font-semibold text-amber-950">{title}</h2>
-          {description ? <p className="mt-0.5 text-xs text-amber-800/80">{description}</p> : null}
+          {description ? <p className="mt-0.5 text-[11px] text-amber-800/80">{description}</p> : null}
         </div>
         {action}
       </div>
-      <div className="mt-3">{children}</div>
+      <div className="mt-2.5">{children}</div>
     </section>
   );
 }
@@ -222,8 +222,45 @@ export function AdminBadge({
 
 export function AdminListCard({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <article className={cn("rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:p-5", className)}>
+    <article
+      className={cn(
+        "rounded-xl border border-neutral-200 bg-white p-3 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:p-3.5",
+        className,
+      )}
+    >
       {children}
     </article>
   );
+}
+
+/** Compact form section used across admin create/edit pages */
+export function AdminFormCard({
+  title,
+  description,
+  children,
+  tone = "default",
+}: {
+  title: string;
+  description?: string;
+  children: React.ReactNode;
+  tone?: "default" | "accent";
+}) {
+  return (
+    <section
+      className={cn(
+        "rounded-xl border bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-4",
+        tone === "accent" ? "border-[#e4c65a]/45 ring-1 ring-[#e4c65a]/15" : "border-neutral-200",
+      )}
+    >
+      <div className="mb-2.5 border-b border-neutral-100 pb-2">
+        <h2 className="font-[family-name:var(--font-syne)] text-sm font-bold text-neutral-950">{title}</h2>
+        {description ? <p className="mt-0.5 text-[11px] leading-4 text-neutral-500">{description}</p> : null}
+      </div>
+      <div className="grid gap-2.5">{children}</div>
+    </section>
+  );
+}
+
+export function AdminFormStack({ children }: { children: React.ReactNode }) {
+  return <div className="mx-auto grid max-w-3xl gap-3">{children}</div>;
 }

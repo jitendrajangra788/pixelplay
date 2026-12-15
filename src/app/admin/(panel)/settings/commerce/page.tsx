@@ -16,7 +16,7 @@ export default async function CommerceSettingsPage({ searchParams }: SearchProps
     <>
       <AdminHeader
         title="Commerce settings"
-        description="Set flat shipping (0 = free for everyone), free-shipping threshold, tax note, payment methods, and policy copy. Checkout uses these rates live."
+        description="Shipping, tax note, payment methods & policy copy."
       />
       <div className="mb-4 flex flex-wrap gap-3 text-sm">
         <Link href="/admin/settings" className="text-[#9a7b1f]">Website</Link>

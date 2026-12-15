@@ -9,7 +9,7 @@ export default async function NewPhotosPage() {
   const categories = await prisma.category.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } });
   return (
     <>
-      <AdminHeader title="Upload photos" description="Images are resized and saved as WebP before they appear in the gallery." />
+      <AdminHeader title="Upload photos" description="Multi-select OK — saved as WebP for the gallery." />
       <PhotoUploadForm categories={categories} />
     </>
   );

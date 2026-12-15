@@ -1,6 +1,20 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
+import { looksLikeHtml, sanitizeRichHtml } from "@/lib/sanitize-html";
+
+function RichOrPlain({ value, className }: { value: string; className?: string }) {
+  if (!value) return null;
+  if (looksLikeHtml(value)) {
+    return (
+      <div
+        className={className}
+        dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(value) }}
+      />
+    );
+  }
+  return <p className={className}>{value}</p>;
+}
 
 type Locale = "en" | "hi";
 
@@ -99,7 +113,10 @@ export function PuzzleLocalizedContent({
             <span>{copy.descriptionTitle}</span>
             <span className="text-lg text-neutral-400 transition group-open:rotate-45">+</span>
           </summary>
-          <p className="pb-5 whitespace-pre-line text-[0.95rem] leading-7 text-neutral-700">{copy.description}</p>
+          <RichOrPlain
+            value={copy.description}
+            className="puzzle-richtext pb-5 text-[0.95rem] leading-7 text-neutral-700 [&_a]:text-[#c9a227] [&_h2]:mb-2 [&_h2]:mt-4 [&_h2]:text-base [&_h2]:font-semibold [&_h2]:text-[#f3eee4] [&_h3]:mb-2 [&_h3]:mt-3 [&_h3]:text-sm [&_h3]:font-semibold [&_li]:my-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 whitespace-pre-line"
+          />
         </details>
 
         {copy.instructions ? (
@@ -108,7 +125,10 @@ export function PuzzleLocalizedContent({
               <span>{copy.instructionsTitle}</span>
               <span className="text-lg text-neutral-400 transition group-open:rotate-45">+</span>
             </summary>
-            <p className="pb-5 whitespace-pre-line text-[0.95rem] leading-7 text-neutral-700">{copy.instructions}</p>
+            <RichOrPlain
+              value={copy.instructions}
+              className="puzzle-richtext pb-5 text-[0.95rem] leading-7 text-neutral-700 [&_a]:text-[#c9a227] [&_li]:my-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 whitespace-pre-line"
+            />
           </details>
         ) : null}
       </div>

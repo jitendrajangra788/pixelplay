@@ -5,6 +5,7 @@ import { createBlog, updateBlog } from "@/lib/actions/blogs";
 import { initialState } from "@/lib/action-state";
 import { CheckField, FormStatus, SelectField, SubmitButton, TextArea, TextField } from "@/components/admin/fields";
 import { ImageField } from "@/components/admin/image-field";
+import { AdminFormCard, AdminFormStack } from "@/components/admin/list-ui";
 import { RichTextEditor } from "@/components/admin/rich-text";
 import { toDatetimeLocalValue } from "@/lib/content-visibility";
 
@@ -52,131 +53,133 @@ export function BlogForm({ categories, blog }: { categories: Option[]; blog?: Bl
   }, [title]);
 
   function fillSeoFromContent() {
-    if (!seoTitle.trim() && title.trim()) setSeoTitle(clip(title, 60));
-    if (!seoDescription.trim() && excerpt.trim()) setSeoDescription(clip(excerpt, 155));
+    if (title.trim()) setSeoTitle(clip(title, 60));
+    if (excerpt.trim()) setSeoDescription(clip(excerpt, 155));
+    else if (title.trim()) setSeoDescription(clip(`Read ${title.trim()} on A3 IQ Puzzle.`, 155));
+    if (title.trim() && !focusKeyword.trim()) {
+      setFocusKeyword(title.trim().split(/\s+/).slice(0, 3).join(" ").toLowerCase());
+    }
   }
 
   return (
-    <form action={action} className="max-w-3xl space-y-6">
+    <form action={action}>
       {blog ? <input type="hidden" name="id" value={blog.id} /> : null}
-      <FormStatus state={state} />
-
-      <section className="space-y-4 rounded-2xl border border-neutral-200 bg-white p-5">
-        <div>
-          <h2 className="text-sm font-semibold text-neutral-950">Content</h2>
-          <p className="mt-1 text-xs text-neutral-500">
-            The <strong>Title</strong> becomes the page <strong>H1</strong>. Use H2 / H3 in the article for sections.
-          </p>
-        </div>
-        <TextField
-          label="Title (H1 on the public page)"
-          name="title"
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          error={errors.title}
-          required
-          maxLength={160}
-          hint={`${title.trim().length}/160 · This is the only H1 on the post.`}
-        />
-        <TextArea
-          label="Short description / excerpt"
-          name="excerpt"
-          rows={3}
-          value={excerpt}
-          onChange={(event) => setExcerpt(event.target.value)}
-          error={errors.excerpt}
-          required
-          maxLength={240}
-          hint={`${excerpt.trim().length}/240 · Shown under the title and used as fallback meta description.`}
-        />
-        <RichTextEditor
-          defaultValue={blog?.content}
-          error={errors.content}
-          hint="Use H2 for main sections and H3 for sub-sections. Do not paste another H1 — the title already is H1."
-        />
-        <SelectField label="Category" name="categoryId" defaultValue={blog?.categoryId ?? ""} error={errors.categoryId} required>
-          <option value="">Select a category</option>
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-            </option>
-          ))}
-        </SelectField>
-        <ImageField label="Featured image" current={blog?.featuredImage} error={errors.image} required={!blog?.featuredImage} />
-      </section>
-
-      <section className="space-y-4 rounded-2xl border border-neutral-200 bg-white p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold text-neutral-950">SEO & meta</h2>
-            <p className="mt-1 text-xs text-neutral-500">Search title, meta description, and focus keyword for Google / social.</p>
+      <AdminFormStack>
+        <FormStatus state={state} />
+        <AdminFormCard
+          title="1. Post content"
+          description="Title = page H1. Body me H2/H3, Photo, Video buttons se media insert karo."
+          tone="accent"
+        >
+          <TextField
+            label="Title"
+            name="title"
+            value={title}
+            onChange={(event) => {
+              const next = event.target.value;
+              setTitle(next);
+              if (!seoTitle.trim()) setSeoTitle(clip(next, 60));
+            }}
+            error={errors.title}
+            required
+            maxLength={160}
+            placeholder="e.g. How to start Digit Flow"
+          />
+          <TextArea
+            label="Short excerpt"
+            name="excerpt"
+            rows={2}
+            value={excerpt}
+            onChange={(event) => {
+              const next = event.target.value;
+              setExcerpt(next);
+              if (!seoDescription.trim()) setSeoDescription(clip(next, 155));
+            }}
+            error={errors.excerpt}
+            required
+            maxLength={240}
+            placeholder="One or two lines under the title on /blog"
+          />
+          <RichTextEditor
+            defaultValue={blog?.content}
+            error={errors.content}
+            minHeightClass="min-h-[18rem]"
+            hint="Toolbar → Photo (upload / URL) · Video (YouTube, Vimeo, or MP4 upload). Title already is H1."
+          />
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            <SelectField label="Category" name="categoryId" defaultValue={blog?.categoryId ?? ""} error={errors.categoryId} required>
+              <option value="">Select…</option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </SelectField>
+            <ImageField
+              label="Featured image (card / social)"
+              current={blog?.featuredImage}
+              error={errors.image}
+              required={!blog?.featuredImage}
+            />
           </div>
+        </AdminFormCard>
+
+        <AdminFormCard title="2. SEO" description="Google title & snippet — Fill from title if empty.">
           <button
             type="button"
             onClick={fillSeoFromContent}
-            className="rounded-full border border-neutral-200 px-3 py-1.5 text-xs font-semibold text-neutral-700 hover:border-neutral-400"
+            className="justify-self-start rounded-full border border-neutral-200 px-3 py-1 text-[11px] font-semibold text-neutral-700 hover:border-[#c9a227]"
           >
-            Fill from title & excerpt
+            Fill from title
           </button>
-        </div>
+          <div className="rounded-lg border border-neutral-100 bg-[#fafafa] px-3 py-2.5">
+            <p className="truncate text-sm text-[#1a0dab]">{previewTitle}</p>
+            <p className="truncate text-[10px] text-emerald-700">/blog/{slugHint}</p>
+            <p className="mt-0.5 text-xs leading-4 text-neutral-600">{previewDescription}</p>
+          </div>
+          <TextField
+            label="SEO title"
+            name="seoTitle"
+            value={seoTitle}
+            onChange={(event) => setSeoTitle(event.target.value)}
+            error={errors.seoTitle}
+            maxLength={70}
+          />
+          <TextArea
+            label="Meta description"
+            name="seoDescription"
+            rows={2}
+            value={seoDescription}
+            onChange={(event) => setSeoDescription(event.target.value)}
+            error={errors.seoDescription}
+            maxLength={160}
+          />
+          <TextField
+            label="Focus keyword"
+            name="focusKeyword"
+            value={focusKeyword}
+            onChange={(event) => setFocusKeyword(event.target.value)}
+            error={errors.focusKeyword}
+            maxLength={80}
+          />
+        </AdminFormCard>
 
-        <div className="rounded-xl border border-neutral-200 bg-[#fafafa] px-4 py-3">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">Search preview</p>
-          <p className="mt-2 truncate text-lg text-[#1a0dab]">{previewTitle}</p>
-          <p className="mt-0.5 truncate text-xs text-emerald-700">yoursite.com/blog/{slugHint}</p>
-          <p className="mt-1 text-sm leading-5 text-neutral-600">{previewDescription}</p>
-        </div>
-
-        <TextField
-          label="SEO title (meta title)"
-          name="seoTitle"
-          value={seoTitle}
-          onChange={(event) => setSeoTitle(event.target.value)}
-          error={errors.seoTitle}
-          maxLength={70}
-          hint={`${seoTitle.trim().length}/60 ideal · Browser tab & Google title. Leave blank to use the H1 title.`}
-        />
-        <TextArea
-          label="Meta description"
-          name="seoDescription"
-          rows={3}
-          value={seoDescription}
-          onChange={(event) => setSeoDescription(event.target.value)}
-          error={errors.seoDescription}
-          maxLength={160}
-          hint={`${seoDescription.trim().length}/155 ideal · Snippet under the search title.`}
-        />
-        <TextField
-          label="Focus keyword"
-          name="focusKeyword"
-          value={focusKeyword}
-          onChange={(event) => setFocusKeyword(event.target.value)}
-          error={errors.focusKeyword}
-          maxLength={80}
-          hint="Primary phrase for this post (also used as meta keywords)."
-          placeholder="wooden iq puzzle tips"
-        />
-      </section>
-
-      <section className="space-y-4 rounded-2xl border border-neutral-200 bg-white p-5">
-        <h2 className="text-sm font-semibold text-neutral-950">Publish</h2>
-        <TextField
-          label="Publish at (optional)"
-          name="publishAt"
-          type="datetime-local"
-          defaultValue={toDatetimeLocalValue(blog?.publishAt)}
-          error={errors.publishAt}
-          hint="Future date + Published = scheduled. Empty = live as soon as Published is on."
-        />
-        <div className="flex flex-wrap gap-5">
-          <CheckField label="Featured on blog list" name="featured" defaultChecked={blog?.featured ?? false} />
-          <CheckField label="Published (live on /blog)" name="published" defaultChecked={blog?.published ?? true} />
-        </div>
-        <p className="text-xs text-neutral-500">
-          Checklist: Title (H1) · Excerpt · Body with H2 sections · Category · Featured image · SEO meta · Published.
-        </p>
-        <SubmitButton>{blog ? "Save post" : "Create & publish post"}</SubmitButton>
-      </section>
+        <AdminFormCard title="3. Publish">
+          <TextField
+            label="Schedule (optional)"
+            name="publishAt"
+            type="datetime-local"
+            defaultValue={toDatetimeLocalValue(blog?.publishAt)}
+            error={errors.publishAt}
+            hint="Future + Published = schedule"
+          />
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            <CheckField label="Featured on blog list" name="featured" defaultChecked={blog?.featured ?? false} />
+            <CheckField label="Published (live on /blog)" name="published" defaultChecked={blog?.published ?? true} />
+          </div>
+          <SubmitButton>{blog ? "Save post" : "Publish post"}</SubmitButton>
+        </AdminFormCard>
+      </AdminFormStack>
     </form>
   );
 }

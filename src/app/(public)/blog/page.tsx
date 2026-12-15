@@ -34,10 +34,13 @@ export default async function BlogPage({ searchParams }: SearchProps) {
       <PageHeader
         eyebrow="Stories"
         title="Blog"
-        text="Puzzle notes, solution tips, and workshop news. Published posts from admin show up here right away."
+        text="Puzzle notes, solution tips, and workshop news from A3 IQ Puzzle."
       />
 
-      <form className="mt-7 flex max-w-xl flex-col gap-2 sm:mt-8 sm:flex-row sm:items-center" method="get">
+      <form
+        className="mt-7 flex max-w-xl flex-col gap-2 rounded-2xl border border-[#d4af37]/20 bg-[#12100c] p-3 sm:mt-8 sm:flex-row sm:items-center sm:p-3.5"
+        method="get"
+      >
         {category ? <input type="hidden" name="category" value={category} /> : null}
         <input name="q" defaultValue={q} placeholder="Search posts" className={storeFieldClass} aria-label="Search blog" />
         <button type="submit" className={`${storeGhostClass} sm:shrink-0`}>

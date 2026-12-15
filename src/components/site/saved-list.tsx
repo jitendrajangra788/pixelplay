@@ -197,7 +197,7 @@ export function SavedList({ mode }: { mode: "cart" | "wishlist" }) {
                 </button>
               )}
               <p className="text-center text-[11px] leading-4 text-[#7d766a]">
-                Guests can checkout without an account. Payment stays on the next steps.
+                Guests can checkout · Online pay only · Exchange only (no returns / cash)
               </p>
             </div>
           ) : (

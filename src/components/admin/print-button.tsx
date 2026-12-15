@@ -5,7 +5,7 @@ export function PrintButton({ label = "Print" }: { label?: string }) {
     <button
       type="button"
       onClick={() => window.print()}
-      className="mt-3 rounded-full border border-neutral-300 px-4 py-1.5 text-xs font-semibold print:hidden"
+      className="rounded-full border border-[#c9a227]/60 bg-[#c9a227]/15 px-3.5 py-1.5 text-[11px] font-semibold text-[#e8d48a] hover:bg-[#c9a227]/25 print:hidden"
     >
       {label}
     </button>

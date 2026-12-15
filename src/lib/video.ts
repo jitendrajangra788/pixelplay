@@ -27,7 +27,14 @@ export function parseVideo(url: string): ParsedVideo | null {
     };
   }
 
-  if (/^https?:\/\/.+\.(mp4|webm|ogg)(\?.*)?$/i.test(value)) {
+  if (
+    /^https?:\/\//i.test(value) &&
+    (/\.(mp4|webm|ogg|ogv|mov)(\?.*)?$/i.test(value) || /blob\.vercel-storage\.com/i.test(value))
+  ) {
+    return { provider: "file", embedUrl: value, thumbnail: null };
+  }
+
+  if (/^\/uploads\/.+\.(mp4|webm|ogg|ogv|mov)(\?.*)?$/i.test(value)) {
     return { provider: "file", embedUrl: value, thumbnail: null };
   }
 

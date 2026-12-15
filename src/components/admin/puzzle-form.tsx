@@ -1,22 +1,80 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useFormStatus } from "react-dom";
+import Link from "next/link";
 import type { ActionState } from "@/lib/action-state";
 import { initialState } from "@/lib/action-state";
-import { CheckField, FieldError, FormStatus, SelectField, SubmitButton, TextArea, TextField } from "@/components/admin/fields";
+import { CheckField, FieldError, FormStatus, SelectField, TextArea, TextField } from "@/components/admin/fields";
 import { PuzzleImageField } from "@/components/admin/puzzle-image-field";
-import { centsToDollars } from "@/lib/utils";
+import { PuzzleVideoField } from "@/components/admin/puzzle-video-field";
+import { RichTextEditor } from "@/components/admin/rich-text";
+import { accentButtonClass, ghostButtonClass } from "@/lib/styles";
+import { slugify } from "@/lib/slug";
+import { centsToDollars, cn } from "@/lib/utils";
 
-type CategoryOption = { id: string; name: string };
-type ImageItem = { id: string; imageUrl: string; alt: string };
+type CategoryOption = { id: string; name: string; parentId?: string | null; depth?: number };
+type ImageItem = { id: string; imageUrl: string; alt: string; sortOrder?: number };
 type VariantItem = { name: string; sku: string; optionLabel: string; priceCents: number; stockQty: number };
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+const STUDIO_SECTIONS = [
+  { id: "media", label: "Photos" },
+  { id: "basics", label: "Name" },
+  { id: "pricing", label: "Price" },
+  { id: "content", label: "Details" },
+  { id: "more", label: "More" },
+] as const;
+
+function Section({
+  title,
+  description,
+  children,
+  id,
+  tone = "default",
+  compact = false,
+}: {
+  title: string;
+  description?: string;
+  children: React.ReactNode;
+  id?: string;
+  tone?: "default" | "accent";
+  compact?: boolean;
+}) {
   return (
-    <section className="grid gap-4 rounded-2xl border border-neutral-200 bg-white p-5">
-      <h2 className="font-display text-xl font-semibold text-neutral-950">{title}</h2>
-      {children}
+    <section
+      id={id}
+      className={cn(
+        "scroll-mt-[9.5rem] rounded-xl border bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:scroll-mt-[10rem]",
+        compact ? "p-3 sm:p-3.5" : "p-3.5 sm:p-4",
+        tone === "accent" ? "border-[#e4c65a]/45 ring-1 ring-[#e4c65a]/15" : "border-neutral-200",
+      )}
+    >
+      <div className="mb-2.5 border-b border-neutral-100 pb-2">
+        <h2 className="font-[family-name:var(--font-syne)] text-[0.95rem] font-bold tracking-tight text-neutral-950 sm:text-base">
+          {title}
+        </h2>
+        {description ? <p className="mt-0.5 max-w-2xl text-[11px] leading-4 text-neutral-500">{description}</p> : null}
+      </div>
+      <div className="grid gap-2.5">{children}</div>
     </section>
+  );
+}
+
+function MorePanel({ title, hint, children, defaultOpen = false }: { title: string; hint?: string; children: React.ReactNode; defaultOpen?: boolean }) {
+  return (
+    <details
+      open={defaultOpen || undefined}
+      className="group rounded-xl border border-neutral-200 bg-white open:shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+    >
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3.5 py-2.5 text-sm font-semibold text-neutral-900 [&::-webkit-details-marker]:hidden">
+        <span>
+          {title}
+          {hint ? <span className="ml-2 text-[11px] font-normal text-neutral-500">{hint}</span> : null}
+        </span>
+        <span className="text-neutral-400 transition group-open:rotate-45">+</span>
+      </summary>
+      <div className="grid gap-2.5 border-t border-neutral-100 px-3.5 py-3">{children}</div>
+    </details>
   );
 }
 
@@ -34,17 +92,25 @@ function variantsText(variants: VariantItem[] | undefined) {
     .join("\n");
 }
 
+function PendingLabel({ idle, busy, active }: { idle: string; busy: string; active?: boolean }) {
+  const { pending } = useFormStatus();
+  return <>{pending && active ? busy : idle}</>;
+}
+
 export function PuzzleForm({
   action,
   categories,
   puzzle,
+  siteOrigin = "",
 }: {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
   categories: CategoryOption[];
+  siteOrigin?: string;
   puzzle?: {
     id: string;
     name: string;
     nameHi?: string;
+    slug?: string;
     description: string;
     descriptionHi?: string;
     shortDescription: string;
@@ -91,126 +157,700 @@ export function PuzzleForm({
     } | null;
   };
 }) {
+  const formRef = useRef<HTMLFormElement>(null);
+  const publishedInputRef = useRef<HTMLInputElement>(null);
+  const featuredInputRef = useRef<HTMLInputElement>(null);
   const [state, formAction] = useActionState(action, initialState);
   const errors = state.fieldErrors ?? {};
 
+  const roots = useMemo(
+    () => categories.filter((item) => !item.parentId),
+    [categories],
+  );
+  const initialParent = useMemo(() => {
+    const current = categories.find((item) => item.id === puzzle?.categoryId);
+    if (!current) return "";
+    if (!current.parentId) return current.id;
+    return current.parentId;
+  }, [categories, puzzle?.categoryId]);
+
+  const [name, setName] = useState(puzzle?.name ?? "");
+  const [slug, setSlug] = useState(puzzle?.slug ?? "");
+  const [slugTouched, setSlugTouched] = useState(Boolean(puzzle?.slug));
+  const [shortDescription, setShortDescription] = useState(puzzle?.shortDescription ?? "");
+  const [shortTouched, setShortTouched] = useState(Boolean(puzzle?.shortDescription?.trim()));
+  const [brand, setBrand] = useState(puzzle?.brand ?? "");
+  const [brandTouched, setBrandTouched] = useState(Boolean(puzzle?.brand?.trim()));
+  const [parentCategoryId, setParentCategoryId] = useState(initialParent);
+  const [categoryId, setCategoryId] = useState(puzzle?.categoryId ?? "");
+  const [difficulty, setDifficulty] = useState(puzzle?.difficulty ? String(puzzle.difficulty) : "");
+  const [seoTitle, setSeoTitle] = useState(puzzle?.seoTitle ?? "");
+  const [seoDescription, setSeoDescription] = useState(puzzle?.seoDescription ?? "");
+  const [focusKeyword, setFocusKeyword] = useState(puzzle?.focusKeyword ?? "");
+  const [seoTitleTouched, setSeoTitleTouched] = useState(Boolean(puzzle?.seoTitle?.trim()));
+  const [seoDescTouched, setSeoDescTouched] = useState(Boolean(puzzle?.seoDescription?.trim()));
+  const [keywordTouched, setKeywordTouched] = useState(Boolean(puzzle?.focusKeyword?.trim()));
+  const [published, setPublished] = useState(puzzle?.published ?? false);
+  const [featured, setFeatured] = useState(puzzle?.featured ?? false);
+  const [previewUrls, setPreviewUrls] = useState<string[]>(puzzle?.images.map((image) => image.imageUrl) ?? []);
+  const [draftNote, setDraftNote] = useState("");
+  const [showPreview, setShowPreview] = useState(false);
+  const [submitIntent, setSubmitIntent] = useState<"draft" | "publish" | null>(null);
+  const [autoNote, setAutoNote] = useState("");
+
+  const children = useMemo(
+    () => categories.filter((item) => item.parentId === parentCategoryId),
+    [categories, parentCategoryId],
+  );
+
+  const categoryLabel = useMemo(() => {
+    const hit = categories.find((item) => item.id === categoryId);
+    return hit?.name.replace(/^—\s*/, "") ?? "Category";
+  }, [categories, categoryId]);
+
+  const coverUrl = previewUrls[0] || "";
+  const liveSlug = slug || slugify(name);
+  const canonical = siteOrigin ? `${siteOrigin}/puzzles/${liveSlug || "puzzle-slug"}` : `/puzzles/${liveSlug || "puzzle-slug"}`;
+  const searchTitle = (seoTitle || name || "Puzzle title").slice(0, 60);
+  const searchDescription = (seoDescription || shortDescription || "Meta description appears here.").slice(0, 155);
+
+  const checklist = [
+    { id: "title", label: "Title completed", done: name.trim().length >= 2 },
+    { id: "description", label: "Description completed", done: true }, // validated on submit; rich editor always posts
+    { id: "image", label: "Main image uploaded", done: previewUrls.length > 0 || Boolean(puzzle?.images.length) },
+    { id: "category", label: "Category selected", done: Boolean(categoryId) },
+    { id: "seo", label: "SEO title completed", done: seoTitle.trim().length >= 2 || name.trim().length >= 2 },
+  ];
+
+  useEffect(() => {
+    if (!slugTouched) setSlug(slugify(name));
+  }, [name, slugTouched]);
+
+  // Auto-fill from product name until the client edits those fields.
+  useEffect(() => {
+    const trimmed = name.trim();
+    if (!trimmed) {
+      setAutoNote("");
+      return;
+    }
+    if (!seoTitleTouched) setSeoTitle(trimmed.slice(0, 60));
+    if (!keywordTouched) setFocusKeyword(trimmed.split(/\s+/).slice(0, 3).join(" ").toLowerCase());
+    if (!brandTouched) setBrand("A3 IQ Puzzle");
+    if (!shortTouched) setShortDescription(`Premium wooden IQ puzzle — ${trimmed}.`.slice(0, 500));
+    setAutoNote("Auto: slug · SEO · brand · short line (edit anytime)");
+  }, [name, seoTitleTouched, keywordTouched, brandTouched, shortTouched]);
+
+  useEffect(() => {
+    if (seoDescTouched) return;
+    const trimmed = name.trim();
+    const base =
+      shortDescription.trim() ||
+      (trimmed ? `Buy ${trimmed} — wooden IQ puzzle with clear photos and easy checkout.` : "");
+    if (base) setSeoDescription(base.slice(0, 155));
+  }, [name, shortDescription, seoDescTouched]);
+
+  useEffect(() => {
+    if (!parentCategoryId) return;
+    if (children.length === 0) {
+      setCategoryId(parentCategoryId);
+      return;
+    }
+    const stillValid = children.some((item) => item.id === categoryId) || categoryId === parentCategoryId;
+    if (!stillValid) setCategoryId(children[0]?.id ?? parentCategoryId);
+  }, [parentCategoryId, children, categoryId]);
+
+  // New product: pehli category auto-select
+  useEffect(() => {
+    if (puzzle || parentCategoryId) return;
+    const first = roots[0];
+    if (first) setParentCategoryId(first.id);
+  }, [puzzle, parentCategoryId, roots]);
+
+  // Local draft autosave for new puzzles only
+  useEffect(() => {
+    if (puzzle) return;
+    const key = "a3-puzzle-studio-draft";
+    const timer = window.setTimeout(() => {
+      const payload = {
+        name,
+        slug,
+        shortDescription,
+        brand,
+        parentCategoryId,
+        categoryId,
+        difficulty,
+        seoTitle,
+        seoDescription,
+        focusKeyword,
+        published,
+        featured,
+      };
+      try {
+        localStorage.setItem(key, JSON.stringify(payload));
+        setDraftNote("Draft autosaved locally");
+      } catch {
+        setDraftNote("");
+      }
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, [
+    puzzle,
+    name,
+    slug,
+    shortDescription,
+    brand,
+    parentCategoryId,
+    categoryId,
+    difficulty,
+    seoTitle,
+    seoDescription,
+    focusKeyword,
+    published,
+    featured,
+  ]);
+
+  useEffect(() => {
+    if (puzzle) return;
+    try {
+      const raw = localStorage.getItem("a3-puzzle-studio-draft");
+      if (!raw) return;
+      const data = JSON.parse(raw) as Record<string, string | boolean>;
+      if (typeof data.name === "string" && data.name) setName(data.name);
+      if (typeof data.slug === "string" && data.slug) {
+        setSlug(data.slug);
+        setSlugTouched(true);
+      }
+      if (typeof data.shortDescription === "string") setShortDescription(data.shortDescription);
+      if (typeof data.brand === "string") setBrand(data.brand);
+      if (typeof data.parentCategoryId === "string") setParentCategoryId(data.parentCategoryId);
+      if (typeof data.categoryId === "string") setCategoryId(data.categoryId);
+      if (typeof data.difficulty === "string") setDifficulty(data.difficulty);
+      if (typeof data.seoTitle === "string") setSeoTitle(data.seoTitle);
+      if (typeof data.seoDescription === "string") setSeoDescription(data.seoDescription);
+      if (typeof data.focusKeyword === "string") setFocusKeyword(data.focusKeyword);
+      if (typeof data.published === "boolean") setPublished(data.published);
+      if (typeof data.featured === "boolean") setFeatured(data.featured);
+    } catch {
+      /* ignore */
+    }
+  }, [puzzle]);
+
+  useEffect(() => {
+    if (state.ok) {
+      setSubmitIntent(null);
+      try {
+        localStorage.removeItem("a3-puzzle-studio-draft");
+      } catch {
+        /* ignore */
+      }
+    } else if (state.message) {
+      setSubmitIntent(null);
+    }
+  }, [state]);
+
+  const onPreviewUrlsChange = useCallback((urls: string[]) => {
+    setPreviewUrls((prev) => {
+      if (prev.length === urls.length && prev.every((url, index) => url === urls[index])) return prev;
+      return urls;
+    });
+  }, []);
+
+  function fillSeo() {
+    if (name.trim()) {
+      setSeoTitle(name.trim().slice(0, 60));
+      setSeoTitleTouched(false);
+      setFocusKeyword(name.trim().split(/\s+/).slice(0, 3).join(" ").toLowerCase());
+      setKeywordTouched(false);
+    }
+    const meta = shortDescription.trim() || (name.trim() ? `Buy ${name.trim()} — wooden IQ puzzle with clear photos and easy checkout.` : "");
+    if (meta) {
+      setSeoDescription(meta.slice(0, 155));
+      setSeoDescTouched(false);
+    }
+  }
+
+  function AutoBadge({ show }: { show: boolean }) {
+    if (!show) return null;
+    return (
+      <span className="ml-1 rounded bg-[#fffbeb] px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-[#8f7320]">
+        Auto
+      </span>
+    );
+  }
+
+  function submitAs(intent: "draft" | "publish") {
+    if (submitIntent) return;
+    const nextPublished = intent === "publish";
+    setSubmitIntent(intent);
+    setPublished(nextPublished);
+    if (publishedInputRef.current) publishedInputRef.current.value = nextPublished ? "true" : "false";
+    if (featuredInputRef.current) featuredInputRef.current.value = featured ? "true" : "false";
+    formRef.current?.requestSubmit();
+  }
+
   return (
-    <form action={formAction} className="grid max-w-4xl gap-5">
-      <FormStatus state={state} />
+    <form ref={formRef} action={formAction} className="relative scroll-smooth">
       {puzzle ? <input type="hidden" name="id" value={puzzle.id} /> : null}
+      <input ref={publishedInputRef} type="hidden" name="published" value={published ? "true" : "false"} />
+      <input ref={featuredInputRef} type="hidden" name="featured" value={featured ? "true" : "false"} />
+      <input type="hidden" name="categoryId" value={categoryId} />
 
-      <Section title="Basics (English)">
-        <TextField label="Name (English)" name="name" defaultValue={puzzle?.name} error={errors.name} required />
-        <TextArea label="Short description (English)" name="shortDescription" rows={2} defaultValue={puzzle?.shortDescription} error={errors.shortDescription} />
-        <TextArea label="Full description (English)" name="description" rows={5} defaultValue={puzzle?.description} error={errors.description} required />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Brand" name="brand" defaultValue={puzzle?.brand} error={errors.brand} />
-          <SelectField label="Category" name="categoryId" defaultValue={puzzle?.categoryId} error={errors.categoryId}>
-            <option value="">Choose a category</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>{category.name}</option>
+      <div className="sticky top-[3.65rem] z-10 -mx-4 mb-3 border-b border-neutral-200/80 bg-[#f3f4f6]/95 px-4 pb-2.5 pt-1 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-8 lg:top-16 lg:px-8">
+        <div className="rounded-xl border border-neutral-200 bg-white p-2.5 shadow-sm sm:p-3">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
+                <Link href="/admin/puzzles" className="hover:text-[#8f7320]">
+                  Products
+                </Link>
+                <span className="mx-1">/</span>
+                {puzzle ? "Edit" : "Add"}
+              </p>
+              <h1 className="truncate font-[family-name:var(--font-syne)] text-lg font-bold tracking-tight text-neutral-950 sm:text-xl">
+                {puzzle ? name || "Edit product" : "Add product"}
+              </h1>
+              {autoNote || draftNote ? (
+                <p className="mt-0.5 truncate text-[10px] text-[#8f7320]">{autoNote || draftNote}</p>
+              ) : null}
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-1.5">
+              <button type="button" className={ghostButtonClass} onClick={() => setShowPreview(true)}>
+                Preview
+              </button>
+              <button type="button" className={ghostButtonClass} disabled={Boolean(submitIntent)} onClick={() => submitAs("draft")}>
+                <PendingLabel idle="Save" busy="Saving…" active={submitIntent === "draft"} />
+              </button>
+              <button type="button" className={accentButtonClass} disabled={Boolean(submitIntent)} onClick={() => submitAs("publish")}>
+                <PendingLabel idle="Publish" busy="Publishing…" active={submitIntent === "publish"} />
+              </button>
+            </div>
+          </div>
+          <div className="-mx-0.5 mt-2 flex gap-1 overflow-x-auto px-0.5 [scrollbar-width:none]">
+            {STUDIO_SECTIONS.map((section) => (
+              <a
+                key={section.id}
+                href={`#${section.id}`}
+                className="shrink-0 rounded-full border border-neutral-200 bg-[#faf9f6] px-2.5 py-0.5 text-[10px] font-semibold text-neutral-600 hover:border-[#c9a227]/50 hover:bg-[#fffbeb] hover:text-[#8f7320]"
+              >
+                {section.label}
+              </a>
             ))}
-          </SelectField>
+          </div>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <SelectField label="Difficulty" name="difficulty" defaultValue={puzzle?.difficulty ? String(puzzle.difficulty) : ""} error={errors.difficulty}>
-            <option value="">Not set</option>
-            {Array.from({ length: 10 }, (_, index) => index + 1).map((level) => (
-              <option key={level} value={level}>{level}</option>
-            ))}
-          </SelectField>
-          <TextField label="Solving time (minutes)" name="solveMinutes" type="number" min={1} max={600} defaultValue={puzzle?.solveMinutes ?? ""} error={errors.solveMinutes} />
+      </div>
+
+      <FormStatus state={state} className="mb-3" />
+
+      <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_18rem] xl:items-start xl:gap-4">
+        <div className="grid min-w-0 gap-3 pb-10">
+          <Section id="media" tone="accent" compact title="1. Photos & video" description="Pehli photo cover hoti hai. Video optional.">
+            <PuzzleImageField
+              existing={puzzle?.images}
+              error={errors.images}
+              defaultAlt={name.trim() || "Puzzle photo"}
+              onPreviewUrlsChange={onPreviewUrlsChange}
+            />
+            <PuzzleVideoField defaultUrl={puzzle?.productVideoUrl ?? ""} error={errors.productVideoUrl} />
+          </Section>
+
+          <Section id="basics" compact title="2. Product name" description="Customer ko jo naam dikhe.">
+            <TextField
+              label="Product name"
+              name="name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              error={errors.name}
+              required
+              maxLength={140}
+            />
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <div>
+                <p className="mb-1 text-xs font-medium text-neutral-700">
+                  URL slug
+                  <AutoBadge show={!slugTouched && Boolean(name.trim())} />
+                </p>
+                <TextField
+                  label=""
+                  name="slug"
+                  value={slug}
+                  onChange={(event) => {
+                    setSlugTouched(true);
+                    setSlug(slugify(event.target.value));
+                  }}
+                  error={errors.slug}
+                  hint={`/puzzles/${liveSlug || "…"}`}
+                />
+              </div>
+              <div>
+                <p className="mb-1 text-xs font-medium text-neutral-700">
+                  Brand
+                  <AutoBadge show={!brandTouched && Boolean(brand)} />
+                </p>
+                <TextField
+                  label=""
+                  name="brand"
+                  value={brand}
+                  onChange={(event) => {
+                    setBrandTouched(true);
+                    setBrand(event.target.value);
+                  }}
+                  error={errors.brand}
+                />
+              </div>
+            </div>
+            <div className="grid gap-2.5 sm:grid-cols-3">
+              <SelectField
+                label="Category"
+                name="parentCategory"
+                value={parentCategoryId}
+                onChange={(event) => setParentCategoryId(event.target.value)}
+              >
+                <option value="">Choose…</option>
+                {(roots.length ? roots : categories.filter((c) => !c.parentId)).map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name.replace(/^—\s*/, "")}
+                  </option>
+                ))}
+              </SelectField>
+              <SelectField
+                label="Subcategory"
+                name="subcategory"
+                value={children.some((c) => c.id === categoryId) ? categoryId : ""}
+                onChange={(event) => setCategoryId(event.target.value || parentCategoryId)}
+                error={errors.categoryId}
+              >
+                <option value="">{children.length ? "Optional" : "None"}</option>
+                {children.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name.replace(/^—\s*/, "")}
+                  </option>
+                ))}
+              </SelectField>
+              <SelectField
+                label="Difficulty"
+                name="difficulty"
+                value={difficulty}
+                onChange={(event) => setDifficulty(event.target.value)}
+                error={errors.difficulty}
+              >
+                <option value="">—</option>
+                {Array.from({ length: 10 }, (_, index) => index + 1).map((level) => (
+                  <option key={level} value={level}>
+                    {level}/10
+                  </option>
+                ))}
+              </SelectField>
+            </div>
+            <div className="grid gap-2.5 sm:grid-cols-[8rem_1fr]">
+              <TextField label="Solve time (min)" name="solveMinutes" type="number" min={1} max={600} defaultValue={puzzle?.solveMinutes ?? ""} error={errors.solveMinutes} />
+              <div>
+                <p className="mb-1 text-xs font-medium text-neutral-700">
+                  Short line (cards pe)
+                  <AutoBadge show={!shortTouched && Boolean(shortDescription)} />
+                </p>
+                <TextArea
+                  label=""
+                  name="shortDescription"
+                  rows={2}
+                  value={shortDescription}
+                  onChange={(event) => {
+                    setShortTouched(true);
+                    setShortDescription(event.target.value);
+                  }}
+                  error={errors.shortDescription}
+                  maxLength={500}
+                />
+              </div>
+            </div>
+          </Section>
+
+          <Section id="pricing" compact title="3. Price & stock" description="Customer price zaroori. Baaki optional.">
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <TextField
+                label="Customer price (₹)"
+                name="price"
+                inputMode="decimal"
+                defaultValue={puzzle ? moneyDefault(puzzle.priceCents) : ""}
+                error={errors.price}
+                required
+                hint="Shop pe ye dikhega"
+              />
+              <TextField
+                label="MRP / old price (₹)"
+                name="compareAt"
+                inputMode="decimal"
+                defaultValue={puzzle ? moneyDefault(puzzle.compareAtCents) : "0"}
+                error={errors.compareAt}
+                hint="Discount dikhana ho to MRP, warna 0"
+              />
+              <TextField
+                label="Your cost (₹)"
+                name="cost"
+                inputMode="decimal"
+                defaultValue={puzzle ? moneyDefault(puzzle.costCents) : "0"}
+                error={errors.cost}
+                hint="Sirf aapke liye"
+              />
+              <TextField
+                label="GST %"
+                name="taxPercent"
+                inputMode="decimal"
+                defaultValue={puzzle?.taxPercent ? String(puzzle.taxPercent) : ""}
+                error={errors.taxPercent}
+              />
+              <TextField label="Stock qty" name="stockQty" type="number" min={0} defaultValue={puzzle?.stockQty ?? 0} error={errors.stockQty} />
+              <TextField label="Low-stock alert" name="lowStockAt" type="number" min={0} defaultValue={puzzle?.lowStockAt ?? 5} error={errors.lowStockAt} />
+              <TextField label="SKU" name="sku" defaultValue={puzzle?.sku} error={errors.sku} />
+              <TextField label="Barcode" name="barcode" defaultValue={puzzle?.barcode} error={errors.barcode} />
+            </div>
+            <div className="flex flex-wrap gap-x-5 gap-y-2 rounded-lg border border-neutral-100 bg-[#faf9f6] px-3 py-2">
+              <CheckField label="Track stock" name="trackInventory" defaultChecked={puzzle?.trackInventory} />
+              <CheckField label="Allow backorder" name="allowBackorder" defaultChecked={puzzle?.allowBackorder} />
+            </div>
+          </Section>
+
+          <Section id="content" compact title="4. Product details" description="Page pe description aur how-to.">
+            <RichTextEditor
+              name="description"
+              label="Full description"
+              defaultValue={puzzle?.description || "<p></p>"}
+              error={errors.description}
+              minHeightClass="min-h-[10rem]"
+            />
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <TextArea label="How to play" name="instructionsText" rows={3} defaultValue={puzzle?.instructionsText} error={errors.instructionsText} />
+              <TextArea label="Features" name="featuresText" rows={3} defaultValue={puzzle?.featuresText} error={errors.featuresText} />
+            </div>
+            <TextArea label="Benefits" name="benefitsText" rows={2} defaultValue={puzzle?.benefitsText} error={errors.benefitsText} />
+          </Section>
+
+          <div id="more" className="scroll-mt-[9.5rem] grid gap-2">
+            <p className="px-0.5 text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-400">More (optional)</p>
+            <MorePanel title="Size, specs & warranty" hint="optional">
+              <TextArea label="Specifications" name="specsText" rows={2} defaultValue={puzzle?.specsText} error={errors.specsText} />
+              <TextArea label="Warranty" name="warrantyText" rows={2} defaultValue={puzzle?.warrantyText} error={errors.warrantyText} />
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <TextField label="Weight (g)" name="weightGrams" type="number" min={0} defaultValue={puzzle?.weightGrams ?? ""} error={errors.weightGrams} />
+                <TextField label="L (mm)" name="lengthMm" type="number" min={0} defaultValue={puzzle?.lengthMm ?? ""} error={errors.lengthMm} />
+                <TextField label="W (mm)" name="widthMm" type="number" min={0} defaultValue={puzzle?.widthMm ?? ""} error={errors.widthMm} />
+                <TextField label="H (mm)" name="heightMm" type="number" min={0} defaultValue={puzzle?.heightMm ?? ""} error={errors.heightMm} />
+              </div>
+            </MorePanel>
+            <MorePanel title="Hindi copy" hint="optional">
+              <TextField label="Name (Hindi)" name="nameHi" defaultValue={puzzle?.nameHi} error={errors.nameHi} />
+              <TextArea label="Short (Hindi)" name="shortDescriptionHi" rows={2} defaultValue={puzzle?.shortDescriptionHi} error={errors.shortDescriptionHi} />
+              <TextArea label="Full (Hindi)" name="descriptionHi" rows={3} defaultValue={puzzle?.descriptionHi} error={errors.descriptionHi} />
+              <TextArea label="Instructions (Hindi)" name="instructionsTextHi" rows={2} defaultValue={puzzle?.instructionsTextHi} error={errors.instructionsTextHi} />
+            </MorePanel>
+            <MorePanel title="Variants" hint="Name | SKU | Option | Price | Stock">
+              <TextArea label="Variants" name="variants" rows={3} defaultValue={variantsText(puzzle?.variants)} error={errors.variants} />
+            </MorePanel>
+            <MorePanel title="Solution guide" hint="optional">
+              <TextArea label="Summary" name="summary" rows={2} defaultValue={puzzle?.solution?.summary} error={errors.summary} />
+              <TextArea label="Steps (one per line)" name="steps" rows={3} defaultValue={puzzle?.solution?.steps.map((step) => step.body).join("\n")} error={errors.steps} />
+              <TextField label="Solution video URL" name="videoUrl" defaultValue={puzzle?.solution?.videoUrl} error={errors.videoUrl} />
+              <label className="block">
+                <span className="mb-1 block text-xs font-medium text-neutral-700">Solution PDF</span>
+                <input
+                  name="pdf"
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  className="block w-full text-xs text-neutral-700 file:mr-2 file:rounded-full file:border-0 file:bg-[#1c1f26] file:px-2.5 file:py-1 file:text-[10px] file:font-semibold file:text-[#e4c65a]"
+                />
+                {puzzle?.solution?.pdfUrl ? <span className="mt-1 block truncate text-[11px] text-neutral-500">Current: {puzzle.solution.pdfUrl}</span> : null}
+                <FieldError message={errors.pdf} />
+              </label>
+              {puzzle?.solution?.pdfUrl ? <CheckField label="Remove PDF" name="removePdf" /> : null}
+              <div className="flex flex-wrap gap-x-5 gap-y-2">
+                <CheckField label="Ask email before solution" name="requireEmail" defaultChecked={puzzle?.solution?.requireEmail ?? true} />
+                <CheckField label="Publish solution" name="solutionPublished" defaultChecked={puzzle?.solution?.published} />
+              </div>
+            </MorePanel>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-4">
-          <CheckField label="Featured" name="featured" defaultChecked={puzzle?.featured} />
-          <CheckField label="Published" name="published" defaultChecked={puzzle?.published ?? true} />
+
+        <aside className="grid gap-2.5 xl:sticky xl:top-[9.75rem] xl:max-h-[calc(100dvh-10.5rem)] xl:overflow-y-auto xl:overscroll-contain xl:pb-3 xl:pr-0.5 [scrollbar-width:thin]">
+          <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+            <div className="flex items-center justify-between gap-2 border-b border-neutral-100 px-3 py-2">
+              <h2 className="text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-700">Preview</h2>
+              <span className="text-[10px] font-semibold text-[#8f7320]">{previewUrls.length} photos</span>
+            </div>
+            <div className="bg-[#0c0a08]">
+              {coverUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={coverUrl} alt="" className="aspect-[5/3] w-full object-cover" />
+              ) : (
+                <div className="flex aspect-[5/3] items-center justify-center px-3 text-center text-[11px] text-[#9a9080]">
+                  Cover photo yahan
+                </div>
+              )}
+              {previewUrls.length > 1 ? (
+                <div className="grid grid-cols-4 gap-0.5 p-1.5">
+                  {previewUrls.slice(0, 8).map((url, index) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      key={`${url}-${index}`}
+                      src={url}
+                      alt=""
+                      className={cn("aspect-square rounded object-cover", index === 0 ? "ring-1 ring-[#e4c65a]" : "opacity-90")}
+                    />
+                  ))}
+                </div>
+              ) : null}
+              <div className="space-y-0.5 border-t border-white/10 px-2.5 py-2">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#e4c65a]">{categoryLabel}</p>
+                <p className="font-[family-name:var(--font-syne)] text-sm font-bold leading-snug text-[#f3eee4]">{name || "Product name"}</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-neutral-200 bg-white p-3 shadow-sm">
+            <h2 className="text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-700">Publish</h2>
+            <div className="mt-2 space-y-2">
+              <label className="flex items-center justify-between gap-2 rounded-lg border border-neutral-100 bg-[#faf9f6] px-2.5 py-2 text-xs text-neutral-800">
+                <span>Status</span>
+                <select
+                  className="rounded-md border border-neutral-300 bg-white px-1.5 py-0.5 text-[11px]"
+                  value={published ? "published" : "draft"}
+                  onChange={(event) => {
+                    const next = event.target.value === "published";
+                    setPublished(next);
+                    if (publishedInputRef.current) publishedInputRef.current.value = next ? "true" : "false";
+                  }}
+                >
+                  <option value="draft">Draft</option>
+                  <option value="published">Published</option>
+                </select>
+              </label>
+              <label className="flex items-center gap-2 text-xs text-neutral-700">
+                <input
+                  type="checkbox"
+                  checked={featured}
+                  onChange={(event) => {
+                    setFeatured(event.target.checked);
+                    if (featuredInputRef.current) featuredInputRef.current.value = event.target.checked ? "true" : "false";
+                  }}
+                  className="h-3.5 w-3.5 accent-[#c9a227]"
+                />
+                Show on homepage
+              </label>
+            </div>
+            <div className="mt-2.5 flex flex-col gap-1.5">
+              <button type="button" className={`${ghostButtonClass} w-full`} disabled={Boolean(submitIntent)} onClick={() => submitAs("draft")}>
+                <PendingLabel idle="Save draft" busy="Saving…" active={submitIntent === "draft"} />
+              </button>
+              <button type="button" className={`${accentButtonClass} w-full`} disabled={Boolean(submitIntent)} onClick={() => submitAs("publish")}>
+                <PendingLabel idle="Publish" busy="Publishing…" active={submitIntent === "publish"} />
+              </button>
+            </div>
+          </div>
+
+          <MorePanel title="SEO" hint="auto + optional">
+            <button type="button" className="text-left text-[11px] font-semibold text-[#9a7b1f] hover:underline" onClick={fillSeo}>
+              Re-fill from name
+            </button>
+            <div>
+              <p className="mb-1 text-xs font-medium text-neutral-700">
+                SEO title
+                <AutoBadge show={!seoTitleTouched && Boolean(seoTitle)} />
+              </p>
+              <TextField
+                label=""
+                name="seoTitle"
+                value={seoTitle}
+                onChange={(event) => {
+                  setSeoTitleTouched(true);
+                  setSeoTitle(event.target.value);
+                }}
+                error={errors.seoTitle}
+                maxLength={70}
+              />
+            </div>
+            <div>
+              <p className="mb-1 text-xs font-medium text-neutral-700">
+                Meta description
+                <AutoBadge show={!seoDescTouched && Boolean(seoDescription)} />
+              </p>
+              <TextArea
+                label=""
+                name="seoDescription"
+                rows={2}
+                value={seoDescription}
+                onChange={(event) => {
+                  setSeoDescTouched(true);
+                  setSeoDescription(event.target.value);
+                }}
+                error={errors.seoDescription}
+                maxLength={160}
+              />
+            </div>
+            <div>
+              <p className="mb-1 text-xs font-medium text-neutral-700">
+                Focus keyword
+                <AutoBadge show={!keywordTouched && Boolean(focusKeyword)} />
+              </p>
+              <TextField
+                label=""
+                name="focusKeyword"
+                value={focusKeyword}
+                onChange={(event) => {
+                  setKeywordTouched(true);
+                  setFocusKeyword(event.target.value);
+                }}
+                error={errors.focusKeyword}
+              />
+            </div>
+            <p className="truncate text-[10px] text-[#006621]">{canonical}</p>
+          </MorePanel>
+
+          <div className="rounded-xl border border-neutral-200 bg-white p-3 shadow-sm">
+            <h2 className="text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-700">Checklist</h2>
+            <ul className="mt-2 space-y-1.5">
+              {checklist.map((item) => (
+                <li key={item.id} className="flex items-center gap-2 text-[11px] text-neutral-700">
+                  <span className={cn("h-1.5 w-1.5 rounded-full", item.done ? "bg-emerald-500" : "bg-neutral-300")} />
+                  {item.label}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {puzzle?.slug ? (
+            <Link href={`/puzzles/${puzzle.slug}`} target="_blank" className={`${ghostButtonClass} w-full text-center text-xs`}>
+              View live
+            </Link>
+          ) : null}
+        </aside>
+      </div>
+
+      {showPreview ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-auto rounded-2xl bg-white p-5 shadow-xl">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-[family-name:var(--font-syne)] text-lg font-bold text-neutral-950">Preview</h2>
+              <button type="button" className={ghostButtonClass} onClick={() => setShowPreview(false)}>
+                Close
+              </button>
+            </div>
+            <div className="mt-4 overflow-hidden rounded-xl border border-neutral-200 bg-[#0c0a08]">
+              {coverUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={coverUrl} alt="" className="aspect-[4/3] w-full object-contain" />
+              ) : (
+                <div className="flex aspect-[4/3] items-center justify-center text-xs text-[#9a9080]">No image</div>
+              )}
+              <div className="p-4">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#e4c65a]">{categoryLabel}</p>
+                <p className="mt-1 font-[family-name:var(--font-syne)] text-xl font-bold text-[#f3eee4]">{name || "Puzzle name"}</p>
+                <p className="mt-2 text-sm text-[#9a9080]">{shortDescription || "Short description"}</p>
+                <p className="mt-3 text-xs text-[#6e675c]">
+                  {published ? "Will publish on save" : "Draft — not on the public shop until published"}
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
-      </Section>
-
-      <Section title="Pricing">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Selling price (INR)" name="price" inputMode="decimal" defaultValue={puzzle ? moneyDefault(puzzle.priceCents) : ""} error={errors.price} required />
-          <TextField label="Compare-at price (INR)" name="compareAt" inputMode="decimal" defaultValue={puzzle ? moneyDefault(puzzle.compareAtCents) : "0"} error={errors.compareAt} />
-          <TextField label="Cost price (INR)" name="cost" inputMode="decimal" defaultValue={puzzle ? moneyDefault(puzzle.costCents) : "0"} error={errors.cost} />
-          <TextField label="Tax %" name="taxPercent" inputMode="decimal" defaultValue={puzzle?.taxPercent ? String(puzzle.taxPercent) : ""} error={errors.taxPercent} />
-        </div>
-      </Section>
-
-      <Section title="Inventory">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="SKU" name="sku" defaultValue={puzzle?.sku} error={errors.sku} />
-          <TextField label="Barcode" name="barcode" defaultValue={puzzle?.barcode} error={errors.barcode} />
-          <TextField label="Stock quantity" name="stockQty" type="number" min={0} defaultValue={puzzle?.stockQty ?? 0} error={errors.stockQty} />
-          <TextField label="Low-stock threshold" name="lowStockAt" type="number" min={0} defaultValue={puzzle?.lowStockAt ?? 5} error={errors.lowStockAt} />
-        </div>
-        <div className="flex flex-wrap gap-4">
-          <CheckField label="Track inventory" name="trackInventory" defaultChecked={puzzle?.trackInventory} />
-          <CheckField label="Allow backorder when out of stock" name="allowBackorder" defaultChecked={puzzle?.allowBackorder} />
-        </div>
-      </Section>
-
-      <Section title="Shipping dimensions">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Weight (grams)" name="weightGrams" type="number" min={0} defaultValue={puzzle?.weightGrams ?? ""} error={errors.weightGrams} />
-          <TextField label="Length (mm)" name="lengthMm" type="number" min={0} defaultValue={puzzle?.lengthMm ?? ""} error={errors.lengthMm} />
-          <TextField label="Width (mm)" name="widthMm" type="number" min={0} defaultValue={puzzle?.widthMm ?? ""} error={errors.widthMm} />
-          <TextField label="Height (mm)" name="heightMm" type="number" min={0} defaultValue={puzzle?.heightMm ?? ""} error={errors.heightMm} />
-        </div>
-      </Section>
-
-      <Section title="Media">
-        <PuzzleImageField existing={puzzle?.images ?? []} error={errors.images} />
-        <TextField label="Product video URL" name="productVideoUrl" defaultValue={puzzle?.productVideoUrl} error={errors.productVideoUrl} />
-      </Section>
-
-      <Section title="Hindi translation">
-        <TextField label="Name (Hindi)" name="nameHi" defaultValue={puzzle?.nameHi} error={errors.nameHi} />
-        <TextArea label="Short description (Hindi)" name="shortDescriptionHi" rows={2} defaultValue={puzzle?.shortDescriptionHi} error={errors.shortDescriptionHi} />
-        <TextArea label="Full description (Hindi)" name="descriptionHi" rows={5} defaultValue={puzzle?.descriptionHi} error={errors.descriptionHi} />
-        <TextArea label="Instructions / Puzzle target (Hindi)" name="instructionsTextHi" rows={4} defaultValue={puzzle?.instructionsTextHi} error={errors.instructionsTextHi} />
-      </Section>
-
-      <Section title="Product details">
-        <TextArea label="Specifications" name="specsText" rows={3} defaultValue={puzzle?.specsText} error={errors.specsText} />
-        <TextArea label="Features" name="featuresText" rows={3} defaultValue={puzzle?.featuresText} error={errors.featuresText} />
-        <TextArea label="Benefits" name="benefitsText" rows={3} defaultValue={puzzle?.benefitsText} error={errors.benefitsText} />
-        <TextArea label="Instructions / Puzzle target (English)" name="instructionsText" rows={4} defaultValue={puzzle?.instructionsText} error={errors.instructionsText} />
-        <TextArea label="Warranty" name="warrantyText" rows={2} defaultValue={puzzle?.warrantyText} error={errors.warrantyText} />
-      </Section>
-
-      <Section title="Variants">
-        <p className="text-sm text-slate-400">One per line: Name | SKU | Option label | Price | Stock</p>
-        <TextArea label="Variants" name="variants" rows={5} defaultValue={variantsText(puzzle?.variants)} error={errors.variants} />
-      </Section>
-
-      <Section title="SEO">
-        <TextField label="SEO title" name="seoTitle" defaultValue={puzzle?.seoTitle} error={errors.seoTitle} />
-        <TextArea label="SEO description" name="seoDescription" rows={3} defaultValue={puzzle?.seoDescription} error={errors.seoDescription} />
-        <TextField label="Focus keyword" name="focusKeyword" defaultValue={puzzle?.focusKeyword} error={errors.focusKeyword} />
-      </Section>
-
-      <Section title="Solution">
-        <TextArea label="Summary" name="summary" rows={3} defaultValue={puzzle?.solution?.summary} error={errors.summary} />
-        <TextArea label="Steps, one per line" name="steps" rows={6} defaultValue={puzzle?.solution?.steps.map((step) => step.body).join("\n")} error={errors.steps} />
-        <TextField label="YouTube or video URL" name="videoUrl" defaultValue={puzzle?.solution?.videoUrl} error={errors.videoUrl} />
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-medium text-neutral-700">Solution PDF</span>
-          <input
-            name="pdf"
-            type="file"
-            accept="application/pdf,.pdf"
-            aria-invalid={errors.pdf ? true : undefined}
-            className="text-sm text-neutral-700"
-          />
-          {puzzle?.solution?.pdfUrl ? <span className="mt-1 block text-xs text-neutral-500">Current file: {puzzle.solution.pdfUrl}</span> : null}
-          <FieldError message={errors.pdf} />
-        </label>
-        {puzzle?.solution?.pdfUrl ? <CheckField label="Remove the current PDF" name="removePdf" /> : null}
-        <CheckField label="Ask for an email before the solution" name="requireEmail" defaultChecked={puzzle?.solution?.requireEmail ?? true} />
-        <CheckField label="Publish the solution" name="solutionPublished" defaultChecked={puzzle?.solution?.published} />
-      </Section>
-
-      <SubmitButton>{puzzle ? "Save product" : "Create product"}</SubmitButton>
+      ) : null}
     </form>
   );
 }

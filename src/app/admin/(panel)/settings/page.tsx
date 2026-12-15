@@ -14,7 +14,7 @@ export default async function SettingsPage({ searchParams }: SearchProps) {
   const [settings, params] = await Promise.all([getSettings(), searchParams]);
   return (
     <>
-      <AdminHeader title="Website settings" description="The public name, hero, about section, contact details, and social links." />
+      <AdminHeader title="Website settings" description="Brand, home hero, about, contact & social." />
       <div className="mb-4 flex flex-wrap gap-3 text-sm">
         <span className="font-semibold text-neutral-950">Website</span>
         <Link href="/admin/settings/commerce" className="text-[#9a7b1f]">Commerce</Link>

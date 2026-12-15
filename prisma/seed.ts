@@ -329,8 +329,15 @@ async function main() {
       {
         question: "Can I return or exchange a puzzle?",
         answer:
-          "Unused items in original condition can be returned within the window on our Shipping & returns page. Open a return request from your order or write to the studio with photos if something arrived damaged.",
+          "We do not offer returns or refunds. Exchange only — if a puzzle arrives damaged, incomplete, or wrong, contact us within 7 days with your order number and photos. See Shipping & returns for full details.",
         sortOrder: 30,
+        active: true,
+      },
+      {
+        question: "Do you accept cash or COD?",
+        answer:
+          "No. Payment is online only (UPI, card, netbanking, or wallet at checkout). Cash on delivery and cash payment are not available. Orders ship after online payment is confirmed.",
+        sortOrder: 35,
         active: true,
       },
       {
@@ -360,7 +367,7 @@ async function main() {
   await prisma.setting.create({
     data: {
       id: "site",
-      siteName: "A3 IQ Puzzles",
+      siteName: "A3 IQ Puzzle",
       tagline: "Challenge · Solve · Evolve",
       heroEyebrow: "Wooden puzzles",
       heroTitle: "Shift Lock and the letter wheel.",
@@ -368,19 +375,21 @@ async function main() {
       heroImage: "/media/puzzle/img_1937.webp",
       aboutTitle: "A studio library, not a leaderboard.",
       aboutBody:
-        "A3 IQ Puzzles is a shop for wooden IQ puzzles. Each puzzle has a real page: the photo, the description, the price, and the solution when one is published.\n\nChallenge, solve, and evolve. Editors work in a small admin. Visitors can browse, save a cart, and check out.",
+        "A3 IQ Puzzle is a shop for wooden IQ puzzles. Each puzzle has a real page: the photo, the description, the price, and the solution when one is published.\n\nChallenge, solve, and evolve. Editors work in a small admin. Visitors can browse, save a cart, and check out.",
       aboutImage: "/media/puzzle/img_1995.webp",
-      contactEmail: "studio@nexora.gg",
-      contactPhone: "+1 415 555 0148",
-      contactAddress: "120 Market Street, San Francisco",
-      facebook: "https://www.facebook.com/",
-      instagram: "https://www.instagram.com/",
-      youtube: "https://www.youtube.com/",
-      twitter: "https://x.com/",
-      discord: "https://discord.com/",
-      seoTitle: "A3 IQ Puzzles",
-      seoDescription: "Wooden IQ puzzles to challenge, solve, and evolve. Shop the A3 IQ Puzzles catalog.",
-      seoKeywords: "IQ puzzles, wooden puzzles, brain teasers, A3 IQ Puzzles",
+      contactEmail: "a3iqpuzzle@gmail.com",
+      contactPhone: "+91 6367964540",
+      contactAddress:
+        "Plot no.852, Village Muhana, near Vishwakarma underpass, Ring road, Teh. Sanganer, District Jaipur, Rajasthan-302029, India",
+      facebook: "https://www.facebook.com/share/1CVpP16kAc/?mibextid=wwXIfr",
+      instagram: "https://www.instagram.com/a3iqpuzzle",
+      youtube: "",
+      twitter: "",
+      discord: "https://wa.me/916367964540",
+      orderNotifyEmail: "a3iqpuzzle4540@gmail.com",
+      seoTitle: "A3 IQ Puzzle",
+      seoDescription: "Wooden IQ puzzles to challenge, solve, and evolve. Shop the A3 IQ Puzzle catalog.",
+      seoKeywords: "IQ puzzles, wooden puzzles, brain teasers, A3 IQ Puzzle",
     },
   });
 

@@ -13,9 +13,9 @@ export default function WishlistPage() {
       <PageHeader
         eyebrow="Saved"
         title="Wishlist"
-        text="Keep track of puzzles you want to buy or try later. Your list stays in this browser."
+        text="Puzzles you want later — list stays in this browser until you add them to cart."
       />
-      <div className="mt-8 sm:mt-10">
+      <div className="mt-7 sm:mt-8">
         <SavedList mode="wishlist" />
       </div>
     </PageShell>

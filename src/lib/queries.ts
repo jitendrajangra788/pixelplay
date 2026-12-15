@@ -232,7 +232,7 @@ async function loadHomePage() {
         images: { orderBy: { sortOrder: "asc" }, take: 1, select: { imageUrl: true } },
         reviews: { select: { rating: true }, take: 50 },
       },
-      orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
+      orderBy: { createdAt: "desc" },
       take: 12,
     }),
     prisma.blog.findMany({
@@ -308,7 +308,7 @@ async function loadHomePage() {
   };
 }
 
-export const getHomePage = unstable_cache(loadHomePage, ["home-page-v5"], {
+export const getHomePage = unstable_cache(loadHomePage, ["home-page-v6"], {
   revalidate: 60,
   tags: ["home", "settings", "blog-list"],
 });

@@ -60,7 +60,7 @@ export function TextField({
 }: { label: string; name: string; error?: string; hint?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <label className="block">
-      <span className={labelClass}>{label}</span>
+      {label ? <span className={labelClass}>{label}</span> : null}
       <input
         name={name}
         aria-invalid={error ? true : undefined}
@@ -83,7 +83,7 @@ export function TextArea({
 }: { label: string; name: string; error?: string; hint?: string } & React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <label className="block">
-      <span className={labelClass}>{label}</span>
+      {label ? <span className={labelClass}>{label}</span> : null}
       <textarea
         name={name}
         aria-invalid={error ? true : undefined}

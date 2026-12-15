@@ -13,7 +13,9 @@ export function OrderSuccessChime({ orderId }: { orderId: string }) {
     } catch {
       /* private mode */
     }
-    const timer = window.setTimeout(() => playNotifyChime("success"), 250);
+    const timer = window.setTimeout(() => {
+      void playNotifyChime("success");
+    }, 250);
     return () => window.clearTimeout(timer);
   }, [orderId]);
 

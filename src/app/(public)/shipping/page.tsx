@@ -5,7 +5,7 @@ import { formatMoney } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Shipping & Returns",
-  description: "Shipping rates, delivery, and returns at A3 IQ Puzzles.",
+  description: "Shipping rates, delivery, exchange-only policy, and online payment at A3 IQ Puzzle.",
 };
 
 export default async function ShippingPage() {
@@ -18,10 +18,14 @@ export default async function ShippingPage() {
       <PageHeader
         eyebrow="Policy"
         title="Shipping & returns"
-        text="When we ship, what it costs, and how returns work if something goes wrong."
+        text="When we ship, what it costs, and our exchange-only policy — no returns, no cash payment."
       />
       <SurfaceCard className="mt-8 space-y-4 p-6 leading-7 text-[#b7aea0] sm:mt-10 sm:p-8">
-        <p>Orders from {settings.siteName} ship after payment is confirmed, to the name and address you enter at checkout.</p>
+        <p>
+          Orders from {settings.siteName} ship after <strong className="font-semibold text-[#d7cfc2]">online payment</strong>{" "}
+          is confirmed, to the name and address you enter at checkout.{" "}
+          <strong className="font-semibold text-[#d7cfc2]">Cash on delivery and cash payment are not accepted.</strong>
+        </p>
         <p>
           {settings.flatShippingCents <= 0
             ? "Shipping is free on every order."
@@ -33,16 +37,18 @@ export default async function ShippingPage() {
         ) : (
           <>
             <p>
-              If a puzzle arrives damaged, incomplete, or is not what you ordered, email{" "}
+              <strong className="font-semibold text-[#d7cfc2]">No returns or refunds.</strong> We only offer{" "}
+              <strong className="font-semibold text-[#d7cfc2]">exchange</strong> when a puzzle arrives damaged, incomplete, or
+              is not what you ordered. Email{" "}
               <a className="text-[#e8d48a] transition hover:text-[#f0d56a]" href={`mailto:${settings.contactEmail}`}>
                 {settings.contactEmail}
               </a>{" "}
-              within 7 days of delivery with your order number and a photo. We will replace it or refund the puzzle price once we
-              confirm the issue. Return shipping on damaged or wrong items is on us.
+              within 7 days of delivery with your order number and clear photos. After we confirm the issue, we will arrange an
+              exchange for the same or an equivalent product.
             </p>
             <p>
-              Opened solution guides and downloaded PDFs cannot be returned. Change-of-mind returns need the puzzle unused in
-              original packing, within the same 7-day window.
+              Change-of-mind purchases, opened packaging without a defect, and downloaded solution PDFs are not eligible for
+              exchange or refund.
             </p>
           </>
         )}

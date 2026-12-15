@@ -15,7 +15,7 @@ export default async function NewCategoryPage() {
 
   return (
     <>
-      <AdminHeader title="New category" description="Choose a parent to nest this shelf. Inactive categories stay off the public site." />
+      <AdminHeader title="New category" description="Parent empty = top level. Inactive = hidden on shop." />
       <CategoryForm parents={parents} />
     </>
   );

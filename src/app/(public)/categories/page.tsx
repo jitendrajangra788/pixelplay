@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { unstable_cache } from "next/cache";
 import Link from "next/link";
 import { Cover } from "@/components/site/cover";
-import { EmptyNote, PageHeader, PageShell } from "@/components/site/chrome";
+import { EmptyNote, PageHeader, PageShell, StoreTrustStrip } from "@/components/site/chrome";
 import { prisma } from "@/lib/db";
 import { storeChipClass, storeChipActiveClass, storeFieldClass } from "@/lib/styles";
 import type { SearchProps } from "@/lib/page-types";
@@ -23,10 +23,14 @@ export default async function CategoriesPage({ searchParams }: SearchProps) {
       <PageHeader
         eyebrow="Shop"
         title="Categories"
-        text="Explore collections of mechanical, logical, and educational puzzles."
+        text="Explore collections of mechanical, logical, and educational wooden IQ puzzles."
       />
+      <StoreTrustStrip className="mt-6 sm:mt-7" />
 
-      <form className="mt-7 flex max-w-xl flex-col gap-2 sm:mt-8 sm:flex-row sm:items-center" method="get">
+      <form
+        className="mt-6 flex max-w-xl flex-col gap-2 rounded-2xl border border-[#d4af37]/20 bg-[#12100c] p-3 sm:mt-7 sm:flex-row sm:items-center sm:p-3.5"
+        method="get"
+      >
         <input name="q" defaultValue={q} placeholder="Search categories" className={storeFieldClass} aria-label="Search categories" />
         <button type="submit" className={`${q ? storeChipActiveClass : storeChipClass} sm:shrink-0`}>
           Search

@@ -8,7 +8,7 @@ import { storeButtonClass, storeGhostClass } from "@/lib/styles";
 
 export const metadata: Metadata = {
   title: "FAQ",
-  description: "Answers to common questions about shipping, solutions, returns, and the A3 IQ Puzzles shop.",
+  description: "Answers to common questions about shipping, solutions, returns, and the A3 IQ Puzzle shop.",
 };
 
 export default async function FaqPage() {
@@ -34,7 +34,7 @@ export default async function FaqPage() {
         <PageHeader
           eyebrow="Help"
           title="Frequently asked questions"
-          text="Shipping, solutions, returns, and how the shop works — answers are managed from the studio admin."
+          text="Shipping, solutions, exchange-only policy, and online payment — clear answers from A3 IQ Puzzle."
         />
 
         <div className="mt-8 sm:mt-10">

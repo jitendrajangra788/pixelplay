@@ -40,7 +40,7 @@ export function OrderNoteForm({ orderId, adminNote }: { orderId: string; adminNo
     <form action={action} className="grid gap-3">
       <input type="hidden" name="orderId" value={orderId} />
       <FormStatus state={state} />
-      <TextArea label="Internal note" name="adminNote" rows={4} defaultValue={adminNote} error={state.fieldErrors?.adminNote} />
+      <TextArea label="Internal note" name="adminNote" rows={3} defaultValue={adminNote} error={state.fieldErrors?.adminNote} />
       <SubmitButton>Save note</SubmitButton>
     </form>
   );

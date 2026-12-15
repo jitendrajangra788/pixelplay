@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "New promo" };
 export default function NewPromoPage() {
   return (
     <>
-      <AdminHeader title="New promo" description="Codes are case-insensitive and stored uppercase." />
+      <AdminHeader title="New promo" description="Codes stored uppercase — case-insensitive at checkout." />
       <PromoForm action={createPromo} />
     </>
   );

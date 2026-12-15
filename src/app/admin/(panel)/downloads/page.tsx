@@ -51,7 +51,7 @@ export default async function DownloadsPage({ searchParams }: SearchProps) {
 
   return (
     <>
-      <AdminHeader title="Downloads" description="Each PDF download is counted after the email gate, when that gate is on." />
+      <AdminHeader title="Downloads" description="Solution PDF unlocks (email gate on)." />
 
       <AdminStatGrid cols={4}>
         <AdminStat label="All-time" value={totalCount} />

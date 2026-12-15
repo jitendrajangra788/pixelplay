@@ -107,7 +107,7 @@ export function AdminShell({
   }, [flatLinks, query]);
 
   return (
-    <div className={cn("admin-app min-h-screen bg-[#f3f4f6] text-neutral-900 lg:grid", collapsed ? "lg:grid-cols-[76px_1fr]" : "lg:grid-cols-[248px_1fr]")}>
+    <div className={cn("admin-app min-h-screen scroll-smooth bg-[#f3f4f6] text-neutral-900 lg:grid", collapsed ? "lg:grid-cols-[76px_1fr]" : "lg:grid-cols-[248px_1fr]")}>
       {open ? (
         <button type="button" className="fixed inset-0 z-30 bg-black/50 lg:hidden" aria-label="Close menu" onClick={() => setOpen(false)} />
       ) : null}
@@ -124,7 +124,7 @@ export function AdminShell({
             <img src="/brand/a3-iq-puzzles.webp" alt="" className="h-9 w-9 shrink-0 rounded-xl object-contain ring-1 ring-white/10" />
             {!collapsed ? (
               <span className="min-w-0 leading-tight">
-                <span className="block truncate text-[13px] font-semibold tracking-tight text-white">A3 IQ Puzzles</span>
+                <span className="block truncate text-[13px] font-semibold tracking-tight text-white">A3 IQ Puzzle</span>
                 <span className="mt-0.5 block text-[9px] font-semibold uppercase tracking-[0.16em] text-[#c9a227]">Think · Solve · Grow</span>
               </span>
             ) : null}
@@ -388,7 +388,7 @@ export function AdminShell({
           </div>
         </header>
 
-        <div className="admin-workspace px-4 py-5 sm:px-6 lg:px-8 lg:py-7">{children}</div>
+        <div className="admin-workspace px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-6">{children}</div>
       </div>
     </div>
   );
@@ -404,12 +404,14 @@ export function AdminHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-4">
+    <div className="mb-4 flex flex-col gap-2.5 sm:mb-5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-3">
       <div className="min-w-0">
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-neutral-950 sm:text-3xl">{title}</h1>
-        {description ? <p className="mt-1 max-w-2xl text-sm text-neutral-500">{description}</p> : null}
+        <h1 className="font-[family-name:var(--font-syne)] text-xl font-bold tracking-tight text-neutral-950 sm:text-2xl">
+          {title}
+        </h1>
+        {description ? <p className="mt-0.5 max-w-2xl text-xs leading-5 text-neutral-500 sm:text-sm">{description}</p> : null}
       </div>
-      {action ? <div className="w-full sm:w-auto">{action}</div> : null}
+      {action ? <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:justify-end">{action}</div> : null}
     </div>
   );
 }

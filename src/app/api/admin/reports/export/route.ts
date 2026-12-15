@@ -98,7 +98,7 @@ export async function GET(request: Request) {
   if (format === "pdf") {
     const headers = rows[0] ? Object.keys(rows[0]) : ["empty"];
     const lines = rows.slice(0, 40).map((row) => headers.map((key) => String(row[key] ?? "")).join(" | "));
-    const pdf = toSimplePdf(`A3 IQ Puzzles · ${type} · ${filter.range}`, lines.length ? lines : ["No rows for this filter."]);
+    const pdf = toSimplePdf(`A3 IQ Puzzle · ${type} · ${filter.range}`, lines.length ? lines : ["No rows for this filter."]);
     return new NextResponse(pdf, {
       headers: {
         "Content-Type": "application/pdf",

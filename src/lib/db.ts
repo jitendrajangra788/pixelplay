@@ -7,6 +7,12 @@ function databaseUrl() {
   if (!raw) return undefined;
   try {
     const url = new URL(raw);
+    const local = url.hostname === "127.0.0.1" || url.hostname === "localhost";
+    if (local) {
+      // Local embedded Postgres: keep defaults snappy — no serverless pooler knobs.
+      if (!url.searchParams.has("connect_timeout")) url.searchParams.set("connect_timeout", "5");
+      return url.toString();
+    }
     // Serverless (Vercel) + Neon pooler: one connection per isolate, longer timeouts.
     if (!url.searchParams.has("connection_limit")) url.searchParams.set("connection_limit", "1");
     if (!url.searchParams.has("pool_timeout")) url.searchParams.set("pool_timeout", "30");

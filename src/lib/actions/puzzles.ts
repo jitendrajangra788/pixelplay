@@ -6,13 +6,40 @@ import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
 import { logAudit } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { uniqueSlug } from "@/lib/slug";
-import { removeUpload, saveImage, savePdf } from "@/lib/uploads";
+import { slugify, uniqueSlug } from "@/lib/slug";
+import { removeUpload, saveImage, savePdf, saveVideo } from "@/lib/uploads";
 import { puzzleSchema } from "@/lib/validators";
 import { checked, dollarsToCents } from "@/lib/utils";
 
 function filesFrom(formData: FormData, name: string) {
   return formData.getAll(name).filter((file): file is File => file instanceof File && file.size > 0);
+}
+
+function revalidatePuzzleCaches(slug: string, previousSlug?: string) {
+  revalidateTag("home", "max");
+  revalidatePath("/puzzles");
+  revalidatePath(`/puzzles/${slug}`);
+  if (previousSlug) revalidatePath(`/puzzles/${previousSlug}`);
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/admin/inventory");
+  revalidatePath("/admin/puzzles");
+}
+
+async function saveImagesParallel(files: File[]) {
+  // Batch of 2 — full parallel sharp on many large photos can stall the Node process.
+  const urls: string[] = [];
+  const batchSize = 2;
+  try {
+    for (let i = 0; i < files.length; i += batchSize) {
+      const batch = files.slice(i, i + batchSize);
+      const saved = await Promise.all(batch.map((file) => saveImage(file)));
+      for (const url of saved) if (url) urls.push(url);
+    }
+  } catch (error) {
+    await Promise.all(urls.map((url) => removeUpload(url)));
+    throw error instanceof Error ? error : new Error("The images could not be saved.");
+  }
+  return urls;
 }
 
 function optionalNumber(value: string) {
@@ -28,6 +55,7 @@ function optionalInt(value: string | undefined, fallback: number) {
 function httpUrlOrEmpty(value: string, field: string) {
   const videoUrl = value.trim();
   if (!videoUrl) return { ok: true as const, value: "" };
+  if (/^\/uploads\/.+/i.test(videoUrl)) return { ok: true as const, value: videoUrl };
   try {
     const url = new URL(videoUrl);
     if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error("bad");
@@ -72,11 +100,18 @@ function parseVariants(raw: string | undefined): { ok: true; rows: VariantInput[
   return { ok: true, rows };
 }
 
+function normalizeDescriptionHtml(value: FormDataEntryValue | null) {
+  const raw = String(value ?? "").trim();
+  if (!raw || raw === "<p></p>" || raw === "<p><br></p>") return "";
+  return raw;
+}
+
 async function readPuzzle(formData: FormData) {
   const parsed = puzzleSchema.safeParse({
     name: formData.get("name"),
     nameHi: formData.get("nameHi") ?? "",
-    description: formData.get("description"),
+    slug: formData.get("slug") ?? "",
+    description: normalizeDescriptionHtml(formData.get("description")),
     descriptionHi: formData.get("descriptionHi") ?? "",
     shortDescription: formData.get("shortDescription") ?? "",
     shortDescriptionHi: formData.get("shortDescriptionHi") ?? "",
@@ -202,35 +237,47 @@ export async function createPuzzle(_prev: ActionState, formData: FormData): Prom
   const files = filesFrom(formData, "images");
   if (!files.length) return fail("Add at least one puzzle image.", { images: "Add at least one puzzle image." });
 
-  const images: string[] = [];
+  let images: string[] = [];
   try {
-    for (const file of files.slice(0, 8)) {
-      const saved = await saveImage(file);
-      if (saved) images.push(saved);
-    }
+    images = await saveImagesParallel(files.slice(0, 8));
   } catch (error) {
-    await Promise.all(images.map((url) => removeUpload(url)));
     const message = error instanceof Error ? error.message : "The images could not be saved.";
     return fail(message, { images: message });
   }
+  if (!images.length) return fail("Add at least one puzzle image.", { images: "Add at least one puzzle image." });
 
   let pdfUrl = "";
-  try {
-    pdfUrl = (await savePdf(formData.get("pdf"))) ?? "";
-  } catch (error) {
-    await Promise.all(images.map((url) => removeUpload(url)));
-    const message = error instanceof Error ? error.message : "The PDF could not be saved.";
-    return fail(message, { pdf: message });
+  let productVideoUrl = result.productVideoUrl;
+  const [pdfResult, videoResult] = await Promise.allSettled([
+    savePdf(formData.get("pdf")),
+    saveVideo(formData.get("productVideo")),
+  ]);
+  if (pdfResult.status === "fulfilled") pdfUrl = pdfResult.value ?? "";
+  if (videoResult.status === "fulfilled" && videoResult.value) productVideoUrl = videoResult.value;
+  if (pdfResult.status === "rejected" || videoResult.status === "rejected") {
+    await Promise.all([
+      ...images.map((url) => removeUpload(url)),
+      removeUpload(pdfUrl),
+      videoResult.status === "fulfilled" ? removeUpload(videoResult.value) : Promise.resolve(),
+    ]);
+    const reason =
+      (pdfResult.status === "rejected" ? pdfResult.reason : null) ??
+      (videoResult.status === "rejected" ? videoResult.reason : null);
+    const message = reason instanceof Error ? reason.message : "A media file could not be saved.";
+    const field = pdfResult.status === "rejected" ? "pdf" : "productVideoUrl";
+    return fail(message, { [field]: message });
   }
 
-  const slug = await uniqueSlug(result.data.name, async (value) => Boolean(await prisma.puzzle.findUnique({ where: { slug: value }, select: { id: true } })));
+  const slugBase = (result.data.slug || result.data.name).trim();
+  const slug = await uniqueSlug(slugBase, async (value) => Boolean(await prisma.puzzle.findUnique({ where: { slug: value }, select: { id: true } })));
   const steps = stepRows(result.data.steps ?? "");
-  await prisma.puzzle.create({
+  const created = await prisma.puzzle.create({
     data: {
       name: result.data.name,
       slug,
       description: result.data.description,
       ...commerceFields(result),
+      productVideoUrl,
       images: { create: images.map((imageUrl, sortOrder) => ({ imageUrl, alt: result.data.name, sortOrder })) },
       variants: result.variants.length
         ? { create: result.variants.map((variant, sortOrder) => ({ ...variant, sortOrder })) }
@@ -249,11 +296,10 @@ export async function createPuzzle(_prev: ActionState, formData: FormData): Prom
             }
           : undefined,
     },
+    select: { id: true, slug: true, published: true },
   });
-  revalidateTag("home", "max");
-  revalidatePath("/", "layout");
-  revalidatePath("/admin/inventory");
-  redirect("/admin/puzzles");
+  revalidatePuzzleCaches(created.slug);
+  redirect(`/admin/puzzles/${created.id}/edit`);
 }
 
 export async function updatePuzzle(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -267,52 +313,98 @@ export async function updatePuzzle(_prev: ActionState, formData: FormData): Prom
   const removeIds = new Set(formData.getAll("removeImage").map(String));
   const kept = existing.images.filter((image) => !removeIds.has(image.id));
   const room = Math.max(0, 8 - kept.length);
-  const uploaded: string[] = [];
+  let uploaded: string[] = [];
   try {
-    for (const file of filesFrom(formData, "images").slice(0, room)) {
-      const saved = await saveImage(file);
-      if (saved) uploaded.push(saved);
-    }
+    uploaded = await saveImagesParallel(filesFrom(formData, "images").slice(0, room));
   } catch (error) {
-    await Promise.all(uploaded.map((url) => removeUpload(url)));
     const message = error instanceof Error ? error.message : "The images could not be saved.";
     return fail(message, { images: message });
   }
   if (!kept.length && !uploaded.length) return fail("Keep at least one image.", { images: "Keep at least one image." });
 
   let pdfUrl = existing.solution?.pdfUrl ?? "";
-  try {
-    const nextPdf = await savePdf(formData.get("pdf"));
-    if (nextPdf) {
-      await removeUpload(pdfUrl);
-      pdfUrl = nextPdf;
+  let productVideoUrl = result.productVideoUrl;
+  const [pdfResult, videoResult] = await Promise.allSettled([
+    savePdf(formData.get("pdf")),
+    saveVideo(formData.get("productVideo")),
+  ]);
+  if (pdfResult.status === "rejected" || videoResult.status === "rejected") {
+    await Promise.all([
+      ...uploaded.map((url) => removeUpload(url)),
+      videoResult.status === "fulfilled" ? removeUpload(videoResult.value) : Promise.resolve(),
+      pdfResult.status === "fulfilled" ? removeUpload(pdfResult.value) : Promise.resolve(),
+    ]);
+    const reason =
+      (pdfResult.status === "rejected" ? pdfResult.reason : null) ??
+      (videoResult.status === "rejected" ? videoResult.reason : null);
+    const message = reason instanceof Error ? reason.message : "A media file could not be saved.";
+    const field = pdfResult.status === "rejected" ? "pdf" : "productVideoUrl";
+    return fail(message, { [field]: message });
+  }
+  const nextPdf = pdfResult.value;
+  const uploadedVideo = videoResult.value;
+  if (nextPdf) {
+    await removeUpload(pdfUrl);
+    pdfUrl = nextPdf;
+  }
+  if (uploadedVideo) {
+    if (existing.productVideoUrl && existing.productVideoUrl !== uploadedVideo) {
+      await removeUpload(existing.productVideoUrl);
     }
-  } catch (error) {
-    await Promise.all(uploaded.map((url) => removeUpload(url)));
-    const message = error instanceof Error ? error.message : "The PDF could not be saved.";
-    return fail(message, { pdf: message });
+    productVideoUrl = uploadedVideo;
   }
   if (checked(formData, "removePdf")) {
     await removeUpload(pdfUrl);
     pdfUrl = "";
   }
+  if (checked(formData, "removeProductVideo")) {
+    await removeUpload(productVideoUrl || existing.productVideoUrl);
+    productVideoUrl = "";
+  }
 
   const steps = stepRows(result.data.steps ?? "");
+  const slugBase = (result.data.slug || result.data.name).trim();
+  const desiredSlug = slugify(slugBase);
+  const nextSlug =
+    desiredSlug === existing.slug
+      ? existing.slug
+      : await uniqueSlug(slugBase, async (value) => {
+          const hit = await prisma.puzzle.findUnique({ where: { slug: value }, select: { id: true } });
+          return Boolean(hit && hit.id !== id);
+        });
+
   await prisma.$transaction(async (tx) => {
-    await tx.puzzleImage.deleteMany({ where: { id: { in: [...removeIds] } } });
-    await tx.puzzleVariant.deleteMany({ where: { puzzleId: id } });
+    await Promise.all([
+      removeIds.size ? tx.puzzleImage.deleteMany({ where: { id: { in: [...removeIds] } } }) : Promise.resolve(),
+      tx.puzzleVariant.deleteMany({ where: { puzzleId: id } }),
+    ]);
     await tx.puzzle.update({
       where: { id },
       data: {
         name: result.data.name,
+        slug: nextSlug,
         description: result.data.description,
         ...commerceFields(result),
+        productVideoUrl,
         images: { create: uploaded.map((imageUrl, index) => ({ imageUrl, alt: result.data.name, sortOrder: kept.length + index })) },
         variants: result.variants.length
           ? { create: result.variants.map((variant, sortOrder) => ({ ...variant, sortOrder })) }
           : undefined,
       },
     });
+
+    if (kept.length) {
+      await Promise.all(
+        kept.map((image) => {
+          const alt = String(formData.get(`imageAlt_${image.id}`) ?? image.alt).slice(0, 160);
+          const sortRaw = String(formData.get(`imageSort_${image.id}`) ?? image.sortOrder);
+          const sortOrder = Number.isFinite(Number(sortRaw)) ? Math.trunc(Number(sortRaw)) : image.sortOrder;
+          if (alt === image.alt && sortOrder === image.sortOrder) return Promise.resolve();
+          return tx.puzzleImage.update({ where: { id: image.id }, data: { alt, sortOrder } });
+        }),
+      );
+    }
+
     if (existing.solution) {
       await tx.solutionStep.deleteMany({ where: { solutionId: existing.solution.id } });
       await tx.solution.update({
@@ -341,10 +433,23 @@ export async function updatePuzzle(_prev: ActionState, formData: FormData): Prom
     }
   });
   await Promise.all(existing.images.filter((image) => removeIds.has(image.id)).map((image) => removeUpload(image.imageUrl)));
-  revalidateTag("home", "max");
-  revalidatePath("/", "layout");
-  revalidatePath("/admin/inventory");
-  redirect("/admin/puzzles");
+  revalidatePuzzleCaches(nextSlug, existing.slug !== nextSlug ? existing.slug : undefined);
+
+  // Skip full page reload when media files did not change — publish/text saves feel instant.
+  const mediaChanged =
+    uploaded.length > 0 ||
+    Boolean(nextPdf) ||
+    Boolean(uploadedVideo) ||
+    removeIds.size > 0 ||
+    checked(formData, "removePdf") ||
+    checked(formData, "removeProductVideo");
+  if (mediaChanged || existing.slug !== nextSlug) {
+    redirect(`/admin/puzzles/${id}/edit`);
+  }
+  return {
+    ok: true,
+    message: result.data.published ? "Published." : "Draft saved.",
+  };
 }
 
 export async function deletePuzzle(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -364,8 +469,6 @@ export async function deletePuzzle(_prev: ActionState, formData: FormData): Prom
     entityId: existing.id,
     meta: { slug: existing.slug, name: existing.name },
   });
-  revalidateTag("home", "max");
-  revalidatePath("/", "layout");
-  revalidatePath("/admin/inventory");
+  revalidatePuzzleCaches(existing.slug);
   redirect("/admin/puzzles");
 }

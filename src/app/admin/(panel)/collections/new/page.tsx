@@ -13,7 +13,7 @@ export default async function NewCollectionPage() {
 
   return (
     <>
-      <AdminHeader title="New collection" description="Group puzzles for Best Sellers, New Arrivals, gifts, and campaigns." />
+      <AdminHeader title="New collection" description="Group puzzles for shop shelves & campaigns." />
       <CollectionForm puzzles={puzzles} />
     </>
   );

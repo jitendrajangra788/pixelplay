@@ -42,7 +42,7 @@ export default async function AdminPuzzlesPage({ searchParams }: SearchProps) {
       images: { select: { imageUrl: true }, orderBy: { sortOrder: "asc" }, take: 1 },
       _count: { select: { downloads: true, variants: true } },
     },
-    orderBy: { updatedAt: "desc" },
+    orderBy: { createdAt: "desc" },
   });
 
   const published = puzzles.filter((p) => p.published);

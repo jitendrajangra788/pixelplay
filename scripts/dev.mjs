@@ -40,8 +40,16 @@ async function ensureDatabase() {
   try {
     await pg.start();
   } catch (error) {
-    const message = String(error);
-    if (!/already running|already started/i.test(message)) throw error;
+    const message = String(error ?? "");
+    // Port already bound / previous embedded instance still alive — reuse it.
+    if (/already running|already started|Address already in use|EADDRINUSE|lock file/i.test(message)) {
+      console.log("PostgreSQL already running — reusing 127.0.0.1:5432.");
+    } else if (!message || message === "undefined") {
+      // embedded-postgres sometimes throws an empty error when the data dir is live.
+      console.log("PostgreSQL looks busy — reusing 127.0.0.1:5432.");
+    } else {
+      throw error;
+    }
   }
   try {
     await pg.createDatabase("nexora");
@@ -58,6 +66,16 @@ async function shutdown(code = 0) {
 }
 
 await ensureDatabase();
+
+// Always use embedded Postgres for local `npm run dev` — .env.local often has
+// remote Neon URLs which make every page request feel dead slow from India.
+const localDatabaseUrl = "postgresql://postgres:nexora@127.0.0.1:5432/nexora?schema=public";
+process.env.DATABASE_URL = localDatabaseUrl;
+process.env.DATABASE_URL_UNPOOLED = localDatabaseUrl;
+process.env.POSTGRES_PRISMA_URL = localDatabaseUrl;
+process.env.POSTGRES_URL = localDatabaseUrl;
+process.env.POSTGRES_URL_NON_POOLING = localDatabaseUrl;
+console.log("Using local PostgreSQL at 127.0.0.1:5432 (not remote Neon).");
 
 if (!fs.existsSync(prismaClient)) {
   console.log("Generating Prisma Client...");
@@ -83,6 +101,11 @@ const next = spawn("npx", ["next", "dev", "--turbopack"], {
   shell: true,
   env: {
     ...process.env,
+    DATABASE_URL: localDatabaseUrl,
+    DATABASE_URL_UNPOOLED: localDatabaseUrl,
+    POSTGRES_PRISMA_URL: localDatabaseUrl,
+    POSTGRES_URL: localDatabaseUrl,
+    POSTGRES_URL_NON_POOLING: localDatabaseUrl,
     NEXT_TELEMETRY_DISABLED: "1",
   },
 });

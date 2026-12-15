@@ -10,7 +10,10 @@ export default async function NewBlogPage() {
   const categories = await prisma.category.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } });
   return (
     <>
-      <AdminHeader title="New post" description="Write the story, add a featured image, tick Published, and it appears on /blog." />
+      <AdminHeader
+        title="New post"
+        description="Write the story, insert photos & videos in the body, then Publish = live on /blog."
+      />
       {!categories.length ? (
         <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           Add a category first — every post needs one.{" "}

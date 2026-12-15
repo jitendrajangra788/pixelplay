@@ -53,7 +53,7 @@ export default async function SubscribersPage({ searchParams }: SearchProps) {
 
   return (
     <>
-      <AdminHeader title="Subscribers" description="People who asked for a solution or joined the newsletter." />
+      <AdminHeader title="Subscribers" description="Newsletter & solution unlock emails." />
 
       <AdminStatGrid cols={3}>
         <AdminStat label="Subscribers" value={subscribers.length} />

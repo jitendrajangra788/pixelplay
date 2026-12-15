@@ -62,7 +62,7 @@ export default async function EnquiriesPage({ searchParams }: SearchProps) {
 
   return (
     <>
-      <AdminHeader title="Enquiries" description="Messages sent from the contact form. Mark one as read once it has been handled." />
+      <AdminHeader title="Enquiries" description="Contact form messages — mark read when handled." />
 
       <AdminStatGrid cols={3}>
         <AdminStat label="Enquiries" value={totalAll} />

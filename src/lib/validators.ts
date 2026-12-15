@@ -77,7 +77,7 @@ export const blogSchema = z.object({
     .string()
     .trim()
     .min(20, "Write a little more in the article body.")
-    .max(50000, "The article is too long."),
+    .max(120000, "The article is too long."),
   categoryId: z.string().trim().min(1, "Choose a category."),
   seoTitle: optionalText(70),
   seoDescription: optionalText(160),
@@ -118,7 +118,7 @@ export const websiteSchema = z.object({
   aboutBody: required("About text", 20, 4000),
   contactEmail: z.string().trim().email("Enter a valid contact email.").max(160),
   contactPhone: required("Phone", 7, 30),
-  contactAddress: required("Address", 4, 200),
+  contactAddress: required("Address", 4, 320),
   facebook: optionalText(200),
   instagram: optionalText(200),
   youtube: optionalText(200),
@@ -146,6 +146,13 @@ const optionalIntField = (message: string, max: number) =>
 export const puzzleSchema = z.object({
   name: required("Name", 2, 140),
   nameHi: optionalText(140),
+  slug: z
+    .string()
+    .trim()
+    .max(80)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$|^$/, "Use lowercase letters, numbers, and hyphens only.")
+    .optional()
+    .or(z.literal("")),
   description: required("Description", 10, 8000),
   descriptionHi: optionalText(8000),
   shortDescription: optionalText(500),
@@ -177,7 +184,7 @@ export const puzzleSchema = z.object({
   lengthMm: optionalIntField("Length must be a whole number.", 100_000),
   widthMm: optionalIntField("Width must be a whole number.", 100_000),
   heightMm: optionalIntField("Height must be a whole number.", 100_000),
-  productVideoUrl: z.string().trim().max(300).optional().or(z.literal("")),
+  productVideoUrl: z.string().trim().max(500).optional().or(z.literal("")),
   specsText: optionalText(4000),
   featuresText: optionalText(4000),
   benefitsText: optionalText(4000),

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { playNotifyChime } from "@/lib/notify-sound";
+import { isNotifyAudioUnlocked, playNotifyChime, unlockNotifyAudio } from "@/lib/notify-sound";
 import { cn } from "@/lib/utils";
 
 type AlertItem = {
@@ -23,6 +23,8 @@ type AlertsPayload = {
   items: AlertItem[];
 };
 
+const BASE_TITLE = "Admin";
+
 export function AdminAlertsBell({
   initialUnreadEnquiries = 0,
   initialUnreadOrders = 0,
@@ -32,6 +34,7 @@ export function AdminAlertsBell({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [soundReady, setSoundReady] = useState(false);
   const [payload, setPayload] = useState<AlertsPayload>({
     unreadOrders: initialUnreadOrders,
     unreadEnquiries: initialUnreadEnquiries,
@@ -40,8 +43,48 @@ export function AdminAlertsBell({
   });
   const lastTotal = useRef(initialUnreadOrders + initialUnreadEnquiries);
   const lastOrders = useRef(initialUnreadOrders);
-  const armed = useRef(false);
+  const primed = useRef(false);
+  const titleFlash = useRef<number | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+
+  const flashTitle = useCallback((title: string) => {
+    if (typeof document === "undefined") return;
+    if (titleFlash.current) window.clearInterval(titleFlash.current);
+    let on = true;
+    const original = document.title.includes("·") ? document.title.split(" · ").slice(1).join(" · ") || document.title : document.title;
+    document.title = `🔔 ${title}`;
+    titleFlash.current = window.setInterval(() => {
+      document.title = on ? `🔔 ${title}` : original || BASE_TITLE;
+      on = !on;
+    }, 1200);
+    window.setTimeout(() => {
+      if (titleFlash.current) window.clearInterval(titleFlash.current);
+      titleFlash.current = null;
+      if (!document.hidden) document.title = original || BASE_TITLE;
+    }, 20000);
+  }, []);
+
+  const announce = useCallback(
+    async (kind: "order" | "enquiry", item?: AlertItem) => {
+      await playNotifyChime(kind);
+      // Second ping after a beat so it is hard to miss.
+      window.setTimeout(() => void playNotifyChime(kind), kind === "order" ? 700 : 900);
+
+      flashTitle(kind === "order" ? "New order" : "New enquiry");
+
+      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+        try {
+          new Notification(item?.title || (kind === "order" ? "New paid order" : "New enquiry"), {
+            body: item?.body || "Open admin notifications",
+            tag: `admin-${kind}-${item?.id || Date.now()}`,
+          });
+        } catch {
+          /* ignore */
+        }
+      }
+    },
+    [flashTitle],
+  );
 
   const refresh = useCallback(async () => {
     try {
@@ -49,23 +92,56 @@ export function AdminAlertsBell({
       if (!res.ok) return;
       const data = (await res.json()) as AlertsPayload;
       const nextTotal = data.unreadTotal ?? 0;
-      if (armed.current && nextTotal > lastTotal.current) {
-        playNotifyChime((data.unreadOrders ?? 0) > lastOrders.current ? "order" : "enquiry");
+      const nextOrders = data.unreadOrders ?? 0;
+
+      if (primed.current) {
+        const ordersUp = nextOrders > lastOrders.current;
+        const totalUp = nextTotal > lastTotal.current;
+        if (ordersUp || totalUp) {
+          const newest = data.items.find((row) => !row.readAt);
+          await announce(ordersUp ? "order" : "enquiry", newest);
+        }
       }
+
       lastTotal.current = nextTotal;
-      lastOrders.current = data.unreadOrders ?? 0;
+      lastOrders.current = nextOrders;
+      primed.current = true;
       setPayload(data);
+      setSoundReady(isNotifyAudioUnlocked());
     } catch {
       /* ignore */
     }
-  }, []);
+  }, [announce]);
 
   useEffect(() => {
-    armed.current = true;
     void refresh();
-    const timer = window.setInterval(() => void refresh(), 10000);
-    return () => window.clearInterval(timer);
+    // Keep polling in background tabs too (browser may throttle). Desktop notification covers muted tabs.
+    const timer = window.setInterval(() => void refresh(), 4000);
+    const onVisible = () => {
+      if (!document.hidden) void refresh();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      if (titleFlash.current) window.clearInterval(titleFlash.current);
+    };
   }, [refresh]);
+
+  useEffect(() => {
+    // Browsers block sound until a real user gesture — unlock on first admin click/key.
+    const arm = () => {
+      void unlockNotifyAudio().then((ok) => {
+        if (ok) setSoundReady(true);
+      });
+    };
+    window.addEventListener("pointerdown", arm, { once: true, capture: true });
+    window.addEventListener("keydown", arm, { once: true, capture: true });
+    return () => {
+      window.removeEventListener("pointerdown", arm, true);
+      window.removeEventListener("keydown", arm, true);
+    };
+  }, []);
 
   useEffect(() => {
     // Opening an order detail marks that alert read (server-side).
@@ -101,24 +177,41 @@ export function AdminAlertsBell({
     await refresh();
   }
 
+  async function enableSound() {
+    const ok = await unlockNotifyAudio();
+    setSoundReady(ok);
+    if (ok) await playNotifyChime("order");
+    if (typeof Notification !== "undefined" && Notification.permission === "default") {
+      try {
+        await Notification.requestPermission();
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+
   return (
     <div className="relative" ref={panelRef}>
       <button
         type="button"
         onClick={() => {
+          void unlockNotifyAudio().then((ok) => setSoundReady(ok));
           setOpen((value) => !value);
           if (!open) void refresh();
         }}
         className="relative grid h-10 w-10 place-items-center rounded-xl border border-neutral-200 text-neutral-700 transition hover:border-neutral-400"
         aria-label={badge ? `${badge} unread alerts` : "Notifications"}
         aria-expanded={open}
-        title="Notifications"
+        title={soundReady ? "Notifications (sound on)" : "Notifications — click Enable sound inside"}
       >
         <BellIcon />
         {badge > 0 ? (
           <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-semibold text-white">
             {badge > 9 ? "9+" : badge}
           </span>
+        ) : null}
+        {!soundReady ? (
+          <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-amber-400 ring-2 ring-white" title="Sound off" />
         ) : null}
       </button>
 
@@ -132,6 +225,32 @@ export function AdminAlertsBell({
               </button>
             ) : null}
           </div>
+
+          {!soundReady ? (
+            <div className="border-b border-amber-100 bg-amber-50 px-3 py-2.5">
+              <p className="text-xs leading-5 text-amber-950">
+                Browser blocks alert sound until you allow it. Tap once so paid orders ping this tab.
+              </p>
+              <button
+                type="button"
+                onClick={() => void enableSound()}
+                className="mt-2 inline-flex rounded-full bg-[#1c1f26] px-3 py-1.5 text-[11px] font-semibold text-[#e8d48a]"
+              >
+                Enable alert sound
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between border-b border-neutral-100 bg-emerald-50/70 px-3 py-2">
+              <p className="text-[11px] font-medium text-emerald-800">Alert sound on · checks every few seconds</p>
+              <button
+                type="button"
+                className="text-[11px] font-medium text-[#8f7320] hover:underline"
+                onClick={() => void playNotifyChime("order")}
+              >
+                Test
+              </button>
+            </div>
+          )}
 
           <div className="max-h-80 overflow-y-auto">
             {payload.items.length === 0 && payload.unreadEnquiries === 0 ? (

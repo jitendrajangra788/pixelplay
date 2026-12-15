@@ -42,10 +42,13 @@ export default async function VideosPage({ searchParams }: SearchProps) {
       <PageHeader
         eyebrow="Watch"
         title="Videos"
-        text="Solution walkthroughs and clips from the shop. Open any card to play on the page."
+        text="Solution walkthroughs and shop clips from A3 IQ Puzzle."
       />
 
-      <form className="mt-7 flex max-w-xl flex-col gap-2 sm:mt-8 sm:flex-row sm:items-center" method="get">
+      <form
+        className="mt-7 flex max-w-xl flex-col gap-2 rounded-2xl border border-[#d4af37]/20 bg-[#12100c] p-3 sm:mt-8 sm:flex-row sm:items-center sm:p-3.5"
+        method="get"
+      >
         {category ? <input type="hidden" name="category" value={category} /> : null}
         <input name="q" defaultValue={q} placeholder="Search videos" className={storeFieldClass} aria-label="Search videos" />
         <button type="submit" className={`${storeGhostClass} sm:shrink-0`}>

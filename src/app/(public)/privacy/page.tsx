@@ -11,8 +11,9 @@ export default async function PrivacyPage() {
       <PageHeader eyebrow="Legal" title="Privacy Policy" text="What we collect when you contact us or place an order." />
       <SurfaceCard className="mt-8 space-y-4 p-6 leading-7 text-[#b7aea0] sm:mt-10 sm:p-8">
         <p>
-          When you use the contact form or newsletter, we store your name and email so the studio can reply. We do not sell this
-          information.
+          This privacy policy applies to <strong className="font-semibold text-[#d7cfc2]">{settings.siteName}</strong> (legal
+          business name). When you use the contact form or newsletter, we store your name and email so we can reply. We do not
+          sell this information.
         </p>
         <p>
           Orders keep shipping details and payment metadata needed to fulfill your purchase. Card numbers are handled by the

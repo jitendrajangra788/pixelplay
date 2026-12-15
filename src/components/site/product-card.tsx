@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { CatalogCard } from "@/lib/catalog";
 import { Cover } from "@/components/site/cover";
+import { Stars } from "@/components/site/stars";
 import { useShop } from "@/components/site/shop-provider";
 import { isInStock, isLowStock } from "@/lib/inventory";
 import { formatMoney } from "@/lib/utils";
@@ -29,7 +30,7 @@ export function ProductCard({ item }: { item: CatalogCard }) {
   }, [added]);
 
   return (
-    <article className="product-card group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-[#d4af37]/22 bg-[#12100c] p-2.5 shadow-[0_18px_40px_-32px_rgba(0,0,0,0.85)] transition-[border-color,box-shadow,transform] duration-300 sm:p-3">
+    <article className="product-card group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-[#d4af37]/22 bg-[#12100c] p-2.5 shadow-[0_18px_40px_-32px_rgba(0,0,0,0.85)] transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-[#c9a227]/45 hover:shadow-[0_22px_44px_-28px_rgba(201,162,39,0.28)] sm:p-3">
       <Link
         href={item.href}
         prefetch={false}
@@ -41,9 +42,9 @@ export function ProductCard({ item }: { item: CatalogCard }) {
           alt={item.title}
           quality={70}
           sizes="(min-width: 1280px) 320px, (min-width: 768px) 30vw, 90vw"
-          className="product-card-media transition duration-700 ease-out"
+          className="product-card-media transition duration-700 ease-out group-hover:scale-[1.03]"
         />
-        <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505]/45 via-transparent to-transparent" />
+        <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505]/55 via-transparent to-transparent" />
         {item.featured ? (
           <span className="absolute left-2.5 top-2.5 rounded-full bg-[#1c1f26]/92 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#e4c65a] backdrop-blur-sm">
             Featured
@@ -69,10 +70,17 @@ export function ProductCard({ item }: { item: CatalogCard }) {
         >
           {item.title}
         </Link>
+        {item.reviewCount ? (
+          <div className="mt-2">
+            <Stars value={item.rating} count={item.reviewCount} compact />
+          </div>
+        ) : null}
 
         <div className="mt-auto flex flex-col gap-2.5 pt-3">
           {item.priceCents ? (
-            <p className="text-sm font-semibold tabular-nums text-[#f3eee4]">{formatMoney(item.priceCents)}</p>
+            <p className="font-[family-name:var(--font-syne)] text-base font-bold tabular-nums tracking-tight text-[#f3eee4]">
+              {formatMoney(item.priceCents)}
+            </p>
           ) : null}
           <button
             type="button"

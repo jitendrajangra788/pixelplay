@@ -84,7 +84,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
       ) : null}
       <AdminHeader
         title="Dashboard"
-        description="Live store metrics from your database — no placeholder sales figures."
+        description="Live store metrics — sales, catalog, customers."
         action={
           <div className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {ranges.map((item) => (
@@ -116,7 +116,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
           <Link
             key={metric.label}
             href={metric.href}
-            className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_10px_30px_-24px_rgba(15,23,42,0.35)] transition hover:border-[#c9a227]/60"
+            className="rounded-xl border border-neutral-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-[#c9a227]/50 sm:p-4"
           >
             <p className="text-sm text-neutral-500">{metric.label}</p>
             <p className="mt-2 font-display text-3xl tracking-tight text-neutral-950">{metric.value}</p>
@@ -126,7 +126,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_0.8fr]">
-        <section className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_10px_30px_-24px_rgba(15,23,42,0.35)]">
+        <section className="rounded-xl border border-neutral-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-4">
           <div className="flex items-end justify-between gap-3">
             <div>
               <h2 className="font-display text-xl text-neutral-950">Sales analytics</h2>
@@ -139,7 +139,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_10px_30px_-24px_rgba(15,23,42,0.35)]">
+        <section className="rounded-xl border border-neutral-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-4">
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-display text-xl text-neutral-950">Category tree</h2>
             <Link href="/admin/categories" className="text-sm font-medium text-[#9a7b1f] hover:underline">
@@ -176,7 +176,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
           <Link
             key={item.label}
             href={item.href}
-            className="rounded-2xl border border-neutral-200 bg-white p-4 transition hover:border-[#c9a227]/60"
+            className="rounded-xl border border-neutral-200 bg-white p-3.5 transition hover:border-[#c9a227]/50"
           >
             <p className="text-sm text-neutral-500">{item.label}</p>
             <p className="mt-1 font-display text-2xl text-neutral-950">{item.value}</p>
@@ -185,7 +185,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-        <section className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_10px_30px_-24px_rgba(15,23,42,0.35)]">
+        <section className="rounded-xl border border-neutral-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-4">
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-display text-xl text-neutral-950">Recent orders</h2>
             <Link href="/admin/orders" className="text-sm font-medium text-[#9a7b1f] hover:underline">
@@ -232,7 +232,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
         </section>
 
         <div className="grid gap-6">
-          <section className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_10px_30px_-24px_rgba(15,23,42,0.35)]">
+          <section className="rounded-xl border border-neutral-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-4">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-display text-xl text-neutral-950">Order alerts</h2>
               <Link href="/admin/orders?status=fulfill" className="text-sm font-medium text-[#9a7b1f] hover:underline">
@@ -264,7 +264,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
             </ul>
           </section>
 
-          <section className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_10px_30px_-24px_rgba(15,23,42,0.35)]">
+          <section className="rounded-xl border border-neutral-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-4">
             <h2 className="font-display text-xl text-neutral-950">Top selling puzzles</h2>
             <ul className="mt-4 space-y-3">
               {data.topSelling.length ? (
@@ -283,7 +283,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
             </ul>
           </section>
 
-          <section className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_10px_30px_-24px_rgba(15,23,42,0.35)]">
+          <section className="rounded-xl border border-neutral-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-4">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-display text-xl text-neutral-950">SEO health</h2>
               <Link href="/admin/seo" className="text-sm font-medium text-[#9a7b1f] hover:underline">
@@ -311,7 +311,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
             </ul>
           </section>
 
-          <section className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_10px_30px_-24px_rgba(15,23,42,0.35)]">
+          <section className="rounded-xl border border-neutral-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-4">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-display text-lg text-neutral-950">Content</h2>
               <Link href="/admin/blogs" className="text-sm font-medium text-[#9a7b1f] hover:underline">
@@ -336,7 +336,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
             </ul>
           </section>
 
-          <section className="rounded-2xl border border-dashed border-neutral-300 bg-[#fafafa] p-5">
+          <section className="rounded-xl border border-dashed border-neutral-300 bg-[#fafafa] p-3.5 sm:p-4">
             <h2 className="font-display text-lg text-neutral-950">Low stock alerts</h2>
             {data.lowStock.length ? (
               <ul className="mt-4 space-y-3">

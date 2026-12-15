@@ -121,8 +121,13 @@ export function CheckoutForm({
     <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-8 sm:gap-8 sm:px-6 sm:py-10 lg:grid-cols-[1.15fr_0.85fr]">
       <div>
         <CheckoutSteps current="details" />
-        <h1 className="mt-5 text-[1.85rem] font-semibold tracking-tight text-[#f3eee4] sm:mt-6 sm:text-4xl">Delivery details</h1>
-        <p className="mt-2 text-sm text-[#9a9080]">Where should we ship this order? Payment gateway is next.</p>
+        <h1 className="mt-5 font-[family-name:var(--font-syne)] text-[1.85rem] font-bold tracking-tight text-[#f3eee4] sm:mt-6 sm:text-4xl">
+          Delivery details
+        </h1>
+        <span aria-hidden="true" className="mt-3 block h-0.5 w-12 rounded-full bg-gradient-to-r from-[#c9a227] to-transparent" />
+        <p className="mt-3 text-sm text-[#9a9080]">
+          Where should we ship this order? Online payment is next — cash / COD not available.
+        </p>
         {state.message && !state.ok ? (
           <p className="mt-4 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300" role="alert">
             {state.message}

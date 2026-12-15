@@ -19,18 +19,18 @@ export default async function IntegrationsPage({ searchParams }: SearchProps) {
     <>
       <AdminHeader
         title="Integrations"
-        description="Payment methods, PSP public keys, and order notification hooks. Secrets stay in environment variables."
+        description="Payment keys & notify hooks. Secrets stay in env."
       />
-      <div className="mb-6 grid gap-3 sm:grid-cols-2">
+      <div className="mb-3 grid gap-2 sm:grid-cols-2">
         {status.map((item) => (
-          <div key={item.id} className="rounded-2xl border border-neutral-200 bg-white p-4">
-            <div className="flex items-center justify-between gap-3">
+          <div key={item.id} className="rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5">
+            <div className="flex items-center justify-between gap-2">
               <div>
-                <p className="text-xs uppercase tracking-wide text-muted">{item.kind}</p>
-                <p className="mt-1 font-medium text-neutral-950">{item.name}</p>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">{item.kind}</p>
+                <p className="mt-0.5 text-sm font-semibold text-neutral-950">{item.name}</p>
               </div>
               <span
-                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                   item.status === "active"
                     ? "bg-emerald-50 text-emerald-700"
                     : item.status === "configured"
@@ -41,7 +41,7 @@ export default async function IntegrationsPage({ searchParams }: SearchProps) {
                 {item.status}
               </span>
             </div>
-            <p className="mt-3 text-sm text-muted">{item.detail}</p>
+            <p className="mt-1.5 text-xs text-neutral-500">{item.detail}</p>
           </div>
         ))}
       </div>

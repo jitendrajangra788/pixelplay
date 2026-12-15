@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/admin/login-form";
+import { getAdminActor, safeNextPath } from "@/lib/auth";
 import type { SearchProps } from "@/lib/page-types";
 import { firstParam } from "@/lib/utils";
 
@@ -8,7 +10,10 @@ export const metadata: Metadata = { title: "Admin sign in" };
 
 export default async function LoginPage({ searchParams }: SearchProps) {
   const params = await searchParams;
-  const nextPath = firstParam(params.next) || "/admin";
+  const nextPath = safeNextPath(firstParam(params.next) || "/admin");
+  // DB-backed check only — JWT alone must not bounce login ↔ /admin.
+  const actor = await getAdminActor();
+  if (actor) redirect(nextPath);
 
   return (
     <div className="relative flex min-h-full flex-1 flex-col overflow-hidden bg-[#070b14]">
@@ -37,7 +42,7 @@ export default async function LoginPage({ searchParams }: SearchProps) {
             className="h-11 w-11 rounded-xl object-contain ring-1 ring-[#e4c65a]/35 transition group-hover:ring-[#e4c65a]/70"
           />
           <span className="font-[family-name:var(--font-syne)] text-sm font-bold uppercase tracking-[0.14em] text-[#f3eee4]">
-            A3 IQ Puzzles
+            A3 IQ Puzzle
           </span>
         </Link>
         <Link

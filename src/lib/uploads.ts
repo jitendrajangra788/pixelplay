@@ -6,8 +6,9 @@ import path from "node:path";
 import sharp from "sharp";
 
 const MAX_BYTES = 20 * 1024 * 1024;
-const MAX_EDGE = 3840; // keep up to 4K long edge for HD product photos
-const WEBP_QUALITY = 90;
+const MAX_EDGE = 1600; // client already shrinks; keep server encode light
+const WEBP_QUALITY = 75;
+const WEBP_EFFORT = 0; // fastest WebP encode for admin publish
 
 const HEIC_TYPES = new Set([
   "image/heic",
@@ -43,15 +44,25 @@ async function heicToPng(bytes: Buffer) {
 }
 
 function canUseBlob() {
-  return Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 }
 
 function isVercelRuntime() {
   return Boolean(process.env.VERCEL);
 }
 
+function preferBlobStorage() {
+  // Local/dev: write to public/uploads (instant). Blob only on Vercel (or force flag).
+  return isVercelRuntime() || process.env.UPLOAD_FORCE_BLOB === "1";
+}
+
 async function persistUpload(filename: string, data: Buffer, contentType: string) {
-  if (canUseBlob()) {
+  if (preferBlobStorage()) {
+    if (!canUseBlob()) {
+      throw new Error(
+        "Live uploads need Vercel Blob storage. In the Vercel project open Storage → Blob → Connect, then redeploy.",
+      );
+    }
     const { put } = await import("@vercel/blob");
     const blob = await put(`uploads/${filename}`, data, {
       access: "public",
@@ -59,13 +70,6 @@ async function persistUpload(filename: string, data: Buffer, contentType: string
       addRandomSuffix: false,
     });
     return blob.url;
-  }
-
-  // Vercel serverless filesystem is read-only — public/uploads cannot be created there.
-  if (isVercelRuntime()) {
-    throw new Error(
-      "Live uploads need Vercel Blob storage. In the Vercel project open Storage → Blob → Connect, then redeploy.",
-    );
   }
 
   const directory = path.join(process.cwd(), "public", "uploads");
@@ -100,7 +104,7 @@ export async function saveImage(file: FormDataEntryValue | File | null) {
     optimized = await sharp(source)
       .rotate()
       .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: "inside", withoutEnlargement: true })
-      .webp({ quality: WEBP_QUALITY, effort: 4 })
+      .webp({ quality: WEBP_QUALITY, effort: WEBP_EFFORT })
       .toBuffer();
   } catch {
     throw new Error("That file could not be read as an image.");
@@ -120,6 +124,43 @@ export async function savePdf(file: FormDataEntryValue | File | null) {
   if (bytes.subarray(0, 4).toString("ascii") !== "%PDF") throw new Error("That file is not a PDF.");
   const filename = `${Date.now()}-${randomBytes(4).toString("hex")}.pdf`;
   return persistUpload(filename, bytes, "application/pdf");
+}
+
+const VIDEO_TYPES = new Set(["video/mp4", "video/webm", "video/ogg", "video/quicktime"]);
+
+export async function saveVideo(file: FormDataEntryValue | File | null) {
+  if (!(file instanceof File) || file.size === 0) return null;
+  if (file.size > MAX_BYTES) {
+    throw new Error("Each video must be 20MB or smaller. For longer clips, paste a YouTube or Vimeo URL instead.");
+  }
+
+  const name = file.name.toLowerCase();
+  const type = (file.type || "").toLowerCase();
+  const ext = name.endsWith(".webm")
+    ? "webm"
+    : name.endsWith(".ogg") || name.endsWith(".ogv")
+      ? "ogg"
+      : name.endsWith(".mov")
+        ? "mov"
+        : "mp4";
+
+  if (!VIDEO_TYPES.has(type) && !/\.(mp4|webm|ogg|ogv|mov)$/i.test(name)) {
+    throw new Error("Upload an MP4, WEBM, or MOV video — or paste a YouTube / Vimeo link.");
+  }
+
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const contentType =
+    type && VIDEO_TYPES.has(type)
+      ? type
+      : ext === "webm"
+        ? "video/webm"
+        : ext === "ogg"
+          ? "video/ogg"
+          : ext === "mov"
+            ? "video/quicktime"
+            : "video/mp4";
+  const filename = `${Date.now()}-${randomBytes(4).toString("hex")}.${ext}`;
+  return persistUpload(filename, bytes, contentType);
 }
 
 export async function removeUpload(url: string | null | undefined) {

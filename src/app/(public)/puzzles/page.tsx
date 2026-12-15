@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import { unstable_cache } from "next/cache";
 import Link from "next/link";
-import { EmptyNote, PageHeader, PageShell } from "@/components/site/chrome";
+import { EmptyNote, PageHeader, PageShell, StoreTrustStrip } from "@/components/site/chrome";
 import { Pagination } from "@/components/site/pagination";
 import { ProductCard } from "@/components/site/product-card";
 import { prisma } from "@/lib/db";
 import { puzzleCardInclude, puzzleWhere } from "@/lib/puzzle-query";
 import type { SearchProps } from "@/lib/page-types";
-import { storeChipActiveClass, storeChipClass } from "@/lib/styles";
-import { cn, firstParam, pageCount, parsePage, ratingOf, withQuery } from "@/lib/utils";
+import { getSettings } from "@/lib/queries";
+import { storeChipActiveClass, storeChipClass, storeFieldClass } from "@/lib/styles";
+import { cn, firstParam, formatMoney, pageCount, parsePage, ratingOf, withQuery } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Shop Puzzles",
@@ -23,7 +24,10 @@ export default async function PuzzlesPage({ searchParams }: SearchProps) {
   const solution = firstParam(params.solution);
   const sort = firstParam(params.sort) === "name" ? "name" : "newest";
   const per = firstParam(params.per) === "48" ? 48 : 24;
-  const { pages, page, categories, cards } = await loadShop(q, category, difficulty, solution, sort, per, parsePage(params.page));
+  const [{ pages, page, categories, cards, total }, settings] = await Promise.all([
+    loadShop(q, category, difficulty, solution, sort, per, parsePage(params.page)),
+    getSettings(),
+  ]);
   const query = {
     q,
     category,
@@ -32,16 +36,54 @@ export default async function PuzzlesPage({ searchParams }: SearchProps) {
     sort: sort === "name" ? "name" : undefined,
     per: per === 48 ? "48" : undefined,
   };
+  const freeShip =
+    settings.flatShippingCents > 0
+      ? `Free shipping on orders over ${formatMoney(settings.freeShippingCents)}.`
+      : "Free shipping on every order.";
 
   return (
     <PageShell>
       <PageHeader
         eyebrow="Catalog"
-        title="Shop Puzzles"
-        text="Premium wooden IQ puzzles for every skill level. Free shipping on orders over ₹4,200."
+        title="Shop puzzles"
+        text={`Premium wooden IQ puzzles from A3 IQ Puzzle. ${freeShip} Online payment only — exchange only, no returns.`}
       />
 
-      <div className="-mx-4 mt-7 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:mt-8 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+      <StoreTrustStrip className="mt-6 sm:mt-7" />
+
+      <form
+        method="get"
+        className="mt-6 grid gap-2 rounded-2xl border border-[#d4af37]/20 bg-[#12100c] p-3 sm:mt-7 sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-2.5 sm:p-3.5"
+      >
+        {category ? <input type="hidden" name="category" value={category} /> : null}
+        {difficulty ? <input type="hidden" name="difficulty" value={difficulty} /> : null}
+        {solution ? <input type="hidden" name="solution" value={solution} /> : null}
+        {per === 48 ? <input type="hidden" name="per" value="48" /> : null}
+        <input
+          name="q"
+          defaultValue={q}
+          placeholder="Search puzzles…"
+          aria-label="Search puzzles"
+          className={storeFieldClass}
+        />
+        <select
+          name="sort"
+          defaultValue={sort}
+          aria-label="Sort"
+          className={`${storeFieldClass} sm:w-40`}
+        >
+          <option value="newest">Newest</option>
+          <option value="name">Name A–Z</option>
+        </select>
+        <button
+          type="submit"
+          className="rounded-full bg-gradient-to-b from-[#e4c65a] to-[#b8962e] px-5 py-2.5 text-sm font-semibold text-[#1a1408] transition hover:brightness-110"
+        >
+          Apply
+        </button>
+      </form>
+
+      <div className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:mt-6 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
         <Link href={withQuery("/puzzles", { ...query, category: undefined }, 1)} className={cn("shrink-0", !category ? storeChipActiveClass : storeChipClass)}>
           All
         </Link>
@@ -56,16 +98,22 @@ export default async function PuzzlesPage({ searchParams }: SearchProps) {
         ))}
       </div>
 
+      <p className="mt-5 text-xs text-[#7d766a] sm:mt-6">
+        {total} puzzle{total === 1 ? "" : "s"}
+        {q ? ` for “${q}”` : ""}
+        {category ? ` · ${categories.find((item) => item.slug === category)?.name ?? category}` : ""}
+      </p>
+
       {cards.length ? (
-        <ul className="mt-8 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4">
+        <ul className="mt-4 grid grid-cols-1 gap-4 sm:mt-5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4">
           {cards.map((item) => (
-            <li key={item.id} className="min-w-0 h-full">
+            <li key={item.id} className="h-full min-w-0">
               <ProductCard item={item} />
             </li>
           ))}
         </ul>
       ) : (
-        <div className="mt-10">
+        <div className="mt-8">
           <EmptyNote href="/categories" action="Browse categories">
             No puzzles match these filters. Try another category or clear search.
           </EmptyNote>
@@ -92,13 +140,14 @@ const loadShop = unstable_cache(
     const puzzles = await prisma.puzzle.findMany({
       where,
       include: puzzleCardInclude,
-      orderBy: sort === "name" ? { name: "asc" } : [{ featured: "desc" }, { createdAt: "desc" }],
+      orderBy: sort === "name" ? { name: "asc" } : { createdAt: "desc" },
       skip: (page - 1) * per,
       take: per,
     });
     return {
       pages,
       page,
+      total,
       categories,
       cards: puzzles.map((puzzle) => {
         const rating = ratingOf(puzzle.reviews);
@@ -123,6 +172,6 @@ const loadShop = unstable_cache(
       }),
     };
   },
-  ["puzzle-shop"],
+  ["puzzle-shop-newest"],
   { revalidate: 60, tags: ["home"] },
 );

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PuzzleForm } from "@/components/admin/puzzle-form";
-import { AdminHeader } from "@/components/admin/shell";
 import { updatePuzzle } from "@/lib/actions/puzzles";
 import { flattenCategoryOptions } from "@/lib/category-tree";
 import { prisma } from "@/lib/db";
 import type { IdProps } from "@/lib/page-types";
+import { siteUrl } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Edit product" };
+export const metadata: Metadata = { title: "Edit Puzzle" };
 
 export default async function EditPuzzlePage({ params }: IdProps) {
   const { id } = await params;
@@ -28,9 +28,11 @@ export default async function EditPuzzlePage({ params }: IdProps) {
   if (!puzzle) notFound();
 
   return (
-    <>
-      <AdminHeader title="Edit product" description={puzzle.name} />
-      <PuzzleForm action={updatePuzzle} categories={flattenCategoryOptions(categories)} puzzle={puzzle} />
-    </>
+    <PuzzleForm
+      action={updatePuzzle}
+      categories={flattenCategoryOptions(categories)}
+      puzzle={puzzle}
+      siteOrigin={siteUrl()}
+    />
   );
 }
