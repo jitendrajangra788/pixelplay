@@ -232,13 +232,15 @@ export function WebsiteForm({ settings, saved }: { settings: Setting; saved?: bo
   const errors = state.fieldErrors ?? {};
   return (
     <form action={action}>
-      <AdminFormStack>
+      <AdminFormStack cols={2}>
         {saved ? (
-          <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800" role="status">
+          <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800 xl:col-span-2" role="status">
             Website settings saved.
           </p>
         ) : null}
-        <FormStatus state={state} />
+        <div className="xl:col-span-2">
+          <FormStatus state={state} />
+        </div>
         <AdminFormCard title="1. Brand" description="Site name & tagline har page pe dikhte hain.">
           <TextField label="Site name" name="siteName" defaultValue={settings.siteName} error={errors.siteName} required />
           <TextField label="Tagline" name="tagline" defaultValue={settings.tagline} error={errors.tagline} required />

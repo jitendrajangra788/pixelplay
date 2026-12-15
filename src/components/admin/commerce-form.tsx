@@ -58,13 +58,15 @@ export function CommerceForm({
 
   return (
     <form action={action}>
-      <AdminFormStack>
+      <AdminFormStack cols={2}>
         {saved ? (
-          <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800" role="status">
+          <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800 xl:col-span-2" role="status">
             Commerce settings saved.
           </p>
         ) : null}
-        <FormStatus state={state} />
+        <div className="xl:col-span-2">
+          <FormStatus state={state} />
+        </div>
 
         <AdminFormCard title="1. Currency & shipping" description="Flat 0 = har order free shipping.">
           <SelectField label="Currency" name="currency" defaultValue={settings.currency || "INR"} error={errors.currency}>
@@ -162,9 +164,11 @@ export function CommerceForm({
           </div>
         </AdminFormCard>
 
-        <AdminFormCard title="3. Policies (optional)">
-          <TextArea label="Shipping policy" name="shippingPolicy" rows={3} defaultValue={settings.shippingPolicy} error={errors.shippingPolicy} />
-          <TextArea label="Returns policy" name="returnsPolicy" rows={3} defaultValue={settings.returnsPolicy} error={errors.returnsPolicy} />
+        <AdminFormCard title="3. Policies (optional)" className="xl:col-span-2">
+          <div className="grid gap-3 lg:grid-cols-2">
+            <TextArea label="Shipping policy" name="shippingPolicy" rows={4} defaultValue={settings.shippingPolicy} error={errors.shippingPolicy} />
+            <TextArea label="Returns policy" name="returnsPolicy" rows={4} defaultValue={settings.returnsPolicy} error={errors.returnsPolicy} />
+          </div>
           <SubmitButton>Save commerce settings</SubmitButton>
         </AdminFormCard>
       </AdminFormStack>

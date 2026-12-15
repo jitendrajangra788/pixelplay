@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { WebsiteForm } from "@/components/admin/forms";
+import { AdminSettingsTabs } from "@/components/admin/list-ui";
 import { AdminHeader } from "@/components/admin/shell";
 import { requirePermission } from "@/lib/auth";
 import { getSettings } from "@/lib/queries";
@@ -15,12 +15,7 @@ export default async function SettingsPage({ searchParams }: SearchProps) {
   return (
     <>
       <AdminHeader title="Website settings" description="Brand, home hero, about, contact & social." />
-      <div className="mb-4 flex flex-wrap gap-3 text-sm">
-        <span className="font-semibold text-neutral-950">Website</span>
-        <Link href="/admin/settings/commerce" className="text-[#9a7b1f]">Commerce</Link>
-        <Link href="/admin/seo" className="text-[#9a7b1f]">SEO</Link>
-        <Link href="/admin/integrations" className="text-[#9a7b1f]">Integrations</Link>
-      </div>
+      <AdminSettingsTabs active="website" />
       <WebsiteForm settings={settings} saved={firstParam(params.saved) === "1"} />
     </>
   );

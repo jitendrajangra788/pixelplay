@@ -388,7 +388,7 @@ export function AdminShell({
           </div>
         </header>
 
-        <div className="admin-workspace px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-6">{children}</div>
+        <div className="admin-workspace w-full min-w-0 px-4 py-4 sm:px-6 sm:py-5 lg:px-7 lg:py-6 xl:px-8">{children}</div>
       </div>
     </div>
   );

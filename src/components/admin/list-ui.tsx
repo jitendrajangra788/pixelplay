@@ -87,15 +87,42 @@ export function AdminSearchBar({
   hidden?: Record<string, string | undefined>;
 }) {
   return (
-    <form method="get" action={action} className="mb-3 flex flex-col gap-2 sm:max-w-xl sm:flex-row">
+    <form method="get" action={action} className="mb-3 flex w-full flex-col gap-2 sm:flex-row">
       {hidden
         ? Object.entries(hidden).map(([key, value]) =>
             value ? <input key={key} type="hidden" name={key} value={value} /> : null,
           )
         : null}
-      <input name="q" defaultValue={q} placeholder={placeholder} className={cn(fieldClass, "py-2 text-sm")} />
+      <input name="q" defaultValue={q} placeholder={placeholder} className={cn(fieldClass, "min-w-0 flex-1 py-2 text-sm")} />
       <button className={`${ghostButtonClass} px-3 py-2 text-xs sm:shrink-0`}>Search</button>
     </form>
+  );
+}
+
+export function AdminSettingsTabs({ active }: { active: "website" | "commerce" | "seo" | "integrations" }) {
+  const tabs = [
+    { id: "website" as const, href: "/admin/settings", label: "Website" },
+    { id: "commerce" as const, href: "/admin/settings/commerce", label: "Commerce" },
+    { id: "seo" as const, href: "/admin/seo", label: "SEO" },
+    { id: "integrations" as const, href: "/admin/integrations", label: "Integrations" },
+  ];
+  return (
+    <div className="mb-5 flex flex-wrap gap-1.5 rounded-2xl border border-neutral-200 bg-white p-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      {tabs.map((tab) => (
+        <Link
+          key={tab.id}
+          href={tab.href}
+          className={cn(
+            "rounded-xl px-3.5 py-2 text-sm font-semibold transition",
+            active === tab.id
+              ? "bg-[#1c1f26] text-[#e8d48a]"
+              : "text-neutral-600 hover:bg-neutral-50 hover:text-neutral-950",
+          )}
+        >
+          {tab.label}
+        </Link>
+      ))}
+    </div>
   );
 }
 
@@ -239,28 +266,47 @@ export function AdminFormCard({
   description,
   children,
   tone = "default",
+  className,
 }: {
   title: string;
   description?: string;
   children: React.ReactNode;
   tone?: "default" | "accent";
+  className?: string;
 }) {
   return (
     <section
       className={cn(
-        "rounded-xl border bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-4",
+        "rounded-2xl border bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5",
         tone === "accent" ? "border-[#e4c65a]/45 ring-1 ring-[#e4c65a]/15" : "border-neutral-200",
+        className,
       )}
     >
-      <div className="mb-2.5 border-b border-neutral-100 pb-2">
-        <h2 className="font-[family-name:var(--font-syne)] text-sm font-bold text-neutral-950">{title}</h2>
-        {description ? <p className="mt-0.5 text-[11px] leading-4 text-neutral-500">{description}</p> : null}
+      <div className="mb-3 border-b border-neutral-100 pb-2.5">
+        <h2 className="font-[family-name:var(--font-syne)] text-base font-bold tracking-tight text-neutral-950">{title}</h2>
+        {description ? <p className="mt-1 text-xs leading-5 text-neutral-500">{description}</p> : null}
       </div>
-      <div className="grid gap-2.5">{children}</div>
+      <div className="grid gap-3">{children}</div>
     </section>
   );
 }
 
-export function AdminFormStack({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto grid max-w-3xl gap-3">{children}</div>;
+/** Full-width admin forms — use cols={2} for settings-style side-by-side cards */
+export function AdminFormStack({
+  children,
+  cols = 1,
+}: {
+  children: React.ReactNode;
+  cols?: 1 | 2;
+}) {
+  return (
+    <div
+      className={cn(
+        "grid w-full gap-4",
+        cols === 2 ? "xl:grid-cols-2 xl:items-start xl:gap-5" : "",
+      )}
+    >
+      {children}
+    </div>
+  );
 }

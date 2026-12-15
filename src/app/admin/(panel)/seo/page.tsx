@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SeoForm } from "@/components/admin/forms";
+import { AdminSettingsTabs } from "@/components/admin/list-ui";
 import { AdminHeader } from "@/components/admin/shell";
 import { requirePermission } from "@/lib/auth";
 import { getSettings } from "@/lib/queries";
@@ -14,6 +15,7 @@ export default async function SeoPage({ searchParams }: SearchProps) {
   return (
     <>
       <AdminHeader title="SEO settings" description="Default title, description & keywords for pages without their own." />
+      <AdminSettingsTabs active="seo" />
       <SeoForm settings={settings} saved={firstParam(params.saved) === "1"} />
     </>
   );

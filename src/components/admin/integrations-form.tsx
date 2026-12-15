@@ -27,13 +27,15 @@ export function IntegrationsForm({
 
   return (
     <form action={action}>
-      <AdminFormStack>
+      <AdminFormStack cols={2}>
         {saved ? (
-          <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800" role="status">
+          <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800 xl:col-span-2" role="status">
             Integrations saved.
           </p>
         ) : null}
-        <FormStatus state={state} />
+        <div className="xl:col-span-2">
+          <FormStatus state={state} />
+        </div>
         <AdminFormCard title="1. Gateway & alerts" description="Public keys only — secrets env me rakho.">
           <TextField
             label="Demo gateway name"

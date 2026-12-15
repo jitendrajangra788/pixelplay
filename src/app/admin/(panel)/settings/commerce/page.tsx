@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { CommerceForm } from "@/components/admin/commerce-form";
+import { AdminSettingsTabs } from "@/components/admin/list-ui";
 import { AdminHeader } from "@/components/admin/shell";
 import { requirePermission } from "@/lib/auth";
 import { getSettings } from "@/lib/queries";
@@ -16,14 +16,9 @@ export default async function CommerceSettingsPage({ searchParams }: SearchProps
     <>
       <AdminHeader
         title="Commerce settings"
-        description="Shipping, tax note, payment methods & policy copy."
+        description="Shipping, tax note, payment methods & policy copy — full width studio controls."
       />
-      <div className="mb-4 flex flex-wrap gap-3 text-sm">
-        <Link href="/admin/settings" className="text-[#9a7b1f]">Website</Link>
-        <span className="font-semibold text-neutral-950">Commerce</span>
-        <Link href="/admin/seo" className="text-[#9a7b1f]">SEO</Link>
-        <Link href="/admin/integrations" className="text-[#9a7b1f]">Integrations</Link>
-      </div>
+      <AdminSettingsTabs active="commerce" />
       <CommerceForm settings={settings} saved={firstParam(params.saved) === "1"} />
     </>
   );
