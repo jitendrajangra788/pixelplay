@@ -151,7 +151,7 @@ export default async function HomePage() {
           <HomeReveal className="flex items-start justify-between gap-4">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c9a227] sm:text-[11px] sm:tracking-[0.24em]">Catalog</p>
-              <h2 className="mt-2 font-[family-name:var(--font-syne)] text-[1.4rem] font-bold leading-normal tracking-[-0.02em] text-white sm:mt-2.5 sm:text-[2.15rem]">
+              <h2 className="home-section-title mt-2 font-[family-name:var(--font-syne)] text-[1.4rem] font-bold tracking-[-0.02em] text-white sm:mt-2.5 sm:text-[2.15rem]">
                 Explore Categories
               </h2>
             </div>
@@ -191,7 +191,7 @@ export default async function HomePage() {
           <HomeReveal className="flex items-end justify-between gap-4">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c9a227] sm:text-[11px] sm:tracking-[0.24em]">Bestsellers</p>
-              <h2 className="mt-2 font-[family-name:var(--font-syne)] text-[1.4rem] font-bold leading-normal tracking-[-0.02em] text-white sm:mt-2.5 sm:text-[2.15rem]">
+              <h2 className="home-section-title mt-2 font-[family-name:var(--font-syne)] text-[1.4rem] font-bold tracking-[-0.02em] text-white sm:mt-2.5 sm:text-[2.15rem]">
                 Featured puzzles
               </h2>
             </div>
@@ -233,7 +233,7 @@ export default async function HomePage() {
                 <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c9a227] sm:text-[11px] sm:tracking-[0.24em]">
                   Watch
                 </p>
-                <h2 className="mt-2 font-[family-name:var(--font-syne)] text-[1.4rem] font-bold leading-normal tracking-[-0.02em] text-white sm:mt-2.5 sm:text-[2.15rem]">
+                <h2 className="home-section-title mt-2 font-[family-name:var(--font-syne)] text-[1.4rem] font-bold tracking-[-0.02em] text-white sm:mt-2.5 sm:text-[2.15rem]">
                   Featured film
                 </h2>
               </div>
@@ -265,7 +265,7 @@ export default async function HomePage() {
                 <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c9a227] sm:text-[11px] sm:tracking-[0.24em]">
                   From the studio
                 </p>
-                <h2 className="mt-2 font-[family-name:var(--font-syne)] text-[1.4rem] font-bold leading-normal tracking-[-0.02em] text-white sm:mt-2.5 sm:text-[2.15rem]">
+                <h2 className="home-section-title mt-2 font-[family-name:var(--font-syne)] text-[1.4rem] font-bold tracking-[-0.02em] text-white sm:mt-2.5 sm:text-[2.15rem]">
                   Latest stories
                 </h2>
               </div>
@@ -296,7 +296,7 @@ export default async function HomePage() {
         <div className="mx-auto w-full max-w-6xl px-4 py-7 sm:px-6 sm:py-12">
           <HomeReveal>
             <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c9a227] sm:text-[11px] sm:tracking-[0.24em]">Start here</p>
-            <h2 className="mt-2 font-[family-name:var(--font-syne)] text-[1.4rem] font-bold leading-normal tracking-[-0.02em] text-white sm:mt-2.5 sm:text-[2.15rem]">
+            <h2 className="home-section-title mt-2 font-[family-name:var(--font-syne)] text-[1.4rem] font-bold tracking-[-0.02em] text-white sm:mt-2.5 sm:text-[2.15rem]">
               How it works
             </h2>
             <ol className="mt-4 grid gap-2.5 sm:mt-6 sm:grid-cols-3 sm:gap-4">
@@ -343,7 +343,7 @@ export default async function HomePage() {
                   <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#f0d56a] sm:text-[11px] sm:tracking-[0.26em]">
                     Challenge · Solve · Evolve
                   </p>
-                  <h2 className="mt-2 max-w-md font-[family-name:var(--font-syne)] text-[clamp(1.35rem,6vw,2.5rem)] font-bold leading-[1.05] tracking-[-0.03em] text-white sm:mt-3">
+                  <h2 className="home-section-title mt-2 max-w-md font-[family-name:var(--font-syne)] text-[clamp(1.35rem,6vw,2.5rem)] font-bold tracking-[-0.03em] text-white sm:mt-3">
                     Think Deeper. Solve Smarter.
                   </h2>
                   <p className="mt-2.5 max-w-md text-sm leading-6 text-[#b7aea0] sm:mt-3">

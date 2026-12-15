@@ -64,7 +64,7 @@ export function HomeReveal({
   return (
     <div
       ref={ref}
-      className={`home-scroll-reveal ${className}`}
+      className={`home-scroll-reveal overflow-visible ${className}`}
       style={delay ? { transitionDelay: `${delay}ms` } : undefined}
     >
       {children}

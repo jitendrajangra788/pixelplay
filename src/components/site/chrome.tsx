@@ -68,7 +68,7 @@ export function SectionTitle({
         {eyebrow ? <p className="page-eyebrow">{eyebrow}</p> : null}
         <h2
           className={cn(
-            "overflow-visible pb-[0.1em] font-[family-name:var(--font-syne)] text-xl font-bold leading-[1.25] tracking-tight text-[#f3eee4] sm:text-2xl sm:leading-[1.22] md:text-[1.75rem]",
+            "overflow-visible pb-[0.18em] font-[family-name:var(--font-syne)] text-xl font-bold leading-[1.35] tracking-tight text-[#f3eee4] sm:text-2xl sm:leading-[1.32] md:text-[1.75rem]",
             eyebrow ? "mt-2" : "",
           )}
         >

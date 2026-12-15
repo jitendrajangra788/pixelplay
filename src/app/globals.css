@@ -53,11 +53,12 @@ body {
   font-family: var(--font-syne), var(--font-outfit), ui-sans-serif, sans-serif;
   font-size: clamp(1.65rem, 4.5vw, 2.75rem);
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.35;
   letter-spacing: -0.02em;
   color: #f3eee4;
   text-wrap: balance;
   overflow: visible;
+  padding-bottom: 0.12em;
 }
 
 .storefront .page-lead {
@@ -559,6 +560,15 @@ body {
 .storefront .home-scroll-reveal {
   opacity: 1;
   transform: none;
+  overflow: visible;
+}
+
+/* Syne bold descenders (g, y, p) were clipping on home section titles */
+.storefront .home-section-title {
+  overflow: visible;
+  line-height: 1.35;
+  padding-bottom: 0.18em;
+  text-box-trim: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
