@@ -956,3 +956,63 @@ body {
   border-left-color: #c9a227;
   color: #525252;
 }
+
+@keyframes admin-login-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes admin-login-orb {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(12px, -18px, 0) scale(1.08);
+    opacity: 1;
+  }
+}
+
+.admin-login-enter {
+  animation: admin-login-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.admin-login-orb {
+  animation: admin-login-orb 9s ease-in-out infinite;
+}
+
+.admin-login-orb-delayed {
+  animation: admin-login-orb 11s ease-in-out 1.4s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-login-enter,
+  .admin-login-orb,
+  .admin-login-orb-delayed {
+    animation: none;
+  }
+}
+
+/* Keep login fields readable under Chrome autofill + color-scheme: dark */
+.admin-login-input {
+  color-scheme: dark;
+  -webkit-text-fill-color: #f3eee4;
+  caret-color: #e4c65a;
+}
+
+.admin-login-input:-webkit-autofill,
+.admin-login-input:-webkit-autofill:hover,
+.admin-login-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f3eee4 !important;
+  caret-color: #e4c65a;
+  box-shadow: 0 0 0 1000px #1c1812 inset !important;
+  transition: background-color 99999s ease-out;
+  border-color: #3a342a;
+}
