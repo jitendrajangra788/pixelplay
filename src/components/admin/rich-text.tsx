@@ -197,7 +197,7 @@ export function RichTextEditor({
           </button>
           <button
             type="button"
-            className={cn(adminToolbarButtonClass, "border-[#c9a227]/50 text-[#8f7320]")}
+            className={cn(adminToolbarButtonClass, "border-[#c9a227]/60 bg-[#fffbeb] font-semibold text-[#8f7320]")}
             onClick={addImageUrl}
             disabled={busy === "image"}
             title="Upload photo or paste image URL"
@@ -206,10 +206,10 @@ export function RichTextEditor({
           </button>
           <button
             type="button"
-            className={cn(adminToolbarButtonClass, "border-[#c9a227]/50 text-[#8f7320]")}
+            className={cn(adminToolbarButtonClass, "border-[#c9a227]/60 bg-[#fffbeb] font-semibold text-[#8f7320]")}
             onClick={addVideo}
             disabled={busy === "video"}
-            title="YouTube / Vimeo / upload video"
+            title="YouTube / Vimeo link or upload MP4"
           >
             {busy === "video" ? "…" : "Video"}
           </button>

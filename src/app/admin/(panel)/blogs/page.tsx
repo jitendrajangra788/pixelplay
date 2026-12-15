@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { DeleteButton } from "@/components/admin/fields";
 import {
@@ -20,7 +21,7 @@ import { blogStatusLabel } from "@/lib/content-visibility";
 import { prisma } from "@/lib/db";
 import type { SearchProps } from "@/lib/page-types";
 import { buttonClass, compactGhostButtonClass } from "@/lib/styles";
-import { firstParam, formatDate, pageCount, parsePage, withQuery } from "@/lib/utils";
+import { cn, firstParam, formatDate, pageCount, parsePage, withQuery } from "@/lib/utils";
 import { Prisma } from "@prisma/client";
 
 export const metadata: Metadata = { title: "Blog" };
@@ -31,6 +32,14 @@ function blogBadgeTone(label: string): "neutral" | "ok" | "warn" {
   if (label === "Published") return "ok";
   if (label === "Scheduled") return "warn";
   return "neutral";
+}
+
+function contentHasVideo(html: string) {
+  return /<(iframe|video)\b/i.test(html) || /youtube\.com|youtu\.be|vimeo\.com/i.test(html);
+}
+
+function contentHasPhoto(html: string) {
+  return /<img\b/i.test(html);
 }
 
 export default async function AdminBlogsPage({ searchParams }: SearchProps) {
@@ -99,13 +108,26 @@ export default async function AdminBlogsPage({ searchParams }: SearchProps) {
     <>
       <AdminHeader
         title="Blog"
-        description="Drafts stay private. Scheduled posts go live at the publish time. SEO fields power public metadata."
+        description="Write posts with photos & videos in the body. Drafts stay private; scheduled posts go live automatically."
         action={
-          <Link href="/admin/blogs/new" className={buttonClass}>
-            New post
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/admin/blogs/new"
+              className={cn(buttonClass, "inline-flex items-center gap-1.5")}
+            >
+              New post
+            </Link>
+          </div>
         }
       />
+
+      <div className="mb-4 rounded-2xl border border-[#e8d48a]/70 bg-gradient-to-r from-[#fffbeb] to-white px-4 py-3.5">
+        <p className="text-sm font-semibold text-neutral-950">Photos & videos in posts</p>
+        <p className="mt-1 text-xs leading-5 text-neutral-600">
+          Open a post → toolbar <span className="font-semibold text-[#8f7320]">Photo</span> /{" "}
+          <span className="font-semibold text-[#8f7320]">Video</span> — upload MP4, or paste YouTube / Vimeo link.
+        </p>
+      </div>
 
       <AdminStatGrid cols={5}>
         <AdminStat label="Posts" value={totalAll} />
@@ -159,27 +181,70 @@ export default async function AdminBlogsPage({ searchParams }: SearchProps) {
       <div className="space-y-3">
         {posts.map((post) => {
           const label = blogStatusLabel(post, now);
+          const hasVideo = contentHasVideo(post.content);
+          const hasPhoto = contentHasPhoto(post.content);
           return (
-            <AdminListCard key={post.id}>
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="truncate text-base font-semibold text-neutral-950">{post.title}</h3>
-                    <AdminBadge tone={blogBadgeTone(label)}>{label}</AdminBadge>
-                    {post.featured ? <AdminBadge tone="accent">Featured</AdminBadge> : null}
-                  </div>
-                  <p className="mt-1 text-xs text-neutral-500">
-                    {post.category.name} · Updated {formatDate(post.updatedAt)}
-                  </p>
-                  {post.publishAt && label === "Scheduled" ? (
-                    <p className="mt-1 text-xs text-amber-800">Goes live {formatDate(post.publishAt)}</p>
+            <AdminListCard key={post.id} className="!p-0 overflow-hidden sm:!p-0">
+              <div className="flex flex-col gap-0 sm:flex-row">
+                <Link
+                  href={`/admin/blogs/${post.id}/edit`}
+                  className="relative block aspect-[16/10] w-full shrink-0 overflow-hidden bg-neutral-100 sm:aspect-auto sm:h-auto sm:w-40"
+                >
+                  {post.featuredImage ? (
+                    <Image
+                      src={post.featuredImage}
+                      alt=""
+                      fill
+                      className="object-cover"
+                      sizes="160px"
+                    />
+                  ) : (
+                    <span className="grid h-full min-h-[7.5rem] place-items-center text-xs font-medium text-neutral-400 sm:min-h-full">
+                      No cover
+                    </span>
+                  )}
+                  {hasVideo ? (
+                    <span className="absolute bottom-2 left-2 rounded-full bg-black/75 px-2 py-0.5 text-[10px] font-semibold text-white">
+                      Video
+                    </span>
                   ) : null}
-                </div>
-                <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                  <Link href={`/admin/blogs/${post.id}/edit`} className={compactGhostButtonClass}>
-                    Edit
-                  </Link>
-                  <DeleteButton action={deleteBlog} id={post.id} />
+                </Link>
+
+                <div className="flex min-w-0 flex-1 flex-col gap-3 p-3.5 sm:flex-row sm:items-start sm:justify-between sm:p-4">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="truncate font-sans text-base font-semibold text-neutral-950">{post.title}</h3>
+                      <AdminBadge tone={blogBadgeTone(label)}>{label}</AdminBadge>
+                      {post.featured ? <AdminBadge tone="accent">Featured</AdminBadge> : null}
+                      {hasVideo ? <AdminBadge tone="info">Has video</AdminBadge> : null}
+                      {hasPhoto && !hasVideo ? <AdminBadge tone="neutral">Has photo</AdminBadge> : null}
+                    </div>
+                    {post.excerpt ? (
+                      <p className="mt-1.5 line-clamp-2 text-sm leading-5 text-neutral-600">{post.excerpt}</p>
+                    ) : null}
+                    <p className="mt-2 text-xs text-neutral-500">
+                      {post.category.name} · Updated {formatDate(post.updatedAt)}
+                    </p>
+                    {post.publishAt && label === "Scheduled" ? (
+                      <p className="mt-1 text-xs font-medium text-amber-800">Goes live {formatDate(post.publishAt)}</p>
+                    ) : null}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                    {label === "Published" ? (
+                      <Link
+                        href={`/blog/${post.slug}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={compactGhostButtonClass}
+                      >
+                        View
+                      </Link>
+                    ) : null}
+                    <Link href={`/admin/blogs/${post.id}/edit`} className={compactGhostButtonClass}>
+                      Edit
+                    </Link>
+                    <DeleteButton action={deleteBlog} id={post.id} />
+                  </div>
                 </div>
               </div>
             </AdminListCard>

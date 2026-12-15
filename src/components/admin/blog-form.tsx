@@ -64,13 +64,21 @@ export function BlogForm({ categories, blog }: { categories: Option[]; blog?: Bl
   return (
     <form action={action}>
       {blog ? <input type="hidden" name="id" value={blog.id} /> : null}
-      <AdminFormStack>
-        <FormStatus state={state} />
+      <AdminFormStack cols={2}>
+        <div className="xl:col-span-2">
+          <FormStatus state={state} />
+        </div>
         <AdminFormCard
-          title="1. Post content"
-          description="Title = page H1. Body me H2/H3, Photo, Video buttons se media insert karo."
+          title="Post content"
+          description="Title is the page H1. Use Photo / Video in the toolbar to embed media in the body."
           tone="accent"
+          className="xl:col-span-2"
         >
+          <div className="rounded-xl border border-[#e8d48a]/60 bg-[#fffbeb] px-3.5 py-2.5 text-xs leading-5 text-neutral-700">
+            <span className="font-semibold text-[#8f7320]">Video in post:</span> click{" "}
+            <span className="font-semibold">Video</span> in the editor toolbar — paste a YouTube/Vimeo link, or upload an MP4.
+            Photos: use <span className="font-semibold">Photo</span> to upload or paste an image URL.
+          </div>
           <TextField
             label="Title"
             name="title"
@@ -103,10 +111,10 @@ export function BlogForm({ categories, blog }: { categories: Option[]; blog?: Bl
           <RichTextEditor
             defaultValue={blog?.content}
             error={errors.content}
-            minHeightClass="min-h-[18rem]"
-            hint="Toolbar → Photo (upload / URL) · Video (YouTube, Vimeo, or MP4 upload). Title already is H1."
+            minHeightClass="min-h-[22rem]"
+            hint="Toolbar → Photo or Video. YouTube / Vimeo links and MP4 uploads are supported in the article body."
           />
-          <div className="grid gap-2.5 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2">
             <SelectField label="Category" name="categoryId" defaultValue={blog?.categoryId ?? ""} error={errors.categoryId} required>
               <option value="">Select…</option>
               {categories.map((category) => (
@@ -116,7 +124,7 @@ export function BlogForm({ categories, blog }: { categories: Option[]; blog?: Bl
               ))}
             </SelectField>
             <ImageField
-              label="Featured image (card / social)"
+              label="Cover image (list card / social share)"
               current={blog?.featuredImage}
               error={errors.image}
               required={!blog?.featuredImage}
@@ -124,7 +132,7 @@ export function BlogForm({ categories, blog }: { categories: Option[]; blog?: Bl
           </div>
         </AdminFormCard>
 
-        <AdminFormCard title="2. SEO" description="Google title & snippet — Fill from title if empty.">
+        <AdminFormCard title="SEO" description="Google title & snippet — use Fill from title if empty.">
           <button
             type="button"
             onClick={fillSeoFromContent}
@@ -164,14 +172,14 @@ export function BlogForm({ categories, blog }: { categories: Option[]; blog?: Bl
           />
         </AdminFormCard>
 
-        <AdminFormCard title="3. Publish">
+        <AdminFormCard title="Publish">
           <TextField
             label="Schedule (optional)"
             name="publishAt"
             type="datetime-local"
             defaultValue={toDatetimeLocalValue(blog?.publishAt)}
             error={errors.publishAt}
-            hint="Future + Published = schedule"
+            hint="Future date + Published = scheduled go-live"
           />
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             <CheckField label="Featured on blog list" name="featured" defaultChecked={blog?.featured ?? false} />
