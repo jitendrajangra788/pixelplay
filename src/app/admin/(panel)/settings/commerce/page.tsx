@@ -16,7 +16,7 @@ export default async function CommerceSettingsPage({ searchParams }: SearchProps
     <>
       <AdminHeader
         title="Commerce settings"
-        description="Shipping, tax note, payment methods & policy copy — full width studio controls."
+        description="Currency, shipping, tax note, online payments, and store policies."
       />
       <AdminSettingsTabs active="commerce" />
       <CommerceForm settings={settings} saved={firstParam(params.saved) === "1"} />
