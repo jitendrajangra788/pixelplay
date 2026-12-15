@@ -12,7 +12,6 @@ const nav = [
   { href: "/puzzles", label: "Shop", match: (path: string) => path.startsWith("/puzzles") || path.startsWith("/shop") },
   { href: "/categories", label: "Categories", match: (path: string) => path.startsWith("/categories") },
   { href: "/solutions", label: "Solutions", match: (path: string) => path.startsWith("/solutions") || path.includes("/solution") },
-  { href: "/videos", label: "Videos", match: (path: string) => path.startsWith("/videos") },
   { href: "/blog", label: "Blog", match: (path: string) => path.startsWith("/blog") },
   { href: "/about", label: "About", match: (path: string) => path.startsWith("/about") },
   { href: "/contact", label: "Contact", match: (path: string) => path.startsWith("/contact") },
