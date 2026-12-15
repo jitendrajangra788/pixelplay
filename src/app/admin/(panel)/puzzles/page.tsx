@@ -9,17 +9,19 @@ import {
   AdminFilterChips,
   AdminListCard,
   AdminResultMeta,
+  AdminPagination,
   AdminSearchBar,
   AdminStat,
   AdminStatGrid,
 } from "@/components/admin/list-ui";
 import { AdminHeader } from "@/components/admin/shell";
 import { deletePuzzle } from "@/lib/actions/puzzles";
+import { ADMIN_PAGE_SIZE } from "@/lib/constants";
 import { prisma } from "@/lib/db";
 import { isLowStock, stockLabel, stockStatus } from "@/lib/inventory";
 import type { SearchProps } from "@/lib/page-types";
 import { buttonClass, compactGhostButtonClass, ghostButtonClass } from "@/lib/styles";
-import { firstParam, formatMoney, withQuery } from "@/lib/utils";
+import { firstParam, formatMoney, pageCount, parsePage, withQuery } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Products" };
 
@@ -66,6 +68,10 @@ export default async function AdminPuzzlesPage({ searchParams }: SearchProps) {
 
   const attention = puzzles.filter((p) => !p.published || isLowStock(p) || stockStatus(p) === "out").slice(0, 6);
 
+  const pages = pageCount(filtered.length, ADMIN_PAGE_SIZE);
+  const page = Math.min(parsePage(params.page), pages);
+  const paged = filtered.slice((page - 1) * ADMIN_PAGE_SIZE, page * ADMIN_PAGE_SIZE);
+
   return (
     <>
       <AdminHeader
@@ -107,7 +113,7 @@ export default async function AdminPuzzlesPage({ searchParams }: SearchProps) {
         ]}
       />
 
-      <AdminResultMeta shown={filtered.length} total={puzzles.length} q={q} filter={filter} clearHref="/admin/puzzles" />
+      <AdminResultMeta shown={paged.length} total={filtered.length} q={q} filter={filter} clearHref="/admin/puzzles" />
 
       {attention.length && filter === "all" && !q ? (
         <AdminAttention
@@ -132,7 +138,7 @@ export default async function AdminPuzzlesPage({ searchParams }: SearchProps) {
       ) : null}
 
       <div className="space-y-3">
-        {filtered.map((puzzle) => {
+        {paged.map((puzzle) => {
           const status = stockStatus(puzzle);
           return (
             <AdminListCard key={puzzle.id}>
@@ -180,8 +186,16 @@ export default async function AdminPuzzlesPage({ searchParams }: SearchProps) {
             </AdminListCard>
           );
         })}
-        {!filtered.length ? <AdminEmpty>No products match these filters.</AdminEmpty> : null}
+        {!paged.length ? <AdminEmpty>No products match these filters.</AdminEmpty> : null}
       </div>
+
+      <AdminPagination
+        page={page}
+        pages={pages}
+        total={filtered.length}
+        label="products"
+        hrefFor={(next) => withQuery("/admin/puzzles", { q, status: filter === "all" ? "" : filter }, next)}
+      />
     </>
   );
 }

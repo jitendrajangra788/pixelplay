@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
 import { logAudit } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth";
@@ -19,7 +19,10 @@ export async function adjustInventory(_prev: ActionState, formData: FormData): P
   });
   if (!parsed.success) return fail("Check the inventory fields.", fieldErrors(parsed.error.issues));
 
-  const existing = await prisma.puzzle.findUnique({ where: { id: parsed.data.id }, select: { id: true } });
+  const existing = await prisma.puzzle.findUnique({
+    where: { id: parsed.data.id },
+    select: { id: true, slug: true },
+  });
   if (!existing) return fail("That product no longer exists.");
 
   await prisma.puzzle.update({
@@ -43,6 +46,9 @@ export async function adjustInventory(_prev: ActionState, formData: FormData): P
     },
   });
 
+  revalidateTag("home", "max");
+  revalidatePath("/puzzles");
+  revalidatePath(`/puzzles/${existing.slug}`);
   revalidatePath("/admin");
   revalidatePath("/admin/inventory");
   revalidatePath("/admin/puzzles");

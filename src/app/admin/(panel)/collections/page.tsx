@@ -6,6 +6,7 @@ import {
   AdminEmpty,
   AdminFilterChips,
   AdminListCard,
+  AdminPagination,
   AdminResultMeta,
   AdminSearchBar,
   AdminStat,
@@ -13,10 +14,11 @@ import {
 } from "@/components/admin/list-ui";
 import { AdminHeader } from "@/components/admin/shell";
 import { deleteCollection } from "@/lib/actions/collections";
+import { ADMIN_PAGE_SIZE } from "@/lib/constants";
 import { prisma } from "@/lib/db";
 import type { SearchProps } from "@/lib/page-types";
 import { buttonClass, compactGhostButtonClass } from "@/lib/styles";
-import { firstParam } from "@/lib/utils";
+import { firstParam, pageCount, parsePage, withQuery } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Collections" };
 
@@ -50,6 +52,10 @@ export default async function AdminCollectionsPage({ searchParams }: SearchProps
     }
     return true;
   });
+
+  const pages = pageCount(filtered.length, ADMIN_PAGE_SIZE);
+  const page = Math.min(parsePage(params.page), pages);
+  const paged = filtered.slice((page - 1) * ADMIN_PAGE_SIZE, page * ADMIN_PAGE_SIZE);
 
   return (
     <>
@@ -88,10 +94,10 @@ export default async function AdminCollectionsPage({ searchParams }: SearchProps
         ]}
       />
 
-      <AdminResultMeta shown={filtered.length} total={collections.length} q={q} filter={filter} clearHref="/admin/collections" />
+      <AdminResultMeta shown={paged.length} total={filtered.length} q={q} filter={filter} clearHref="/admin/collections" />
 
       <div className="space-y-3">
-        {filtered.map((collection) => (
+        {paged.map((collection) => (
           <AdminListCard key={collection.id}>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
@@ -115,10 +121,18 @@ export default async function AdminCollectionsPage({ searchParams }: SearchProps
             </div>
           </AdminListCard>
         ))}
-        {!filtered.length ? (
+        {!paged.length ? (
           <AdminEmpty>{collections.length ? "No collections match these filters." : "No collections yet."}</AdminEmpty>
         ) : null}
       </div>
+
+      <AdminPagination
+        page={page}
+        pages={pages}
+        total={filtered.length}
+        label="collections"
+        hrefFor={(next) => withQuery("/admin/collections", { q, status: filter === "all" ? "" : filter }, next)}
+      />
     </>
   );
 }

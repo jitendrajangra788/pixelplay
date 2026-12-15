@@ -8,13 +8,13 @@ import {
   AdminEmpty,
   AdminFilterChips,
   AdminListCard,
+  AdminPagination,
   AdminResultMeta,
   AdminSearchBar,
   AdminStat,
   AdminStatGrid,
 } from "@/components/admin/list-ui";
 import { AdminHeader } from "@/components/admin/shell";
-import { Pagination } from "@/components/site/pagination";
 import { deleteBlog } from "@/lib/actions/blogs";
 import { ADMIN_PAGE_SIZE } from "@/lib/constants";
 import { blogStatusLabel } from "@/lib/content-visibility";
@@ -157,7 +157,7 @@ export default async function AdminBlogsPage({ searchParams }: SearchProps) {
         ]}
       />
 
-      <AdminResultMeta shown={total} total={totalAll} q={q} filter={status} clearHref="/admin/blogs" />
+      <AdminResultMeta shown={posts.length} total={total} q={q} filter={status} clearHref="/admin/blogs" />
 
       {attention.length ? (
         <AdminAttention description="Drafts and scheduled posts that are not live yet.">
@@ -253,9 +253,11 @@ export default async function AdminBlogsPage({ searchParams }: SearchProps) {
         {!posts.length ? <AdminEmpty>No posts match these filters.</AdminEmpty> : null}
       </div>
 
-      <Pagination
+      <AdminPagination
         page={page}
         pages={pages}
+        total={total}
+        label="posts"
         hrefFor={(next) => withQuery("/admin/blogs", { q, status: status === "all" ? "" : status }, next)}
       />
     </>

@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
 import { getAccount } from "@/lib/account";
@@ -176,20 +177,39 @@ export async function confirmPayment(_prev: ActionState, formData: FormData): Pr
         paidAt: new Date(),
       },
     });
-    if (claimed.count !== 1) return false;
+    if (claimed.count !== 1) return { ok: false as const, reason: "claimed" as const };
+
     for (const item of order.items) {
       if (!item.puzzleId) continue;
       const puzzle = stockMap.get(item.puzzleId);
       if (!puzzle?.trackInventory) continue;
-      await tx.puzzle.update({
-        where: { id: item.puzzleId },
-        data: { stockQty: Math.max(0, puzzle.stockQty - item.quantity) },
+      if (puzzle.allowBackorder) {
+        await tx.puzzle.update({
+          where: { id: item.puzzleId },
+          data: { stockQty: { decrement: item.quantity } },
+        });
+        continue;
+      }
+      const decremented = await tx.puzzle.updateMany({
+        where: { id: item.puzzleId, stockQty: { gte: item.quantity } },
+        data: { stockQty: { decrement: item.quantity } },
       });
+      if (decremented.count !== 1) {
+        throw new Error(`STOCK:${puzzle.name}`);
+      }
     }
-    return true;
+    return { ok: true as const };
+  }).catch((error: unknown) => {
+    if (error instanceof Error && error.message.startsWith("STOCK:")) {
+      return { ok: false as const, reason: "stock" as const, name: error.message.slice(6) };
+    }
+    throw error;
   });
 
-  if (!paid) {
+  if (!paid.ok) {
+    if (paid.reason === "stock") {
+      return fail(`${paid.name} is out of stock. Update your cart and try again.`);
+    }
     const again = await prisma.shopOrder.findUnique({ where: { id: order.id }, select: { status: true, accessToken: true } });
     if (again?.status === "paid") redirect(`/checkout/confirmation/${again.accessToken}`);
     return fail("This checkout was already processed. Check your confirmation email or cart.");
@@ -205,6 +225,12 @@ export async function confirmPayment(_prev: ActionState, formData: FormData): Pr
   if (commerce.orderNotifyEmail) {
     console.info(`[order-notify] ${commerce.orderNotifyEmail} · order ${order.id} paid · ${order.totalCents} cents`);
   }
+
+  revalidateTag("home", "max");
+  revalidatePath("/puzzles");
+  revalidatePath("/admin");
+  revalidatePath("/admin/inventory");
+  revalidatePath("/admin/orders");
   jar.delete(CHECKOUT_COOKIE);
   redirect(`/checkout/confirmation/${order.accessToken}`);
 }

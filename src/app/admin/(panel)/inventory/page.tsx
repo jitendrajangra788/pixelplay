@@ -4,11 +4,13 @@ import { InventoryRow } from "@/components/admin/inventory-row";
 import {
   AdminAttention,
   AdminEmpty,
+  AdminPagination,
   AdminResultMeta,
   AdminStat,
   AdminStatGrid,
 } from "@/components/admin/list-ui";
 import { AdminHeader } from "@/components/admin/shell";
+import { ADMIN_PAGE_SIZE } from "@/lib/constants";
 import { isLowStock, stockStatus } from "@/lib/inventory";
 import type { SearchProps } from "@/lib/page-types";
 import {
@@ -18,7 +20,7 @@ import {
   fieldClass,
   ghostButtonClass,
 } from "@/lib/styles";
-import { cn, firstParam, withQuery } from "@/lib/utils";
+import { cn, firstParam, pageCount, parsePage, withQuery } from "@/lib/utils";
 import { prisma } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Inventory" };
@@ -91,6 +93,10 @@ export default async function AdminInventoryPage({ searchParams }: SearchProps) 
     .filter((row) => row.status === "out" || row.status === "low" || row.status === "backorder")
     .slice(0, 8);
 
+  const pages = pageCount(filtered.length, ADMIN_PAGE_SIZE);
+  const page = Math.min(parsePage(params.page), pages);
+  const paged = filtered.slice((page - 1) * ADMIN_PAGE_SIZE, page * ADMIN_PAGE_SIZE);
+
   const filters: Array<{ id: FilterId; label: string; count: number }> = [
     { id: "all", label: "All", count: rows.length },
     { id: "tracked", label: "Tracked", count: tracked.length },
@@ -144,7 +150,7 @@ export default async function AdminInventoryPage({ searchParams }: SearchProps) 
         ))}
       </div>
 
-      <AdminResultMeta shown={filtered.length} total={rows.length} q={q} filter={filter} clearHref="/admin/inventory" />
+      <AdminResultMeta shown={paged.length} total={filtered.length} q={q} filter={filter} clearHref="/admin/inventory" />
 
       {attention.length && filter === "all" && !q ? (
         <AdminAttention
@@ -174,10 +180,10 @@ export default async function AdminInventoryPage({ searchParams }: SearchProps) 
       ) : null}
 
       <div className="space-y-3">
-        {filtered.map((puzzle) => (
+        {paged.map((puzzle) => (
           <InventoryRow key={puzzle.id} puzzle={puzzle} />
         ))}
-        {!filtered.length ? (
+        {!paged.length ? (
           <AdminEmpty>
             {rows.length === 0 ? (
               <>
@@ -193,6 +199,14 @@ export default async function AdminInventoryPage({ searchParams }: SearchProps) 
           </AdminEmpty>
         ) : null}
       </div>
+
+      <AdminPagination
+        page={page}
+        pages={pages}
+        total={filtered.length}
+        label="products"
+        hrefFor={(next) => withQuery("/admin/inventory", { q, status: filter === "all" ? "" : filter }, next)}
+      />
     </>
   );
 }

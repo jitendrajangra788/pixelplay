@@ -4,6 +4,7 @@ import {
   AdminBadge,
   AdminEmpty,
   AdminListCard,
+  AdminPagination,
   AdminResultMeta,
   AdminSearchBar,
   AdminStat,
@@ -16,8 +17,8 @@ import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import type { SearchProps } from "@/lib/page-types";
 import { ADMIN_ROLES, normalizeRole, roleLabel } from "@/lib/permissions";
-import { adminFilterChipActiveClass, adminFilterChipClass, buttonClass, compactGhostButtonClass, ghostButtonClass } from "@/lib/styles";
-import { cn, firstParam, formatDate, withQuery } from "@/lib/utils";
+import { adminFilterChipActiveClass, adminFilterChipClass, buttonClass, compactGhostButtonClass } from "@/lib/styles";
+import { cn, firstParam, formatDate, pageCount, parsePage, withQuery } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Staff" };
 
@@ -40,8 +41,6 @@ export default async function StaffPage({ searchParams }: SearchProps) {
   const q = firstParam(params.q);
   const status = parseStatus(firstParam(params.status) || "all");
   const role = parseRole(firstParam(params.role) || "all");
-  const page = Math.max(1, Number(firstParam(params.page) || "1") || 1);
-
   const rows = await prisma.admin.findMany({
     orderBy: [{ active: "desc" }, { role: "asc" }, { name: "asc" }],
     select: {
@@ -77,9 +76,9 @@ export default async function StaffPage({ searchParams }: SearchProps) {
     return true;
   });
 
-  const pages = Math.max(1, Math.ceil(filtered.length / ADMIN_PAGE_SIZE));
-  const currentPage = Math.min(page, pages);
-  const paged = filtered.slice((currentPage - 1) * ADMIN_PAGE_SIZE, currentPage * ADMIN_PAGE_SIZE);
+  const pages = pageCount(filtered.length, ADMIN_PAGE_SIZE);
+  const page = Math.min(parsePage(params.page), pages);
+  const paged = filtered.slice((page - 1) * ADMIN_PAGE_SIZE, page * ADMIN_PAGE_SIZE);
 
   const searchHidden = {
     status: status === "all" ? "" : status,
@@ -151,7 +150,7 @@ export default async function StaffPage({ searchParams }: SearchProps) {
         ))}
       </div>
 
-      <AdminResultMeta shown={filtered.length} total={normalized.length} q={q} filter={status !== "all" ? status : role !== "all" ? role : undefined} clearHref="/admin/staff" />
+      <AdminResultMeta shown={paged.length} total={filtered.length} q={q} filter={status !== "all" ? status : role !== "all" ? role : undefined} clearHref="/admin/staff" />
 
       <div className="space-y-3">
         {paged.map((row) => (
@@ -180,37 +179,15 @@ export default async function StaffPage({ searchParams }: SearchProps) {
         {!paged.length ? <AdminEmpty>No staff match these filters.</AdminEmpty> : null}
       </div>
 
-      {pages > 1 ? (
-        <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-neutral-500">
-          <span>
-            Page {currentPage} of {pages} · {filtered.length} staff
-          </span>
-          {currentPage > 1 ? (
-            <Link
-              href={withQuery(
-                "/admin/staff",
-                { q, status: status === "all" ? "" : status, role: role === "all" ? "" : role },
-                currentPage - 1,
-              )}
-              className={ghostButtonClass}
-            >
-              Previous
-            </Link>
-          ) : null}
-          {currentPage < pages ? (
-            <Link
-              href={withQuery(
-                "/admin/staff",
-                { q, status: status === "all" ? "" : status, role: role === "all" ? "" : role },
-                currentPage + 1,
-              )}
-              className={ghostButtonClass}
-            >
-              Next
-            </Link>
-          ) : null}
-        </div>
-      ) : null}
+      <AdminPagination
+        page={page}
+        pages={pages}
+        total={filtered.length}
+        label="staff"
+        hrefFor={(next) =>
+          withQuery("/admin/staff", { q, status: status === "all" ? "" : status, role: role === "all" ? "" : role }, next)
+        }
+      />
     </>
   );
 }

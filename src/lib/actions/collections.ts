@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
 import { requireAdmin } from "@/lib/auth";
@@ -65,7 +65,9 @@ export async function createCollection(_prev: ActionState, formData: FormData): 
     },
   });
 
+  revalidateTag("home", "max");
   revalidatePath("/", "layout");
+  revalidatePath("/admin/collections");
   redirect("/admin/collections");
 }
 
@@ -113,7 +115,9 @@ export async function updateCollection(_prev: ActionState, formData: FormData): 
       : []),
   ]);
 
+  revalidateTag("home", "max");
   revalidatePath("/", "layout");
+  revalidatePath("/admin/collections");
   redirect("/admin/collections");
 }
 
@@ -124,6 +128,8 @@ export async function deleteCollection(_prev: ActionState, formData: FormData): 
   if (!existing) return fail("That collection no longer exists.");
   await prisma.collection.delete({ where: { id } });
   await removeUpload(existing.coverImage);
+  revalidateTag("home", "max");
   revalidatePath("/", "layout");
+  revalidatePath("/admin/collections");
   redirect("/admin/collections");
 }

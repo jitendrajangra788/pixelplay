@@ -7,13 +7,13 @@ import {
   AdminEmpty,
   AdminFilterChips,
   AdminListCard,
+  AdminPagination,
   AdminResultMeta,
   AdminSearchBar,
   AdminStat,
   AdminStatGrid,
 } from "@/components/admin/list-ui";
 import { AdminHeader } from "@/components/admin/shell";
-import { Pagination } from "@/components/site/pagination";
 import { deleteVideo } from "@/lib/actions/videos";
 import { ADMIN_PAGE_SIZE } from "@/lib/constants";
 import { prisma } from "@/lib/db";
@@ -111,7 +111,7 @@ export default async function AdminVideosPage({ searchParams }: SearchProps) {
         ]}
       />
 
-      <AdminResultMeta shown={total} total={totalAll} q={q} filter={status} clearHref="/admin/videos" />
+      <AdminResultMeta shown={videos.length} total={total} q={q} filter={status} clearHref="/admin/videos" />
 
       {attention.length ? (
         <AdminAttention description="Draft videos are not shown on the public site.">
@@ -152,9 +152,11 @@ export default async function AdminVideosPage({ searchParams }: SearchProps) {
         {!videos.length ? <AdminEmpty>No videos match these filters.</AdminEmpty> : null}
       </div>
 
-      <Pagination
+      <AdminPagination
         page={page}
         pages={pages}
+        total={total}
+        label="videos"
         hrefFor={(next) => withQuery("/admin/videos", { q, status: status === "all" ? "" : status }, next)}
       />
     </>

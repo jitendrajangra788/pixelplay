@@ -8,6 +8,7 @@ import {
   AdminEmpty,
   AdminFilterChips,
   AdminListCard,
+  AdminPagination,
   AdminResultMeta,
   AdminSearchBar,
   AdminStat,
@@ -15,10 +16,11 @@ import {
 } from "@/components/admin/list-ui";
 import { AdminHeader } from "@/components/admin/shell";
 import { deleteFaq } from "@/lib/actions/faqs";
+import { ADMIN_PAGE_SIZE } from "@/lib/constants";
 import { prisma } from "@/lib/db";
 import type { SearchProps } from "@/lib/page-types";
 import { buttonClass, compactGhostButtonClass, ghostButtonClass } from "@/lib/styles";
-import { firstParam } from "@/lib/utils";
+import { firstParam, pageCount, parsePage, withQuery } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "FAQ" };
 
@@ -44,15 +46,21 @@ export default async function AdminFaqsPage({ searchParams }: SearchProps) {
     ...(status === "hidden" ? { active: false } : {}),
   };
 
-  const [totalAll, activeCount, hiddenCount, faqs] = await Promise.all([
+  const [totalAll, activeCount, hiddenCount, total] = await Promise.all([
     prisma.faq.count(),
     prisma.faq.count({ where: { active: true } }),
     prisma.faq.count({ where: { active: false } }),
-    prisma.faq.findMany({
-      where,
-      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-    }),
+    prisma.faq.count({ where }),
   ]);
+
+  const pages = pageCount(total, ADMIN_PAGE_SIZE);
+  const page = Math.min(parsePage(params.page), pages);
+  const faqs = await prisma.faq.findMany({
+    where,
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    skip: (page - 1) * ADMIN_PAGE_SIZE,
+    take: ADMIN_PAGE_SIZE,
+  });
 
   const attention =
     !q && status === "all"
@@ -105,7 +113,7 @@ export default async function AdminFaqsPage({ searchParams }: SearchProps) {
         ]}
       />
 
-      <AdminResultMeta shown={faqs.length} total={totalAll} q={q} filter={status} clearHref="/admin/faqs" />
+      <AdminResultMeta shown={faqs.length} total={total} q={q} filter={status} clearHref="/admin/faqs" />
 
       {attention.length ? (
         <AdminAttention
@@ -169,6 +177,14 @@ export default async function AdminFaqsPage({ searchParams }: SearchProps) {
           </AdminEmpty>
         ) : null}
       </div>
+
+      <AdminPagination
+        page={page}
+        pages={pages}
+        total={total}
+        label="questions"
+        hrefFor={(next) => withQuery("/admin/faqs", { q, status: status === "all" ? "" : status }, next)}
+      />
     </>
   );
 }

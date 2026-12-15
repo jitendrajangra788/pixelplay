@@ -5,16 +5,18 @@ import {
   AdminEmpty,
   AdminFilterChips,
   AdminListCard,
+  AdminPagination,
   AdminResultMeta,
   AdminSearchBar,
   AdminStat,
   AdminStatGrid,
 } from "@/components/admin/list-ui";
 import { AdminHeader } from "@/components/admin/shell";
+import { ADMIN_PAGE_SIZE } from "@/lib/constants";
 import { prisma } from "@/lib/db";
 import type { SearchProps } from "@/lib/page-types";
 import { compactGhostButtonClass } from "@/lib/styles";
-import { firstParam, formatDate } from "@/lib/utils";
+import { firstParam, formatDate, pageCount, parsePage, withQuery } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Subscribers" };
 
@@ -51,6 +53,10 @@ export default async function SubscribersPage({ searchParams }: SearchProps) {
     return true;
   });
 
+  const pages = pageCount(filtered.length, ADMIN_PAGE_SIZE);
+  const page = Math.min(parsePage(params.page), pages);
+  const paged = filtered.slice((page - 1) * ADMIN_PAGE_SIZE, page * ADMIN_PAGE_SIZE);
+
   return (
     <>
       <AdminHeader title="Subscribers" description="Newsletter & solution unlock emails." />
@@ -78,10 +84,10 @@ export default async function SubscribersPage({ searchParams }: SearchProps) {
         ]}
       />
 
-      <AdminResultMeta shown={filtered.length} total={subscribers.length} q={q} filter={filter} clearHref="/admin/subscribers" />
+      <AdminResultMeta shown={paged.length} total={filtered.length} q={q} filter={filter} clearHref="/admin/subscribers" />
 
       <div className="space-y-3">
-        {filtered.map((person) => {
+        {paged.map((person) => {
           const customerId = userByEmail.get(person.email.toLowerCase());
           return (
             <AdminListCard key={person.id}>
@@ -103,10 +109,18 @@ export default async function SubscribersPage({ searchParams }: SearchProps) {
             </AdminListCard>
           );
         })}
-        {!filtered.length ? (
+        {!paged.length ? (
           <AdminEmpty>{subscribers.length ? "No subscribers match these filters." : "No subscribers yet."}</AdminEmpty>
         ) : null}
       </div>
+
+      <AdminPagination
+        page={page}
+        pages={pages}
+        total={filtered.length}
+        label="subscribers"
+        hrefFor={(next) => withQuery("/admin/subscribers", { q, status: filter === "crm" ? "crm" : "" }, next)}
+      />
     </>
   );
 }

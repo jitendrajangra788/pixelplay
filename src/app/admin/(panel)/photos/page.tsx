@@ -7,6 +7,7 @@ import {
   AdminEmpty,
   AdminFilterChips,
   AdminListCard,
+  AdminPagination,
   AdminResultMeta,
   AdminSearchBar,
   AdminStat,
@@ -14,7 +15,6 @@ import {
 } from "@/components/admin/list-ui";
 import { PhotoPublishToggle } from "@/components/admin/photo-publish-toggle";
 import { AdminHeader } from "@/components/admin/shell";
-import { Pagination } from "@/components/site/pagination";
 import { Cover } from "@/components/site/cover";
 import { deletePhoto } from "@/lib/actions/photos";
 import { ADMIN_PAGE_SIZE } from "@/lib/constants";
@@ -112,7 +112,7 @@ export default async function AdminPhotosPage({ searchParams }: SearchProps) {
         ]}
       />
 
-      <AdminResultMeta shown={total} total={totalAll} q={q} filter={status} clearHref="/admin/photos" />
+      <AdminResultMeta shown={photos.length} total={total} q={q} filter={status} clearHref="/admin/photos" />
 
       {attention.length ? (
         <AdminAttention description="Hidden photos are not visible in the public gallery.">
@@ -162,9 +162,11 @@ export default async function AdminPhotosPage({ searchParams }: SearchProps) {
         {!photos.length ? <AdminEmpty>No photos match these filters.</AdminEmpty> : null}
       </div>
 
-      <Pagination
+      <AdminPagination
         page={page}
         pages={pages}
+        total={total}
+        label="photos"
         hrefFor={(next) => withQuery("/admin/photos", { q, status: status === "all" ? "" : status }, next)}
       />
     </>

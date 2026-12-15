@@ -6,6 +6,7 @@ import {
   AdminEmpty,
   AdminFilterChips,
   AdminListCard,
+  AdminPagination,
   AdminResultMeta,
   AdminSearchBar,
   AdminStat,
@@ -13,10 +14,11 @@ import {
 } from "@/components/admin/list-ui";
 import { AdminHeader } from "@/components/admin/shell";
 import { deletePromo } from "@/lib/actions/promos";
+import { ADMIN_PAGE_SIZE } from "@/lib/constants";
 import { prisma } from "@/lib/db";
 import type { SearchProps } from "@/lib/page-types";
 import { buttonClass, compactGhostButtonClass } from "@/lib/styles";
-import { firstParam, formatDate, formatMoney } from "@/lib/utils";
+import { firstParam, formatDate, formatMoney, pageCount, parsePage, withQuery } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Promotions" };
 
@@ -77,6 +79,10 @@ export default async function AdminPromosPage({ searchParams }: SearchProps) {
     return true;
   });
 
+  const pages = pageCount(filtered.length, ADMIN_PAGE_SIZE);
+  const page = Math.min(parsePage(params.page), pages);
+  const paged = filtered.slice((page - 1) * ADMIN_PAGE_SIZE, page * ADMIN_PAGE_SIZE);
+
   return (
     <>
       <AdminHeader
@@ -115,10 +121,10 @@ export default async function AdminPromosPage({ searchParams }: SearchProps) {
         ]}
       />
 
-      <AdminResultMeta shown={filtered.length} total={promos.length} q={q} filter={filter} clearHref="/admin/promos" />
+      <AdminResultMeta shown={paged.length} total={filtered.length} q={q} filter={filter} clearHref="/admin/promos" />
 
       <div className="space-y-3">
-        {filtered.map((promo) => {
+        {paged.map((promo) => {
           const badge = badgeFor(promo, now);
           return (
             <AdminListCard key={promo.id}>
@@ -154,8 +160,16 @@ export default async function AdminPromosPage({ searchParams }: SearchProps) {
             </AdminListCard>
           );
         })}
-        {!filtered.length ? <AdminEmpty>{promos.length ? "No promo codes match these filters." : "No promo codes yet."}</AdminEmpty> : null}
+        {!paged.length ? <AdminEmpty>{promos.length ? "No promo codes match these filters." : "No promo codes yet."}</AdminEmpty> : null}
       </div>
+
+      <AdminPagination
+        page={page}
+        pages={pages}
+        total={filtered.length}
+        label="promos"
+        hrefFor={(next) => withQuery("/admin/promos", { q, status: filter === "all" ? "" : filter }, next)}
+      />
     </>
   );
 }

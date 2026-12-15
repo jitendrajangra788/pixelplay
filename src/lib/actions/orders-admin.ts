@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
 import { logAudit } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth";
@@ -9,13 +9,18 @@ import { makeTrackingCode, normalizeStatus } from "@/lib/order-tracking";
 import { orderNoteSchema, orderStatusSchema, orderTrackingSchema } from "@/lib/validators";
 import { checked } from "@/lib/utils";
 
-function revalidateOrder(orderId: string) {
+function revalidateOrder(orderId: string, opts?: { catalog?: boolean }) {
   revalidatePath("/admin");
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${orderId}`);
   revalidatePath(`/admin/orders/${orderId}/slip`);
   revalidatePath("/account");
   revalidatePath(`/account/orders/${orderId}`);
+  if (opts?.catalog) {
+    revalidateTag("home", "max");
+    revalidatePath("/puzzles");
+    revalidatePath("/admin/inventory");
+  }
 }
 
 async function restockOrderItems(orderId: string) {
@@ -121,8 +126,7 @@ export async function updateOrderStatus(_prev: ActionState, formData: FormData):
     entityId: order.id,
     meta: { status, restocked: shouldRestock },
   });
-  revalidateOrder(order.id);
-  revalidatePath("/admin/inventory");
+  revalidateOrder(order.id, { catalog: shouldRestock });
   return {
     ok: true,
     message: shouldRestock ? `Order cancelled and inventory restocked.` : `Order marked ${status}.`,
@@ -205,7 +209,6 @@ export async function restockCancelledOrder(_prev: ActionState, formData: FormDa
   await restockOrderItems(order.id);
   await prisma.shopOrder.update({ where: { id: order.id }, data: { restocked: true } });
   await logAudit({ actor, action: "order.restock", entityType: "ShopOrder", entityId: order.id });
-  revalidateOrder(order.id);
-  revalidatePath("/admin/inventory");
+  revalidateOrder(order.id, { catalog: true });
   return { ok: true, message: "Inventory restocked." };
 }

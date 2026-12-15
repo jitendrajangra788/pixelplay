@@ -3,15 +3,17 @@ import {
   AdminEmpty,
   AdminFilterChips,
   AdminListCard,
+  AdminPagination,
   AdminResultMeta,
   AdminSearchBar,
   AdminStat,
   AdminStatGrid,
 } from "@/components/admin/list-ui";
 import { AdminHeader } from "@/components/admin/shell";
+import { ADMIN_PAGE_SIZE } from "@/lib/constants";
 import { prisma } from "@/lib/db";
 import type { SearchProps } from "@/lib/page-types";
-import { firstParam, formatDate } from "@/lib/utils";
+import { firstParam, formatDate, pageCount, parsePage, withQuery } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Downloads" };
 
@@ -26,28 +28,47 @@ export default async function DownloadsPage({ searchParams }: SearchProps) {
   const q = firstParam(params.q);
   const filter = parseFilter(firstParam(params.status) || "all");
 
-  const [downloads, totals, totalCount] = await Promise.all([
-    prisma.download.findMany({ include: { puzzle: true }, orderBy: { createdAt: "desc" }, take: 100 }),
-    prisma.download.groupBy({ by: ["puzzleId"], _count: { _all: true }, orderBy: { _count: { puzzleId: "desc" } }, take: 8 }),
+  const searchWhere = q
+    ? {
+        OR: [
+          { puzzle: { name: { contains: q, mode: "insensitive" as const } } },
+          { email: { contains: q, mode: "insensitive" as const } },
+        ],
+      }
+    : {};
+
+  const emailWhere = { NOT: { email: "" } };
+
+  const listWhere = {
+    ...searchWhere,
+    ...(filter === "email" ? emailWhere : {}),
+  };
+
+  const [totalCount, listTotal, emailCount, allListCount, totals] = await Promise.all([
     prisma.download.count(),
+    prisma.download.count({ where: listWhere }),
+    prisma.download.count({ where: { ...searchWhere, ...emailWhere } }),
+    prisma.download.count({ where: searchWhere }),
+    prisma.download.groupBy({ by: ["puzzleId"], _count: { _all: true }, orderBy: { _count: { puzzleId: "desc" } }, take: 8 }),
   ]);
+
+  const pages = pageCount(listTotal, ADMIN_PAGE_SIZE);
+  const page = Math.min(parsePage(params.page), pages);
+  const downloads = await prisma.download.findMany({
+    where: listWhere,
+    include: { puzzle: true },
+    orderBy: { createdAt: "desc" },
+    skip: (page - 1) * ADMIN_PAGE_SIZE,
+    take: ADMIN_PAGE_SIZE,
+  });
+
   const puzzles = await prisma.puzzle.findMany({
     where: { id: { in: totals.map((item) => item.puzzleId) } },
     select: { id: true, name: true },
   });
   const names = new Map(puzzles.map((puzzle) => [puzzle.id, puzzle.name]));
 
-  const withEmail = downloads.filter((item) => item.email.trim().length > 0);
   const uniquePuzzles = totals.length;
-
-  const filtered = downloads.filter((item) => {
-    if (filter === "email" && !item.email.trim()) return false;
-    if (q) {
-      const hay = `${item.puzzle.name} ${item.email}`.toLowerCase();
-      if (!hay.includes(q.toLowerCase())) return false;
-    }
-    return true;
-  });
 
   return (
     <>
@@ -55,8 +76,8 @@ export default async function DownloadsPage({ searchParams }: SearchProps) {
 
       <AdminStatGrid cols={4}>
         <AdminStat label="All-time" value={totalCount} />
-        <AdminStat label="Recent (100)" value={downloads.length} hint="Latest events loaded" />
-        <AdminStat label="With email" value={withEmail.length} tone="ok" />
+        <AdminStat label="Matching filters" value={listTotal} />
+        <AdminStat label="With email" value={emailCount} tone="ok" />
         <AdminStat label="Top puzzles" value={uniquePuzzles} />
       </AdminStatGrid>
 
@@ -83,15 +104,15 @@ export default async function DownloadsPage({ searchParams }: SearchProps) {
         active={filter}
         q={q}
         items={[
-          { id: "all", label: "All recent", count: downloads.length },
-          { id: "email", label: "With email", count: withEmail.length },
+          { id: "all", label: "All", count: allListCount },
+          { id: "email", label: "With email", count: emailCount },
         ]}
       />
 
-      <AdminResultMeta shown={filtered.length} total={downloads.length} q={q} filter={filter} clearHref="/admin/downloads" />
+      <AdminResultMeta shown={downloads.length} total={listTotal} q={q} filter={filter} clearHref="/admin/downloads" />
 
       <div className="space-y-3">
-        {filtered.map((item) => (
+        {downloads.map((item) => (
           <AdminListCard key={item.id}>
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <span className="font-semibold text-neutral-950">{item.puzzle.name}</span>
@@ -101,8 +122,16 @@ export default async function DownloadsPage({ searchParams }: SearchProps) {
             </div>
           </AdminListCard>
         ))}
-        {!filtered.length ? <AdminEmpty>No downloads match these filters.</AdminEmpty> : null}
+        {!downloads.length ? <AdminEmpty>No downloads match these filters.</AdminEmpty> : null}
       </div>
+
+      <AdminPagination
+        page={page}
+        pages={pages}
+        total={listTotal}
+        label="downloads"
+        hrefFor={(next) => withQuery("/admin/downloads", { q, status: filter === "email" ? "email" : "" }, next)}
+      />
     </>
   );
 }

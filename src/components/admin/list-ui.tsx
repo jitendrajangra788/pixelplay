@@ -310,3 +310,76 @@ export function AdminFormStack({
     </div>
   );
 }
+
+/** Shared admin list pagination (Previous · page numbers · Next) */
+export function AdminPagination({
+  page,
+  pages,
+  hrefFor,
+  total,
+  label = "items",
+}: {
+  page: number;
+  pages: number;
+  hrefFor: (page: number) => string;
+  total?: number;
+  label?: string;
+}) {
+  if (total === 0 || (total == null && pages <= 1)) return null;
+
+  const safePages = Math.max(1, pages);
+  const start = Math.max(1, Math.min(page - 2, safePages - 4));
+  const end = Math.min(safePages, start + 4);
+  const numbers = Array.from({ length: Math.max(1, end - start + 1) }, (_, index) => start + index);
+
+  return (
+    <nav className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between" aria-label="Pagination">
+      {total != null ? (
+        <p className="text-sm text-neutral-500">
+          Page {page} of {safePages} · {total} {label}
+        </p>
+      ) : (
+        <span className="hidden sm:block" />
+      )}
+      <div className="flex flex-wrap items-center gap-1.5">
+        {page > 1 ? (
+          <Link href={hrefFor(page - 1)} className={adminFilterChipClass}>
+            Previous
+          </Link>
+        ) : (
+          <span className={cn(adminFilterChipClass, "pointer-events-none opacity-40")}>Previous</span>
+        )}
+        {numbers.map((number) =>
+          safePages > 1 ? (
+            <Link
+              key={number}
+              href={hrefFor(number)}
+              aria-current={number === page ? "page" : undefined}
+              className={cn(
+                "grid h-8 min-w-8 place-items-center px-2.5 text-[11px]",
+                number === page ? adminFilterChipActiveClass : adminFilterChipClass,
+              )}
+            >
+              {number}
+            </Link>
+          ) : (
+            <span
+              key={number}
+              aria-current="page"
+              className={cn("grid h-8 min-w-8 place-items-center px-2.5 text-[11px]", adminFilterChipActiveClass)}
+            >
+              {number}
+            </span>
+          ),
+        )}
+        {page < safePages ? (
+          <Link href={hrefFor(page + 1)} className={adminFilterChipClass}>
+            Next
+          </Link>
+        ) : (
+          <span className={cn(adminFilterChipClass, "pointer-events-none opacity-40")}>Next</span>
+        )}
+      </div>
+    </nav>
+  );
+}

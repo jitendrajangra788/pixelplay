@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdminPagination } from "@/components/admin/list-ui";
 import { AdminHeader } from "@/components/admin/shell";
 import { listAuditLogs } from "@/lib/admin-audit";
 import { requirePermission } from "@/lib/auth";
@@ -99,23 +100,13 @@ export default async function AuditPage({ searchParams }: SearchProps) {
         </table>
       </div>
 
-      {data.pages > 1 ? (
-        <div className="mt-4 flex gap-2">
-          {page > 1 ? (
-            <Link href={hrefFor({ page: page - 1 })} className="rounded-full border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-800 hover:border-[#c9a227]">
-              Previous
-            </Link>
-          ) : null}
-          <span className="px-2 py-1.5 text-sm text-muted">
-            Page {data.page} of {data.pages} · {data.total} events
-          </span>
-          {page < data.pages ? (
-            <Link href={hrefFor({ page: page + 1 })} className="rounded-full border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-800 hover:border-[#c9a227]">
-              Next
-            </Link>
-          ) : null}
-        </div>
-      ) : null}
+      <AdminPagination
+        page={data.page}
+        pages={data.pages}
+        total={data.total}
+        label="events"
+        hrefFor={(next) => hrefFor({ page: next, q, action, entityType })}
+      />
     </>
   );
 }

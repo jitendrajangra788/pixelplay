@@ -215,11 +215,11 @@ export function PuzzleForm({
   const searchDescription = (seoDescription || shortDescription || "Meta description appears here.").slice(0, 155);
 
   const checklist = [
-    { id: "title", label: "Title completed", done: name.trim().length >= 2 },
-    { id: "description", label: "Description completed", done: true }, // validated on submit; rich editor always posts
-    { id: "image", label: "Main image uploaded", done: previewUrls.length > 0 || Boolean(puzzle?.images.length) },
-    { id: "category", label: "Category selected", done: Boolean(categoryId) },
-    { id: "seo", label: "SEO title completed", done: seoTitle.trim().length >= 2 || name.trim().length >= 2 },
+    { id: "title", label: "Product name", done: name.trim().length >= 2 },
+    { id: "description", label: "Short description", done: shortDescription.trim().length >= 10 },
+    { id: "image", label: "Cover photo", done: previewUrls.length > 0 || Boolean(puzzle?.images.length) },
+    { id: "category", label: "Category", done: Boolean(categoryId) },
+    { id: "seo", label: "SEO title", done: seoTitle.trim().length >= 2 || name.trim().length >= 2 },
   ];
 
   useEffect(() => {

@@ -4,6 +4,7 @@ import {
   AdminEmpty,
   AdminFilterChips,
   AdminListCard,
+  AdminPagination,
   AdminResultMeta,
   AdminSearchBar,
   AdminStat,
@@ -11,7 +12,6 @@ import {
 } from "@/components/admin/list-ui";
 import { DeleteButton } from "@/components/admin/fields";
 import { AdminHeader } from "@/components/admin/shell";
-import { Pagination } from "@/components/site/pagination";
 import { deleteEnquiry, setEnquiryRead } from "@/lib/actions/enquiries";
 import { ADMIN_PAGE_SIZE } from "@/lib/constants";
 import { prisma } from "@/lib/db";
@@ -88,7 +88,7 @@ export default async function EnquiriesPage({ searchParams }: SearchProps) {
         ]}
       />
 
-      <AdminResultMeta shown={total} total={totalAll} q={q} filter={filter} clearHref="/admin/enquiries" />
+      <AdminResultMeta shown={enquiries.length} total={total} q={q} filter={filter} clearHref="/admin/enquiries" />
 
       <div className="space-y-3">
         {enquiries.map((item) => (
@@ -121,9 +121,11 @@ export default async function EnquiriesPage({ searchParams }: SearchProps) {
         {!enquiries.length ? <AdminEmpty>No enquiries in this view.</AdminEmpty> : null}
       </div>
 
-      <Pagination
+      <AdminPagination
         page={page}
         pages={pages}
+        total={total}
+        label="enquiries"
         hrefFor={(next) =>
           withQuery("/admin/enquiries", { filter: filter === "unread" ? "unread" : undefined, q: q || undefined }, next)
         }

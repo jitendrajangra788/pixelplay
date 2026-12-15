@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   AdminBadge,
   AdminEmpty,
+  AdminPagination,
   AdminSearchBar,
   AdminStat,
   AdminStatGrid,
@@ -14,7 +15,6 @@ import {
   adminFilterChipActiveClass,
   adminFilterChipClass,
   compactGhostButtonClass,
-  ghostButtonClass,
 } from "@/lib/styles";
 import { cn, firstParam, formatDate, formatMoney } from "@/lib/utils";
 
@@ -127,23 +127,13 @@ export default async function AdminCustomersPage({ searchParams }: SearchProps) 
         {!data.customers.length ? <AdminEmpty>No customers match these filters.</AdminEmpty> : null}
       </div>
 
-      {data.pageCount > 1 ? (
-        <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-neutral-500">
-          <span>
-            Page {data.page} of {data.pageCount} · {data.total} customers
-          </span>
-          {data.page > 1 ? (
-            <Link href={hrefFor({ page: data.page - 1 })} className={ghostButtonClass}>
-              Previous
-            </Link>
-          ) : null}
-          {data.page < data.pageCount ? (
-            <Link href={hrefFor({ page: data.page + 1 })} className={ghostButtonClass}>
-              Next
-            </Link>
-          ) : null}
-        </div>
-      ) : null}
+      <AdminPagination
+        page={data.page}
+        pages={data.pageCount}
+        total={data.total}
+        label="customers"
+        hrefFor={(next) => hrefFor({ page: next })}
+      />
     </>
   );
 }
