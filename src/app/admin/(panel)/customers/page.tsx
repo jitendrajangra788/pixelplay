@@ -31,7 +31,6 @@ export default async function AdminCustomersPage({ searchParams }: SearchProps) 
     { id: "all", label: "All", count: data.counts.all },
     { id: "accounts", label: "Registered", count: data.counts.accounts },
     { id: "buyers", label: "Buyers", count: data.counts.buyers },
-    { id: "subscribers", label: "On list", count: data.counts.subscribers },
     { id: "disabled", label: "Disabled", count: data.counts.disabled },
   ] as const;
 
@@ -54,17 +53,11 @@ export default async function AdminCustomersPage({ searchParams }: SearchProps) 
         description="Search accounts, spend, tags, and linked activity. Solution unlock stubs appear here too."
       />
 
-      <AdminStatGrid cols={5}>
+      <AdminStatGrid cols={4}>
         <AdminStat label="Customers" value={data.counts.all} />
         <AdminStat label="Registered" value={data.counts.accounts} tone="ok" />
         <AdminStat label="Buyers" value={data.counts.buyers} tone="accent" />
-        <AdminStat label="Subscribers" value={data.counts.subscribers} />
-        <AdminStat
-          label="Disabled"
-          value={data.counts.disabled}
-          tone={data.counts.disabled ? "danger" : "neutral"}
-          className="col-span-2 sm:col-span-1"
-        />
+        <AdminStat label="Disabled" value={data.counts.disabled} tone={data.counts.disabled ? "danger" : "neutral"} />
       </AdminStatGrid>
 
       <AdminSearchBar

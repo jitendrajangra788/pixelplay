@@ -508,10 +508,6 @@ export default async function AdminReportsPage({ searchParams }: SearchProps) {
                 <SectionTitle title="Campaign Performance" />
                 <div className="space-y-3 text-sm">
                   <div className="rounded-xl bg-neutral-50 px-3 py-3">
-                    <p className="text-xs text-neutral-400">Newsletter signups</p>
-                    <p className="mt-1 text-xl font-semibold text-neutral-950">{promos.subscribers}</p>
-                  </div>
-                  <div className="rounded-xl bg-neutral-50 px-3 py-3">
                     <p className="text-xs text-neutral-400">Active promo codes</p>
                     <p className="mt-1 text-xl font-semibold text-neutral-950">{promos.catalog.filter((row) => row.active).length}</p>
                   </div>

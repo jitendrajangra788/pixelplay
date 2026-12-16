@@ -340,13 +340,6 @@ model SolutionStep {
   @@index([solutionId, sortOrder])
 }
 
-model Subscriber {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String   @default("")
-  createdAt DateTime @default(now())
-}
-
 model Review {
   id        String   @id @default(cuid())
   puzzleId  String

@@ -12,7 +12,7 @@ export default async function PrivacyPage() {
       <SurfaceCard className="mt-8 space-y-4 p-6 leading-7 text-[#b7aea0] sm:mt-10 sm:p-8">
         <p>
           This privacy policy applies to <strong className="font-semibold text-[#d7cfc2]">{settings.siteName}</strong> (legal
-          business name). When you use the contact form or newsletter, we store your name and email so we can reply. We do not
+          business name). When you use the contact form, we store your name and email so we can reply. We do not
           sell this information.
         </p>
         <p>

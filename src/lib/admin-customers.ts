@@ -11,7 +11,7 @@ export type CustomerFilter = {
 };
 
 export function parseCustomerSegment(value: string | undefined) {
-  if (value === "buyers" || value === "accounts" || value === "disabled" || value === "subscribers") return value;
+  if (value === "buyers" || value === "accounts" || value === "disabled") return value;
   return "all";
 }
 
@@ -24,11 +24,6 @@ export async function getAdminCustomers(filter: CustomerFilter) {
   if (segment === "disabled") where.disabled = true;
   if (segment === "accounts") where.passwordHash = { not: "" };
   if (segment === "buyers") where.orders = { some: { status: { in: [...paidStatuses] } } };
-  if (segment === "subscribers") {
-    // Users whose email also appears in Subscriber
-    const emails = await prisma.subscriber.findMany({ select: { email: true }, take: 5000 });
-    where.email = { in: emails.map((row) => row.email.toLowerCase()) };
-  }
 
   if (q) {
     where.OR = [
@@ -64,12 +59,11 @@ export async function getAdminCustomers(filter: CustomerFilter) {
     }),
   ]);
 
-  const [allCount, accountCount, buyerCount, disabledCount, subscriberCount] = await Promise.all([
+  const [allCount, accountCount, buyerCount, disabledCount] = await Promise.all([
     prisma.user.count(),
     prisma.user.count({ where: { passwordHash: { not: "" } } }),
     prisma.user.count({ where: { orders: { some: { status: { in: [...paidStatuses] } } } } }),
     prisma.user.count({ where: { disabled: true } }),
-    prisma.subscriber.count(),
   ]);
 
   return {
@@ -96,7 +90,6 @@ export async function getAdminCustomers(filter: CustomerFilter) {
       accounts: accountCount,
       buyers: buyerCount,
       disabled: disabledCount,
-      subscribers: subscriberCount,
     },
   };
 }
@@ -121,13 +114,12 @@ export async function getAdminCustomer(id: string) {
   if (!user) return null;
 
   const email = user.email.toLowerCase();
-  const [enquiries, subscribed, guestOrders] = await Promise.all([
+  const [enquiries, guestOrders] = await Promise.all([
     prisma.enquiry.findMany({
       where: { email: { equals: email, mode: "insensitive" } },
       orderBy: { createdAt: "desc" },
       take: 20,
     }),
-    prisma.subscriber.findUnique({ where: { email } }),
     prisma.shopOrder.findMany({
       where: {
         userId: null,
@@ -145,7 +137,6 @@ export async function getAdminCustomer(id: string) {
   return {
     user,
     enquiries,
-    subscribed: Boolean(subscribed),
     guestOrders,
     lifetimeCents,
     paidOrderCount: paidOrders.length,

@@ -124,12 +124,5 @@ export function getIntegrationStatus(commerce: StoreCommerce) {
         ? `Notify ${commerce.orderNotifyEmail} on paid orders (logged until SMTP is connected).`
         : "Set an order notify email to capture paid-order alerts.",
     },
-    {
-      id: "newsletter",
-      name: "Newsletter list",
-      kind: "Marketing",
-      status: "active" as const,
-      detail: "Home subscribe writes to Subscribers + Enquiries.",
-    },
   ];
 }

@@ -6,7 +6,6 @@ import { Cover } from "@/components/site/cover";
 import { HomeGoldStreaks } from "@/components/site/home-gold-streaks";
 import { HomeProductCard } from "@/components/site/home-product-card";
 import { HomeReveal } from "@/components/site/home-reveal";
-import { NewsletterForm } from "@/components/site/newsletter";
 import { getHomePage } from "@/lib/queries";
 
 const pillars = [
@@ -336,16 +335,6 @@ export default async function HomePage() {
               ))}
             </ol>
           </HomeReveal>
-        </div>
-      </section>
-
-      <section className="relative bg-[#080808]">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-7 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-10">
-          <div>
-            <h2 className="font-[family-name:var(--font-syne)] text-lg font-bold tracking-tight text-white sm:text-xl">Newsletter</h2>
-            <p className="mt-0.5 text-sm text-[#9a9080]">New puzzles and solution guides.</p>
-          </div>
-          <NewsletterForm variant="home" />
         </div>
       </section>
 

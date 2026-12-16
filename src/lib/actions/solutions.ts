@@ -25,11 +25,6 @@ export async function unlockSolution(_prev: ActionState, formData: FormData): Pr
     update: name ? { name } : {},
     create: { email, name },
   });
-  await prisma.subscriber.upsert({
-    where: { email },
-    update: name ? { name } : {},
-    create: { email, name },
-  });
 
   const jar = await cookies();
   jar.set(SOLUTION_COOKIE, email, {

@@ -16,14 +16,14 @@ export default async function AdminCustomerDetailPage({ params }: IdProps) {
   const data = await getAdminCustomer(id);
   if (!data) notFound();
 
-  const { user, enquiries, subscribed, guestOrders, lifetimeCents, paidOrderCount } = data;
+  const { user, enquiries, guestOrders, lifetimeCents, paidOrderCount } = data;
   const hasAccount = Boolean(user.passwordHash);
 
   return (
     <>
       <AdminHeader
         title={user.name || user.email}
-        description={`${user.email}${user.disabled ? " · Disabled" : hasAccount ? " · Registered" : " · Contact stub"}${subscribed ? " · Subscribed" : ""}`}
+        description={`${user.email}${user.disabled ? " · Disabled" : hasAccount ? " · Registered" : " · Contact stub"}`}
         action={
           <Link
             href="/admin/customers"

@@ -359,11 +359,6 @@ export const promoSchema = z.object({
   endsAt: z.string().trim().max(40).optional().or(z.literal("")),
 });
 
-export const newsletterSchema = z.object({
-  email: z.string().trim().email("Enter a valid email.").max(160),
-  name: optionalText(80),
-});
-
 export const reviewSchema = z.object({
   puzzleId: z.string().trim().min(1),
   rating: z.string().trim().refine((value) => ["1", "2", "3", "4", "5"].includes(value), "Choose a rating from 1 to 5."),

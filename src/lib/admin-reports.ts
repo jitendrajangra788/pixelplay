@@ -388,7 +388,7 @@ export async function getCategoryReport(filter: ReportFilter, page = 1, pageSize
 }
 
 export async function getPromoReport(filter: ReportFilter, page = 1, pageSize = 20) {
-  const [orders, promos, subscribers] = await Promise.all([
+  const [orders, promos] = await Promise.all([
     prisma.shopOrder.findMany({
       where: { ...paidWhere(filter), promoCode: { not: "" } },
       select: { promoCode: true, discountCents: true, totalCents: true },
@@ -405,9 +405,6 @@ export async function getPromoReport(filter: ReportFilter, page = 1, pageSize = 
         percentOff: true,
         amountCents: true,
       },
-    }),
-    prisma.subscriber.count({
-      where: filter.start || filter.end ? dateWhere(filter) : undefined,
     }),
   ]);
 
@@ -427,7 +424,6 @@ export async function getPromoReport(filter: ReportFilter, page = 1, pageSize = 
     rangeOrders: paginate(rangeOrders, page, pageSize),
     allRangeOrders: rangeOrders,
     catalog: promos,
-    subscribers,
     rangeLabel: filter.start ? `since ${filter.start.toISOString().slice(0, 10)}` : "all time",
   };
 }
