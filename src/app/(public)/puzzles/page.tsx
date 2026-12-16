@@ -20,18 +20,16 @@ export default async function PuzzlesPage({ searchParams }: SearchProps) {
   const params = await searchParams;
   const q = firstParam(params.q);
   const category = firstParam(params.category);
-  const difficulty = firstParam(params.difficulty);
   const solution = firstParam(params.solution);
   const sort = firstParam(params.sort) === "name" ? "name" : "newest";
   const per = firstParam(params.per) === "48" ? 48 : 24;
   const [{ pages, page, categories, cards, total }, settings] = await Promise.all([
-    loadShop(q, category, difficulty, solution, sort, per, parsePage(params.page)),
+    loadShop(q, category, solution, sort, per, parsePage(params.page)),
     getSettings(),
   ]);
   const query = {
     q,
     category,
-    difficulty,
     solution,
     sort: sort === "name" ? "name" : undefined,
     per: per === 48 ? "48" : undefined,
@@ -53,10 +51,9 @@ export default async function PuzzlesPage({ searchParams }: SearchProps) {
 
       <form
         method="get"
-        className="mt-6 grid gap-2 rounded-2xl border border-[#d4af37]/20 bg-[#12100c] p-3 sm:mt-7 sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-2.5 sm:p-3.5"
+        className="sticky top-[4.25rem] z-10 mt-6 grid gap-2 rounded-2xl border border-[#d4af37]/20 bg-[#12100c]/95 p-3 shadow-[0_12px_40px_-28px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:top-[4.75rem] sm:mt-7 sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-2.5 sm:p-3.5"
       >
         {category ? <input type="hidden" name="category" value={category} /> : null}
-        {difficulty ? <input type="hidden" name="difficulty" value={difficulty} /> : null}
         {solution ? <input type="hidden" name="solution" value={solution} /> : null}
         {per === 48 ? <input type="hidden" name="per" value="48" /> : null}
         <input
@@ -114,7 +111,7 @@ export default async function PuzzlesPage({ searchParams }: SearchProps) {
         </ul>
       ) : (
         <div className="mt-8">
-          <EmptyNote href="/categories" action="Browse categories">
+          <EmptyNote href="/puzzles" action="Clear filters">
             No puzzles match these filters. Try another category or clear search.
           </EmptyNote>
         </div>
@@ -125,8 +122,8 @@ export default async function PuzzlesPage({ searchParams }: SearchProps) {
 }
 
 const loadShop = unstable_cache(
-  async (q: string, category: string, difficulty: string, solution: string, sort: string, per: number, requestedPage: number) => {
-    const where = puzzleWhere({ q, category, difficulty, solution });
+  async (q: string, category: string, solution: string, sort: string, per: number, requestedPage: number) => {
+    const where = puzzleWhere({ q, category, solution });
     const [total, categories] = await Promise.all([
       prisma.puzzle.count({ where }),
       prisma.category.findMany({

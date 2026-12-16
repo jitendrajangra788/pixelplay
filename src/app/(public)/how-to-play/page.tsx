@@ -19,7 +19,7 @@ export default async function HowToPlayPage() {
   const steps = [
     {
       title: "Browse the catalog",
-      text: "Open All puzzles and filter by category or difficulty to find something that fits your time and skill.",
+      text: "Open All puzzles and filter by category to find something that fits your skill.",
       href: "/puzzles",
     },
     {

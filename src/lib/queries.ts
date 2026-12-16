@@ -230,7 +230,7 @@ async function loadHomePage() {
         lowStockAt: true,
         category: { select: { name: true, slug: true } },
         images: { orderBy: { sortOrder: "asc" }, take: 1, select: { imageUrl: true } },
-        reviews: { select: { rating: true }, take: 50 },
+        reviews: { select: { rating: true }, take: 20 },
       },
       orderBy: { createdAt: "desc" },
       take: 12,

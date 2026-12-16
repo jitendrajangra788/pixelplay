@@ -82,7 +82,7 @@ export default async function GalleryPage({ searchParams }: SearchProps) {
         </div>
       ) : (
         <div className="mt-10">
-          <EmptyNote href="/categories" action="Browse categories">
+          <EmptyNote href="/puzzles" action="Browse shop">
             No photos match this filter. Try another category or clear your search.
           </EmptyNote>
         </div>

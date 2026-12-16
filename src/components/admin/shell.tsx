@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AdminAlertsBell } from "@/components/admin/alerts-bell";
 import { logout } from "@/lib/actions/auth";
 import { adminNav } from "@/lib/constants";
 import { can, navPermissionFor, roleLabel, type AdminRole } from "@/lib/permissions";
 import { ghostButtonClass } from "@/lib/styles";
+import { useDismissible } from "@/lib/use-dismissible";
 import { cn } from "@/lib/utils";
 
 const groupIcons: Record<string, React.ReactNode> = {
@@ -57,6 +58,19 @@ export function AdminShell({
   const [collapsed, setCollapsed] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const profileRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLDivElement>(null);
+  const closeProfile = useCallback(() => setProfileOpen(false), []);
+  const closeSearch = useCallback(() => setQuery(""), []);
+
+  useDismissible(profileOpen, closeProfile, profileRef);
+  useDismissible(Boolean(query.trim()), closeSearch, searchRef);
+
+  useEffect(() => {
+    setProfileOpen(false);
+    setQuery("");
+    setOpen(false);
+  }, [pathname]);
 
   const visibleNav = useMemo(
     () =>
@@ -324,14 +338,17 @@ export function AdminShell({
               Menu
             </button>
 
-            <div className="relative min-w-0 flex-1">
+            <div className="relative min-w-0 flex-1" ref={searchRef}>
               <label className="sr-only" htmlFor="admin-global-search">
                 Search admin
               </label>
               <input
                 id="admin-global-search"
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setProfileOpen(false);
+                }}
                 placeholder="Search pages, products, orders…"
                 className="w-full rounded-xl border border-neutral-200 bg-[#f8f8f9] px-4 py-2.5 text-sm text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-400 focus:bg-white"
               />
@@ -358,10 +375,15 @@ export function AdminShell({
 
             <AdminAlertsBell initialUnreadEnquiries={unread} initialUnreadOrders={unreadOrders} />
 
-            <div className="relative">
+            <div className="relative" ref={profileRef}>
               <button
                 type="button"
-                onClick={() => setProfileOpen((value) => !value)}
+                aria-expanded={profileOpen}
+                aria-haspopup="menu"
+                onClick={() => {
+                  setProfileOpen((value) => !value);
+                  setQuery("");
+                }}
                 className="flex items-center gap-2 rounded-xl border border-neutral-200 px-2.5 py-1.5 text-left transition hover:border-neutral-400"
               >
                 <span className="grid h-8 w-8 place-items-center rounded-full bg-[#1c1f26] text-xs font-semibold text-[#c9a227]">

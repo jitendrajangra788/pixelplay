@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BrandSeal } from "@/components/site/brand-lockup";
-import { BlogCard, VideoCard } from "@/components/site/cards";
+import { BlogCard } from "@/components/site/cards";
 import { Cover } from "@/components/site/cover";
 import { HomeGoldStreaks } from "@/components/site/home-gold-streaks";
 import { HomeProductCard } from "@/components/site/home-product-card";
@@ -102,23 +102,16 @@ export default async function HomePage() {
                 <span className="mx-1.5 text-[#c9a227]">·</span> Educational
               </p>
 
-              <div className="relative mt-4 flex w-full max-w-sm flex-col items-stretch gap-2.5 sm:mt-5 sm:max-w-none sm:w-auto sm:flex-row sm:items-center sm:justify-center sm:gap-3">
-                <Link
-                  href="/categories"
-                  prefetch
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#e4c65a] px-6 py-3.5 font-[family-name:var(--font-syne)] text-[0.78rem] font-bold uppercase leading-none tracking-[0.1em] text-[#1a1408] shadow-[0_10px_28px_-10px_rgba(228,198,90,0.75)] transition hover:bg-[#f0d56a] active:scale-[0.98] sm:px-7 sm:text-[0.82rem]"
-                >
-                  Explore Categories
-                  <span aria-hidden="true" className="text-base leading-none">
-                    →
-                  </span>
-                </Link>
+              <div className="relative mt-4 flex w-full justify-center">
                 <Link
                   href="/puzzles"
                   prefetch
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-white/5 px-6 py-3.5 font-[family-name:var(--font-syne)] text-[0.78rem] font-bold uppercase leading-none tracking-[0.1em] text-[#f3eee4] backdrop-blur-md transition hover:border-[#e8d48a]/70 hover:bg-white/10 hover:text-white active:scale-[0.98] sm:px-7 sm:text-[0.82rem]"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#e4c65a] px-7 py-3.5 font-[family-name:var(--font-syne)] text-[0.78rem] font-bold uppercase leading-none tracking-[0.1em] text-[#1a1408] shadow-[0_10px_28px_-10px_rgba(228,198,90,0.75)] transition hover:bg-[#f0d56a] active:scale-[0.98] sm:text-[0.82rem]"
                 >
                   Shop Now
+                  <span aria-hidden="true" className="text-base leading-none">
+                    →
+                  </span>
                 </Link>
               </div>
             </div>
@@ -152,11 +145,11 @@ export default async function HomePage() {
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c9a227] sm:text-[11px] sm:tracking-[0.24em]">Catalog</p>
               <h2 className="home-section-title mt-2 font-[family-name:var(--font-syne)] text-[1.4rem] font-bold tracking-[-0.02em] text-white sm:mt-2.5 sm:text-[2.15rem]">
-                Explore Categories
+                Browse the shop
               </h2>
             </div>
-            <Link href="/categories" prefetch className="home-inline-link mt-7 hidden shrink-0 sm:inline-flex sm:mt-9">
-              View All
+            <Link href="/puzzles" prefetch className="home-inline-link mt-7 hidden shrink-0 sm:inline-flex sm:mt-9">
+              Shop all
               <span aria-hidden="true">→</span>
             </Link>
           </HomeReveal>
@@ -164,7 +157,7 @@ export default async function HomePage() {
           <div className="mt-5 grid grid-cols-2 gap-2 sm:mt-7 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6 lg:gap-4">
             {categories.map((category, index) => (
               <HomeReveal key={category.id} delay={index * 45}>
-                <Link href={`/categories/${category.slug}`} prefetch={false} className="home-category group block min-w-0">
+                <Link href={`/puzzles?category=${encodeURIComponent(category.slug)}`} prefetch={false} className="home-category group block min-w-0">
                   <span className="home-category-tile relative flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-[#14110e] ring-1 ring-[#d4af37]/25 transition duration-500 sm:rounded-2xl">
                     <span className="relative block h-[70%] w-[70%] overflow-hidden rounded-lg bg-[#1a1612] sm:rounded-xl">
                       <Cover
@@ -214,10 +207,10 @@ export default async function HomePage() {
               <div className="rounded-2xl border border-dashed border-[#d4af37]/30 bg-[#14110e] px-5 py-8 text-center">
                 <p className="text-sm text-[#b7aea0]">No puzzles published yet.</p>
                 <Link
-                  href="/categories"
+                  href="/puzzles"
                   className="mt-3 inline-flex rounded-full bg-gradient-to-b from-[#e4c65a] to-[#b8962e] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#1a1408]"
                 >
-                  Browse categories
+                  Open shop
                 </Link>
               </div>
             )}
@@ -242,16 +235,42 @@ export default async function HomePage() {
                 <span aria-hidden="true">→</span>
               </Link>
             </HomeReveal>
-            <HomeReveal delay={80} className="mt-5 max-w-3xl sm:mt-6">
-              <VideoCard
+            <HomeReveal delay={80} className="mt-5 sm:mt-6">
+              <Link
                 href={solution.href}
-                title={solution.title}
-                category={solution.category}
-                image={solution.image}
-                videoUrl={solution.videoUrl || ""}
-                large
-              />
-              {solution.blurb ? <p className="mt-3 line-clamp-2 text-sm leading-6 text-[#9a9080]">{solution.blurb}</p> : null}
+                prefetch
+                className="group flex max-w-xl flex-col overflow-hidden rounded-2xl border border-[#d4af37]/22 bg-[#12100c] shadow-[0_18px_40px_-32px_rgba(0,0,0,0.85)] transition hover:-translate-y-0.5 hover:border-[#c9a227]/45 sm:max-w-2xl sm:flex-row"
+              >
+                <span className="relative aspect-video w-full shrink-0 overflow-hidden bg-[#1a1612] sm:aspect-auto sm:h-auto sm:w-[15.5rem] lg:w-[17rem]">
+                  <Cover
+                    src={solution.image}
+                    alt=""
+                    quality={70}
+                    sizes="(min-width: 640px) 272px, 90vw"
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                  />
+                  <span className="absolute inset-0 bg-black/25 transition group-hover:bg-black/10" />
+                  <span className="absolute left-1/2 top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[#e4c65a] text-[#1a1408] shadow-lg transition group-hover:scale-105">
+                    <svg viewBox="0 0 20 20" className="ml-0.5 h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+                      <path d="M6 4.5v11l9-5.5-9-5.5Z" />
+                    </svg>
+                  </span>
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col justify-center gap-2 px-4 py-4 sm:px-5 sm:py-5">
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#c9a227]">
+                    {solution.category}
+                  </span>
+                  <span className="font-[family-name:var(--font-syne)] text-lg font-bold leading-snug tracking-tight text-[#f3eee4] transition group-hover:text-[#e8d48a] sm:text-xl">
+                    {solution.title}
+                  </span>
+                  {solution.blurb ? (
+                    <span className="line-clamp-2 text-sm leading-6 text-[#9a9080]">{solution.blurb}</span>
+                  ) : null}
+                  <span className="mt-1 text-sm font-medium text-[#c9a227] transition group-hover:text-[#e8d48a]">
+                    Watch now →
+                  </span>
+                </span>
+              </Link>
             </HomeReveal>
           </div>
         </section>

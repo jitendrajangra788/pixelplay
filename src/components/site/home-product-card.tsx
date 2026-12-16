@@ -19,7 +19,7 @@ export function HomeProductCard({ item, tag }: { item: CatalogCard; tag?: string
     allowBackorder: Boolean(item.allowBackorder),
     lowStockAt: item.lowStockAt ?? 5,
   };
-  const canBuy = item.kind !== "puzzle" || isInStock(stockable);
+  const canBuy = Boolean(item.priceCents) && (item.kind !== "puzzle" || isInStock(stockable));
   const low = item.kind === "puzzle" && isLowStock(stockable) && canBuy;
   const badge = tag || (item.featured ? "Featured" : low ? "Low stock" : undefined);
 
@@ -33,7 +33,7 @@ export function HomeProductCard({ item, tag }: { item: CatalogCard; tag?: string
     <article className="product-card group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-[#d4af37]/22 bg-[#12100c] shadow-[0_18px_40px_-32px_rgba(0,0,0,0.85)] transition-[border-color,box-shadow,transform] duration-300">
       <Link
         href={item.href}
-        prefetch={false}
+        prefetch
         aria-label={item.title}
         className="relative block aspect-[5/4] overflow-hidden bg-[#1a1612] outline-none focus-visible:ring-2 focus-visible:ring-[#e4c65a]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
       >
@@ -61,7 +61,7 @@ export function HomeProductCard({ item, tag }: { item: CatalogCard; tag?: string
         <div className="min-w-0 flex-1">
           <Link
             href={item.href}
-            prefetch={false}
+            prefetch
             className="line-clamp-2 min-h-[2.5rem] font-sans text-sm font-normal leading-snug text-[#f3eee4] transition hover:text-[#e8d48a] hover:underline sm:min-h-[2.75rem] sm:text-[0.95rem]"
           >
             {item.title}

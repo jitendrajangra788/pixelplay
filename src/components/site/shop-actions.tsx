@@ -122,18 +122,21 @@ export function ShopActions({
         </button>
       </div>
 
-      <ul className="grid gap-2.5 rounded-2xl border border-[#d4af37]/20 bg-[#14110e] p-4 text-sm text-[#d7cfc2] sm:grid-cols-3">
-        {["Secure checkout", "Easy returns"].map((item) => (
-          <li key={item} className="inline-flex items-center gap-2">
+      <ul className="grid gap-2.5 rounded-2xl border border-[#d4af37]/20 bg-[#14110e] p-4 text-sm text-[#d7cfc2] sm:grid-cols-2">
+        {[
+          { label: "Secure checkout", href: null },
+          { label: "Exchange only · no returns", href: "/shipping" },
+        ].map((item) => (
+          <li key={item.label} className="inline-flex items-center gap-2">
             <span className="grid h-5 w-5 place-items-center rounded-full bg-[#c9a227]/20 text-[10px] font-bold text-[#8f7320]">
               ✓
             </span>
-            {item === "Easy returns" ? (
-              <Link href="/shipping" className="transition hover:text-[#e8d48a]">
-                {item}
+            {item.href ? (
+              <Link href={item.href} className="transition hover:text-[#e8d48a]">
+                {item.label}
               </Link>
             ) : (
-              item
+              item.label
             )}
           </li>
         ))}

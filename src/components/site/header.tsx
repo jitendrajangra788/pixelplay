@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BrandLockup } from "@/components/site/brand-lockup";
 import { useShop } from "@/components/site/shop-provider";
+import { useDismissible } from "@/lib/use-dismissible";
 import { cn } from "@/lib/utils";
 
 const nav = [
   { href: "/", label: "Home", match: (path: string) => path === "/" },
-  { href: "/puzzles", label: "Shop", match: (path: string) => path.startsWith("/puzzles") || path.startsWith("/shop") },
-  { href: "/categories", label: "Categories", match: (path: string) => path.startsWith("/categories") },
+  { href: "/puzzles", label: "Shop", match: (path: string) => path.startsWith("/puzzles") || path.startsWith("/shop") || path.startsWith("/categories") },
   { href: "/solutions", label: "Solutions", match: (path: string) => path.startsWith("/solutions") || path.includes("/solution") },
   { href: "/blog", label: "Blog", match: (path: string) => path.startsWith("/blog") },
   { href: "/about", label: "About", match: (path: string) => path.startsWith("/about") },
@@ -23,9 +23,16 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
   const loggedIn = Boolean(accountName) || shop.loggedIn;
   const accountLabel = accountName ? `Account, ${accountName}` : "Account";
   const isHome = pathname === "/";
+  const closeMenus = useCallback(() => {
+    setOpen(false);
+    setSearchOpen(false);
+  }, []);
+
+  useDismissible(open || searchOpen, closeMenus, headerRef);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -50,6 +57,7 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
 
   return (
     <header
+      ref={headerRef}
       className={cn(
         "z-40 border-b transition-[background,box-shadow,border-color] duration-300",
         isHome && !scrolled ? "absolute inset-x-0 top-0" : "sticky top-0",

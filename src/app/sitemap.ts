@@ -19,7 +19,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/puzzles",
     "/solutions",
     "/how-to-play",
-    "/categories",
     "/videos",
     "/gallery",
     "/about",
@@ -27,7 +26,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/faq",
     "/contact",
   ].map((path) => ({ url: `${base}${path || "/"}`, lastModified: new Date() })).concat(
-    categories.map((item) => ({ url: `${base}/categories/${item.slug}`, lastModified: item.updatedAt })),
+    categories.map((item) => ({
+      url: `${base}/puzzles?category=${encodeURIComponent(item.slug)}`,
+      lastModified: item.updatedAt,
+    })),
     videos.map((item) => ({ url: `${base}/videos/${item.slug}`, lastModified: item.updatedAt })),
     posts.map((item) => ({ url: `${base}/blog/${item.slug}`, lastModified: item.updatedAt })),
     puzzles.flatMap((item) => [

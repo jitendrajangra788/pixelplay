@@ -1,18 +1,33 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { OrderNoteForm, OrderTrackingForm, RestockOrderButton } from "@/components/admin/order-fulfillment-forms";
+import { OrderNoteForm, RestockOrderButton } from "@/components/admin/order-fulfillment-forms";
 import { OrderStatusForm } from "@/components/admin/order-status-form";
-import { AdminFormCard } from "@/components/admin/list-ui";
+import { TrackingEditor } from "@/components/admin/tracking-editor";
+import { AdminBadge, AdminFormCard } from "@/components/admin/list-ui";
 import { AdminHeader } from "@/components/admin/shell";
 import { markOrderAlertsRead } from "@/lib/admin-notifications";
 import { prisma } from "@/lib/db";
 import type { IdProps } from "@/lib/page-types";
-import { orderCode, orderTimeline, paymentLabel, statusLabel, statusTone } from "@/lib/order-tracking";
-import { buttonClass } from "@/lib/styles";
-import { formatDate, formatMoney } from "@/lib/utils";
+import { normalizeStatus, orderCode, orderTimeline, paymentLabel, statusLabel } from "@/lib/order-tracking";
+import { buttonClass, compactGhostButtonClass } from "@/lib/styles";
+import { cn, formatDate, formatMoney } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Order detail" };
+
+function adminBadgeTone(status: string): "neutral" | "ok" | "warn" | "danger" | "info" | "accent" {
+  const s = normalizeStatus(status);
+  if (s === "delivered") return "ok";
+  if (s === "cancelled") return "danger";
+  if (s === "pending") return "warn";
+  if (s === "shipped" || s === "packing") return "info";
+  if (s === "paid") return "accent";
+  return "neutral";
+}
+
+function adminStatusText(status: string) {
+  return normalizeStatus(status) === "delivered" ? "Completed" : statusLabel(status);
+}
 
 export default async function AdminOrderDetailPage({ params }: IdProps) {
   const { id } = await params;
@@ -23,150 +38,239 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
   if (!order) notFound();
   await markOrderAlertsRead(order.id);
 
+  const puzzleIds = order.items.map((item) => item.puzzleId).filter((value): value is string => Boolean(value));
+  const puzzles = puzzleIds.length
+    ? await prisma.puzzle.findMany({
+        where: { id: { in: puzzleIds } },
+        select: {
+          id: true,
+          slug: true,
+          images: { orderBy: { sortOrder: "asc" }, take: 1, select: { imageUrl: true } },
+        },
+      })
+    : [];
+  const puzzleMap = new Map(puzzles.map((puzzle) => [puzzle.id, puzzle]));
+
   const timeline = orderTimeline(order);
   const subtotal = order.items.reduce((sum, item) => sum + item.priceCents * item.quantity, 0);
+  const status = normalizeStatus(order.status);
+  const code = orderCode(order.id);
+  const customerHref = order.user ? `/admin/customers/${order.user.id}` : null;
+  const itemCount = order.items.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <>
       <AdminHeader
-        title={`Order ${orderCode(order.id)}`}
-        description={`${statusLabel(order.status)} · ${formatDate(order.createdAt)}`}
+        title={`#${code}`}
+        description={`${adminStatusText(order.status)} · ${formatDate(order.createdAt)}`}
         action={
           <div className="flex flex-wrap gap-2">
-            <Link href="/admin/orders" className="inline-flex items-center rounded-full border border-neutral-200 px-3 py-1.5 text-xs font-semibold text-neutral-700 hover:border-neutral-400">
+            <Link href="/admin/orders" className={compactGhostButtonClass}>
               ← Orders
             </Link>
             <Link href={`/admin/orders/${order.id}/slip`} className={buttonClass} target="_blank">
-              Print slip
+              Packing slip
             </Link>
+            {order.accessToken ? (
+              <Link href={`/checkout/confirmation/${order.accessToken}`} className={compactGhostButtonClass} target="_blank">
+                Customer view
+              </Link>
+            ) : null}
           </div>
         }
       />
 
-      {order.user ? (
-        <p className="mb-3 text-xs text-neutral-500">
-          Customer:{" "}
-          <Link href={`/admin/customers/${order.user.id}`} className="font-medium text-[#9a7b1f] hover:underline">
-            {order.user.name || order.user.email}
-          </Link>
-        </p>
-      ) : (
-        <p className="mb-3 text-xs text-neutral-500">Guest checkout</p>
-      )}
-
-      <div className="grid gap-3 xl:grid-cols-[1.4fr_1fr]">
-        <div className="grid gap-3">
-          <AdminFormCard title="Fulfillment">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${statusTone(order.status)}`}>
-                {statusLabel(order.status)}
+      <section className="mb-4 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 px-4 py-3.5 sm:px-5">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <AdminBadge tone={adminBadgeTone(order.status)}>{adminStatusText(order.status)}</AdminBadge>
+            {status === "delivered" ? (
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                ✓ Fulfilled
               </span>
-              <p className="text-[11px] text-neutral-500">
-                {order.autoProgress ? "Demo auto-progress on" : "Manual fulfillment"}
-              </p>
-            </div>
-            <OrderStatusForm orderId={order.id} status={order.status} showRestock />
-            {order.status === "cancelled" ? <RestockOrderButton orderId={order.id} restocked={order.restocked} /> : null}
+            ) : null}
+            {order.trackingCode ? (
+              <span className="max-w-full truncate rounded-full border border-neutral-200 bg-[#fafafa] px-2.5 py-0.5 text-[11px] font-medium text-neutral-600">
+                {order.carrier ? `${order.carrier} · ` : ""}
+                {order.trackingCode}
+              </span>
+            ) : null}
+          </div>
+          <div className="text-right">
+            <p className="text-xl font-semibold tabular-nums tracking-tight text-neutral-950">{formatMoney(order.totalCents)}</p>
+            <p className="text-[11px] text-neutral-500">
+              {itemCount} item{itemCount === 1 ? "" : "s"}
+              {order.shippingCents ? ` · Ship ${formatMoney(order.shippingCents)}` : " · Free ship"}
+            </p>
+          </div>
+        </div>
+        <div className="grid gap-0 sm:grid-cols-2 lg:grid-cols-4">
+          <SummaryCell label="Customer" value={order.shippingName || order.email} href={customerHref} />
+          <SummaryCell label="Email" value={order.email} href={`mailto:${order.email}`} />
+          <SummaryCell label="Payment" value={status === "pending" ? "Awaiting payment" : paymentLabel(order)} />
+          <SummaryCell
+            label="Destination"
+            value={[order.city, order.region, order.postalCode].filter(Boolean).join(", ") || "—"}
+            last
+          />
+        </div>
+      </section>
+
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.9fr)] xl:items-start">
+        <div className="grid gap-4">
+          <AdminFormCard
+            title="Fulfillment"
+            description={
+              status === "delivered"
+                ? "This order is closed."
+                : status === "cancelled"
+                  ? "Cancelled — restock if needed."
+                  : "Move one step at a time: Paid → Packing → Shipped → Delivered."
+            }
+          >
+            <OrderStatusForm
+              orderId={order.id}
+              status={order.status}
+              showRestock
+              paidAt={order.paidAt}
+              packedAt={order.packedAt}
+              shippedAt={order.shippedAt}
+              deliveredAt={order.deliveredAt}
+            />
+            {status === "cancelled" ? <RestockOrderButton orderId={order.id} restocked={order.restocked} /> : null}
           </AdminFormCard>
 
-          <AdminFormCard title="Line items">
+          <AdminFormCard title="Products">
             <ul className="divide-y divide-neutral-100">
-              {order.items.map((item) => (
-                <li key={item.id} className="flex items-start justify-between gap-3 py-2 text-sm">
-                  <div>
-                    <p className="text-neutral-900">{item.title}</p>
-                    <p className="text-[11px] text-neutral-500">Qty {item.quantity}</p>
-                  </div>
-                  <p className="tabular-nums text-neutral-900">{formatMoney(item.priceCents * item.quantity)}</p>
-                </li>
-              ))}
+              {order.items.map((item) => {
+                const puzzle = item.puzzleId ? puzzleMap.get(item.puzzleId) : null;
+                const image = puzzle?.images[0]?.imageUrl;
+                return (
+                  <li key={item.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100">
+                      {image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={image} alt="" className="h-full w-full object-cover" />
+                      ) : (
+                        <div className="grid h-full place-items-center text-[10px] font-semibold text-neutral-400">A3</div>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      {puzzle?.slug ? (
+                        <Link href={`/admin/puzzles/${puzzle.id}/edit`} className="text-sm font-semibold text-neutral-950 hover:underline">
+                          {item.title}
+                        </Link>
+                      ) : (
+                        <p className="text-sm font-semibold text-neutral-950">{item.title}</p>
+                      )}
+                      <p className="mt-0.5 text-xs text-neutral-500">
+                        {formatMoney(item.priceCents)} × {item.quantity}
+                      </p>
+                    </div>
+                    <p className="shrink-0 text-sm font-semibold tabular-nums text-neutral-950">
+                      {formatMoney(item.priceCents * item.quantity)}
+                    </p>
+                  </li>
+                );
+              })}
             </ul>
-            <dl className="space-y-1.5 border-t border-neutral-100 pt-2.5 text-sm">
-              <div className="flex justify-between gap-3">
-                <dt className="text-neutral-500">Subtotal</dt>
-                <dd className="tabular-nums">{formatMoney(subtotal)}</dd>
-              </div>
+
+            <dl className="mt-1 space-y-2 border-t border-neutral-100 pt-3 text-sm">
+              <MoneyRow label="Subtotal" value={formatMoney(subtotal)} />
               {order.discountCents > 0 || order.promoCode ? (
-                <div className="flex justify-between gap-3">
-                  <dt className="text-neutral-500">Discount{order.promoCode ? ` (${order.promoCode})` : ""}</dt>
-                  <dd className="tabular-nums text-emerald-700">−{formatMoney(order.discountCents)}</dd>
-                </div>
+                <MoneyRow
+                  label={`Discount${order.promoCode ? ` · ${order.promoCode}` : ""}`}
+                  value={`−${formatMoney(order.discountCents)}`}
+                  tone="ok"
+                />
               ) : null}
-              <div className="flex justify-between gap-3">
-                <dt className="text-neutral-500">Shipping</dt>
-                <dd className="tabular-nums">{order.shippingCents ? formatMoney(order.shippingCents) : "Free"}</dd>
-              </div>
-              <div className="flex justify-between gap-3 text-base font-semibold">
-                <dt>Total</dt>
-                <dd className="tabular-nums">{formatMoney(order.totalCents)}</dd>
-              </div>
+              <MoneyRow label="Shipping" value={order.shippingCents ? formatMoney(order.shippingCents) : "Free"} />
+              <MoneyRow label="Total" value={formatMoney(order.totalCents)} strong />
             </dl>
           </AdminFormCard>
 
           <AdminFormCard title="Timeline">
-            <ol className="space-y-2.5">
-              {timeline.map((step) => (
-                <li key={step.id} className="flex gap-2.5 text-sm">
-                  <span
-                    className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
-                      step.state === "done" ? "bg-emerald-500" : step.state === "current" ? "bg-sky-500" : "bg-neutral-300"
-                    }`}
-                  />
-                  <div>
-                    <p className="text-neutral-900">{step.label}</p>
-                    <p className="text-[11px] text-neutral-500">{step.detail}</p>
-                    {step.at ? <p className="text-[10px] text-neutral-400">{formatDate(step.at)}</p> : null}
-                  </div>
-                </li>
-              ))}
+            <ol>
+              {timeline.map((step, index) => {
+                const isLast = index === timeline.length - 1;
+                return (
+                  <li key={step.id} className="relative flex gap-3 pb-4 last:pb-0">
+                    {!isLast ? (
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "absolute left-[0.69rem] top-5 h-[calc(100%-0.35rem)] w-px",
+                          step.state === "done" ? "bg-emerald-300" : "bg-neutral-200",
+                        )}
+                      />
+                    ) : null}
+                    <span
+                      className={cn(
+                        "relative z-[1] mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border text-[10px] font-bold",
+                        step.state === "done"
+                          ? "border-emerald-500 bg-emerald-500 text-white"
+                          : step.state === "current"
+                            ? "border-[#c9a227] bg-[#fffbeb] text-[#8f7320]"
+                            : "border-neutral-300 bg-white text-neutral-400",
+                      )}
+                    >
+                      {step.state === "done" ? "✓" : index + 1}
+                    </span>
+                    <div className="min-w-0 flex-1 pt-0.5 sm:flex sm:items-start sm:justify-between sm:gap-3">
+                      <div>
+                        <p className={cn("text-sm font-medium", step.state === "todo" ? "text-neutral-400" : "text-neutral-950")}>
+                          {step.label}
+                        </p>
+                        <p className="mt-0.5 text-xs leading-5 text-neutral-500">{step.detail}</p>
+                      </div>
+                      {step.at ? <p className="mt-1 shrink-0 text-[11px] text-neutral-400 sm:mt-0.5">{formatDate(step.at)}</p> : null}
+                    </div>
+                  </li>
+                );
+              })}
             </ol>
           </AdminFormCard>
         </div>
 
-        <div className="grid gap-3">
-          <AdminFormCard title="Customer & shipping">
-            <dl className="space-y-2.5 text-sm">
-              <div>
-                <dt className="text-[11px] text-neutral-500">Email</dt>
-                <dd className="text-neutral-900">{order.email}</dd>
-              </div>
-              <div>
-                <dt className="text-[11px] text-neutral-500">Ship to</dt>
-                <dd className="text-neutral-900">
-                  {order.shippingName}
-                  <br />
-                  {order.address1}
-                  {order.address2 ? (
-                    <>
-                      <br />
-                      {order.address2}
-                    </>
-                  ) : null}
-                  <br />
-                  {order.city}, {order.region} {order.postalCode}
-                  <br />
-                  {order.country}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[11px] text-neutral-500">Phone</dt>
-                <dd>{order.phone || "—"}</dd>
-              </div>
-              <div>
-                <dt className="text-[11px] text-neutral-500">Payment</dt>
-                <dd>{order.status === "pending" ? "Awaiting payment" : paymentLabel(order)}</dd>
-              </div>
+        <div className="grid gap-4">
+          <AdminFormCard title="Ship to">
+            <div className="rounded-xl border border-neutral-200 bg-[#fafafa] px-3.5 py-3">
+              <p className="font-semibold text-neutral-950">{order.shippingName}</p>
+              <p className="mt-1.5 text-sm leading-6 text-neutral-600">
+                {order.address1}
+                {order.address2 ? (
+                  <>
+                    <br />
+                    {order.address2}
+                  </>
+                ) : null}
+                <br />
+                {order.city}, {order.region} {order.postalCode}
+                <br />
+                {order.country}
+              </p>
+            </div>
+            <div className="mt-3 space-y-2.5 text-sm">
+              <InfoRow label="Phone" value={order.phone || "—"} href={order.phone ? `tel:${order.phone}` : undefined} />
+              <InfoRow label="Email" value={order.email} href={`mailto:${order.email}`} />
+              {customerHref ? (
+                <Link href={customerHref} className="inline-flex text-xs font-semibold text-[#8f7320] hover:underline">
+                  Customer profile →
+                </Link>
+              ) : (
+                <p className="text-xs text-neutral-500">Guest checkout</p>
+              )}
               {order.customerNote ? (
-                <div>
-                  <dt className="text-[11px] text-neutral-500">Customer note</dt>
-                  <dd className="whitespace-pre-line">{order.customerNote}</dd>
+                <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-amber-800/80">Customer note</p>
+                  <p className="mt-1 whitespace-pre-line text-sm text-amber-950">{order.customerNote}</p>
                 </div>
               ) : null}
-            </dl>
+            </div>
           </AdminFormCard>
 
           <AdminFormCard title="Tracking">
-            <OrderTrackingForm
+            <TrackingEditor
               orderId={order.id}
               trackingCode={order.trackingCode}
               carrier={order.carrier}
@@ -174,11 +278,70 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
             />
           </AdminFormCard>
 
-          <AdminFormCard title="Internal note">
+          <AdminFormCard title="Staff note" description="Internal only.">
             <OrderNoteForm orderId={order.id} adminNote={order.adminNote} />
           </AdminFormCard>
         </div>
       </div>
     </>
+  );
+}
+
+function SummaryCell({
+  label,
+  value,
+  href,
+  last,
+}: {
+  label: string;
+  value: string;
+  href?: string | null;
+  last?: boolean;
+}) {
+  return (
+    <div className={cn("min-w-0 px-4 py-3 sm:px-5", !last && "lg:border-r lg:border-neutral-100")}>
+      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-400">{label}</p>
+      {href ? (
+        <Link href={href} className="mt-1 block truncate text-sm font-medium text-neutral-950 hover:text-[#8f7320] hover:underline">
+          {value}
+        </Link>
+      ) : (
+        <p className="mt-1 truncate text-sm font-medium text-neutral-950">{value}</p>
+      )}
+    </div>
+  );
+}
+
+function InfoRow({ label, value, href }: { label: string; value: string; href?: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3">
+      <p className="text-[11px] font-medium text-neutral-400">{label}</p>
+      {href ? (
+        <a href={href} className="truncate text-sm text-neutral-900 hover:text-[#8f7320] hover:underline">
+          {value}
+        </a>
+      ) : (
+        <p className="truncate text-sm text-neutral-900">{value}</p>
+      )}
+    </div>
+  );
+}
+
+function MoneyRow({
+  label,
+  value,
+  strong,
+  tone,
+}: {
+  label: string;
+  value: string;
+  strong?: boolean;
+  tone?: "ok";
+}) {
+  return (
+    <div className={cn("flex justify-between gap-3", strong && "border-t border-neutral-100 pt-2 text-base font-semibold")}>
+      <dt className={strong ? "text-neutral-950" : "text-neutral-500"}>{label}</dt>
+      <dd className={cn("tabular-nums", tone === "ok" ? "text-emerald-700" : "text-neutral-950")}>{value}</dd>
+    </div>
   );
 }

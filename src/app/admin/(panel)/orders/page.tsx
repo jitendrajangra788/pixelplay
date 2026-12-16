@@ -32,6 +32,11 @@ function statusTone(status: string): "neutral" | "ok" | "warn" | "danger" | "inf
   return "neutral";
 }
 
+function adminStatusLabel(status: string) {
+  if (status === "delivered") return "Completed";
+  return statusLabel(status);
+}
+
 export default async function OrdersPage({ searchParams }: SearchProps) {
   const params = await searchParams;
   const status = parseOrderStatusFilter(firstParam(params.status));
@@ -51,7 +56,11 @@ export default async function OrdersPage({ searchParams }: SearchProps) {
     { id: "fulfill", label: "To fulfill", count: data.fulfillCount },
     { id: "open", label: "Open", count: data.openCount },
     { id: "all", label: "All", count: totalOrders },
-    ...ORDER_STATUSES.map((id) => ({ id, label: statusLabel(id), count: data.byStatus[id] })),
+    ...ORDER_STATUSES.map((id) => ({
+      id,
+      label: id === "delivered" ? "Completed" : statusLabel(id),
+      count: data.byStatus[id],
+    })),
   ];
 
   function hrefFor(next: { status?: string; q?: string; page?: number }) {
@@ -127,7 +136,7 @@ export default async function OrdersPage({ searchParams }: SearchProps) {
                   <Link href={`/admin/orders/${order.id}`} className="text-base font-semibold text-neutral-950 hover:underline">
                     {orderCode(order.id)}
                   </Link>
-                  <AdminBadge tone={statusTone(order.status)}>{statusLabel(order.status)}</AdminBadge>
+                  <AdminBadge tone={statusTone(order.status)}>{adminStatusLabel(order.status)}</AdminBadge>
                 </div>
                 <p className="mt-1 text-sm text-neutral-700">{order.shippingName || order.email}</p>
                 <p className="mt-1 text-xs text-neutral-500">

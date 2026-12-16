@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect } from "react";
 import { initialState } from "@/lib/action-state";
 import { submitReview } from "@/lib/actions/account";
 import { storeButtonClass, storeFieldClass } from "@/lib/styles";
@@ -17,7 +18,12 @@ export function ReviewForm({
   signedIn: boolean;
   current?: { rating: number; body: string };
 }) {
+  const router = useRouter();
   const [state, action] = useActionState(submitReview, initialState);
+
+  useEffect(() => {
+    if (state.ok) router.refresh();
+  }, [state.ok, state.message, router]);
 
   if (!signedIn) {
     return (

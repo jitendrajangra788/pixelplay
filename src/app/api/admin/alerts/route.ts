@@ -8,7 +8,7 @@ export async function GET() {
   if (!actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const canOrders = can(actor.role, "orders:manage");
-  const [unreadOrders, unreadEnquiries, latest] = await Promise.all([
+  const [unreadOrders, unreadEnquiries, latest, newestPaid] = await Promise.all([
     canOrders
       ? prisma.adminNotification.count({ where: { type: "order.paid", readAt: null } })
       : Promise.resolve(0),
@@ -27,13 +27,34 @@ export async function GET() {
         createdAt: true,
       },
     }),
+    canOrders
+      ? prisma.adminNotification.findFirst({
+          where: { type: "order.paid", readAt: null },
+          orderBy: { createdAt: "desc" },
+          select: {
+            id: true,
+            type: true,
+            title: true,
+            body: true,
+            href: true,
+            readAt: true,
+            createdAt: true,
+          },
+        })
+      : Promise.resolve(null),
   ]);
+
+  const items = [...latest];
+  if (newestPaid && !items.some((row) => row.id === newestPaid.id)) {
+    items.unshift(newestPaid);
+  }
 
   return NextResponse.json({
     unreadOrders,
     unreadEnquiries,
     unreadTotal: unreadOrders + unreadEnquiries,
-    items: latest,
+    newestPaidOrderId: newestPaid?.id ?? null,
+    items,
   });
 }
 

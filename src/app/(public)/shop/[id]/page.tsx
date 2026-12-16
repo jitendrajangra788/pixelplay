@@ -31,9 +31,9 @@ export default async function ShopPhotoPage({ params }: Props) {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
       <p className="text-sm text-[#9a9080]">
-        <Link href="/gallery" className="hover:text-[#9a7428]">Shop</Link>
+        <Link href="/gallery" className="hover:text-[#9a7428]">Gallery</Link>
         <span className="px-2">/</span>
-        <Link href={`/categories/${photo.category.slug}`} className="hover:text-[#9a7428]">{photo.category.name}</Link>
+        <Link href={`/puzzles?category=${encodeURIComponent(photo.category.slug)}`} className="hover:text-[#9a7428]">{photo.category.name}</Link>
       </p>
       <div className="mt-6 grid items-start gap-8 lg:grid-cols-2">
         <div className="relative aspect-square overflow-hidden rounded-[1.75rem] border border-[#d4af37]/20 bg-[#1a1612]">
@@ -44,8 +44,8 @@ export default async function ShopPhotoPage({ params }: Props) {
           <h1 className="mt-2 font-display text-[1.85rem] font-semibold text-[#f3eee4] sm:text-4xl">{photo.title}</h1>
           <p className="mt-3 text-sm font-medium text-emerald-700">Available</p>
           {photo.description ? <p className="mt-4 max-w-xl leading-7 text-[#9a9080]">{photo.description}</p> : null}
-          <ShopActions id={photo.id} kind="photo" title={photo.title} />
-          <Link href={`/categories/${photo.category.slug}`} className="mt-6 inline-flex text-sm font-semibold text-[#9a7428]">
+          <ShopActions id={photo.id} kind="photo" title={photo.title} priced={false} />
+          <Link href={`/puzzles?category=${encodeURIComponent(photo.category.slug)}`} className="mt-6 inline-flex text-sm font-semibold text-[#9a7428]">
             More in {photo.category.name}
           </Link>
         </div>

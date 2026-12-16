@@ -119,7 +119,6 @@ export function PuzzleForm({
     sku: string;
     barcode: string;
     categoryId: string;
-    difficulty: number | null;
     solveMinutes: number | null;
     priceCents: number;
     compareAtCents: number;
@@ -183,7 +182,6 @@ export function PuzzleForm({
   const [brandTouched, setBrandTouched] = useState(Boolean(puzzle?.brand?.trim()));
   const [parentCategoryId, setParentCategoryId] = useState(initialParent);
   const [categoryId, setCategoryId] = useState(puzzle?.categoryId ?? "");
-  const [difficulty, setDifficulty] = useState(puzzle?.difficulty ? String(puzzle.difficulty) : "");
   const [seoTitle, setSeoTitle] = useState(puzzle?.seoTitle ?? "");
   const [seoDescription, setSeoDescription] = useState(puzzle?.seoDescription ?? "");
   const [focusKeyword, setFocusKeyword] = useState(puzzle?.focusKeyword ?? "");
@@ -278,7 +276,6 @@ export function PuzzleForm({
         brand,
         parentCategoryId,
         categoryId,
-        difficulty,
         seoTitle,
         seoDescription,
         focusKeyword,
@@ -301,7 +298,6 @@ export function PuzzleForm({
     brand,
     parentCategoryId,
     categoryId,
-    difficulty,
     seoTitle,
     seoDescription,
     focusKeyword,
@@ -324,7 +320,6 @@ export function PuzzleForm({
       if (typeof data.brand === "string") setBrand(data.brand);
       if (typeof data.parentCategoryId === "string") setParentCategoryId(data.parentCategoryId);
       if (typeof data.categoryId === "string") setCategoryId(data.categoryId);
-      if (typeof data.difficulty === "string") setDifficulty(data.difficulty);
       if (typeof data.seoTitle === "string") setSeoTitle(data.seoTitle);
       if (typeof data.seoDescription === "string") setSeoDescription(data.seoDescription);
       if (typeof data.focusKeyword === "string") setFocusKeyword(data.focusKeyword);
@@ -498,7 +493,7 @@ export function PuzzleForm({
                 />
               </div>
             </div>
-            <div className="grid gap-2.5 sm:grid-cols-3">
+            <div className="grid gap-2.5 sm:grid-cols-2">
               <SelectField
                 label="Category"
                 name="parentCategory"
@@ -526,41 +521,24 @@ export function PuzzleForm({
                   </option>
                 ))}
               </SelectField>
-              <SelectField
-                label="Difficulty"
-                name="difficulty"
-                value={difficulty}
-                onChange={(event) => setDifficulty(event.target.value)}
-                error={errors.difficulty}
-              >
-                <option value="">—</option>
-                {Array.from({ length: 10 }, (_, index) => index + 1).map((level) => (
-                  <option key={level} value={level}>
-                    {level}/10
-                  </option>
-                ))}
-              </SelectField>
             </div>
-            <div className="grid gap-2.5 sm:grid-cols-[8rem_1fr]">
-              <TextField label="Solve time (min)" name="solveMinutes" type="number" min={1} max={600} defaultValue={puzzle?.solveMinutes ?? ""} error={errors.solveMinutes} />
-              <div>
-                <p className="mb-1 text-xs font-medium text-neutral-700">
-                  Short line (cards pe)
-                  <AutoBadge show={!shortTouched && Boolean(shortDescription)} />
-                </p>
-                <TextArea
-                  label=""
-                  name="shortDescription"
-                  rows={2}
-                  value={shortDescription}
-                  onChange={(event) => {
-                    setShortTouched(true);
-                    setShortDescription(event.target.value);
-                  }}
-                  error={errors.shortDescription}
-                  maxLength={500}
-                />
-              </div>
+            <div>
+              <p className="mb-1 text-xs font-medium text-neutral-700">
+                Short line (cards pe)
+                <AutoBadge show={!shortTouched && Boolean(shortDescription)} />
+              </p>
+              <TextArea
+                label=""
+                name="shortDescription"
+                rows={2}
+                value={shortDescription}
+                onChange={(event) => {
+                  setShortTouched(true);
+                  setShortDescription(event.target.value);
+                }}
+                error={errors.shortDescription}
+                maxLength={500}
+              />
             </div>
           </Section>
 

@@ -38,6 +38,13 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "*.blob.vercel-storage.com" },
     ],
   },
+  async redirects() {
+    return [
+      { source: "/categories", destination: "/puzzles", permanent: true },
+      { source: "/categories/:slug", destination: "/puzzles?category=:slug", permanent: true },
+      { source: "/shipping-returns", destination: "/shipping", permanent: true },
+    ];
+  },
   headers: async () => [
     {
       source: "/media/:path*",

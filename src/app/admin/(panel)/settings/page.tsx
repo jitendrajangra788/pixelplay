@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { WebsiteForm } from "@/components/admin/forms";
+import { WebsiteForm } from "@/components/admin/website-form";
 import { AdminSettingsTabs } from "@/components/admin/list-ui";
 import { AdminHeader } from "@/components/admin/shell";
 import { requirePermission } from "@/lib/auth";
@@ -14,7 +14,10 @@ export default async function SettingsPage({ searchParams }: SearchProps) {
   const [settings, params] = await Promise.all([getSettings(), searchParams]);
   return (
     <>
-      <AdminHeader title="Website settings" description="Brand, home hero, about, contact & social." />
+      <AdminHeader
+        title="Website settings"
+        description="Brand, About, Contact & social — live on the storefront from this admin."
+      />
       <AdminSettingsTabs active="website" />
       <WebsiteForm settings={settings} saved={firstParam(params.saved) === "1"} />
     </>

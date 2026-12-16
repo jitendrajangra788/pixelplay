@@ -101,27 +101,36 @@ export function AdminSearchBar({
 
 export function AdminSettingsTabs({ active }: { active: "website" | "commerce" | "seo" | "integrations" }) {
   const tabs = [
-    { id: "website" as const, href: "/admin/settings", label: "Website" },
-    { id: "commerce" as const, href: "/admin/settings/commerce", label: "Commerce" },
-    { id: "seo" as const, href: "/admin/seo", label: "SEO" },
-    { id: "integrations" as const, href: "/admin/integrations", label: "Integrations" },
+    { id: "website" as const, href: "/admin/settings", label: "Website", hint: "Brand · About · Contact" },
+    { id: "commerce" as const, href: "/admin/settings/commerce", label: "Commerce", hint: "Shipping · Tax · Pay" },
+    { id: "seo" as const, href: "/admin/seo", label: "SEO", hint: "Titles · Meta" },
+    { id: "integrations" as const, href: "/admin/integrations", label: "Integrations", hint: "Keys · Gateways" },
   ];
   return (
-    <div className="mb-5 flex flex-wrap gap-1.5 rounded-2xl border border-neutral-200 bg-white p-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-      {tabs.map((tab) => (
-        <Link
-          key={tab.id}
-          href={tab.href}
-          className={cn(
-            "rounded-xl px-3.5 py-2 text-sm font-semibold transition",
-            active === tab.id
-              ? "bg-[#1c1f26] text-[#e8d48a]"
-              : "text-neutral-600 hover:bg-neutral-50 hover:text-neutral-950",
-          )}
-        >
-          {tab.label}
-        </Link>
-      ))}
+    <div className="mb-5 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 bg-[#fafafa] px-3.5 py-2.5">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">Store settings</p>
+        <p className="text-[11px] text-neutral-400">Changes sync to the live storefront</p>
+      </div>
+      <div className="flex flex-wrap gap-1.5 p-1.5">
+        {tabs.map((tab) => (
+          <Link
+            key={tab.id}
+            href={tab.href}
+            className={cn(
+              "min-w-[7.5rem] flex-1 rounded-xl px-3.5 py-2.5 transition sm:flex-none",
+              active === tab.id
+                ? "bg-[#1c1f26] text-[#e8d48a]"
+                : "text-neutral-600 hover:bg-neutral-50 hover:text-neutral-950",
+            )}
+          >
+            <span className="block text-sm font-semibold">{tab.label}</span>
+            <span className={cn("mt-0.5 block text-[10px]", active === tab.id ? "text-[#e8d48a]/70" : "text-neutral-400")}>
+              {tab.hint}
+            </span>
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }

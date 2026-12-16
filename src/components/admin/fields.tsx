@@ -100,10 +100,11 @@ export function SelectField({
   label,
   name,
   error,
+  hint,
   children,
   className,
   ...props
-}: { label: string; name: string; error?: string; children: React.ReactNode } & React.SelectHTMLAttributes<HTMLSelectElement>) {
+}: { label: string; name: string; error?: string; hint?: string; children: React.ReactNode } & React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <label className="block">
       <span className={labelClass}>{label}</span>
@@ -115,6 +116,7 @@ export function SelectField({
       >
         {children}
       </select>
+      {hint && !error ? <span className="mt-1 block text-xs text-neutral-500">{hint}</span> : null}
       <FieldError message={error} />
     </label>
   );

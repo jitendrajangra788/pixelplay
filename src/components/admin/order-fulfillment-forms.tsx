@@ -21,15 +21,17 @@ export function OrderTrackingForm({
   const errors = state.fieldErrors ?? {};
 
   return (
-    <form action={action} className="grid gap-3">
+    <form action={action} className="grid gap-2.5">
       <input type="hidden" name="orderId" value={orderId} />
       <FormStatus state={state} />
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-2.5 sm:grid-cols-2">
         <TextField label="Tracking code" name="trackingCode" defaultValue={trackingCode} error={errors.trackingCode} />
         <TextField label="Carrier" name="carrier" defaultValue={carrier} error={errors.carrier} placeholder="Delhivery, Bluedart…" />
       </div>
-      <TextField label="Tracking URL" name="trackingUrl" defaultValue={trackingUrl} error={errors.trackingUrl} />
-      <SubmitButton>Save tracking</SubmitButton>
+      <TextField label="Tracking URL" name="trackingUrl" defaultValue={trackingUrl} error={errors.trackingUrl} placeholder="https://…" />
+      <div className="flex justify-end">
+        <SubmitButton>Save tracking</SubmitButton>
+      </div>
     </form>
   );
 }

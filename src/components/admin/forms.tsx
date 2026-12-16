@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { createCategory, updateCategory } from "@/lib/actions/categories";
 import { createPhotos, updatePhoto } from "@/lib/actions/photos";
-import { updateSeo, updateWebsite } from "@/lib/actions/settings";
+import { updateSeo } from "@/lib/actions/settings";
 import { createVideo, updateVideo } from "@/lib/actions/videos";
 import { initialState } from "@/lib/action-state";
 import type { Setting } from "@prisma/client";
@@ -14,6 +14,7 @@ import { AdminFormCard, AdminFormStack } from "@/components/admin/list-ui";
 
 export { BlogForm } from "@/components/admin/blog-form";
 export { FaqForm } from "@/components/admin/faq-form";
+export { WebsiteForm } from "@/components/admin/website-form";
 
 type Option = { id: string; name: string };
 
@@ -227,79 +228,42 @@ export function PhotoEditForm({
   );
 }
 
-export function WebsiteForm({ settings, saved }: { settings: Setting; saved?: boolean }) {
-  const [state, action] = useActionState(updateWebsite, initialState);
-  const errors = state.fieldErrors ?? {};
-  return (
-    <form action={action}>
-      <AdminFormStack cols={2}>
-        {saved ? (
-          <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800 xl:col-span-2" role="status">
-            Website settings saved.
-          </p>
-        ) : null}
-        <div className="xl:col-span-2">
-          <FormStatus state={state} />
-        </div>
-        <AdminFormCard title="1. Brand" description="Site name & tagline har page pe dikhte hain.">
-          <TextField label="Site name" name="siteName" defaultValue={settings.siteName} error={errors.siteName} required />
-          <TextField label="Tagline" name="tagline" defaultValue={settings.tagline} error={errors.tagline} required />
-        </AdminFormCard>
-        <AdminFormCard title="2. Home hero">
-          <TextField label="Eyebrow" name="heroEyebrow" defaultValue={settings.heroEyebrow} error={errors.heroEyebrow} required />
-          <TextField label="Hero title" name="heroTitle" defaultValue={settings.heroTitle} error={errors.heroTitle} required />
-          <TextArea label="Hero subtitle" name="heroSubtitle" rows={2} defaultValue={settings.heroSubtitle} error={errors.heroSubtitle} required />
-          <ImageField label="Hero image" name="heroImage" current={settings.heroImage} error={errors.heroImage} />
-        </AdminFormCard>
-        <AdminFormCard title="3. About page">
-          <TextField label="About title" name="aboutTitle" defaultValue={settings.aboutTitle} error={errors.aboutTitle} required />
-          <TextArea label="About text" name="aboutBody" rows={5} defaultValue={settings.aboutBody} error={errors.aboutBody} required />
-          <ImageField label="About image" name="aboutImage" current={settings.aboutImage} error={errors.aboutImage} />
-        </AdminFormCard>
-        <AdminFormCard title="4. Contact & social">
-          <div className="grid gap-2.5 sm:grid-cols-2">
-            <TextField label="Email" name="contactEmail" type="email" defaultValue={settings.contactEmail} error={errors.contactEmail} required />
-            <TextField label="Phone" name="contactPhone" defaultValue={settings.contactPhone} error={errors.contactPhone} required />
-          </div>
-          <TextField label="Address" name="contactAddress" defaultValue={settings.contactAddress} error={errors.contactAddress} required />
-          <div className="grid gap-2.5 sm:grid-cols-2">
-            <TextField label="Instagram" name="instagram" defaultValue={settings.instagram} error={errors.instagram} />
-            <TextField label="YouTube" name="youtube" defaultValue={settings.youtube} error={errors.youtube} />
-            <TextField label="Facebook" name="facebook" defaultValue={settings.facebook} error={errors.facebook} />
-            <TextField label="X" name="twitter" defaultValue={settings.twitter} error={errors.twitter} />
-          </div>
-          <TextField
-            label="WhatsApp / Discord link"
-            name="discord"
-            defaultValue={settings.discord}
-            error={errors.discord}
-            placeholder="https://wa.me/91…"
-            hint="WhatsApp: https://wa.me/916367964540"
-          />
-          <SubmitButton>Save website settings</SubmitButton>
-        </AdminFormCard>
-      </AdminFormStack>
-    </form>
-  );
-}
-
 export function SeoForm({ settings, saved }: { settings: Setting; saved?: boolean }) {
   const [state, action] = useActionState(updateSeo, initialState);
   const errors = state.fieldErrors ?? {};
   return (
-    <form action={action}>
+    <form action={action} className="space-y-4">
+      {saved ? (
+        <p className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800" role="status">
+          SEO settings saved. Defaults apply on the next storefront load.
+        </p>
+      ) : null}
+      <FormStatus state={state} />
       <AdminFormStack>
-        {saved ? (
-          <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800" role="status">
-            SEO settings saved.
-          </p>
-        ) : null}
-        <FormStatus state={state} />
-        <AdminFormCard title="Default SEO" description="Pages bina apne SEO ke ye defaults use karti hain.">
+        <AdminFormCard
+          title="Default SEO"
+          description="Used on pages without their own title or meta description — connected to every public route."
+          tone="accent"
+        >
+          <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-[#fafafa]">
+            <div className="border-b border-neutral-100 px-3.5 py-2.5">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">Search preview</p>
+            </div>
+            <div className="space-y-1 px-3.5 py-3">
+              <p className="truncate text-base font-medium text-[#1a0dab]">{settings.seoTitle || "Page title"}</p>
+              <p className="truncate text-xs text-emerald-700">yoursite.com</p>
+              <p className="line-clamp-2 text-sm leading-5 text-neutral-600">
+                {settings.seoDescription || "Meta description appears here in search results."}
+              </p>
+            </div>
+          </div>
           <TextField label="Default title" name="seoTitle" defaultValue={settings.seoTitle} error={errors.seoTitle} maxLength={70} required />
           <TextArea label="Default description" name="seoDescription" rows={3} defaultValue={settings.seoDescription} error={errors.seoDescription} required />
           <TextField label="Keywords" name="seoKeywords" defaultValue={settings.seoKeywords} error={errors.seoKeywords} placeholder="wooden puzzle, iq puzzle…" />
-          <SubmitButton>Save SEO settings</SubmitButton>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100 pt-4">
+            <p className="text-xs text-neutral-500">Overrides still win on product, blog, and category pages.</p>
+            <SubmitButton>Save SEO settings</SubmitButton>
+          </div>
         </AdminFormCard>
       </AdminFormStack>
     </form>

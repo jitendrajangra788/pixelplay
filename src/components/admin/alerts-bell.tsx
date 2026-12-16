@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isNotifyAudioUnlocked, playNotifyChime, unlockNotifyAudio } from "@/lib/notify-sound";
+import { useDismissible } from "@/lib/use-dismissible";
 import { cn } from "@/lib/utils";
 
 type AlertItem = {
@@ -20,6 +21,7 @@ type AlertsPayload = {
   unreadOrders: number;
   unreadEnquiries: number;
   unreadTotal: number;
+  newestPaidOrderId?: string | null;
   items: AlertItem[];
 };
 
@@ -41,11 +43,12 @@ export function AdminAlertsBell({
     unreadTotal: initialUnreadOrders + initialUnreadEnquiries,
     items: [],
   });
-  const lastTotal = useRef(initialUnreadOrders + initialUnreadEnquiries);
-  const lastOrders = useRef(initialUnreadOrders);
+  const lastOrderAlertId = useRef<string>("");
+  const lastEnquiryCount = useRef(initialUnreadEnquiries);
   const primed = useRef(false);
   const titleFlash = useRef<number | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const announcing = useRef(false);
 
   const flashTitle = useCallback((title: string) => {
     if (typeof document === "undefined") return;
@@ -66,21 +69,31 @@ export function AdminAlertsBell({
 
   const announce = useCallback(
     async (kind: "order" | "enquiry", item?: AlertItem) => {
-      await playNotifyChime(kind);
-      // Second ping after a beat so it is hard to miss.
-      window.setTimeout(() => void playNotifyChime(kind), kind === "order" ? 700 : 900);
-
-      flashTitle(kind === "order" ? "New order" : "New enquiry");
-
-      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
-        try {
-          new Notification(item?.title || (kind === "order" ? "New paid order" : "New enquiry"), {
-            body: item?.body || "Open admin notifications",
-            tag: `admin-${kind}-${item?.id || Date.now()}`,
-          });
-        } catch {
-          /* ignore */
+      if (announcing.current) return;
+      announcing.current = true;
+      try {
+        await unlockNotifyAudio();
+        await playNotifyChime(kind);
+        if (kind === "order") {
+          window.setTimeout(() => void playNotifyChime("order"), 700);
         }
+
+        flashTitle(kind === "order" ? "New order" : "New enquiry");
+
+        if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+          try {
+            new Notification(item?.title || (kind === "order" ? "New paid order" : "New enquiry"), {
+              body: item?.body || "Open admin notifications",
+              tag: `admin-${kind}-${item?.id || Date.now()}`,
+            });
+          } catch {
+            /* ignore */
+          }
+        }
+      } finally {
+        window.setTimeout(() => {
+          announcing.current = false;
+        }, 1500);
       }
     },
     [flashTitle],
@@ -91,20 +104,23 @@ export function AdminAlertsBell({
       const res = await fetch("/api/admin/alerts", { cache: "no-store" });
       if (!res.ok) return;
       const data = (await res.json()) as AlertsPayload;
-      const nextTotal = data.unreadTotal ?? 0;
-      const nextOrders = data.unreadOrders ?? 0;
+      const newestOrder =
+        data.items.find((row) => row.id === data.newestPaidOrderId) ||
+        data.items.find((row) => row.type === "order.paid" && !row.readAt);
+      const newestOrderId = data.newestPaidOrderId || newestOrder?.id || "";
+      const nextEnquiries = data.unreadEnquiries ?? 0;
 
       if (primed.current) {
-        const ordersUp = nextOrders > lastOrders.current;
-        const totalUp = nextTotal > lastTotal.current;
-        if (ordersUp || totalUp) {
-          const newest = data.items.find((row) => !row.readAt);
-          await announce(ordersUp ? "order" : "enquiry", newest);
+        if (newestOrderId && newestOrderId !== lastOrderAlertId.current) {
+          await announce("order", newestOrder);
+        } else if (nextEnquiries > lastEnquiryCount.current) {
+          const newestEnquiry = data.items.find((row) => row.type === "enquiry.new" && !row.readAt);
+          await announce("enquiry", newestEnquiry);
         }
       }
 
-      lastTotal.current = nextTotal;
-      lastOrders.current = nextOrders;
+      lastOrderAlertId.current = newestOrderId || lastOrderAlertId.current;
+      lastEnquiryCount.current = nextEnquiries;
       primed.current = true;
       setPayload(data);
       setSoundReady(isNotifyAudioUnlocked());
@@ -115,9 +131,12 @@ export function AdminAlertsBell({
 
   useEffect(() => {
     void refresh();
-    // Keep polling in background tabs too (browser may throttle). Desktop notification covers muted tabs.
-    const timer = window.setInterval(() => void refresh(), 4000);
+    const tick = () => void refresh();
+    // Faster while tab is visible so paid orders ping quickly.
+    let timer = window.setInterval(tick, document.hidden ? 6000 : 2500);
     const onVisible = () => {
+      window.clearInterval(timer);
+      timer = window.setInterval(tick, document.hidden ? 6000 : 2500);
       if (!document.hidden) void refresh();
     };
     document.addEventListener("visibilitychange", onVisible);
@@ -129,7 +148,10 @@ export function AdminAlertsBell({
   }, [refresh]);
 
   useEffect(() => {
-    // Browsers block sound until a real user gesture — unlock on first admin click/key.
+    // Restore unlock from this browser session, then arm on first gesture.
+    if (isNotifyAudioUnlocked()) {
+      void unlockNotifyAudio().then((ok) => setSoundReady(ok));
+    }
     const arm = () => {
       void unlockNotifyAudio().then((ok) => {
         if (ok) setSoundReady(true);
@@ -144,8 +166,6 @@ export function AdminAlertsBell({
   }, []);
 
   useEffect(() => {
-    // Opening an order detail marks that alert read (server-side).
-    // Visiting the orders list must not clear the whole inbox.
     if (pathname.startsWith("/admin/enquiries")) {
       void fetch("/api/admin/alerts", {
         method: "POST",
@@ -155,14 +175,8 @@ export function AdminAlertsBell({
     }
   }, [pathname, refresh]);
 
-  useEffect(() => {
-    if (!open) return;
-    function onPointer(event: MouseEvent) {
-      if (!panelRef.current?.contains(event.target as Node)) setOpen(false);
-    }
-    window.addEventListener("mousedown", onPointer);
-    return () => window.removeEventListener("mousedown", onPointer);
-  }, [open]);
+  const close = useCallback(() => setOpen(false), []);
+  useDismissible(open, close, panelRef);
 
   const badge = payload.unreadTotal || 0;
 
@@ -172,8 +186,8 @@ export function AdminAlertsBell({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ all: true }),
     });
-    lastTotal.current = 0;
-    lastOrders.current = 0;
+    lastOrderAlertId.current = "";
+    lastEnquiryCount.current = 0;
     await refresh();
   }
 
@@ -202,7 +216,7 @@ export function AdminAlertsBell({
         className="relative grid h-10 w-10 place-items-center rounded-xl border border-neutral-200 text-neutral-700 transition hover:border-neutral-400"
         aria-label={badge ? `${badge} unread alerts` : "Notifications"}
         aria-expanded={open}
-        title={soundReady ? "Notifications (sound on)" : "Notifications — click Enable sound inside"}
+        title={soundReady ? "Notifications (sound on)" : "Notifications — enable sound for new orders"}
       >
         <BellIcon />
         {badge > 0 ? (
@@ -229,7 +243,7 @@ export function AdminAlertsBell({
           {!soundReady ? (
             <div className="border-b border-amber-100 bg-amber-50 px-3 py-2.5">
               <p className="text-xs leading-5 text-amber-950">
-                Browser blocks alert sound until you allow it. Tap once so paid orders ping this tab.
+                Browser blocks sound until you allow it once. Tap below — then new paid orders ring this tab.
               </p>
               <button
                 type="button"
@@ -247,7 +261,7 @@ export function AdminAlertsBell({
                 className="text-[11px] font-medium text-[#8f7320] hover:underline"
                 onClick={() => void playNotifyChime("order")}
               >
-                Test
+                Test bell
               </button>
             </div>
           )}

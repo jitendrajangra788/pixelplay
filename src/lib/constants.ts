@@ -4,7 +4,6 @@ export const ADMIN_PAGE_SIZE = 10;
 export const primaryNav = [
   { href: "/", label: "Home" },
   { href: "/puzzles", label: "Shop" },
-  { href: "/categories", label: "Categories" },
   { href: "/solutions", label: "Solutions" },
   { href: "/blog", label: "Blog" },
   { href: "/about", label: "About" },

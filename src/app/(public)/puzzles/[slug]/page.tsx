@@ -81,7 +81,7 @@ export default async function PuzzlePage({ params }: Props) {
             Shop
           </Link>
           <span className="text-[#7d766a]">/</span>
-          <Link href={`/categories/${puzzle.category.slug}`} className="transition hover:text-[#e8d48a]">
+          <Link href={`/puzzles?category=${encodeURIComponent(puzzle.category.slug)}`} className="transition hover:text-[#e8d48a]">
             {puzzle.category.name}
           </Link>
           <span className="text-[#7d766a]">/</span>
@@ -96,7 +96,7 @@ export default async function PuzzlePage({ params }: Props) {
           <div>
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <Link
-                href={`/categories/${puzzle.category.slug}`}
+                href={`/puzzles?category=${encodeURIComponent(puzzle.category.slug)}`}
                 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8f7320] transition hover:text-[#e8d48a]"
               >
                 {puzzle.category.name}
@@ -156,23 +156,6 @@ export default async function PuzzlePage({ params }: Props) {
                       ) : null}
                     </div>
 
-                    {puzzle.difficulty || puzzle.solveMinutes ? (
-                      <dl className="mt-4 grid grid-cols-2 gap-2.5 text-sm">
-                        {puzzle.difficulty ? (
-                          <div className="rounded-xl bg-[#14110e] px-3 py-3 ring-1 ring-[#d4af37]/20">
-                            <dt className="text-[11px] uppercase tracking-[0.14em] text-[#9a9080]">Difficulty</dt>
-                            <dd className="mt-1 text-base font-semibold text-[#f3eee4]">{puzzle.difficulty} / 10</dd>
-                          </div>
-                        ) : null}
-                        {puzzle.solveMinutes ? (
-                          <div className="rounded-xl bg-[#14110e] px-3 py-3 ring-1 ring-[#d4af37]/20">
-                            <dt className="text-[11px] uppercase tracking-[0.14em] text-[#9a9080]">Solve time</dt>
-                            <dd className="mt-1 text-base font-semibold text-[#f3eee4]">{puzzle.solveMinutes} min</dd>
-                          </div>
-                        ) : null}
-                      </dl>
-                    ) : null}
-
                     <ShopActions
                       id={puzzle.id}
                       kind="puzzle"
@@ -223,7 +206,7 @@ export default async function PuzzlePage({ params }: Props) {
                 </h2>
               </div>
               <Link
-                href={`/categories/${puzzle.category.slug}`}
+                href={`/puzzles?category=${encodeURIComponent(puzzle.category.slug)}`}
                 className="text-sm font-medium text-[#9a9080] transition hover:text-[#e8d48a]"
               >
                 View all →

@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect } from "react";
 import { initialState } from "@/lib/action-state";
 import { updateProfile } from "@/lib/actions/account";
 import { storeButtonClass, storeFieldClass } from "@/lib/styles";
@@ -10,7 +11,12 @@ export function ProfileForm({
 }: {
   defaults: { name: string; email: string; phone: string; address: string };
 }) {
+  const router = useRouter();
   const [state, action] = useActionState(updateProfile, initialState);
+
+  useEffect(() => {
+    if (state.ok) router.refresh();
+  }, [state.ok, state.message, router]);
 
   return (
     <form action={action} className="grid max-w-xl gap-4 rounded-2xl border border-[#d4af37]/20 bg-[#12100c] p-5">

@@ -5,7 +5,8 @@ import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
 import { logAudit } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { makeTrackingCode, normalizeStatus } from "@/lib/order-tracking";
+import { markOrderAlertsRead } from "@/lib/admin-notifications";
+import { makeTrackingCode, normalizeStatus, statusLabel } from "@/lib/order-tracking";
 import { orderNoteSchema, orderStatusSchema, orderTrackingSchema } from "@/lib/validators";
 import { checked } from "@/lib/utils";
 
@@ -126,11 +127,21 @@ export async function updateOrderStatus(_prev: ActionState, formData: FormData):
     entityId: order.id,
     meta: { status, restocked: shouldRestock },
   });
+
+  if (status !== "pending") {
+    await markOrderAlertsRead(order.id).catch(() => undefined);
+  }
+
   revalidateOrder(order.id, { catalog: shouldRestock });
-  return {
-    ok: true,
-    message: shouldRestock ? `Order cancelled and inventory restocked.` : `Order marked ${status}.`,
-  };
+
+  let message = `Order marked ${statusLabel(status)}.`;
+  if (shouldRestock) message = "Order cancelled and inventory restocked.";
+  else if (status === "delivered") message = "Order completed — marked delivered.";
+  else if (status === "packing") message = "Packing started.";
+  else if (status === "shipped") message = "Order marked shipped — tracking ready.";
+  else if (status === "paid") message = "Payment confirmed.";
+
+  return { ok: true, message };
 }
 
 export async function updateOrderTracking(_prev: ActionState, formData: FormData): Promise<ActionState> {

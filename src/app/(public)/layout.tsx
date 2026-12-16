@@ -1,15 +1,23 @@
+import { Suspense } from "react";
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
+import { NavigationProgress } from "@/components/site/navigation-progress";
 import { ShopProvider } from "@/components/site/shop-provider";
-import { getAccount } from "@/lib/account";
+import { SoftReload } from "@/components/site/soft-reload";
+import { getAccountSession } from "@/lib/account";
 import { getSettings } from "@/lib/queries";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
-  const [settings, account] = await Promise.all([getSettings(), getAccount()]);
+  // JWT only — avoid a DB round-trip on every storefront page just for the header.
+  const [settings, account] = await Promise.all([getSettings(), getAccountSession()]);
 
   return (
     <ShopProvider loggedIn={Boolean(account)}>
       <div className="storefront flex min-h-screen flex-1 flex-col">
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
+        <SoftReload />
         <Header siteName={settings.siteName} accountName={account?.name || ""} />
         <main className="flex-1">{children}</main>
         <Footer settings={settings} />

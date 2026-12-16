@@ -10,7 +10,7 @@ import { catalogKey } from "@/lib/catalog";
 import { CheckoutSteps } from "@/components/site/checkout-steps";
 import { Cover } from "@/components/site/cover";
 import { useShop } from "@/components/site/shop-provider";
-import { COUNTRIES, shippingFor } from "@/lib/shipping";
+import { COUNTRIES, INDIA_STATES, shippingFor } from "@/lib/shipping";
 import { storeButtonClass, storeFieldClass } from "@/lib/styles";
 import { formatMoney } from "@/lib/utils";
 
@@ -34,6 +34,7 @@ export function CheckoutForm({
   const [discountCents, setDiscountCents] = useState(0);
   const [shippingOverride, setShippingOverride] = useState<number | null>(null);
   const [email, setEmail] = useState(defaults?.email ?? "");
+  const [country, setCountry] = useState("IN");
   const [state, action] = useActionState(startCheckout, initialState);
 
   useEffect(() => {
@@ -150,7 +151,13 @@ export function CheckoutForm({
             <Field label="Phone" name="phone" defaultValue={defaults?.phone} autoComplete="tel" error={state.fieldErrors?.phone} />
             <label className="grid gap-1 text-sm font-medium text-[#f3eee4]">
               Country
-              <select name="country" defaultValue="IN" className={storeFieldClass} aria-invalid={state.fieldErrors?.country ? true : undefined}>
+              <select
+                name="country"
+                value={country}
+                onChange={(event) => setCountry(event.target.value)}
+                className={storeFieldClass}
+                aria-invalid={state.fieldErrors?.country ? true : undefined}
+              >
                 {COUNTRIES.map(([code, label]) => (
                   <option key={code} value={code}>{label}</option>
                 ))}
@@ -164,7 +171,31 @@ export function CheckoutForm({
               <Field label="Apartment, suite (optional)" name="address2" autoComplete="address-line2" error={state.fieldErrors?.address2} />
             </div>
             <Field label="City" name="city" autoComplete="address-level2" error={state.fieldErrors?.city} />
-            <Field label="State or region" name="region" autoComplete="address-level1" error={state.fieldErrors?.region} />
+            {country === "IN" ? (
+              <label className="grid gap-1 text-sm font-medium text-[#f3eee4]">
+                State
+                <select
+                  name="region"
+                  defaultValue=""
+                  autoComplete="address-level1"
+                  className={storeFieldClass}
+                  aria-invalid={state.fieldErrors?.region ? true : undefined}
+                  required
+                >
+                  <option value="" disabled>
+                    Select state
+                  </option>
+                  {INDIA_STATES.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+                {state.fieldErrors?.region ? <span className="text-sm text-rose-400">{state.fieldErrors.region}</span> : null}
+              </label>
+            ) : (
+              <Field label="State or region" name="region" autoComplete="address-level1" error={state.fieldErrors?.region} />
+            )}
             <Field label="Postal code" name="postalCode" autoComplete="postal-code" error={state.fieldErrors?.postalCode} />
           </div>
 
