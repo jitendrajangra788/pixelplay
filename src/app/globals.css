@@ -942,6 +942,43 @@ body {
   color: #0a0a0a;
 }
 
+/* Dark command panels (dashboard / reports / AdminHeader) need real white text */
+.admin-workspace .admin-dark,
+.admin-workspace .admin-dark * {
+  border-color: inherit;
+}
+.admin-workspace .admin-dark .text-white,
+.admin-workspace .admin-dark [class*="text-white"] {
+  color: #ffffff !important;
+}
+.admin-workspace .admin-dark .text-white\/40,
+.admin-workspace .admin-dark .text-white\/55,
+.admin-workspace .admin-dark .text-white\/70,
+.admin-workspace .admin-dark .text-white\/85 {
+  color: rgba(255, 255, 255, var(--tw-text-opacity, 1)) !important;
+}
+.admin-workspace .admin-dark .text-white\/40 {
+  color: rgba(255, 255, 255, 0.4) !important;
+}
+.admin-workspace .admin-dark .text-white\/55 {
+  color: rgba(255, 255, 255, 0.55) !important;
+}
+.admin-workspace .admin-dark .text-white\/70 {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+.admin-workspace .admin-dark .text-white\/85 {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+.admin-workspace .admin-dark .border-white\/10,
+.admin-workspace .admin-dark .border-white\/15,
+.admin-workspace .admin-dark .border-white\/20 {
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+.admin-workspace .admin-dark .bg-white\/5,
+.admin-workspace .admin-dark .bg-white\/10 {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+
 .admin-workspace .text-muted {
   color: #737373;
 }

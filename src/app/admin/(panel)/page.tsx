@@ -129,7 +129,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
       ) : null}
 
       {/* Command hero */}
-      <section className="relative overflow-hidden rounded-2xl border border-[#1c1f26] bg-[#1c1f26] text-[#e8e6e1] shadow-[0_20px_50px_-36px_rgba(15,23,42,0.9)]">
+      <section className="admin-dark relative overflow-hidden rounded-2xl border border-[#1c1f26] bg-[#1c1f26] text-[#f3eee4] shadow-[0_20px_50px_-36px_rgba(15,23,42,0.9)]">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(201,162,39,0.28)_0%,transparent_68%)]"
@@ -141,11 +141,11 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
 
         <div className="relative flex flex-col gap-5 p-4 sm:p-5 lg:flex-row lg:items-end lg:justify-between lg:gap-8 lg:p-6">
           <div className="min-w-0 max-w-xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e8d48a]/80">A3 IQ Puzzle · Ops</p>
-            <h1 className="mt-1.5 font-[family-name:var(--font-syne)] text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e8d48a]">A3 IQ Puzzle · Ops</p>
+            <h1 className="mt-1.5 font-[family-name:var(--font-syne)] text-2xl font-bold tracking-tight text-[#f8fafc] sm:text-3xl">
               Studio overview
             </h1>
-            <p className="mt-1.5 text-sm leading-6 text-white/55">
+            <p className="mt-1.5 text-sm leading-6 text-[#c4bfb6]">
               Sales, fulfillment, and catalog health · <span className="text-[#e8d48a]">{rangeMeta.full}</span>
             </p>
             {unreadOrders > 0 ? (
@@ -156,7 +156,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
                 New paid {unreadOrders === 1 ? "order" : "orders"} waiting to fulfill
               </p>
             ) : (
-              <p className="mt-3 text-xs text-white/40">No unread paid-order alerts right now.</p>
+              <p className="mt-3 text-xs text-[#9a9080]">No unread paid-order alerts right now.</p>
             )}
           </div>
 
@@ -170,7 +170,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
                     "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition",
                     range === item.id
                       ? "bg-[#e8d48a] text-[#1c1f26]"
-                      : "border border-white/15 bg-white/5 text-white/70 hover:border-white/30 hover:text-white",
+                      : "border border-[#ffffff2e] bg-[#ffffff0f] text-[#d7cfc2] hover:border-[#ffffff4d] hover:text-[#f8fafc]",
                   )}
                 >
                   {item.label}
@@ -186,19 +186,19 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
               </Link>
               <Link
                 href="/admin/puzzles/new"
-                className="inline-flex rounded-full border border-white/20 bg-white/5 px-4 py-2 text-xs font-semibold text-white/85 transition hover:border-white/40 hover:bg-white/10"
+                className="inline-flex rounded-full border border-[#ffffff33] bg-[#ffffff0f] px-4 py-2 text-xs font-semibold text-[#f3eee4] transition hover:bg-[#ffffff1a]"
               >
                 Add puzzle
               </Link>
               <Link
                 href={range === "30d" ? "/admin/reports" : `/admin/reports?range=${range}`}
-                className="inline-flex rounded-full border border-white/20 bg-white/5 px-4 py-2 text-xs font-semibold text-white/85 transition hover:border-white/40 hover:bg-white/10"
+                className="inline-flex rounded-full border border-[#ffffff33] bg-[#ffffff0f] px-4 py-2 text-xs font-semibold text-[#f3eee4] transition hover:bg-[#ffffff1a]"
               >
                 Reports
               </Link>
               <Link
                 href="/admin/settings"
-                className="inline-flex rounded-full border border-white/20 bg-white/5 px-4 py-2 text-xs font-semibold text-white/85 transition hover:border-white/40 hover:bg-white/10"
+                className="inline-flex rounded-full border border-[#ffffff33] bg-[#ffffff0f] px-4 py-2 text-xs font-semibold text-[#f3eee4] transition hover:bg-[#ffffff1a]"
               >
                 Settings
               </Link>

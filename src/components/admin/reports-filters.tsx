@@ -82,8 +82,8 @@ export function ReportsFilters({
                     ? "bg-[#e8d48a] text-[#1c1f26]"
                     : "border border-white/15 bg-white/5 text-white/70 hover:border-white/30 hover:text-white"
                   : active
-                    ? "bg-[#1c1f26] text-[#e4c65a]"
-                    : "border border-neutral-200 bg-white text-neutral-600 hover:border-neutral-400",
+                    ? "bg-[#1c1f26] text-[#e8d48a] shadow-sm"
+                    : "border border-neutral-200 bg-[#fafafa] text-neutral-600 hover:border-neutral-400 hover:bg-white",
               )}
             >
               {item.label}

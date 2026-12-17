@@ -230,65 +230,63 @@ export default async function AdminReportsPage({ searchParams }: SearchProps) {
 
   return (
     <>
-      {/* Command hero */}
-      <section className="relative overflow-hidden rounded-2xl border border-[#1c1f26] bg-[#1c1f26] text-[#e8e6e1] shadow-[0_20px_50px_-36px_rgba(15,23,42,0.9)]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(201,162,39,0.28)_0%,transparent_68%)]"
-        />
-        <div className="relative flex flex-col gap-5 p-4 sm:p-5 lg:flex-row lg:items-end lg:justify-between lg:gap-8 lg:p-6">
-          <div className="min-w-0 max-w-xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e8d48a]/80">Analytics</p>
-            <h1 className="mt-1.5 font-[family-name:var(--font-syne)] text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              Reports
-            </h1>
-            <p className="mt-1.5 text-sm leading-6 text-white/55">
-              Live store analytics from paid checkout · <span className="text-[#e8d48a]">{rangeLabel}</span>
-            </p>
-          </div>
-          <div className="flex min-w-0 flex-col gap-3 lg:items-end">
-            <ReportsFilters range={filter.range} from={filter.from} to={filter.to} tab={tab} page={page} variant="dark" />
+      {/* Light analytics shell — avoids remapped text-white on dark heroes */}
+      <section className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div className="border-b border-neutral-100 bg-gradient-to-br from-[#fffbeb]/90 via-white to-white px-4 py-5 sm:px-6 sm:py-6">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8f7320]">Analytics</p>
+              <h1 className="mt-1.5 font-[family-name:var(--font-syne)] text-2xl font-bold tracking-tight text-neutral-950 sm:text-3xl">
+                Reports
+              </h1>
+              <p className="mt-1.5 text-sm leading-6 text-neutral-500">
+                Live store analytics from paid checkout · <span className="font-semibold text-[#8f7320]">{rangeLabel}</span>
+              </p>
+            </div>
             <div className="flex flex-wrap gap-2 lg:justify-end">
               <a
                 href={exportHref("csv", exportType)}
-                className="inline-flex rounded-full border border-white/20 bg-white/5 px-4 py-2 text-xs font-semibold text-white/85 transition hover:border-white/40 hover:bg-white/10"
+                className="inline-flex rounded-full border border-neutral-200 bg-white px-4 py-2 text-xs font-semibold text-neutral-700 transition hover:border-neutral-400"
               >
                 Export CSV
               </a>
               <a
                 href={exportHref("excel", exportType)}
-                className="inline-flex rounded-full border border-white/20 bg-white/5 px-4 py-2 text-xs font-semibold text-white/85 transition hover:border-white/40 hover:bg-white/10"
+                className="inline-flex rounded-full border border-neutral-200 bg-white px-4 py-2 text-xs font-semibold text-neutral-700 transition hover:border-neutral-400"
               >
                 Export Excel
               </a>
               <a
                 href={exportHref("pdf", exportType)}
-                className="inline-flex rounded-full bg-[#e8d48a] px-4 py-2 text-xs font-bold text-[#1c1f26] transition hover:bg-[#f0d56a]"
+                className="inline-flex rounded-full bg-[#1c1f26] px-4 py-2 text-xs font-bold text-[#e8d48a] transition hover:brightness-110"
               >
                 Export PDF
               </a>
             </div>
           </div>
         </div>
-      </section>
 
-      {/* Tabs */}
-      <div className="mt-4 -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {tabs.map((item) => (
-          <Link
-            key={item.id}
-            href={hrefFor({ tab: item.id, page: 1 })}
-            className={cn(
-              "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition",
-              tab === item.id
-                ? "bg-[#1c1f26] text-[#e8d48a]"
-                : "border border-neutral-200 bg-white text-neutral-600 hover:border-[#c9a227]/60 hover:text-[#8f7320]",
-            )}
-          >
-            {item.label}
-          </Link>
-        ))}
-      </div>
+        <div className="border-b border-neutral-100 px-4 py-3 sm:px-6">
+          <ReportsFilters range={filter.range} from={filter.from} to={filter.to} tab={tab} page={page} variant="light" />
+        </div>
+
+        <div className="-mx-px flex gap-0 overflow-x-auto px-2 [scrollbar-width:none] sm:px-3 [&::-webkit-scrollbar]:hidden">
+          {tabs.map((item) => (
+            <Link
+              key={item.id}
+              href={hrefFor({ tab: item.id, page: 1 })}
+              className={cn(
+                "shrink-0 border-b-2 px-3.5 py-3 text-sm font-semibold transition sm:px-4",
+                tab === item.id
+                  ? "border-[#c9a227] text-neutral-950"
+                  : "border-transparent text-neutral-500 hover:border-neutral-200 hover:text-neutral-800",
+              )}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      </section>
 
       {loadError ? (
         <div className="mt-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
@@ -308,7 +306,7 @@ export default async function AdminReportsPage({ searchParams }: SearchProps) {
                     item.accent
                       ? "border-[#e8d48a]/90 bg-gradient-to-b from-[#fffbeb] to-white"
                       : item.warn
-                        ? "border-amber-200"
+                        ? "border-amber-200 bg-amber-50/40"
                         : "border-neutral-200",
                   )}
                 >
@@ -319,9 +317,18 @@ export default async function AdminReportsPage({ searchParams }: SearchProps) {
                       item.accent ? "bg-[#c9a227]" : item.warn ? "bg-amber-400" : "bg-neutral-200",
                     )}
                   />
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">{item.label}</p>
-                  <div className="mt-3 font-[family-name:var(--font-syne)] text-2xl font-bold tracking-tight text-neutral-950">
-                    {"cents" in item && item.cents != null ? <AdminMoney cents={item.cents} /> : item.value}
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">{item.label}</p>
+                    {item.accent ? (
+                      <span className="rounded-full bg-[#1c1f26] px-2 py-0.5 text-[10px] font-semibold text-[#e8d48a]">Paid</span>
+                    ) : null}
+                  </div>
+                  <div className="mt-3 text-2xl font-bold tracking-tight text-neutral-950 sm:text-[1.65rem]">
+                    {"cents" in item && item.cents != null ? (
+                      <AdminMoney cents={item.cents} />
+                    ) : (
+                      <span className="font-[family-name:var(--font-syne)] tabular-nums">{item.value}</span>
+                    )}
                   </div>
                   <p className="mt-2 text-xs text-neutral-500">{item.hint}</p>
                 </div>
