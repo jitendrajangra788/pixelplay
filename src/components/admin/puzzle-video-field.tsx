@@ -79,7 +79,7 @@ export function PuzzleVideoField({
       </div>
 
       <label className="mt-2 block">
-        <span className="mb-1 block text-[11px] font-medium text-neutral-600">Ya YouTube / Vimeo link</span>
+        <span className="mb-1 block text-[11px] font-medium text-neutral-600">Or YouTube / Vimeo link</span>
         <input
           name="productVideoUrl"
           value={removeCurrent ? "" : url}

@@ -938,11 +938,7 @@ body {
   color: #8f7320 !important;
 }
 
-.admin-workspace .text-white {
-  color: #0a0a0a;
-}
-
-/* Dark command panels (dashboard / reports / AdminHeader) need real white text */
+/* Dark command panels (dashboard / reports / AdminHeader) — force readable white ink */
 .admin-workspace .admin-dark,
 .admin-workspace .admin-dark * {
   border-color: inherit;
@@ -950,12 +946,6 @@ body {
 .admin-workspace .admin-dark .text-white,
 .admin-workspace .admin-dark [class*="text-white"] {
   color: #ffffff !important;
-}
-.admin-workspace .admin-dark .text-white\/40,
-.admin-workspace .admin-dark .text-white\/55,
-.admin-workspace .admin-dark .text-white\/70,
-.admin-workspace .admin-dark .text-white\/85 {
-  color: rgba(255, 255, 255, var(--tw-text-opacity, 1)) !important;
 }
 .admin-workspace .admin-dark .text-white\/40 {
   color: rgba(255, 255, 255, 0.4) !important;

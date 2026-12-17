@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { FieldError, FormStatus } from "@/components/admin/fields";
@@ -22,13 +23,17 @@ export function QuickCategoryForm() {
   const errors = state.fieldErrors ?? {};
 
   return (
-    <form action={action} className="rounded-2xl border border-neutral-200 bg-white p-3 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:p-4">
+    <form action={action} className="relative overflow-hidden rounded-2xl border border-[#e4c65a]/55 bg-white p-3 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:p-4">
+      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[#c9a227]" />
       <input type="hidden" name="active" value="true" />
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="text-sm font-semibold text-neutral-950">Quick add category</p>
-          <p className="mt-0.5 text-xs text-neutral-500">Name + short description. Cover optional.</p>
+          <p className="font-[family-name:var(--font-syne)] text-sm font-bold tracking-tight text-neutral-950">Quick add category</p>
+          <p className="mt-0.5 text-xs text-neutral-500">Name + short description — for a full studio, use Add category.</p>
         </div>
+        <Link href="/admin/categories/new" className="text-xs font-medium text-neutral-500 underline-offset-2 hover:text-neutral-800 hover:underline">
+          Full form →
+        </Link>
       </div>
       <div className="mt-3">
         <FormStatus state={state} />

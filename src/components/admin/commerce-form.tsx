@@ -207,25 +207,18 @@ export function CommerceForm({
           <div>
             <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-neutral-400">Accepted methods</p>
             <div className="grid gap-2 sm:grid-cols-2">
-              {[
-                { label: "UPI", name: "enableUpi" as const, checked: settings.enableUpi, error: errors.enableUpi },
-                { label: "Card", name: "enableCard" as const, checked: settings.enableCard },
-                { label: "Netbanking", name: "enableNetbanking" as const, checked: settings.enableNetbanking },
-                { label: "Wallet", name: "enableWallet" as const, checked: settings.enableWallet },
-              ].map((method) => (
-                <label
-                  key={method.name}
-                  className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-neutral-200 bg-white px-3 py-2.5 transition hover:border-[#c9a227]/50"
-                >
-                  <input
-                    type="checkbox"
-                    name={method.name}
-                    defaultChecked={method.checked}
-                    className="h-4 w-4 rounded border-neutral-300 accent-[#c9a227]"
-                  />
-                  <span className="text-sm font-medium text-neutral-800">{method.label}</span>
-                </label>
-              ))}
+              <div className="rounded-xl border border-neutral-200 bg-white px-3 py-2.5">
+                <CheckField label="UPI" name="enableUpi" defaultChecked={settings.enableUpi} error={errors.enableUpi} />
+              </div>
+              <div className="rounded-xl border border-neutral-200 bg-white px-3 py-2.5">
+                <CheckField label="Card" name="enableCard" defaultChecked={settings.enableCard} />
+              </div>
+              <div className="rounded-xl border border-neutral-200 bg-white px-3 py-2.5">
+                <CheckField label="Netbanking" name="enableNetbanking" defaultChecked={settings.enableNetbanking} />
+              </div>
+              <div className="rounded-xl border border-neutral-200 bg-white px-3 py-2.5">
+                <CheckField label="Wallet" name="enableWallet" defaultChecked={settings.enableWallet} />
+              </div>
             </div>
             {errors.enableUpi ? <p className="mt-2 text-sm text-rose-600">Enable at least one payment method.</p> : null}
           </div>

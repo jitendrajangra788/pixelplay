@@ -24,13 +24,20 @@ export default async function EditBlogPage({ params }: IdProps) {
         title="Edit post"
         description={blog.title}
         action={
-          live ? (
-            <Link href={`/blog/${blog.slug}`} target="_blank" className={ghostButtonClass}>
-              View live →
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+            {live ? (
+              <Link href={`/blog/${blog.slug}`} target="_blank" className={ghostButtonClass}>
+                View live →
+              </Link>
+            ) : (
+              <span className="self-center text-xs text-[#9a9080]">
+                {blog.published ? "Scheduled — not live yet" : "Draft — not published"}
+              </span>
+            )}
+            <Link href="/admin/blogs" className={ghostButtonClass}>
+              ← Posts
             </Link>
-          ) : (
-            <span className="text-xs text-neutral-500">{blog.published ? "Scheduled — not live yet" : "Draft — not published"}</span>
-          )
+          </div>
         }
       />
       {!categories.length ? (

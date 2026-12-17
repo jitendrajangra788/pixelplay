@@ -20,9 +20,14 @@ export default async function NewFaqPage() {
         title="New question"
         description="This will show on the public /faq accordion as soon as Active is on."
         action={
-          <Link href="/faq" target="_blank" className={ghostButtonClass}>
-            View public FAQ
-          </Link>
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+            <Link href="/faq" target="_blank" className={ghostButtonClass}>
+              View public FAQ
+            </Link>
+            <Link href="/admin/faqs" className={ghostButtonClass}>
+              ← FAQs
+            </Link>
+          </div>
         }
       />
       <FaqForm nextSortOrder={nextSortOrder} />

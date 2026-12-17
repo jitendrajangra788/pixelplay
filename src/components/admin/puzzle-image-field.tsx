@@ -186,7 +186,7 @@ export function PuzzleImageField({
     <div className="grid gap-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-semibold text-neutral-800">
-          Photos <span className="font-normal text-neutral-500">· pehli = cover · ← → order</span>
+          Photos <span className="font-normal text-neutral-500">· first = cover · ← → order</span>
         </p>
         <span className="rounded-full bg-[#1c1f26] px-2 py-0.5 text-[10px] font-bold tabular-nums text-[#e4c65a]">
           {total}/{MAX_IMAGES}
@@ -276,7 +276,7 @@ export function PuzzleImageField({
         <GalleryStrip
           title={`On product · ${kept.length}${removeIds.size ? ` · ${removeIds.size} removing` : ""}`}
           titleClass="text-neutral-600"
-          hint="← → order · pehli cover"
+          hint="← → order · first is cover"
         >
           {saved.map((image) => {
             const visibleIndex = kept.findIndex((item) => item.id === image.id);

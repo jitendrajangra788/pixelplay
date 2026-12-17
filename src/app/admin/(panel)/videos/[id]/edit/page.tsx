@@ -22,13 +22,18 @@ export default async function EditVideoPage({ params }: IdProps) {
         title="Edit video"
         description={video.title}
         action={
-          video.published ? (
-            <Link href={`/videos/${video.slug}`} target="_blank" className={ghostButtonClass}>
-              View live →
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+            {video.published ? (
+              <Link href={`/videos/${video.slug}`} target="_blank" className={ghostButtonClass}>
+                View live →
+              </Link>
+            ) : (
+              <span className="self-center text-xs text-[#9a9080]">Draft — not published</span>
+            )}
+            <Link href="/admin/videos" className={ghostButtonClass}>
+              ← Videos
             </Link>
-          ) : (
-            <span className="text-xs text-neutral-500">Draft — not published</span>
-          )
+          </div>
         }
       />
       {!categories.length ? (

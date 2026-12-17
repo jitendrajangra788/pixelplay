@@ -20,9 +20,14 @@ export default async function EditFaqPage({ params }: IdProps) {
         title="Edit question"
         description={faq.question}
         action={
-          <Link href="/faq" target="_blank" className={ghostButtonClass}>
-            View public FAQ
-          </Link>
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+            <Link href="/faq" target="_blank" className={ghostButtonClass}>
+              View public FAQ
+            </Link>
+            <Link href="/admin/faqs" className={ghostButtonClass}>
+              ← FAQs
+            </Link>
+          </div>
         }
       />
       {!faq.active ? (

@@ -66,9 +66,10 @@ export function CategoryTree({ categories }: { categories: Row[] }) {
       />
 
       {!tree.length ? (
-        <div className="rounded-2xl border border-dashed border-[#d9c9a8] bg-[#fbf7f0] px-4 py-10 text-center">
-          <p className="text-sm text-neutral-600">No categories yet.</p>
-          <Link href="/admin/categories/new" className="mt-3 inline-flex rounded-full bg-[#1c1f26] px-4 py-2 text-xs font-semibold text-[#e4c65a]">
+        <div className="rounded-2xl border border-dashed border-neutral-200 bg-[#fafafa] px-4 py-12 text-center">
+          <p className="font-[family-name:var(--font-syne)] text-base font-bold text-neutral-950">No categories yet</p>
+          <p className="mt-1 text-sm text-neutral-500">Create a shelf so puzzles, photos, and videos have a home.</p>
+          <Link href="/admin/categories/new" className="mt-4 inline-flex rounded-full bg-[#1c1f26] px-4 py-2 text-xs font-semibold text-[#e4c65a]">
             Create first category
           </Link>
         </div>

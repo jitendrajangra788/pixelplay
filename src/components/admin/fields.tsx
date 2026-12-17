@@ -152,10 +152,10 @@ export function CheckField({
   );
 }
 
-export function SubmitButton({ children }: { children: React.ReactNode }) {
+export function SubmitButton({ children, className }: { children: React.ReactNode; className?: string }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" className={buttonClass} disabled={pending}>
+    <button type="submit" className={cn(buttonClass, "w-full", className)} disabled={pending}>
       {pending ? "Saving..." : children}
     </button>
   );

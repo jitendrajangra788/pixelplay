@@ -118,7 +118,7 @@ export function WebsiteForm({ settings, saved }: { settings: Setting; saved?: bo
           description="Header, footer, and browser tab."
           tone="accent"
         >
-          <div className="rounded-xl border border-neutral-200 bg-[#0b0c0f] px-3.5 py-3 text-[#f3eee4]">
+          <div className="admin-dark rounded-xl border border-neutral-200 bg-[#0b0c0f] px-3.5 py-3 text-[#f3eee4]">
             <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#e8d48a]/80">Preview</p>
             <p className="mt-1.5 font-[family-name:var(--font-syne)] text-lg font-bold tracking-tight">
               {siteName.trim() || "Your brand"}

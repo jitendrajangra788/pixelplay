@@ -5,7 +5,7 @@ import { createBlog, updateBlog } from "@/lib/actions/blogs";
 import { initialState } from "@/lib/action-state";
 import { CheckField, FormStatus, SelectField, SubmitButton, TextArea, TextField } from "@/components/admin/fields";
 import { ImageField } from "@/components/admin/image-field";
-import { AdminFormCard, AdminFormStack } from "@/components/admin/list-ui";
+import { AdminFormAside, AdminFormCard, AdminFormMain, AdminFormStack } from "@/components/admin/list-ui";
 import { RichTextEditor } from "@/components/admin/rich-text";
 import { toDatetimeLocalValue } from "@/lib/content-visibility";
 
@@ -64,130 +64,135 @@ export function BlogForm({ categories, blog }: { categories: Option[]; blog?: Bl
   return (
     <form action={action}>
       {blog ? <input type="hidden" name="id" value={blog.id} /> : null}
-      <AdminFormStack cols={2}>
-        <div className="xl:col-span-2">
-          <FormStatus state={state} />
-        </div>
-        <AdminFormCard
-          title="Post content"
-          description="Title is the page H1. Use Photo / Video in the toolbar to embed media in the body."
-          tone="accent"
-          className="xl:col-span-2"
-        >
-          <div className="rounded-xl border border-[#e8d48a]/60 bg-[#fffbeb] px-3.5 py-2.5 text-xs leading-5 text-neutral-700">
-            <span className="font-semibold text-[#8f7320]">Media:</span>{" "}
-            <span className="font-semibold">Photo</span> opens a file picker, then crop / adjust / filters before insert.{" "}
-            <span className="font-semibold">Video</span> uploads an MP4 / WEBM / MOV. Use{" "}
-            <span className="font-semibold">YT link</span> for YouTube or Vimeo.
-          </div>
-          <TextField
-            label="Title"
-            name="title"
-            value={title}
-            onChange={(event) => {
-              const next = event.target.value;
-              setTitle(next);
-              if (!seoTitle.trim()) setSeoTitle(clip(next, 60));
-            }}
-            error={errors.title}
-            required
-            maxLength={160}
-            placeholder="e.g. How to start Digit Flow"
-          />
-          <TextArea
-            label="Short excerpt"
-            name="excerpt"
-            rows={2}
-            value={excerpt}
-            onChange={(event) => {
-              const next = event.target.value;
-              setExcerpt(next);
-              if (!seoDescription.trim()) setSeoDescription(clip(next, 155));
-            }}
-            error={errors.excerpt}
-            required
-            maxLength={240}
-            placeholder="One or two lines under the title on /blog"
-          />
-          <RichTextEditor
-            defaultValue={blog?.content}
-            error={errors.content}
-            minHeightClass="min-h-[22rem]"
-            hint="Toolbar → Photo (file + edit) or Video (file upload). YT link for YouTube / Vimeo."
-          />
-          <div className="grid gap-3 sm:grid-cols-2">
-            <SelectField label="Category" name="categoryId" defaultValue={blog?.categoryId ?? ""} error={errors.categoryId} required>
-              <option value="">Select…</option>
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-            </SelectField>
-            <ImageField
-              label="Cover image (list card / social share)"
-              current={blog?.featuredImage}
-              error={errors.image}
-              required={!blog?.featuredImage}
-            />
-          </div>
-        </AdminFormCard>
-
-        <AdminFormCard title="SEO" description="Google title & snippet — use Fill from title if empty.">
-          <button
-            type="button"
-            onClick={fillSeoFromContent}
-            className="justify-self-start rounded-full border border-neutral-200 px-3 py-1 text-[11px] font-semibold text-neutral-700 hover:border-[#c9a227]"
+      <FormStatus state={state} className="mb-4" />
+      <AdminFormStack cols={2} layout="studio">
+        <AdminFormMain>
+          <AdminFormCard
+            title="Post content"
+            description="Title is the page H1. Use Photo / Video in the toolbar to embed media in the body."
+            tone="accent"
           >
-            Fill from title
-          </button>
-          <div className="rounded-lg border border-neutral-100 bg-[#fafafa] px-3 py-2.5">
-            <p className="truncate text-sm text-[#1a0dab]">{previewTitle}</p>
-            <p className="truncate text-[10px] text-emerald-700">/blog/{slugHint}</p>
-            <p className="mt-0.5 text-xs leading-4 text-neutral-600">{previewDescription}</p>
-          </div>
-          <TextField
-            label="SEO title"
-            name="seoTitle"
-            value={seoTitle}
-            onChange={(event) => setSeoTitle(event.target.value)}
-            error={errors.seoTitle}
-            maxLength={70}
-          />
-          <TextArea
-            label="Meta description"
-            name="seoDescription"
-            rows={2}
-            value={seoDescription}
-            onChange={(event) => setSeoDescription(event.target.value)}
-            error={errors.seoDescription}
-            maxLength={160}
-          />
-          <TextField
-            label="Focus keyword"
-            name="focusKeyword"
-            value={focusKeyword}
-            onChange={(event) => setFocusKeyword(event.target.value)}
-            error={errors.focusKeyword}
-            maxLength={80}
-          />
-        </AdminFormCard>
+            <div className="rounded-xl border border-[#e8d48a]/60 bg-[#fffbeb] px-3.5 py-2.5 text-xs leading-5 text-neutral-700">
+              <span className="font-semibold text-[#8f7320]">Media:</span>{" "}
+              <span className="font-semibold">Photo</span> opens a file picker, then crop / adjust / filters before insert.{" "}
+              <span className="font-semibold">Video</span> uploads an MP4 / WEBM / MOV. Use{" "}
+              <span className="font-semibold">YT link</span> for YouTube or Vimeo.
+            </div>
+            <TextField
+              label="Title"
+              name="title"
+              value={title}
+              onChange={(event) => {
+                const next = event.target.value;
+                setTitle(next);
+                if (!seoTitle.trim()) setSeoTitle(clip(next, 60));
+              }}
+              error={errors.title}
+              required
+              maxLength={160}
+              placeholder="e.g. How to start Digit Flow"
+            />
+            <TextArea
+              label="Short excerpt"
+              name="excerpt"
+              rows={2}
+              value={excerpt}
+              onChange={(event) => {
+                const next = event.target.value;
+                setExcerpt(next);
+                if (!seoDescription.trim()) setSeoDescription(clip(next, 155));
+              }}
+              error={errors.excerpt}
+              required
+              maxLength={240}
+              placeholder="One or two lines under the title on /blog"
+            />
+            <RichTextEditor
+              defaultValue={blog?.content}
+              error={errors.content}
+              minHeightClass="min-h-[22rem]"
+              hint="Toolbar → Photo (file + edit) or Video (file upload). YT link for YouTube / Vimeo."
+            />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <SelectField label="Category" name="categoryId" defaultValue={blog?.categoryId ?? ""} error={errors.categoryId} required>
+                <option value="">Select…</option>
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+              </SelectField>
+              <ImageField
+                label="Cover image (list card / social share)"
+                current={blog?.featuredImage}
+                error={errors.image}
+                required={!blog?.featuredImage}
+              />
+            </div>
+          </AdminFormCard>
 
-        <AdminFormCard title="Publish">
-          <TextField
-            label="Schedule (optional)"
-            name="publishAt"
-            type="datetime-local"
-            defaultValue={toDatetimeLocalValue(blog?.publishAt)}
-            error={errors.publishAt}
-            hint="Future date + Published = scheduled go-live"
-          />
-          <div className="flex flex-wrap gap-x-5 gap-y-2">
-            <CheckField label="Featured on blog list" name="featured" defaultChecked={blog?.featured ?? false} />
-            <CheckField label="Published (live on /blog)" name="published" defaultChecked={blog?.published ?? true} />
-          </div>
-          <SubmitButton>{blog ? "Save post" : "Publish post"}</SubmitButton>
-        </AdminFormCard>
+          <AdminFormCard title="SEO" description="Google title & snippet — use Fill from title if empty.">
+            <button
+              type="button"
+              onClick={fillSeoFromContent}
+              className="justify-self-start rounded-full border border-neutral-200 px-3 py-1 text-[11px] font-semibold text-neutral-700 hover:border-[#c9a227]"
+            >
+              Fill from title
+            </button>
+            <div className="rounded-lg border border-neutral-100 bg-[#fafafa] px-3 py-2.5">
+              <p className="truncate text-sm text-[#1a0dab]">{previewTitle}</p>
+              <p className="truncate text-[10px] text-emerald-700">/blog/{slugHint}</p>
+              <p className="mt-0.5 text-xs leading-4 text-neutral-600">{previewDescription}</p>
+            </div>
+            <TextField
+              label="SEO title"
+              name="seoTitle"
+              value={seoTitle}
+              onChange={(event) => setSeoTitle(event.target.value)}
+              error={errors.seoTitle}
+              maxLength={70}
+            />
+            <TextArea
+              label="Meta description"
+              name="seoDescription"
+              rows={2}
+              value={seoDescription}
+              onChange={(event) => setSeoDescription(event.target.value)}
+              error={errors.seoDescription}
+              maxLength={160}
+            />
+            <TextField
+              label="Focus keyword"
+              name="focusKeyword"
+              value={focusKeyword}
+              onChange={(event) => setFocusKeyword(event.target.value)}
+              error={errors.focusKeyword}
+              maxLength={80}
+            />
+          </AdminFormCard>
+        </AdminFormMain>
+
+        <AdminFormAside>
+          <AdminFormCard title="Publish">
+            <TextField
+              label="Schedule (optional)"
+              name="publishAt"
+              type="datetime-local"
+              defaultValue={toDatetimeLocalValue(blog?.publishAt)}
+              error={errors.publishAt}
+              hint="Future date + Published = scheduled go-live"
+            />
+            <div className="grid gap-2.5 [&_label]:w-full [&_label]:justify-between">
+              <div className="rounded-xl border border-neutral-100 bg-[#fafafa] px-3 py-2.5">
+                <CheckField label="Featured on blog list" name="featured" defaultChecked={blog?.featured ?? false} />
+              </div>
+              <div className="rounded-xl border border-neutral-100 bg-[#fafafa] px-3 py-2.5">
+                <CheckField label="Published (live on /blog)" name="published" defaultChecked={blog?.published ?? true} />
+              </div>
+            </div>
+            <SubmitButton>{blog ? "Save post" : "Publish post"}</SubmitButton>
+          </AdminFormCard>
+        </AdminFormAside>
       </AdminFormStack>
     </form>
   );

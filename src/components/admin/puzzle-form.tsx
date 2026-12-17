@@ -257,7 +257,7 @@ export function PuzzleForm({
     if (!stillValid) setCategoryId(children[0]?.id ?? parentCategoryId);
   }, [parentCategoryId, children, categoryId]);
 
-  // New product: pehli category auto-select
+  // New product: auto-select first category
   useEffect(() => {
     if (puzzle || parentCategoryId) return;
     const first = roots[0];
@@ -438,7 +438,7 @@ export function PuzzleForm({
 
       <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_18rem] xl:items-start xl:gap-4">
         <div className="grid min-w-0 gap-3 pb-10">
-          <Section id="media" tone="accent" compact title="1. Photos & video" description="Pehli photo cover hoti hai. Video optional.">
+          <Section id="media" tone="accent" compact title="1. Photos & video" description="First photo is the cover. Video is optional.">
             <PuzzleImageField
               existing={puzzle?.images}
               error={errors.images}
@@ -448,7 +448,7 @@ export function PuzzleForm({
             <PuzzleVideoField defaultUrl={puzzle?.productVideoUrl ?? ""} error={errors.productVideoUrl} />
           </Section>
 
-          <Section id="basics" compact title="2. Product name" description="Customer ko jo naam dikhe.">
+          <Section id="basics" compact title="2. Product name" description="The name customers see on the shop.">
             <TextField
               label="Product name"
               name="name"
@@ -524,7 +524,7 @@ export function PuzzleForm({
             </div>
             <div>
               <p className="mb-1 text-xs font-medium text-neutral-700">
-                Short line (cards pe)
+                Short line (product cards)
                 <AutoBadge show={!shortTouched && Boolean(shortDescription)} />
               </p>
               <TextArea
@@ -542,7 +542,7 @@ export function PuzzleForm({
             </div>
           </Section>
 
-          <Section id="pricing" compact title="3. Price & stock" description="Customer price zaroori. Baaki optional.">
+          <Section id="pricing" compact title="3. Price & stock" description="Customer price is required. Everything else is optional.">
             <div className="grid gap-2.5 sm:grid-cols-2">
               <TextField
                 label="Customer price (₹)"
@@ -551,7 +551,7 @@ export function PuzzleForm({
                 defaultValue={puzzle ? moneyDefault(puzzle.priceCents) : ""}
                 error={errors.price}
                 required
-                hint="Shop pe ye dikhega"
+                hint="Shown on the shop"
               />
               <TextField
                 label="MRP / old price (₹)"
@@ -559,7 +559,7 @@ export function PuzzleForm({
                 inputMode="decimal"
                 defaultValue={puzzle ? moneyDefault(puzzle.compareAtCents) : "0"}
                 error={errors.compareAt}
-                hint="Discount dikhana ho to MRP, warna 0"
+                hint="Set MRP to show a discount, or leave 0"
               />
               <TextField
                 label="Your cost (₹)"
@@ -567,7 +567,7 @@ export function PuzzleForm({
                 inputMode="decimal"
                 defaultValue={puzzle ? moneyDefault(puzzle.costCents) : "0"}
                 error={errors.cost}
-                hint="Sirf aapke liye"
+                hint="Internal only — not shown to customers"
               />
               <TextField
                 label="GST %"
@@ -587,7 +587,7 @@ export function PuzzleForm({
             </div>
           </Section>
 
-          <Section id="content" compact title="4. Product details" description="Page pe description aur how-to.">
+          <Section id="content" compact title="4. Product details" description="Full description and how-to on the product page.">
             <RichTextEditor
               name="description"
               label="Full description"
@@ -653,13 +653,13 @@ export function PuzzleForm({
               <h2 className="text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-700">Preview</h2>
               <span className="text-[10px] font-semibold text-[#8f7320]">{previewUrls.length} photos</span>
             </div>
-            <div className="bg-[#0c0a08]">
+            <div className="admin-dark bg-[#0c0a08]">
               {coverUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={coverUrl} alt="" className="aspect-[5/3] w-full object-cover" />
               ) : (
                 <div className="flex aspect-[5/3] items-center justify-center px-3 text-center text-[11px] text-[#9a9080]">
-                  Cover photo yahan
+                  Cover photo goes here
                 </div>
               )}
               {previewUrls.length > 1 ? (

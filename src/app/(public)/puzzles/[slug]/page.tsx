@@ -173,9 +173,9 @@ export default async function PuzzlePage({ params }: Props) {
                     >
                       Get written solution →
                     </Link>
-                  ) : (
+                  ) : puzzle.solution ? (
                     <p className="mt-4 text-sm text-[#9a9080]">Solution guide coming soon.</p>
-                  )}
+                  ) : null}
                 </>
               }
             />

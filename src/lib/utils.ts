@@ -62,7 +62,9 @@ export function excerpt(text: string, max = 160) {
 }
 
 export function checked(formData: FormData, name: string) {
-  return formData.getAll(name).includes("true");
+  const values = formData.getAll(name).map(String);
+  // CheckField posts "true"; bare HTML checkboxes post "on".
+  return values.includes("true") || values.includes("on");
 }
 
 export function tally(count: number, singular: string, plural: string) {

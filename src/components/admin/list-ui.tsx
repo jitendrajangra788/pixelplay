@@ -347,24 +347,43 @@ export function AdminFormCard({
   );
 }
 
-/** Full-width admin forms — use cols={2} for settings-style side-by-side cards */
+/** Full-width admin forms — use cols={2} for equal cards, layout="studio" for main + sticky rail */
 export function AdminFormStack({
   children,
   cols = 1,
+  layout = "equal",
 }: {
   children: React.ReactNode;
   cols?: 1 | 2;
+  layout?: "equal" | "studio";
 }) {
   return (
     <div
       className={cn(
         "grid w-full gap-4",
-        cols === 2 ? "xl:grid-cols-2 xl:items-start xl:gap-5" : "",
+        cols === 2 && layout === "equal" ? "xl:grid-cols-2 xl:items-start xl:gap-5" : "",
+        cols === 2 && layout === "studio"
+          ? "xl:grid-cols-[minmax(0,1.35fr)_minmax(17rem,0.85fr)] xl:items-start xl:gap-5"
+          : "",
       )}
     >
       {children}
     </div>
   );
+}
+
+/** Sticky side rail for create/edit studio forms */
+export function AdminFormAside({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <aside className={cn("grid gap-4 xl:sticky xl:top-[4.75rem] xl:max-h-[calc(100dvh-6rem)] xl:self-start xl:overflow-y-auto xl:overscroll-contain", className)}>
+      {children}
+    </aside>
+  );
+}
+
+/** Main column stack inside a 2-col studio form */
+export function AdminFormMain({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <div className={cn("grid gap-4", className)}>{children}</div>;
 }
 
 /** Shared admin list pagination (Previous · page numbers · Next) */
