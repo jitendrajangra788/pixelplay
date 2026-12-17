@@ -5,7 +5,32 @@ import {
   fieldClass,
   ghostButtonClass,
 } from "@/lib/styles";
-import { cn, withQuery } from "@/lib/utils";
+import { cn, moneyParts, withQuery } from "@/lib/utils";
+
+/** ₹ + amount with gap — Syne/display fonts overlap the rupee glyph when glued. */
+export function AdminMoney({
+  cents,
+  className,
+  size = "md",
+}: {
+  cents: number;
+  className?: string;
+  size?: "sm" | "md" | "lg";
+}) {
+  const { symbol, amount } = moneyParts(cents);
+  const sizes = {
+    sm: { row: "gap-0.5 text-[13px]", symbol: "text-[0.78em]", amount: "text-[13px]" },
+    md: { row: "gap-1 text-2xl sm:text-3xl", symbol: "text-[0.7em]", amount: "text-[1em]" },
+    lg: { row: "gap-1 text-lg", symbol: "text-[0.75em]", amount: "text-[1em]" },
+  }[size];
+
+  return (
+    <span className={cn("inline-flex items-baseline font-sans font-bold tabular-nums tracking-tight text-neutral-950", sizes.row, className)}>
+      <span className={cn("font-semibold leading-none", sizes.symbol)}>{symbol}</span>
+      <span className={cn("leading-none", sizes.amount)}>{amount}</span>
+    </span>
+  );
+}
 
 export function AdminStat({
   label,
@@ -15,7 +40,7 @@ export function AdminStat({
   className,
 }: {
   label: string;
-  value: string | number;
+  value: React.ReactNode;
   hint?: string;
   tone?: "neutral" | "warn" | "danger" | "ok" | "accent" | "info";
   className?: string;

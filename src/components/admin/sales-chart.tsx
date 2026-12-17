@@ -11,9 +11,9 @@ export function SalesChart({
   const compareValues = showCompare ? points.map((point) => point.compareCents || 0) : [];
   const max = Math.max(...values, ...compareValues, 1);
   const width = 640;
-  const height = 220;
+  const height = 248;
   const padX = 12;
-  const padY = 16;
+  const padY = 18;
   const innerW = width - padX * 2;
   const innerH = height - padY * 2;
 
@@ -37,7 +37,7 @@ export function SalesChart({
 
   return (
     <div className="relative">
-      <svg viewBox={`0 0 ${width} ${height}`} className="h-52 w-full sm:h-56" role="img" aria-label={mode === "orders" ? "Orders chart" : "Revenue chart"}>
+      <svg viewBox={`0 0 ${width} ${height}`} className="h-56 w-full sm:h-64" role="img" aria-label={mode === "orders" ? "Orders chart" : "Revenue chart"}>
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#c9a227" stopOpacity="0.28" />

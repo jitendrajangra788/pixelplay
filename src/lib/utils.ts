@@ -20,13 +20,10 @@ export function formatDate(value: Date | string) {
   }).format(new Date(value));
 }
 
+/** Plain INR string with a non-breaking space so ₹ never sits on top of digits. */
 export function formatMoney(cents: number) {
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  }).format(cents / 100);
+  const { symbol, amount } = moneyParts(cents);
+  return `${symbol}\u00A0${amount}`;
 }
 
 /** Amazon-style parts: symbol + amount without ₹ glued awkwardly */

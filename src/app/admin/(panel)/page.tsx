@@ -1,33 +1,41 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdminBadge, AdminMoney } from "@/components/admin/list-ui";
 import { SalesChart } from "@/components/admin/sales-chart";
-import { AdminHeader } from "@/components/admin/shell";
 import { getAdminDashboard, parseDashboardRange, type DashboardRange } from "@/lib/admin-dashboard";
 import { prisma } from "@/lib/db";
 import type { SearchProps } from "@/lib/page-types";
 import { orderCode, statusLabel } from "@/lib/order-tracking";
-import { cn, firstParam, formatDate, formatMoney } from "@/lib/utils";
+import { cn, firstParam, formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-const ranges: Array<{ id: DashboardRange; label: string }> = [
-  { id: "7d", label: "7D" },
-  { id: "30d", label: "30D" },
-  { id: "90d", label: "90D" },
-  { id: "all", label: "All" },
+const ranges: Array<{ id: DashboardRange; label: string; full: string }> = [
+  { id: "7d", label: "7D", full: "Last 7 days" },
+  { id: "30d", label: "30D", full: "Last 30 days" },
+  { id: "90d", label: "90D", full: "Last 90 days" },
+  { id: "all", label: "All", full: "All time" },
 ];
 
-const quickLinks = [
-  { href: "/admin/orders?status=fulfill", label: "Fulfill orders" },
-  { href: "/admin/puzzles/new", label: "Add puzzle" },
-  { href: "/admin/orders", label: "All orders" },
-  { href: "/admin/settings", label: "Settings" },
-] as const;
+function statusTone(status: string): "neutral" | "ok" | "warn" | "danger" | "info" | "accent" {
+  if (status === "delivered") return "ok";
+  if (status === "cancelled") return "danger";
+  if (status === "pending") return "warn";
+  if (status === "shipped" || status === "packing") return "info";
+  if (status === "paid") return "accent";
+  return "neutral";
+}
+
+function adminStatusLabel(status: string) {
+  if (status === "delivered") return "Completed";
+  return statusLabel(status);
+}
 
 export default async function DashboardPage({ searchParams }: SearchProps) {
   const params = await searchParams;
   const denied = firstParam(params.denied) === "1";
   const range = parseDashboardRange(firstParam(params.range));
+  const rangeMeta = ranges.find((item) => item.id === range) ?? ranges[1];
   const [data, unreadOrders, latestAlerts] = await Promise.all([
     getAdminDashboard(range),
     prisma.adminNotification.count({ where: { type: "order.paid", readAt: null } }),
@@ -39,42 +47,77 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
     }),
   ]);
 
+  const topMax = Math.max(...data.topSelling.map((item) => item.revenueCents), 1);
+
   const metrics = [
     {
       label: "Revenue",
-      value: formatMoney(data.metrics.revenueCents),
+      value: <AdminMoney cents={data.metrics.revenueCents} />,
       hint: `${data.metrics.paidOrders} paid orders`,
       href: "/admin/orders",
-      tone: "accent" as const,
+      accent: true,
     },
     {
       label: "Average order",
-      value: formatMoney(data.metrics.aovCents),
+      value: <AdminMoney cents={data.metrics.aovCents} />,
       hint: `${data.metrics.orders} total checkouts`,
       href: "/admin/reports",
-      tone: "neutral" as const,
+      accent: false,
     },
     {
       label: "Products",
       value: String(data.metrics.products),
       hint: `${data.metrics.publishedProducts} live on store`,
       href: "/admin/puzzles",
-      tone: "neutral" as const,
+      accent: false,
     },
     {
       label: "Customers",
       value: String(data.metrics.customers),
       hint: data.metrics.unreadEnquiries ? `${data.metrics.unreadEnquiries} unread enquiries` : "Store accounts",
       href: "/admin/customers",
-      tone: data.metrics.unreadEnquiries ? ("warn" as const) : ("neutral" as const),
+      accent: false,
+      warn: Boolean(data.metrics.unreadEnquiries),
     },
   ];
 
   const pipeline = [
-    { label: "Needs packing", value: data.fulfillment.open, href: "/admin/orders?status=fulfill", tone: "warn" as const },
-    { label: "Packing", value: data.fulfillment.packing, href: "/admin/orders?status=packing", tone: "accent" as const },
-    { label: "In transit", value: data.fulfillment.shipped, href: "/admin/orders?status=shipped", tone: "info" as const },
-    { label: "Delivered today", value: data.fulfillment.deliveredToday, href: "/admin/orders?status=delivered", tone: "ok" as const },
+    {
+      label: "Needs packing",
+      short: "To pack",
+      value: data.fulfillment.open,
+      href: "/admin/orders?status=fulfill",
+      tone: "warn" as const,
+    },
+    {
+      label: "Packing",
+      short: "Packing",
+      value: data.fulfillment.packing,
+      href: "/admin/orders?status=packing",
+      tone: "accent" as const,
+    },
+    {
+      label: "In transit",
+      short: "Shipped",
+      value: data.fulfillment.shipped,
+      href: "/admin/orders?status=shipped",
+      tone: "info" as const,
+    },
+    {
+      label: "Delivered today",
+      short: "Done today",
+      value: data.fulfillment.deliveredToday,
+      href: "/admin/orders?status=delivered",
+      tone: "ok" as const,
+    },
+  ];
+
+  const contentStats = [
+    { label: "Live blogs", value: data.content.liveBlogs, href: "/admin/blogs?status=published" },
+    { label: "Scheduled", value: data.content.scheduledBlogs, href: "/admin/blogs?status=scheduled" },
+    { label: "Photos", value: data.content.publishedPhotos, href: "/admin/photos?status=published" },
+    { label: "Videos", value: data.content.publishedVideos, href: "/admin/videos?status=published" },
+    { label: "FAQs", value: data.content.activeFaqs, href: "/admin/faqs?status=active" },
   ];
 
   return (
@@ -85,79 +128,96 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
         </p>
       ) : null}
 
-      {unreadOrders > 0 ? (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e8d48a] bg-gradient-to-r from-[#fffbeb] to-white px-4 py-3.5 shadow-[0_10px_30px_-24px_rgba(201,162,39,0.8)]">
-          <div className="flex items-start gap-3">
-            <span className="mt-0.5 grid h-9 w-9 place-items-center rounded-full bg-[#1c1f26] text-xs font-bold text-[#e4c65a]">
-              {unreadOrders > 9 ? "9+" : unreadOrders}
-            </span>
-            <div>
-              <p className="text-sm font-semibold text-neutral-950">
-                {unreadOrders} new paid {unreadOrders === 1 ? "order" : "orders"} waiting
+      {/* Command hero */}
+      <section className="relative overflow-hidden rounded-2xl border border-[#1c1f26] bg-[#1c1f26] text-[#e8e6e1] shadow-[0_20px_50px_-36px_rgba(15,23,42,0.9)]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(201,162,39,0.28)_0%,transparent_68%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 left-1/3 h-48 w-48 rounded-full bg-[radial-gradient(circle,rgba(232,212,138,0.12)_0%,transparent_70%)]"
+        />
+
+        <div className="relative flex flex-col gap-5 p-4 sm:p-5 lg:flex-row lg:items-end lg:justify-between lg:gap-8 lg:p-6">
+          <div className="min-w-0 max-w-xl">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e8d48a]/80">A3 IQ Puzzle · Ops</p>
+            <h1 className="mt-1.5 font-[family-name:var(--font-syne)] text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              Studio overview
+            </h1>
+            <p className="mt-1.5 text-sm leading-6 text-white/55">
+              Sales, fulfillment, and catalog health · <span className="text-[#e8d48a]">{rangeMeta.full}</span>
+            </p>
+            {unreadOrders > 0 ? (
+              <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-[#e8d48a]/35 bg-[#c9a227]/15 px-3 py-1.5 text-xs font-semibold text-[#e8d48a]">
+                <span className="grid h-5 w-5 place-items-center rounded-full bg-[#e8d48a] text-[10px] font-bold text-[#1c1f26]">
+                  {unreadOrders > 9 ? "9+" : unreadOrders}
+                </span>
+                New paid {unreadOrders === 1 ? "order" : "orders"} waiting to fulfill
               </p>
-              <p className="mt-0.5 text-xs text-neutral-600">Pack, print slip, or mark fulfilled from Orders.</p>
+            ) : (
+              <p className="mt-3 text-xs text-white/40">No unread paid-order alerts right now.</p>
+            )}
+          </div>
+
+          <div className="flex min-w-0 flex-col gap-3 lg:items-end">
+            <div className="-mx-0.5 flex max-w-full gap-1.5 overflow-x-auto px-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {ranges.map((item) => (
+                <Link
+                  key={item.id}
+                  href={item.id === "30d" ? "/admin" : `/admin?range=${item.id}`}
+                  className={cn(
+                    "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition",
+                    range === item.id
+                      ? "bg-[#e8d48a] text-[#1c1f26]"
+                      : "border border-white/15 bg-white/5 text-white/70 hover:border-white/30 hover:text-white",
+                  )}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-2 lg:justify-end">
+              <Link
+                href="/admin/orders?status=fulfill"
+                className="inline-flex rounded-full bg-[#e8d48a] px-4 py-2 text-xs font-bold text-[#1c1f26] transition hover:bg-[#f0d56a]"
+              >
+                Fulfill orders →
+              </Link>
+              <Link
+                href="/admin/puzzles/new"
+                className="inline-flex rounded-full border border-white/20 bg-white/5 px-4 py-2 text-xs font-semibold text-white/85 transition hover:border-white/40 hover:bg-white/10"
+              >
+                Add puzzle
+              </Link>
+              <Link
+                href={range === "30d" ? "/admin/reports" : `/admin/reports?range=${range}`}
+                className="inline-flex rounded-full border border-white/20 bg-white/5 px-4 py-2 text-xs font-semibold text-white/85 transition hover:border-white/40 hover:bg-white/10"
+              >
+                Reports
+              </Link>
+              <Link
+                href="/admin/settings"
+                className="inline-flex rounded-full border border-white/20 bg-white/5 px-4 py-2 text-xs font-semibold text-white/85 transition hover:border-white/40 hover:bg-white/10"
+              >
+                Settings
+              </Link>
             </div>
           </div>
-          <Link
-            href="/admin/orders?status=fulfill"
-            className="inline-flex rounded-full bg-[#1c1f26] px-4 py-2 text-xs font-semibold text-[#e4c65a] transition hover:brightness-110"
-          >
-            Review orders →
-          </Link>
         </div>
-      ) : null}
+      </section>
 
-      <AdminHeader
-        title="Dashboard"
-        description="A3 IQ Puzzle studio overview — sales, fulfillment, and catalog health."
-        action={
-          <div className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {ranges.map((item) => (
-              <Link
-                key={item.id}
-                href={item.id === "30d" ? "/admin" : `/admin?range=${item.id}`}
-                className={cn(
-                  "shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold transition",
-                  range === item.id
-                    ? "bg-[#1c1f26] text-[#f8fafc] shadow-sm"
-                    : "border border-neutral-200 bg-white text-neutral-700 hover:border-neutral-400",
-                )}
-              >
-                {item.label}
-              </Link>
-            ))}
-            <Link
-              href={range === "30d" ? "/admin/reports" : `/admin/reports?range=${range}`}
-              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-neutral-200 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-700 hover:border-neutral-400"
-            >
-              Reports →
-            </Link>
-          </div>
-        }
-      />
-
-      <div className="mb-5 flex flex-wrap gap-2">
-        {quickLinks.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            className="rounded-full border border-neutral-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-neutral-700 transition hover:border-[#c9a227]/60 hover:text-[#8f7320]"
-          >
-            {link.label}
-          </Link>
-        ))}
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {/* KPI cards */}
+      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {metrics.map((metric) => (
           <Link
             key={metric.label}
             href={metric.href}
             className={cn(
-              "group relative overflow-hidden rounded-2xl border bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_36px_-28px_rgba(15,23,42,0.35)]",
-              metric.tone === "accent"
-                ? "border-[#e8d48a]/80"
-                : metric.tone === "warn"
+              "group relative overflow-hidden rounded-2xl border bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-30px_rgba(15,23,42,0.4)] sm:p-5",
+              metric.accent
+                ? "border-[#e8d48a]/90 bg-gradient-to-b from-[#fffbeb] to-white"
+                : metric.warn
                   ? "border-amber-200"
                   : "border-neutral-200 hover:border-[#c9a227]/45",
             )}
@@ -165,95 +225,153 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
             <span
               aria-hidden="true"
               className={cn(
-                "absolute inset-y-0 left-0 w-1",
-                metric.tone === "accent" ? "bg-[#c9a227]" : metric.tone === "warn" ? "bg-amber-400" : "bg-neutral-200 group-hover:bg-[#c9a227]",
+                "absolute inset-x-0 top-0 h-1",
+                metric.accent ? "bg-[#c9a227]" : metric.warn ? "bg-amber-400" : "bg-neutral-200 group-hover:bg-[#c9a227]",
               )}
             />
-            <p className="pl-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">{metric.label}</p>
-            <p className="mt-2 pl-2 font-[family-name:var(--font-syne)] text-2xl font-bold tracking-tight text-neutral-950 sm:text-3xl">
+            <div className="flex items-start justify-between gap-2">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">{metric.label}</p>
+              <span className="text-[11px] font-medium text-neutral-300 transition group-hover:text-[#8f7320]">Open →</span>
+            </div>
+            <div className="mt-3 font-[family-name:var(--font-syne)] text-2xl font-bold tracking-tight text-neutral-950 sm:text-[1.75rem]">
               {metric.value}
-            </p>
-            <p className="mt-2 pl-2 text-xs text-neutral-500">{metric.hint}</p>
+            </div>
+            <p className="mt-2 text-xs text-neutral-500">{metric.hint}</p>
           </Link>
         ))}
       </div>
 
-      <section className="mt-5 rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+      {/* Fulfillment pipeline */}
+      <section className="mt-5 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-neutral-100 px-4 py-3.5 sm:px-5">
           <div>
             <h2 className="font-[family-name:var(--font-syne)] text-lg font-bold tracking-tight text-neutral-950">Fulfillment</h2>
-            <p className="mt-1 text-sm text-neutral-500">Orders moving from paid → delivered.</p>
+            <p className="mt-0.5 text-sm text-neutral-500">Paid → packing → shipped → delivered</p>
           </div>
           <Link href="/admin/orders" className="text-sm font-semibold text-[#8f7320] hover:underline">
             Open orders
           </Link>
         </div>
-        <div className="mt-4 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
-          {pipeline.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              className={cn(
-                "rounded-xl border px-3.5 py-3 transition hover:shadow-sm",
-                item.tone === "warn"
-                  ? "border-amber-200 bg-amber-50/70"
-                  : item.tone === "accent"
-                    ? "border-[#e8d48a] bg-[#fffbeb]/80"
-                    : item.tone === "info"
-                      ? "border-sky-200 bg-sky-50/60"
-                      : "border-emerald-200 bg-emerald-50/60",
-              )}
-            >
-              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500">{item.label}</p>
-              <p className="mt-1 font-[family-name:var(--font-syne)] text-2xl font-bold text-neutral-950">{item.value}</p>
-            </Link>
-          ))}
+        <div className="grid grid-cols-2 divide-x divide-y divide-neutral-100 xl:grid-cols-4 xl:divide-y-0">
+          {pipeline.map((item, index) => {
+            const active = item.value > 0;
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                className={cn(
+                  "relative px-4 py-4 transition sm:px-5 sm:py-5",
+                  active
+                    ? item.tone === "warn"
+                      ? "bg-amber-50/80 hover:bg-amber-50"
+                      : item.tone === "accent"
+                        ? "bg-[#fffbeb]/90 hover:bg-[#fffbeb]"
+                        : item.tone === "info"
+                          ? "bg-sky-50/70 hover:bg-sky-50"
+                          : "bg-emerald-50/70 hover:bg-emerald-50"
+                    : "bg-white hover:bg-[#fafafa]",
+                )}
+              >
+                {index < pipeline.length - 1 ? (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 text-neutral-300 xl:block"
+                  >
+                    →
+                  </span>
+                ) : null}
+                <p
+                  className={cn(
+                    "text-[11px] font-semibold uppercase tracking-[0.12em]",
+                    active
+                      ? item.tone === "warn"
+                        ? "text-amber-700"
+                        : item.tone === "accent"
+                          ? "text-[#8f7320]"
+                          : item.tone === "info"
+                            ? "text-sky-700"
+                            : "text-emerald-700"
+                      : "text-neutral-400",
+                  )}
+                >
+                  {item.short}
+                </p>
+                <p
+                  className={cn(
+                    "mt-2 font-[family-name:var(--font-syne)] text-3xl font-bold tracking-tight",
+                    active ? "text-neutral-950" : "text-neutral-300",
+                  )}
+                >
+                  {item.value}
+                </p>
+                <p className="mt-1 text-xs text-neutral-500">{item.label}</p>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
-      <div className="mt-5 grid gap-5 xl:grid-cols-[1.45fr_0.9fr]">
+      {/* Sales + alerts */}
+      <div className="mt-5 grid gap-5 xl:grid-cols-[1.5fr_0.9fr]">
         <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5">
-          <div className="flex items-end justify-between gap-3">
+          <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="font-[family-name:var(--font-syne)] text-lg font-bold tracking-tight text-neutral-950">Sales</h2>
-              <p className="mt-1 text-sm text-neutral-500">Paid order totals by day.</p>
+              <p className="mt-0.5 text-sm text-neutral-500">Paid order totals by day · {rangeMeta.full.toLowerCase()}</p>
             </div>
-            <p className="font-[family-name:var(--font-syne)] text-lg font-bold text-neutral-950">{formatMoney(data.metrics.revenueCents)}</p>
+            <div className="text-right">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-400">Period total</p>
+              <AdminMoney cents={data.metrics.revenueCents} size="lg" className="mt-0.5" />
+            </div>
           </div>
-          <div className="mt-4">
+          <div className="mt-4 rounded-xl border border-neutral-100 bg-[#fafafa]/80 px-1 py-2 sm:px-2">
             <SalesChart points={data.salesChart} />
           </div>
         </section>
 
         <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="font-[family-name:var(--font-syne)] text-lg font-bold tracking-tight text-neutral-950">Order alerts</h2>
+            <div>
+              <h2 className="font-[family-name:var(--font-syne)] text-lg font-bold tracking-tight text-neutral-950">Order alerts</h2>
+              <p className="mt-0.5 text-xs text-neutral-500">Latest paid checkouts</p>
+            </div>
             <Link href="/admin/orders?status=fulfill" className="text-sm font-semibold text-[#8f7320] hover:underline">
               To fulfill
             </Link>
           </div>
-          <ul className="mt-4 space-y-2.5">
+          <ul className="mt-4 space-y-2">
             {latestAlerts.length ? (
               latestAlerts.map((alert) => (
                 <li key={alert.id}>
                   <Link
                     href={alert.href || "/admin/orders"}
                     className={cn(
-                      "block rounded-xl border px-3 py-2.5 transition hover:border-[#c9a227]/50",
-                      alert.readAt ? "border-neutral-100 bg-[#fafafa]" : "border-[#e8d48a]/70 bg-[#fffbeb]/70",
+                      "flex items-start gap-3 rounded-xl border px-3 py-2.5 transition",
+                      alert.readAt
+                        ? "border-neutral-100 bg-[#fafafa] hover:border-neutral-200"
+                        : "border-[#e8d48a]/70 bg-[#fffbeb]/80 hover:border-[#c9a227]",
                     )}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="text-sm font-medium text-neutral-900">{alert.title}</p>
-                      {!alert.readAt ? <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#c9a227]" aria-label="Unread" /> : null}
+                    <span
+                      className={cn(
+                        "mt-1.5 h-2 w-2 shrink-0 rounded-full",
+                        alert.readAt ? "bg-neutral-300" : "bg-[#c9a227]",
+                      )}
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-sm font-medium text-neutral-900">{alert.title}</p>
+                        <span className="shrink-0 text-[11px] font-semibold text-[#8f7320]">Open</span>
+                      </div>
+                      {alert.body ? <p className="mt-0.5 line-clamp-2 text-xs text-neutral-500">{alert.body}</p> : null}
+                      <p className="mt-1 text-[11px] text-neutral-400">{formatDate(alert.createdAt)}</p>
                     </div>
-                    {alert.body ? <p className="mt-1 line-clamp-2 text-xs text-neutral-500">{alert.body}</p> : null}
-                    <p className="mt-1 text-[11px] text-neutral-400">{formatDate(alert.createdAt)}</p>
                   </Link>
                 </li>
               ))
             ) : (
-              <li className="rounded-xl border border-dashed border-neutral-200 px-3 py-8 text-center text-sm text-neutral-500">
+              <li className="rounded-xl border border-dashed border-neutral-200 px-3 py-10 text-center text-sm text-neutral-500">
                 Paid-order alerts appear here as soon as checkout clears.
               </li>
             )}
@@ -261,77 +379,84 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
         </section>
       </div>
 
-      <div className="mt-5 grid gap-5 xl:grid-cols-[1.25fr_0.85fr]">
-        <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="font-[family-name:var(--font-syne)] text-lg font-bold tracking-tight text-neutral-950">Recent orders</h2>
+      {/* Recent orders + top / low stock */}
+      <div className="mt-5 grid gap-5 xl:grid-cols-[1.3fr_0.9fr]">
+        <section className="rounded-2xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <div className="flex items-center justify-between gap-3 border-b border-neutral-100 px-4 py-3.5 sm:px-5">
+            <div>
+              <h2 className="font-[family-name:var(--font-syne)] text-lg font-bold tracking-tight text-neutral-950">Recent orders</h2>
+              <p className="mt-0.5 text-xs text-neutral-500">Latest activity in this range</p>
+            </div>
             <Link href="/admin/orders" className="text-sm font-semibold text-[#8f7320] hover:underline">
               View all
             </Link>
           </div>
-          <div className="mt-4 overflow-x-auto">
+          <div className="divide-y divide-neutral-100">
             {data.recentOrders.length ? (
-              <table className="min-w-full text-left text-sm">
-                <thead className="text-[11px] uppercase tracking-[0.12em] text-neutral-400">
-                  <tr>
-                    <th className="pb-2.5 pr-3 font-semibold">Order</th>
-                    <th className="pb-2.5 pr-3 font-semibold">Customer</th>
-                    <th className="pb-2.5 pr-3 font-semibold">Amount</th>
-                    <th className="pb-2.5 font-semibold">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-neutral-100">
-                  {data.recentOrders.map((order) => (
-                    <tr key={order.id} className="align-top">
-                      <td className="py-3 pr-3 font-semibold text-neutral-900">
-                        <Link href={`/admin/orders/${order.id}`} className="hover:text-[#8f7320] hover:underline">
-                          {orderCode(order.id)}
-                        </Link>
-                      </td>
-                      <td className="py-3 pr-3 text-neutral-600">
-                        <span className="block font-medium text-neutral-800">{order.shippingName || order.email}</span>
-                        <span className="block text-xs text-neutral-400">{formatDate(order.createdAt)}</span>
-                      </td>
-                      <td className="py-3 pr-3 font-semibold tabular-nums text-neutral-900">{formatMoney(order.totalCents)}</td>
-                      <td className="py-3">
-                        <span className="inline-flex rounded-full bg-neutral-100 px-2.5 py-1 text-[11px] font-semibold text-neutral-700">
-                          {statusLabel(order.status)}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              data.recentOrders.map((order) => (
+                <Link
+                  key={order.id}
+                  href={`/admin/orders/${order.id}`}
+                  className="flex flex-col gap-2 px-4 py-3.5 transition hover:bg-[#fafafa] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-neutral-950">{orderCode(order.id)}</span>
+                      <AdminBadge tone={statusTone(order.status)}>{adminStatusLabel(order.status)}</AdminBadge>
+                    </div>
+                    <p className="mt-1 truncate text-sm text-neutral-600">{order.shippingName || order.email}</p>
+                    <p className="mt-0.5 text-xs text-neutral-400">{formatDate(order.createdAt)}</p>
+                  </div>
+                  <div className="sm:text-right">
+                    <AdminMoney cents={order.totalCents} size="sm" />
+                  </div>
+                </Link>
+              ))
             ) : (
-              <p className="py-8 text-center text-sm text-neutral-500">No orders in this range.</p>
+              <p className="px-4 py-10 text-center text-sm text-neutral-500 sm:px-5">No orders in this range.</p>
             )}
           </div>
         </section>
 
         <div className="grid gap-5">
           <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5">
-            <h2 className="font-[family-name:var(--font-syne)] text-lg font-bold tracking-tight text-neutral-950">Top puzzles</h2>
-            <ul className="mt-4 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-[family-name:var(--font-syne)] text-lg font-bold tracking-tight text-neutral-950">Top puzzles</h2>
+              <Link href="/admin/puzzles" className="text-sm font-semibold text-[#8f7320] hover:underline">
+                Catalog
+              </Link>
+            </div>
+            <ul className="mt-4 space-y-3.5">
               {data.topSelling.length ? (
-                data.topSelling.map((item, index) => (
-                  <li key={item.title} className="flex items-center gap-3">
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#1c1f26] text-[11px] font-bold text-[#e4c65a]">
-                      {index + 1}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-neutral-900">{item.title}</p>
-                      <p className="text-xs text-neutral-400">{item.quantity} sold</p>
-                    </div>
-                    <p className="shrink-0 text-sm font-semibold tabular-nums text-neutral-900">{formatMoney(item.revenueCents)}</p>
-                  </li>
-                ))
+                data.topSelling.map((item, index) => {
+                  const share = Math.max(6, Math.round((item.revenueCents / topMax) * 100));
+                  return (
+                    <li key={item.title}>
+                      <div className="flex items-center gap-3">
+                        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#1c1f26] text-[11px] font-bold text-[#e4c65a]">
+                          {index + 1}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="truncate text-sm font-medium text-neutral-900">{item.title}</p>
+                            <AdminMoney cents={item.revenueCents} size="sm" className="shrink-0" />
+                          </div>
+                          <p className="mt-0.5 text-xs text-neutral-400">{item.quantity} sold</p>
+                          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-neutral-100">
+                            <div className="h-full rounded-full bg-[#c9a227]" style={{ width: `${share}%` }} />
+                          </div>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })
               ) : (
                 <li className="py-6 text-sm text-neutral-500">No paid sales yet.</li>
               )}
             </ul>
           </section>
 
-          <section className="rounded-2xl border border-dashed border-amber-200 bg-amber-50/40 p-4 sm:p-5">
+          <section className="rounded-2xl border border-amber-200 bg-gradient-to-b from-amber-50/80 to-white p-4 sm:p-5">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-[family-name:var(--font-syne)] text-lg font-bold tracking-tight text-neutral-950">Low stock</h2>
               <Link href="/admin/inventory" className="text-sm font-semibold text-[#8f7320] hover:underline">
@@ -339,16 +464,23 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
               </Link>
             </div>
             {data.lowStock.length ? (
-              <ul className="mt-4 space-y-3">
+              <ul className="mt-4 space-y-2.5">
                 {data.lowStock.map((item) => (
-                  <li key={item.id} className="flex items-center justify-between gap-3 text-sm">
+                  <li key={item.id} className="flex items-center justify-between gap-3 rounded-xl border border-amber-100 bg-white/80 px-3 py-2.5 text-sm">
                     <div className="min-w-0">
                       <Link href={`/admin/puzzles/${item.id}/edit`} className="font-medium text-neutral-950 hover:underline">
                         {item.name}
                       </Link>
-                      <p className="truncate text-neutral-500">{item.sku || "No SKU"}</p>
+                      <p className="truncate text-xs text-neutral-500">{item.sku || "No SKU"}</p>
                     </div>
-                    <span className={item.stockQty <= 0 ? "font-bold text-rose-600" : "font-bold text-amber-700"}>{item.stockQty}</span>
+                    <span
+                      className={cn(
+                        "inline-flex min-w-[2.25rem] justify-center rounded-full px-2.5 py-1 text-xs font-bold tabular-nums",
+                        item.stockQty <= 0 ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-800",
+                      )}
+                    >
+                      {item.stockQty}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -359,6 +491,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
         </div>
       </div>
 
+      {/* Footer trio */}
       <div className="mt-5 grid gap-5 lg:grid-cols-3">
         <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5">
           <div className="flex items-center justify-between gap-3">
@@ -375,7 +508,9 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
                     <p className="truncate text-sm font-medium text-neutral-900">{category.name}</p>
                     <p className="truncate text-xs text-neutral-400">/{category.slug}</p>
                   </div>
-                  <p className="shrink-0 text-xs font-semibold text-neutral-600">{category._count.puzzles}</p>
+                  <span className="inline-flex min-w-[1.75rem] justify-center rounded-full bg-white px-2 py-0.5 text-xs font-semibold tabular-nums text-neutral-700 ring-1 ring-neutral-200">
+                    {category._count.puzzles}
+                  </span>
                 </li>
               ))
             ) : (
@@ -391,22 +526,18 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
               Manage
             </Link>
           </div>
-          <ul className="mt-4 space-y-2 text-sm">
-            {[
-              { label: "Live blogs", value: data.content.liveBlogs, href: "/admin/blogs?status=published" },
-              { label: "Scheduled", value: data.content.scheduledBlogs, href: "/admin/blogs?status=scheduled" },
-              { label: "Photos", value: data.content.publishedPhotos, href: "/admin/photos?status=published" },
-              { label: "Videos", value: data.content.publishedVideos, href: "/admin/videos?status=published" },
-              { label: "FAQs", value: data.content.activeFaqs, href: "/admin/faqs?status=active" },
-            ].map((item) => (
-              <li key={item.label} className="flex items-center justify-between gap-3 rounded-lg px-1 py-1.5">
-                <Link href={item.href} className="text-neutral-600 transition hover:text-neutral-950">
-                  {item.label}
-                </Link>
-                <span className="font-semibold tabular-nums text-neutral-950">{item.value}</span>
-              </li>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            {contentStats.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                className="rounded-xl border border-neutral-100 bg-[#fafafa] px-3 py-3 transition hover:border-[#c9a227]/45 hover:bg-[#fffbeb]/50"
+              >
+                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">{item.label}</p>
+                <p className="mt-1.5 font-[family-name:var(--font-syne)] text-xl font-bold tabular-nums text-neutral-950">{item.value}</p>
+              </Link>
             ))}
-          </ul>
+          </div>
         </section>
 
         <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5">
@@ -417,7 +548,12 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
             </Link>
           </div>
           <div className="mt-4 flex items-center gap-4">
-            <div className="grid h-[4.5rem] w-[4.5rem] place-items-center rounded-full border-[5px] border-[#c9a227] bg-[#fffbeb]">
+            <div
+              className={cn(
+                "grid h-[4.75rem] w-[4.75rem] place-items-center rounded-full border-[5px] bg-[#fffbeb]",
+                data.seo.score >= 80 ? "border-emerald-400" : data.seo.score >= 50 ? "border-[#c9a227]" : "border-amber-300",
+              )}
+            >
               <span className="font-[family-name:var(--font-syne)] text-lg font-bold text-neutral-950">{data.seo.score}%</span>
             </div>
             <div>
@@ -429,13 +565,19 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
               </p>
             </div>
           </div>
-          <ul className="mt-4 space-y-2">
+          <ul className="mt-4 flex flex-wrap gap-1.5">
             {data.seo.checks.map((check) => (
-              <li key={check.label} className="flex items-center justify-between gap-3 text-sm">
-                <span className="text-neutral-600">{check.label}</span>
-                <span className={check.ok ? "font-semibold text-emerald-600" : "font-semibold text-amber-600"}>
-                  {check.ok ? "Ready" : "Missing"}
-                </span>
+              <li
+                key={check.label}
+                className={cn(
+                  "rounded-full border px-2.5 py-1 text-[11px] font-semibold",
+                  check.ok
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                    : "border-amber-200 bg-amber-50 text-amber-800",
+                )}
+              >
+                {check.ok ? "✓ " : "· "}
+                {check.label}
               </li>
             ))}
           </ul>
