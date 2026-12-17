@@ -112,14 +112,14 @@ export default async function OrdersPage({ searchParams }: SearchProps) {
         hidden={{ status: status !== "all" ? status : "" }}
       />
 
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden">
         {filters.map((filter) => {
           const active = status === filter.id;
           return (
             <Link
               key={filter.id}
               href={hrefFor({ status: filter.id, page: 1 })}
-              className={cn(active ? adminFilterChipActiveClass : adminFilterChipClass)}
+              className={cn("shrink-0", active ? adminFilterChipActiveClass : adminFilterChipClass)}
             >
               {filter.label} · {filter.count}
             </Link>

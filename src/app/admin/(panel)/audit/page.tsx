@@ -40,7 +40,7 @@ export default async function AuditPage({ searchParams }: SearchProps) {
       <form className="flex flex-wrap gap-2">
         {action ? <input type="hidden" name="action" value={action} /> : null}
         {entityType ? <input type="hidden" name="entityType" value={entityType} /> : null}
-        <input name="q" defaultValue={q} placeholder="Search actor, action, entity…" className={`${fieldClass} min-w-[16rem] flex-1`} />
+        <input name="q" defaultValue={q} placeholder="Search actor, action, entity…" className={`${fieldClass} min-w-0 w-full flex-1 sm:min-w-[12rem]`} />
         <button className={ghostButtonClass}>Search</button>
       </form>
 
@@ -67,7 +67,8 @@ export default async function AuditPage({ searchParams }: SearchProps) {
       ) : null}
 
       <div className="mt-6 overflow-hidden rounded-2xl border border-neutral-200 bg-white">
-        <table className="w-full text-left text-sm">
+        <div className="overflow-x-auto">
+        <table className="w-full min-w-[36rem] text-left text-sm">
           <thead className="border-b border-neutral-200 text-xs uppercase tracking-wide text-muted">
             <tr>
               <th className="px-4 py-3">When</th>
@@ -98,6 +99,7 @@ export default async function AuditPage({ searchParams }: SearchProps) {
             )}
           </tbody>
         </table>
+        </div>
       </div>
 
       <AdminPagination

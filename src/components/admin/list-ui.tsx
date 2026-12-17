@@ -112,13 +112,13 @@ export function AdminSettingsTabs({ active }: { active: "website" | "commerce" |
         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">Store settings</p>
         <p className="text-[11px] text-neutral-400">Changes sync to the live storefront</p>
       </div>
-      <div className="flex flex-wrap gap-1.5 p-1.5">
+      <div className="-mx-px flex gap-1.5 overflow-x-auto p-1.5 [scrollbar-width:none] sm:flex-wrap [&::-webkit-scrollbar]:hidden">
         {tabs.map((tab) => (
           <Link
             key={tab.id}
             href={tab.href}
             className={cn(
-              "min-w-[7.5rem] flex-1 rounded-xl px-3.5 py-2.5 transition sm:flex-none",
+              "min-w-[8.5rem] shrink-0 rounded-xl px-3.5 py-2.5 transition sm:min-w-0 sm:flex-1 sm:shrink",
               active === tab.id
                 ? "bg-[#1c1f26] text-[#e8d48a]"
                 : "text-neutral-600 hover:bg-neutral-50 hover:text-neutral-950",

@@ -124,8 +124,8 @@ export default async function AdminBlogsPage({ searchParams }: SearchProps) {
       <div className="mb-4 rounded-2xl border border-[#e8d48a]/70 bg-gradient-to-r from-[#fffbeb] to-white px-4 py-3.5">
         <p className="text-sm font-semibold text-neutral-950">Photos & videos in posts</p>
         <p className="mt-1 text-xs leading-5 text-neutral-600">
-          Open a post → toolbar <span className="font-semibold text-[#8f7320]">Photo</span> /{" "}
-          <span className="font-semibold text-[#8f7320]">Video</span> — upload MP4, or paste YouTube / Vimeo link.
+          Open a post → toolbar <span className="font-semibold text-[#8f7320]">Photo</span> (file + edit) /{" "}
+          <span className="font-semibold text-[#8f7320]">Video</span> (MP4 upload) or YT link for YouTube / Vimeo.
         </p>
       </div>
 

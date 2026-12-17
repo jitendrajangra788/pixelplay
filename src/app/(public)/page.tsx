@@ -117,18 +117,18 @@ export default async function HomePage() {
           </div>
 
           <div className="home-hero-dock relative z-[2] shrink-0 border-t border-[#d4af37]/25">
-            <div className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-3 px-4 py-4 sm:grid-cols-4 sm:gap-0 sm:px-6 sm:py-5 lg:px-8">
+            <div className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-2 px-3 py-3 sm:grid-cols-4 sm:gap-0 sm:px-6 sm:py-5 lg:px-8">
               {pillars.map((item, index) => (
                 <div
                   key={item.title}
-                  className={`flex items-center gap-3 rounded-xl border border-[#d4af37]/20 bg-white/[0.03] px-3 py-3 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-4 sm:py-1 sm:justify-center lg:gap-3.5 lg:px-5 ${
+                  className={`flex flex-col items-center gap-2 rounded-xl border border-[#d4af37]/20 bg-white/[0.03] px-2.5 py-2.5 text-center sm:flex-row sm:rounded-none sm:border-0 sm:bg-transparent sm:px-4 sm:py-1 sm:text-left sm:justify-center lg:gap-3.5 lg:px-5 ${
                     index > 0 ? "sm:border-l sm:border-[#d4af37]/20" : ""
                   }`}
                 >
-                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#c9a227]/15 text-[#f0d56a] ring-1 ring-[#d4af37]/45 sm:h-12 sm:w-12">
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#c9a227]/15 text-[#f0d56a] ring-1 ring-[#d4af37]/45 sm:h-12 sm:w-12">
                     {item.icon}
                   </span>
-                  <p className="text-left font-[family-name:var(--font-syne)] text-[11px] font-bold uppercase leading-snug tracking-[0.08em] text-[#f3eee4] sm:text-[12px] sm:tracking-[0.1em] lg:text-[13px]">
+                  <p className="font-[family-name:var(--font-syne)] text-[10px] font-bold uppercase leading-snug tracking-[0.06em] text-[#f3eee4] sm:text-[12px] sm:tracking-[0.1em] lg:text-[13px]">
                     {item.title}
                   </p>
                 </div>
@@ -175,6 +175,10 @@ export default async function HomePage() {
               </HomeReveal>
             ))}
           </div>
+          <Link href="/puzzles" prefetch className="home-inline-link mt-4 inline-flex sm:hidden">
+            Shop all
+            <span aria-hidden="true">→</span>
+          </Link>
         </div>
       </section>
 
@@ -214,6 +218,10 @@ export default async function HomePage() {
               </div>
             )}
           </div>
+          <Link href="/puzzles" prefetch className="home-inline-link mt-4 inline-flex sm:hidden">
+            Shop all
+            <span aria-hidden="true">→</span>
+          </Link>
         </div>
       </section>
 
@@ -271,6 +279,10 @@ export default async function HomePage() {
                 </span>
               </Link>
             </HomeReveal>
+            <Link href="/videos" prefetch className="home-inline-link mt-4 inline-flex sm:hidden">
+              All videos
+              <span aria-hidden="true">→</span>
+            </Link>
           </div>
         </section>
       ) : null}
@@ -306,6 +318,10 @@ export default async function HomePage() {
                 </HomeReveal>
               ))}
             </div>
+            <Link href="/blog" prefetch className="home-inline-link mt-4 inline-flex sm:hidden">
+              All posts
+              <span aria-hidden="true">→</span>
+            </Link>
           </div>
         </section>
       ) : null}

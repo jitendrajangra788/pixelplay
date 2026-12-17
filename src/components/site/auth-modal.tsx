@@ -102,7 +102,7 @@ export function AuthModal({
           </button>
         </div>
 
-        <div className={`min-h-0 ${mode === "register" ? "max-h-[min(70vh,32rem)] overflow-y-auto overscroll-contain" : ""}`}>
+        <div className="min-h-0 max-h-[min(70vh,32rem)] overflow-y-auto overscroll-contain">
           <div className="mx-4 mt-3.5 grid grid-cols-2 gap-1 rounded-full border border-[#d4af37]/20 bg-[#14110e] p-1 sm:mx-5">
             <button
               type="button"

@@ -127,12 +127,12 @@ export function PaymentForm({
       <input type="hidden" name="brand" defaultValue="" />
       <input type="hidden" name="last4" defaultValue="" />
 
-      <div className="flex items-center justify-between gap-3 border-b border-[#d4af37]/20 bg-[#080808] px-5 py-4 text-[#fff]">
-        <div>
+      <div className="flex flex-col gap-2 border-b border-[#d4af37]/20 bg-[#080808] px-4 py-4 text-[#fff] sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5">
+        <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/50">{gatewayName}</p>
           <p className="mt-1 text-sm text-white/80">Secure payment gateway</p>
         </div>
-        <p className="text-lg font-semibold">{totalLabel}</p>
+        <p className="shrink-0 text-lg font-semibold">{totalLabel}</p>
       </div>
 
       <div className={`grid gap-2 border-b border-[#d4af37]/15 p-3 ${available.length > 2 ? "sm:grid-cols-4" : "sm:grid-cols-2"}`}>

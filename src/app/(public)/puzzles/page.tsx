@@ -51,7 +51,7 @@ export default async function PuzzlesPage({ searchParams }: SearchProps) {
 
       <form
         method="get"
-        className="sticky top-[4.25rem] z-10 mt-6 grid gap-2 rounded-2xl border border-[#d4af37]/20 bg-[#12100c]/95 p-3 shadow-[0_12px_40px_-28px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:top-[4.75rem] sm:mt-7 sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-2.5 sm:p-3.5"
+        className="sticky top-16 z-10 mt-6 grid gap-2 rounded-2xl border border-[#d4af37]/20 bg-[#12100c]/95 p-3 shadow-[0_12px_40px_-28px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:top-[4.75rem] sm:mt-7 sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-2.5 sm:p-3.5"
       >
         {category ? <input type="hidden" name="category" value={category} /> : null}
         {solution ? <input type="hidden" name="solution" value={solution} /> : null}

@@ -94,7 +94,7 @@ export function OrderStatusForm({
           ) : null}
         </div>
 
-        <ol className="grid grid-cols-4 gap-1.5">
+        <ol className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
           {FLOW.map((step) => (
             <li key={step} className="rounded-lg border border-emerald-200 bg-emerald-50 px-1.5 py-2 text-center">
               <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-emerald-700">✓ {stepMeta(step).short}</p>
@@ -148,7 +148,7 @@ export function OrderStatusForm({
 
   return (
     <div className="space-y-3">
-      <ol className="grid grid-cols-4 gap-1.5">
+      <ol className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
         {FLOW.map((step, index) => {
           const active = step === current;
           const past = flowIndex > index;

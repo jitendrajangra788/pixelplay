@@ -72,6 +72,15 @@ export function AdminShell({
     setOpen(false);
   }, [pathname]);
 
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
+
   const visibleNav = useMemo(
     () =>
       adminNav
@@ -349,8 +358,9 @@ export function AdminShell({
                   setQuery(event.target.value);
                   setProfileOpen(false);
                 }}
-                placeholder="Search pages, products, orders…"
-                className="w-full rounded-xl border border-neutral-200 bg-[#f8f8f9] px-4 py-2.5 text-sm text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-400 focus:bg-white"
+                placeholder="Search…"
+                className="w-full min-w-0 rounded-xl border border-neutral-200 bg-[#f8f8f9] px-3 py-2 text-sm text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-400 focus:bg-white sm:px-4 sm:py-2.5"
+                aria-label="Search pages, products, orders"
               />
               {searchHits.length ? (
                 <div className="absolute left-0 right-0 top-[calc(100%+0.4rem)] z-30 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-lg">

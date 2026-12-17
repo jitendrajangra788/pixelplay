@@ -207,7 +207,7 @@ export default async function PuzzlePage({ params }: Props) {
               </div>
               <Link
                 href={`/puzzles?category=${encodeURIComponent(puzzle.category.slug)}`}
-                className="text-sm font-medium text-[#9a9080] transition hover:text-[#e8d48a]"
+                className="hidden text-sm font-medium text-[#9a9080] transition hover:text-[#e8d48a] sm:inline"
               >
                 View all →
               </Link>
@@ -219,7 +219,7 @@ export default async function PuzzlePage({ params }: Props) {
                   <li key={item.id}>
                     <Link
                       href={`/puzzles/${item.slug}`}
-                      className="group block overflow-hidden rounded-2xl border border-[#d4af37]/20 bg-[#12100c] transition duration-300 hover:-translate-y-1 hover:border-[#d4af37]/45 hover:shadow-[0_22px_50px_-34px_rgba(201,162,39,0.2)]"
+                      className="group block min-w-0 overflow-hidden rounded-2xl border border-[#d4af37]/20 bg-[#12100c] transition duration-300 hover:-translate-y-1 hover:border-[#d4af37]/45 hover:shadow-[0_22px_50px_-34px_rgba(201,162,39,0.2)]"
                     >
                       <span className="relative block aspect-square overflow-hidden bg-[#1a1612] p-3">
                         <span className="relative block h-full w-full">
@@ -248,6 +248,12 @@ export default async function PuzzlePage({ params }: Props) {
                 );
               })}
             </ul>
+            <Link
+              href={`/puzzles?category=${encodeURIComponent(puzzle.category.slug)}`}
+              className="mt-4 inline-flex text-sm font-medium text-[#9a9080] transition hover:text-[#e8d48a] sm:hidden"
+            >
+              View all →
+            </Link>
           </section>
         ) : null}
 

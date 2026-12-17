@@ -81,7 +81,7 @@ export function Footer({ settings }: { settings: Setting }) {
           <p>
             © {new Date().getFullYear()} {settings.siteName}. All rights reserved.
           </p>
-          <p className="text-[#6f675c]">Online payment only · Exchange only · No cash / COD</p>
+          <p className="text-balance text-[#6f675c]">Online payment only · Exchange only · No cash / COD</p>
         </div>
       </div>
     </footer>

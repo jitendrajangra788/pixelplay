@@ -75,9 +75,10 @@ export function BlogForm({ categories, blog }: { categories: Option[]; blog?: Bl
           className="xl:col-span-2"
         >
           <div className="rounded-xl border border-[#e8d48a]/60 bg-[#fffbeb] px-3.5 py-2.5 text-xs leading-5 text-neutral-700">
-            <span className="font-semibold text-[#8f7320]">Video in post:</span> click{" "}
-            <span className="font-semibold">Video</span> in the editor toolbar — paste a YouTube/Vimeo link, or upload an MP4.
-            Photos: use <span className="font-semibold">Photo</span> to upload or paste an image URL.
+            <span className="font-semibold text-[#8f7320]">Media:</span>{" "}
+            <span className="font-semibold">Photo</span> opens a file picker, then crop / adjust / filters before insert.{" "}
+            <span className="font-semibold">Video</span> uploads an MP4 / WEBM / MOV. Use{" "}
+            <span className="font-semibold">YT link</span> for YouTube or Vimeo.
           </div>
           <TextField
             label="Title"
@@ -112,7 +113,7 @@ export function BlogForm({ categories, blog }: { categories: Option[]; blog?: Bl
             defaultValue={blog?.content}
             error={errors.content}
             minHeightClass="min-h-[22rem]"
-            hint="Toolbar → Photo or Video. YouTube / Vimeo links and MP4 uploads are supported in the article body."
+            hint="Toolbar → Photo (file + edit) or Video (file upload). YT link for YouTube / Vimeo."
           />
           <div className="grid gap-3 sm:grid-cols-2">
             <SelectField label="Category" name="categoryId" defaultValue={blog?.categoryId ?? ""} error={errors.categoryId} required>
