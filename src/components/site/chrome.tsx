@@ -36,15 +36,19 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <header className={cn("page-header max-w-3xl", className)}>
-      {eyebrow ? <p className="page-eyebrow">{eyebrow}</p> : null}
-      <h1 className={cn("page-title", eyebrow ? "mt-2.5 sm:mt-3" : "")}>{title}</h1>
+    <header className={cn("page-header relative max-w-3xl", className)}>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-8 -top-10 h-36 w-36 rounded-full bg-[radial-gradient(circle,rgba(201,162,39,0.16)_0%,transparent_70%)]"
+      />
+      {eyebrow ? <p className="page-eyebrow relative">{eyebrow}</p> : null}
+      <h1 className={cn("page-title relative", eyebrow ? "mt-2.5 sm:mt-3" : "")}>{title}</h1>
       <span
         aria-hidden="true"
-        className="mt-3 block h-0.5 w-12 rounded-full bg-gradient-to-r from-[#c9a227] to-transparent sm:mt-3.5 sm:w-14"
+        className="relative mt-3 block h-0.5 w-14 rounded-full bg-gradient-to-r from-[#c9a227] via-[#e8d48a]/80 to-transparent sm:mt-3.5 sm:w-16"
       />
-      {text ? <p className="page-lead mt-3 sm:mt-3.5">{text}</p> : null}
-      {actions ? <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-6">{actions}</div> : null}
+      {text ? <p className="page-lead relative mt-3 sm:mt-3.5">{text}</p> : null}
+      {actions ? <div className="relative mt-5 flex flex-wrap items-center gap-3 sm:mt-6">{actions}</div> : null}
     </header>
   );
 }
@@ -85,11 +89,29 @@ export function SectionTitle({
   );
 }
 
-export function PageHero({ eyebrow, title, text }: { eyebrow?: string; title: string; text: string }) {
+/** Full-bleed atmospheric band for list / help page openings */
+export function PageHero({
+  eyebrow,
+  title,
+  text,
+  actions,
+  children,
+}: {
+  eyebrow?: string;
+  title: string;
+  text: string;
+  actions?: React.ReactNode;
+  children?: React.ReactNode;
+}) {
   return (
-    <section className="border-b border-[#d4af37]/15 bg-[#080808]">
-      <Container className="py-9 sm:py-12 md:py-16">
-        <PageHeader eyebrow={eyebrow} title={title} text={text} />
+    <section className="relative isolate overflow-hidden border-b border-[#d4af37]/15 bg-[#080808]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_0%,rgba(201,162,39,0.14)_0%,transparent_55%),radial-gradient(ellipse_at_90%_20%,rgba(232,212,138,0.08)_0%,transparent_45%)]"
+      />
+      <Container className="relative py-10 sm:py-12 md:py-16">
+        <PageHeader eyebrow={eyebrow} title={title} text={text} actions={actions} />
+        {children ? <div className="mt-7 sm:mt-8">{children}</div> : null}
       </Container>
     </section>
   );
@@ -118,6 +140,20 @@ export function StoreTrustStrip({ className = "" }: { className?: string }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Framed search / filter bar for listing pages */
+export function SearchPanel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div
+      className={cn(
+        "rounded-2xl border border-[#d4af37]/20 bg-[#12100c] p-3 shadow-[0_16px_40px_-32px_rgba(0,0,0,0.85)] sm:p-3.5",
+        className,
+      )}
+    >
+      {children}
+    </div>
   );
 }
 
@@ -157,11 +193,34 @@ export function SurfaceCard({ children, className = "" }: { children: React.Reac
   return (
     <div
       className={cn(
-        "rounded-2xl border border-[#d4af37]/20 bg-[#12100c] p-4 shadow-[0_18px_40px_-32px_rgba(0,0,0,0.7)] sm:rounded-[1.35rem] sm:p-5",
+        "rounded-2xl border border-[#d4af37]/22 bg-[#12100c] p-4 shadow-[0_22px_48px_-34px_rgba(0,0,0,0.8)] ring-1 ring-[#d4af37]/08 sm:rounded-[1.35rem] sm:p-5",
         className,
       )}
     >
       {children}
     </div>
+  );
+}
+
+/** Policy / help prose block with gold accent rail */
+export function PolicyCard({
+  title,
+  children,
+  className = "",
+}: {
+  title?: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <SurfaceCard className={cn("relative overflow-hidden p-5 sm:p-7", className)}>
+      <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-[#e8d48a] to-[#c9a227]/40" />
+      {title ? (
+        <h2 className="pl-3 font-[family-name:var(--font-syne)] text-lg font-bold tracking-tight text-[#f3eee4] sm:pl-4 sm:text-xl">
+          {title}
+        </h2>
+      ) : null}
+      <div className={cn("space-y-4 leading-7 text-[#b7aea0]", title ? "mt-3 pl-3 sm:pl-4" : "pl-3 sm:pl-4")}>{children}</div>
+    </SurfaceCard>
   );
 }

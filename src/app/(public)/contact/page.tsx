@@ -36,8 +36,8 @@ export default async function ContactPage() {
             title="Contact"
             text="Questions about a puzzle or an order? Send us a note — we usually reply within one business day."
           />
-          <dl className="mt-8 space-y-4 text-sm">
-            <div>
+          <dl className="mt-8 space-y-3 text-sm">
+            <div className="rounded-xl border border-[#d4af37]/15 bg-[#12100c]/80 px-3.5 py-3">
               <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7d766a]">Email</dt>
               <dd className="mt-1.5">
                 <a className="break-all text-[#d7cfc2] transition hover:text-[#e8d48a]" href={`mailto:${settings.contactEmail}`}>
@@ -45,7 +45,7 @@ export default async function ContactPage() {
                 </a>
               </dd>
             </div>
-            <div>
+            <div className="rounded-xl border border-[#d4af37]/15 bg-[#12100c]/80 px-3.5 py-3">
               <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7d766a]">Phone</dt>
               <dd className="mt-1.5">
                 <a className="text-[#d7cfc2] transition hover:text-[#e8d48a]" href={`tel:${digitsOnly(settings.contactPhone) || settings.contactPhone}`}>
@@ -54,7 +54,7 @@ export default async function ContactPage() {
               </dd>
             </div>
             {wa ? (
-              <div>
+              <div className="rounded-xl border border-[#d4af37]/15 bg-[#12100c]/80 px-3.5 py-3">
                 <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7d766a]">WhatsApp</dt>
                 <dd className="mt-1.5">
                   <a className="text-[#d7cfc2] transition hover:text-[#e8d48a]" href={wa} target="_blank" rel="noreferrer">
@@ -63,12 +63,12 @@ export default async function ContactPage() {
                 </dd>
               </div>
             ) : null}
-            <div>
+            <div className="rounded-xl border border-[#d4af37]/15 bg-[#12100c]/80 px-3.5 py-3">
               <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7d766a]">Pickup address</dt>
               <dd className="mt-1.5 max-w-sm leading-6 text-[#d7cfc2]">{settings.contactAddress}</dd>
             </div>
             {socials.length ? (
-              <div>
+              <div className="rounded-xl border border-[#d4af37]/15 bg-[#12100c]/80 px-3.5 py-3">
                 <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7d766a]">Social</dt>
                 <dd className="mt-2.5">
                   <SocialIconRow items={socials} />
@@ -77,7 +77,9 @@ export default async function ContactPage() {
             ) : null}
           </dl>
         </div>
-        <SurfaceCard className="p-4 sm:p-5">
+        <SurfaceCard className="relative overflow-hidden p-4 sm:p-6">
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#c9a227] to-transparent" />
+          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#c9a227]">Send a message</p>
           <ContactForm />
         </SurfaceCard>
       </div>

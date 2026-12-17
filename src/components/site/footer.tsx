@@ -9,6 +9,8 @@ const columns = [
     links: [
       { href: "/puzzles", label: "Shop puzzles" },
       { href: "/solutions", label: "Solutions" },
+      { href: "/gallery", label: "Gallery" },
+      { href: "/videos", label: "Videos" },
       { href: "/blog", label: "Blog" },
     ],
   },
@@ -31,7 +33,8 @@ export function Footer({ settings }: { settings: Setting }) {
   const phoneDigits = settings.contactPhone?.replace(/\D/g, "") || "";
 
   return (
-    <footer className="mt-auto border-t border-[#d4af37]/15 bg-[#050505] text-[#f3eee4]">
+    <footer className="relative mt-auto border-t border-[#d4af37]/15 bg-[#050505] text-[#f3eee4]">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#c9a227]/50 to-transparent" />
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-11 sm:gap-12 sm:px-6 sm:py-14 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Link href="/" aria-label={settings.siteName} className="inline-flex">

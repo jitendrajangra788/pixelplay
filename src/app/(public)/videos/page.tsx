@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { VideoCard } from "@/components/site/cards";
-import { EmptyNote, PageHeader, PageShell } from "@/components/site/chrome";
+import { EmptyNote, PageHeader, PageShell, SearchPanel } from "@/components/site/chrome";
 import { Pagination } from "@/components/site/pagination";
 import { PUBLIC_PAGE_SIZE } from "@/lib/constants";
 import { prisma } from "@/lib/db";
@@ -45,16 +45,15 @@ export default async function VideosPage({ searchParams }: SearchProps) {
         text="Solution walkthroughs and shop clips from A3 IQ Puzzle."
       />
 
-      <form
-        className="mt-7 flex max-w-xl flex-col gap-2 rounded-2xl border border-[#d4af37]/20 bg-[#12100c] p-3 sm:mt-8 sm:flex-row sm:items-center sm:p-3.5"
-        method="get"
-      >
-        {category ? <input type="hidden" name="category" value={category} /> : null}
-        <input name="q" defaultValue={q} placeholder="Search videos" className={storeFieldClass} aria-label="Search videos" />
-        <button type="submit" className={`${storeGhostClass} sm:shrink-0`}>
-          Search
-        </button>
-      </form>
+      <SearchPanel className="mt-7 max-w-xl sm:mt-8">
+        <form className="flex flex-col gap-2 sm:flex-row sm:items-center" method="get">
+          {category ? <input type="hidden" name="category" value={category} /> : null}
+          <input name="q" defaultValue={q} placeholder="Search videos" className={storeFieldClass} aria-label="Search videos" />
+          <button type="submit" className={`${storeGhostClass} sm:shrink-0`}>
+            Search
+          </button>
+        </form>
+      </SearchPanel>
 
       <div className="-mx-1 mt-6 flex gap-2 overflow-x-auto px-1 pb-1 sm:mt-7 sm:flex-wrap sm:overflow-visible">
         <Link href={withQuery("/videos", { q })} className={cn("shrink-0", !category ? storeChipActiveClass : storeChipClass)}>

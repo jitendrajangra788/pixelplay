@@ -3,14 +3,15 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import type { ReportRange } from "@/lib/admin-reports";
+import { cn } from "@/lib/utils";
 
 const presets: Array<{ id: ReportRange; label: string }> = [
   { id: "today", label: "Today" },
-  { id: "7d", label: "7 Days" },
-  { id: "30d", label: "30 Days" },
-  { id: "90d", label: "90 Days" },
-  { id: "year", label: "This Year" },
-  { id: "all", label: "All Time" },
+  { id: "7d", label: "7D" },
+  { id: "30d", label: "30D" },
+  { id: "90d", label: "90D" },
+  { id: "year", label: "Year" },
+  { id: "all", label: "All" },
   { id: "custom", label: "Custom" },
 ];
 
@@ -20,18 +21,21 @@ export function ReportsFilters({
   to,
   tab,
   page,
+  variant = "light",
 }: {
   range: ReportRange;
   from?: string;
   to?: string;
   tab: string;
   page?: number;
+  variant?: "light" | "dark";
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [customFrom, setCustomFrom] = useState(from || "");
   const [customTo, setCustomTo] = useState(to || "");
   const [showCustom, setShowCustom] = useState(range === "custom");
+  const dark = variant === "dark";
 
   function go(next: { range?: ReportRange; from?: string; to?: string; tab?: string }) {
     const sp = new URLSearchParams();
@@ -54,7 +58,7 @@ export function ReportsFilters({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap gap-2">
+      <div className="-mx-0.5 flex max-w-full gap-1.5 overflow-x-auto px-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {presets.map((item) => {
           const active = range === item.id || (item.id === "custom" && showCustom && range === "custom");
           return (
@@ -71,11 +75,16 @@ export function ReportsFilters({
                 setShowCustom(false);
                 go({ range: item.id });
               }}
-              className={
-                active
-                  ? "rounded-full bg-[#1c1f26] px-3.5 py-2 text-xs font-semibold text-[#e4c65a]"
-                  : "rounded-full border border-neutral-200 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-600 hover:border-neutral-400"
-              }
+              className={cn(
+                "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition disabled:opacity-60",
+                dark
+                  ? active
+                    ? "bg-[#e8d48a] text-[#1c1f26]"
+                    : "border border-white/15 bg-white/5 text-white/70 hover:border-white/30 hover:text-white"
+                  : active
+                    ? "bg-[#1c1f26] text-[#e4c65a]"
+                    : "border border-neutral-200 bg-white text-neutral-600 hover:border-neutral-400",
+              )}
             >
               {item.label}
             </button>
@@ -85,36 +94,45 @@ export function ReportsFilters({
 
       {showCustom || range === "custom" ? (
         <form
-          className="flex flex-wrap items-end gap-2 rounded-2xl border border-neutral-200 bg-white p-3"
+          className={cn(
+            "flex flex-wrap items-end gap-2 rounded-xl border p-3",
+            dark ? "border-white/10 bg-white/5" : "border-neutral-200 bg-white",
+          )}
           onSubmit={(event) => {
             event.preventDefault();
             go({ range: "custom", from: customFrom, to: customTo });
           }}
         >
-          <label className="grid gap-1 text-xs font-medium text-neutral-600">
+          <label className={cn("grid gap-1 text-xs font-medium", dark ? "text-white/60" : "text-neutral-600")}>
             From
             <input
               type="date"
               value={customFrom}
               onChange={(event) => setCustomFrom(event.target.value)}
-              className="rounded-xl border border-neutral-200 px-3 py-2 text-sm text-neutral-900"
+              className={cn(
+                "rounded-xl border px-3 py-2 text-sm",
+                dark ? "border-white/15 bg-[#16181e] text-white" : "border-neutral-200 text-neutral-900",
+              )}
             />
           </label>
-          <label className="grid gap-1 text-xs font-medium text-neutral-600">
+          <label className={cn("grid gap-1 text-xs font-medium", dark ? "text-white/60" : "text-neutral-600")}>
             To
             <input
               type="date"
               value={customTo}
               onChange={(event) => setCustomTo(event.target.value)}
-              className="rounded-xl border border-neutral-200 px-3 py-2 text-sm text-neutral-900"
+              className={cn(
+                "rounded-xl border px-3 py-2 text-sm",
+                dark ? "border-white/15 bg-[#16181e] text-white" : "border-neutral-200 text-neutral-900",
+              )}
             />
           </label>
-          <button type="submit" className="rounded-xl bg-[#c9a227] px-4 py-2 text-sm font-semibold text-[#1c1f26]">
+          <button type="submit" className="rounded-full bg-[#e8d48a] px-4 py-2 text-xs font-bold text-[#1c1f26]">
             Apply range
           </button>
         </form>
       ) : null}
-      {pending ? <p className="text-xs text-neutral-400">Updating reports…</p> : null}
+      {pending ? <p className={cn("text-xs", dark ? "text-white/40" : "text-neutral-400")}>Updating reports…</p> : null}
     </div>
   );
 }

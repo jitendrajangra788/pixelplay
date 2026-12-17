@@ -30,14 +30,24 @@ export default async function FaqPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <PageShell narrow>
+      <PageShell>
         <PageHeader
           eyebrow="Help"
           title="Frequently asked questions"
           text="Shipping, solutions, exchange-only policy, and online payment — clear answers from A3 IQ Puzzle."
+          actions={
+            <>
+              <Link href="/contact" className={storeButtonClass}>
+                Contact
+              </Link>
+              <Link href="/shipping" className={storeGhostClass}>
+                Shipping & returns
+              </Link>
+            </>
+          }
         />
 
-        <div className="mt-8 sm:mt-10">
+        <div className="mx-auto mt-8 max-w-3xl sm:mt-10">
           {faqs.length ? (
             <FaqList items={faqs} />
           ) : (
@@ -47,8 +57,9 @@ export default async function FaqPage() {
           )}
         </div>
 
-        <SurfaceCard className="mt-8 p-5 sm:mt-10 sm:p-6">
-          <h2 className="text-lg font-semibold text-[#f3eee4]">Still need help?</h2>
+        <SurfaceCard className="relative mx-auto mt-8 max-w-3xl overflow-hidden p-5 sm:mt-10 sm:p-6">
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#c9a227] to-transparent" />
+          <h2 className="font-[family-name:var(--font-syne)] text-lg font-bold text-[#f3eee4]">Still need help?</h2>
           <p className="mt-2 text-sm leading-6 text-[#9a9080]">
             Write to {settings.contactEmail || "the studio"} and we will get back with a clear answer.
           </p>

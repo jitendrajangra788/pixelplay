@@ -442,21 +442,30 @@ export function AdminHeader({
   title,
   description,
   action,
+  eyebrow = "A3 IQ Puzzle · Admin",
 }: {
   title: string;
   description?: string;
   action?: React.ReactNode;
+  eyebrow?: string;
 }) {
   return (
-    <div className="mb-4 flex flex-col gap-2.5 sm:mb-5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-3">
-      <div className="min-w-0">
-        <h1 className="font-[family-name:var(--font-syne)] text-xl font-bold tracking-tight text-neutral-950 sm:text-2xl">
-          {title}
-        </h1>
-        {description ? <p className="mt-0.5 max-w-2xl text-xs leading-5 text-neutral-500 sm:text-sm">{description}</p> : null}
+    <section className="relative mb-5 overflow-hidden rounded-2xl border border-[#1c1f26] bg-[#1c1f26] text-[#e8e6e1] shadow-[0_18px_44px_-34px_rgba(15,23,42,0.85)]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-14 -top-16 h-44 w-44 rounded-full bg-[radial-gradient(circle,rgba(201,162,39,0.26)_0%,transparent_68%)]"
+      />
+      <div className="relative flex flex-col gap-4 p-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:p-5">
+        <div className="min-w-0 max-w-2xl">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#e8d48a]/80">{eyebrow}</p>
+          <h1 className="mt-1.5 font-[family-name:var(--font-syne)] text-2xl font-bold tracking-tight text-white sm:text-[1.75rem]">
+            {title}
+          </h1>
+          {description ? <p className="mt-1.5 text-sm leading-6 text-white/55">{description}</p> : null}
+        </div>
+        {action ? <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:justify-end">{action}</div> : null}
       </div>
-      {action ? <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:justify-end">{action}</div> : null}
-    </div>
+    </section>
   );
 }
 

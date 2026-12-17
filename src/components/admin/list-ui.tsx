@@ -48,7 +48,7 @@ export function AdminStat({
   return (
     <div
       className={cn(
-        "rounded-xl border px-3 py-2.5",
+        "relative overflow-hidden rounded-2xl border px-3.5 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]",
         tone === "danger"
           ? "border-rose-200 bg-rose-50/70"
           : tone === "warn"
@@ -56,17 +56,34 @@ export function AdminStat({
             : tone === "ok"
               ? "border-emerald-200 bg-emerald-50/60"
               : tone === "accent"
-                ? "border-[#e8d48a] bg-[#fffbeb]/80"
+                ? "border-[#e8d48a] bg-gradient-to-b from-[#fffbeb] to-white"
                 : tone === "info"
                   ? "border-sky-200 bg-sky-50/60"
                   : "border-neutral-200 bg-white",
         className,
       )}
     >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-x-0 top-0 h-1",
+          tone === "danger"
+            ? "bg-rose-400"
+            : tone === "warn"
+              ? "bg-amber-400"
+              : tone === "ok"
+                ? "bg-emerald-400"
+                : tone === "accent"
+                  ? "bg-[#c9a227]"
+                  : tone === "info"
+                    ? "bg-sky-400"
+                    : "bg-neutral-200",
+        )}
+      />
       <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">{label}</p>
       <p
         className={cn(
-          "mt-0.5 text-lg font-semibold tabular-nums sm:text-xl",
+          "mt-1.5 text-lg font-semibold tabular-nums sm:text-xl",
           tone === "danger"
             ? "text-rose-700"
             : tone === "warn"
@@ -82,7 +99,7 @@ export function AdminStat({
       >
         {value}
       </p>
-      {hint ? <p className="mt-0.5 text-[10px] text-neutral-500">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-[10px] text-neutral-500">{hint}</p> : null}
     </div>
   );
 }
@@ -91,7 +108,7 @@ export function AdminStatGrid({ children, cols = 4 }: { children: React.ReactNod
   return (
     <div
       className={cn(
-        "mb-3 grid grid-cols-2 gap-2",
+        "mb-4 grid grid-cols-2 gap-2.5 sm:gap-3",
         cols === 3 ? "sm:grid-cols-3" : cols === 5 ? "sm:grid-cols-3 lg:grid-cols-5" : "sm:grid-cols-4",
       )}
     >
@@ -112,14 +129,18 @@ export function AdminSearchBar({
   hidden?: Record<string, string | undefined>;
 }) {
   return (
-    <form method="get" action={action} className="mb-3 flex w-full flex-col gap-2 sm:flex-row">
+    <form
+      method="get"
+      action={action}
+      className="mb-4 flex w-full flex-col gap-2 rounded-2xl border border-neutral-200 bg-white p-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:flex-row sm:items-center sm:p-3"
+    >
       {hidden
         ? Object.entries(hidden).map(([key, value]) =>
             value ? <input key={key} type="hidden" name={key} value={value} /> : null,
           )
         : null}
-      <input name="q" defaultValue={q} placeholder={placeholder} className={cn(fieldClass, "min-w-0 flex-1 py-2 text-sm")} />
-      <button className={`${ghostButtonClass} px-3 py-2 text-xs sm:shrink-0`}>Search</button>
+      <input name="q" defaultValue={q} placeholder={placeholder} className={cn(fieldClass, "min-w-0 flex-1 border-neutral-200 py-2.5 text-sm")} />
+      <button className={`${ghostButtonClass} px-3.5 py-2.5 text-xs sm:shrink-0`}>Search</button>
     </form>
   );
 }
@@ -221,9 +242,9 @@ export function AdminResultMeta({
 
 export function AdminEmpty({ children }: { children: React.ReactNode }) {
   return (
-    <p className="rounded-xl border border-dashed border-neutral-300 bg-white px-4 py-8 text-center text-sm text-neutral-500">
+    <div className="rounded-2xl border border-dashed border-neutral-200 bg-gradient-to-b from-[#fafafa] to-white px-4 py-10 text-center text-sm text-neutral-500">
       {children}
-    </p>
+    </div>
   );
 }
 
@@ -285,7 +306,7 @@ export function AdminListCard({ children, className }: { children: React.ReactNo
   return (
     <article
       className={cn(
-        "rounded-xl border border-neutral-200 bg-white p-3 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:p-3.5",
+        "rounded-2xl border border-neutral-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-neutral-300 hover:shadow-[0_14px_32px_-28px_rgba(15,23,42,0.35)] sm:p-4",
         className,
       )}
     >
@@ -311,16 +332,17 @@ export function AdminFormCard({
   return (
     <section
       className={cn(
-        "rounded-2xl border bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5",
-        tone === "accent" ? "border-[#e4c65a]/45 ring-1 ring-[#e4c65a]/15" : "border-neutral-200",
+        "relative overflow-hidden rounded-2xl border bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5",
+        tone === "accent" ? "border-[#e4c65a]/55" : "border-neutral-200",
         className,
       )}
     >
-      <div className="mb-3 border-b border-neutral-100 pb-2.5">
+      {tone === "accent" ? <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[#c9a227]" /> : null}
+      <div className="mb-3.5 border-b border-neutral-100 pb-3">
         <h2 className="font-[family-name:var(--font-syne)] text-base font-bold tracking-tight text-neutral-950">{title}</h2>
         {description ? <p className="mt-1 text-xs leading-5 text-neutral-500">{description}</p> : null}
       </div>
-      <div className="grid gap-3">{children}</div>
+      <div className="grid gap-3.5">{children}</div>
     </section>
   );
 }
