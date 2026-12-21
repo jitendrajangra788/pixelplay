@@ -16,13 +16,13 @@ export const ghostButtonClass =
 
 /** Row / table actions — matches Delete size */
 export const compactGhostButtonClass =
-  "inline-flex items-center justify-center rounded-full border border-neutral-300 bg-[#ffffff] px-3 py-1.5 text-xs font-semibold text-neutral-800 transition hover:border-[#c9a227] hover:text-[#8f7320] disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex min-h-9 items-center justify-center rounded-full border border-neutral-300 bg-[#ffffff] px-3 py-1.5 text-xs font-semibold text-neutral-800 sm:min-h-0 transition hover:border-[#c9a227] hover:text-[#8f7320] disabled:cursor-not-allowed disabled:opacity-60";
 
 export const compactButtonClass =
-  "inline-flex items-center justify-center rounded-full bg-[#1c1f26] px-3 py-1.5 text-xs font-semibold text-[#e4c65a] transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex min-h-9 items-center justify-center rounded-full bg-[#1c1f26] px-3 py-1.5 text-xs sm:min-h-0 font-semibold text-[#e4c65a] transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-60";
 
 export const dangerButtonClass =
-  "inline-flex items-center justify-center rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 hover:border-rose-300";
+  "inline-flex min-h-9 items-center justify-center rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 sm:min-h-0 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 hover:border-rose-300";
 
 /** Admin workspace layout */
 export const adminCardClass = "rounded-xl border border-neutral-200 bg-white";
@@ -30,13 +30,13 @@ export const adminCardClass = "rounded-xl border border-neutral-200 bg-white";
 export const adminLinkClass = "text-[#9a7b1f] hover:text-[#8f7320]";
 
 export const adminFilterChipClass =
-  "rounded-full border border-neutral-300 px-2.5 py-1 text-[11px] text-neutral-600 transition hover:border-[#c9a227] hover:text-[#8f7320]";
+  "inline-flex min-h-9 items-center rounded-full border border-neutral-300 px-3 py-1 text-xs sm:min-h-0 sm:px-2.5 sm:text-[11px] text-neutral-600 transition hover:border-[#c9a227] hover:text-[#8f7320]";
 
 export const adminFilterChipActiveClass =
-  "rounded-full border border-[#c9a227] bg-[#c9a227]/12 px-2.5 py-1 text-[11px] font-medium text-[#8f7320]";
+  "inline-flex min-h-9 items-center rounded-full border border-[#c9a227] bg-[#c9a227]/12 px-3 py-1 text-xs sm:min-h-0 sm:px-2.5 sm:text-[11px] font-medium text-[#8f7320]";
 
 export const adminToolbarButtonClass =
-  "rounded-full border border-neutral-300 bg-white px-3 py-1 text-xs font-medium text-neutral-700 transition hover:border-[#c9a227] hover:text-[#8f7320]";
+  "inline-flex min-h-9 items-center rounded-full border border-neutral-300 bg-white px-3 py-1 text-xs font-medium sm:min-h-0 text-neutral-700 transition hover:border-[#c9a227] hover:text-[#8f7320]";
 
 export const fileFieldClass = `${fieldClass} file:mr-3 file:rounded-full file:border-0 file:bg-[#1c1f26] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#e4c65a] hover:file:bg-black`;
 

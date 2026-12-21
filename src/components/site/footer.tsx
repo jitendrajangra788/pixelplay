@@ -45,13 +45,13 @@ export function Footer({ settings }: { settings: Setting }) {
           {(settings.contactEmail || settings.contactPhone) && (
             <p className="mt-4 max-w-sm text-sm leading-6 text-[#9a9080]">
               {settings.contactEmail ? (
-                <a className="transition hover:text-[#e8d48a]" href={`mailto:${settings.contactEmail}`}>
+                <a className="inline-flex min-h-9 items-center transition hover:text-[#e8d48a] sm:min-h-0" href={`mailto:${settings.contactEmail}`}>
                   {settings.contactEmail}
                 </a>
               ) : null}
               {settings.contactEmail && settings.contactPhone ? " · " : null}
               {settings.contactPhone ? (
-                <a className="transition hover:text-[#e8d48a]" href={`tel:${phoneDigits || settings.contactPhone}`}>
+                <a className="inline-flex min-h-9 items-center transition hover:text-[#e8d48a] sm:min-h-0" href={`tel:${phoneDigits || settings.contactPhone}`}>
                   {settings.contactPhone}
                 </a>
               ) : null}
@@ -68,7 +68,7 @@ export function Footer({ settings }: { settings: Setting }) {
               <ul className="mt-4 space-y-2.5 text-sm text-[#b7aea0]">
                 {column.links.map((item) => (
                   <li key={item.href}>
-                    <Link href={item.href} prefetch className="transition hover:text-[#e8d48a]">
+                    <Link href={item.href} prefetch className="inline-flex min-h-9 items-center transition hover:text-[#e8d48a] sm:min-h-0">
                       {item.label}
                     </Link>
                   </li>

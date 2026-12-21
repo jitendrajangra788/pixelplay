@@ -116,7 +116,7 @@ export function ShopActions({
           type="button"
           onClick={() => shop.toggleWish(ref)}
           aria-pressed={saved}
-          className="text-sm font-medium text-[#9a9080] transition hover:text-[#e8d48a]"
+          className="inline-flex min-h-10 items-center text-sm font-medium text-[#9a9080] transition hover:text-[#e8d48a]"
         >
           {saved ? "♥ Saved to wishlist" : "♡ Save to wishlist"}
         </button>

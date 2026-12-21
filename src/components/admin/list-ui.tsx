@@ -342,7 +342,7 @@ export function AdminFormCard({
         <h2 className="font-[family-name:var(--font-syne)] text-base font-bold tracking-tight text-neutral-950">{title}</h2>
         {description ? <p className="mt-1 text-xs leading-5 text-neutral-500">{description}</p> : null}
       </div>
-      <div className="grid gap-3.5">{children}</div>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3.5">{children}</div>
     </section>
   );
 }
@@ -360,7 +360,7 @@ export function AdminFormStack({
   return (
     <div
       className={cn(
-        "grid w-full gap-4",
+        "grid w-full grid-cols-[minmax(0,1fr)] gap-4",
         cols === 2 && layout === "equal" ? "xl:grid-cols-2 xl:items-start xl:gap-5" : "",
         cols === 2 && layout === "studio"
           ? "xl:grid-cols-[minmax(0,1.35fr)_minmax(17rem,0.85fr)] xl:items-start xl:gap-5"
@@ -375,7 +375,7 @@ export function AdminFormStack({
 /** Sticky side rail for create/edit studio forms */
 export function AdminFormAside({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <aside className={cn("grid gap-4 xl:sticky xl:top-[4.75rem] xl:max-h-[calc(100dvh-6rem)] xl:self-start xl:overflow-y-auto xl:overscroll-contain", className)}>
+    <aside className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 xl:sticky xl:top-[4.75rem] xl:max-h-[calc(100dvh-6rem)] xl:self-start xl:overflow-y-auto xl:overscroll-contain", className)}>
       {children}
     </aside>
   );
@@ -383,7 +383,7 @@ export function AdminFormAside({ children, className }: { children: React.ReactN
 
 /** Main column stack inside a 2-col studio form */
 export function AdminFormMain({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("grid gap-4", className)}>{children}</div>;
+  return <div className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4", className)}>{children}</div>;
 }
 
 /** Shared admin list pagination (Previous · page numbers · Next) */

@@ -41,7 +41,7 @@ export default async function ContactPage() {
             <div className="rounded-xl border border-[#d4af37]/15 bg-[#12100c]/80 px-3.5 py-3">
               <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7d766a]">Email</dt>
               <dd className="mt-1.5">
-                <a className="break-all text-[#d7cfc2] transition hover:text-[#e8d48a]" href={`mailto:${settings.contactEmail}`}>
+                <a className="inline-flex min-h-10 items-center break-all text-[#d7cfc2] transition hover:text-[#e8d48a]" href={`mailto:${settings.contactEmail}`}>
                   {settings.contactEmail || "a3iqpuzzle@gmail.com"}
                 </a>
               </dd>
@@ -49,7 +49,7 @@ export default async function ContactPage() {
             <div className="rounded-xl border border-[#d4af37]/15 bg-[#12100c]/80 px-3.5 py-3">
               <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7d766a]">Phone</dt>
               <dd className="mt-1.5">
-                <a className="text-[#d7cfc2] transition hover:text-[#e8d48a]" href={`tel:${digitsOnly(settings.contactPhone) || settings.contactPhone}`}>
+                <a className="inline-flex min-h-10 items-center text-[#d7cfc2] transition hover:text-[#e8d48a]" href={`tel:${digitsOnly(settings.contactPhone) || settings.contactPhone}`}>
                   {settings.contactPhone || "+91 6367964540"}
                 </a>
               </dd>
@@ -58,7 +58,7 @@ export default async function ContactPage() {
               <div className="rounded-xl border border-[#d4af37]/15 bg-[#12100c]/80 px-3.5 py-3">
                 <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7d766a]">WhatsApp</dt>
                 <dd className="mt-1.5">
-                  <a className="text-[#d7cfc2] transition hover:text-[#e8d48a]" href={wa} target="_blank" rel="noreferrer">
+                  <a className="inline-flex min-h-10 items-center text-[#d7cfc2] transition hover:text-[#e8d48a]" href={wa} target="_blank" rel="noreferrer">
                     Chat on WhatsApp
                   </a>
                 </dd>

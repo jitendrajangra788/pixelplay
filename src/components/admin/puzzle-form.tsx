@@ -491,7 +491,7 @@ export function PuzzleForm({
               <a
                 key={section.id}
                 href={`#${section.id}`}
-                className="shrink-0 rounded-full border border-neutral-200 bg-[#faf9f6] px-2.5 py-0.5 text-[10px] font-semibold text-neutral-600 hover:border-[#c9a227]/50 hover:bg-[#fffbeb] hover:text-[#8f7320]"
+                className="inline-flex min-h-8 shrink-0 items-center rounded-full border border-neutral-200 bg-[#faf9f6] px-3 py-0.5 text-[11px] font-semibold text-neutral-600 hover:border-[#c9a227]/50 hover:bg-[#fffbeb] hover:text-[#8f7320] sm:min-h-0 sm:px-2.5 sm:text-[10px]"
               >
                 {section.label}
               </a>
@@ -502,8 +502,8 @@ export function PuzzleForm({
 
       <FormStatus state={state} className="mb-3" />
 
-      <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_18rem] xl:items-start xl:gap-4">
-        <div className="grid min-w-0 gap-3 pb-10">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 xl:grid-cols-[minmax(0,1fr)_18rem] xl:items-start xl:gap-4">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 pb-10">
           <Section id="media" tone="accent" compact title="1. Photos & video" description="First photo is the cover. Video is optional.">
             <PuzzleImageField
               existing={puzzle?.images}
@@ -651,7 +651,7 @@ export function PuzzleForm({
                   type="button"
                   onClick={() => applyDiscountPercent(String(pct))}
                   className={cn(
-                    "rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition",
+                    "inline-flex min-h-9 items-center rounded-full border px-3 py-0.5 text-xs font-semibold transition sm:min-h-0 sm:px-2.5 sm:text-[11px]",
                     discountInput === String(pct)
                       ? "border-[#c9a227] bg-[#1c1f26] text-[#e4c65a]"
                       : "border-neutral-200 bg-white text-neutral-700 hover:border-[#c9a227]",
