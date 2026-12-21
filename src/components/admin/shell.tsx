@@ -421,6 +421,9 @@ export function AdminShell({
                       Staff
                     </Link>
                   ) : null}
+                  <Link href="/admin/password" onClick={() => setProfileOpen(false)} className="block px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">
+                    Change password
+                  </Link>
                   <form action={logout}>
                     <button type="submit" className="block w-full px-3 py-2 text-left text-sm text-rose-600 hover:bg-rose-50">
                       Log out
