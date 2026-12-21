@@ -75,6 +75,13 @@ server {
 
     client_max_body_size 64M;
 
+    location /uploads/ {
+        alias /var/www/pixelplay/public/uploads/;
+        expires 30d;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
     location / {
         proxy_pass http://127.0.0.1:3000;
         proxy_http_version 1.1;
@@ -88,6 +95,9 @@ server {
     }
 }
 EOF
+
+mkdir -p "$APP_DIR/public/uploads"
+chmod o+x "$HOME" /var/www "$APP_DIR" "$APP_DIR/public" "$APP_DIR/public/uploads"
 
 sudo ln -sf /etc/nginx/sites-available/pixelplay /etc/nginx/sites-enabled/pixelplay
 sudo rm -f /etc/nginx/sites-enabled/default
