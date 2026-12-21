@@ -802,8 +802,9 @@ export function PuzzleForm({
       </div>
 
       {showPreview ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
-          <div className="max-h-[90vh] w-full max-w-lg overflow-auto rounded-2xl bg-white p-5 shadow-xl">
+        <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/55 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true">
+          <button type="button" className="absolute inset-0" aria-label="Close preview" onClick={() => setShowPreview(false)} />
+          <div className="relative max-h-[90dvh] w-full max-w-lg overflow-auto rounded-t-2xl bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-xl sm:rounded-2xl sm:p-5">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-[family-name:var(--font-syne)] text-lg font-bold text-neutral-950">Preview</h2>
               <button type="button" className={ghostButtonClass} onClick={() => setShowPreview(false)}>

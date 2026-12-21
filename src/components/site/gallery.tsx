@@ -17,13 +17,18 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
 
   useEffect(() => {
     if (index === null) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") setIndex(null);
       if (event.key === "ArrowRight") setIndex((value) => (value === null ? value : (value + 1) % items.length));
       if (event.key === "ArrowLeft") setIndex((value) => (value === null ? value : (value - 1 + items.length) % items.length));
     }
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
   }, [index, items.length]);
 
   if (!items.length) {
@@ -49,26 +54,26 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
         ))}
       </ul>
       {current ? (
-        <div className="lightbox fixed inset-0 z-50 flex items-end bg-navy-950/92 p-3 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={current.title}>
+        <div className="lightbox fixed inset-0 z-[80] flex items-end justify-center bg-[#070707]/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={current.title}>
           <button type="button" className="absolute inset-0 cursor-default" aria-label="Close photo" onClick={() => setIndex(null)} />
-          <div className="relative z-10 w-full max-w-4xl">
-            <div className="relative mx-auto aspect-[4/3] max-h-[68dvh] w-full overflow-hidden rounded-2xl bg-black sm:aspect-[16/10]">
+          <div className="relative z-10 max-h-[92dvh] w-full max-w-4xl overflow-y-auto overscroll-contain">
+            <div className="relative mx-auto aspect-[4/3] max-h-[60dvh] w-full overflow-hidden rounded-2xl bg-black sm:aspect-[16/10] sm:max-h-[68dvh]">
               <Cover src={current.imageUrl} alt={current.title} fit="contain" sizes="100vw" />
             </div>
             <div className="mt-3 flex flex-col gap-3 sm:mt-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
-                <p className="text-xs uppercase tracking-[0.16em] text-accent-soft">{current.category}</p>
-                <h2 className="mt-1 font-display text-xl text-white sm:text-2xl">{current.title}</h2>
-                {current.description ? <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">{current.description}</p> : null}
+                <p className="text-xs uppercase tracking-[0.16em] text-[#e4c65a]">{current.category}</p>
+                <h2 className="mt-1 font-display text-lg text-white sm:text-2xl">{current.title}</h2>
+                {current.description ? <p className="mt-1.5 max-w-2xl text-sm leading-6 text-[#b7aea0]">{current.description}</p> : null}
               </div>
               <div className="flex shrink-0 gap-2">
-                <button type="button" className="rounded-full border border-white/15 px-3 py-2 text-sm text-white" onClick={() => setIndex((value) => (value === null ? value : (value - 1 + items.length) % items.length))}>
+                <button type="button" className="rounded-full border border-white/15 px-3.5 py-2 text-sm text-white" onClick={() => setIndex((value) => (value === null ? value : (value - 1 + items.length) % items.length))}>
                   Prev
                 </button>
-                <button type="button" className="rounded-full border border-white/15 px-3 py-2 text-sm text-white" onClick={() => setIndex((value) => (value === null ? value : (value + 1) % items.length))}>
+                <button type="button" className="rounded-full border border-white/15 px-3.5 py-2 text-sm text-white" onClick={() => setIndex((value) => (value === null ? value : (value + 1) % items.length))}>
                   Next
                 </button>
-                <button type="button" className="rounded-full bg-white px-3 py-2 text-sm font-semibold text-navy-950" onClick={() => setIndex(null)}>
+                <button type="button" className="rounded-full bg-white px-3.5 py-2 text-sm font-semibold text-[#14110e]" onClick={() => setIndex(null)}>
                   Close
                 </button>
               </div>

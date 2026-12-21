@@ -72,13 +72,13 @@ export function AuthModal({
   const tabIdle = "text-[#9a9080] hover:text-[#e8d48a]";
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-4" role="presentation">
-      <button type="button" className="absolute inset-0 bg-black/60 backdrop-blur-[2px]" aria-label="Close login" onClick={onClose} />
+    <div className="fixed inset-0 z-[80] flex items-end justify-center p-0 sm:items-center sm:p-4" role="presentation">
+      <button type="button" className="absolute inset-0 bg-black/65 backdrop-blur-[2px]" aria-label="Close login" onClick={onClose} />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative flex w-full max-w-md flex-col overflow-hidden rounded-[1.35rem] border border-[#d4af37]/25 bg-[#12100c] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.65)] ring-1 ring-[#d4af37]/15"
+        className="relative flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-t-[1.5rem] border border-[#d4af37]/25 bg-[#12100c] pb-[env(safe-area-inset-bottom)] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.65)] ring-1 ring-[#d4af37]/15 sm:max-h-[90dvh] sm:rounded-[1.35rem] sm:pb-0"
       >
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#d4af37]/20 px-4 py-3.5 sm:px-5">
           <div className="min-w-0">
@@ -102,7 +102,7 @@ export function AuthModal({
           </button>
         </div>
 
-        <div className="min-h-0 max-h-[min(70vh,32rem)] overflow-y-auto overscroll-contain">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="mx-4 mt-3.5 grid grid-cols-2 gap-1 rounded-full border border-[#d4af37]/20 bg-[#14110e] p-1 sm:mx-5">
             <button
               type="button"

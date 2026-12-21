@@ -230,7 +230,7 @@ export function AdminAlertsBell({
       </button>
 
       {open ? (
-        <div className="absolute right-0 top-[calc(100%+0.4rem)] z-40 w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-lg">
+        <div className="fixed inset-x-3 top-16 z-50 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+0.4rem)] sm:w-[22rem]">
           <div className="flex items-center justify-between border-b border-neutral-100 px-3 py-2.5">
             <p className="text-sm font-semibold text-neutral-900">Notifications</p>
             {(payload.unreadTotal || 0) > 0 ? (
