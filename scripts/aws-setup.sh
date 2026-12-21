@@ -101,7 +101,7 @@ mkdir -p "$APP_DIR/public/uploads"
 sudo chmod o+x /var/www "$APP_DIR" "$APP_DIR/public" "$APP_DIR/public/uploads"
 
 sudo ln -sf /etc/nginx/sites-available/pixelplay /etc/nginx/sites-enabled/pixelplay
-sudo rm -f /etc/nginx/sites-enabled/default
+sudo rm -f /etc/nginx/sites-enabled/default /etc/nginx/conf.d/default.conf
 sudo nginx -t
 sudo systemctl enable --now nginx
 sudo systemctl reload nginx
