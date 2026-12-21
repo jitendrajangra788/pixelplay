@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BrandLockup } from "@/components/site/brand-lockup";
 import { useShop } from "@/components/site/shop-provider";
 import { useDismissible } from "@/lib/use-dismissible";
+import { useScrollLock } from "@/lib/use-scroll-lock";
 import { cn } from "@/lib/utils";
 
 const nav = [
@@ -46,14 +47,7 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
     setSearchOpen(false);
   }, [pathname]);
 
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [open]);
+  useScrollLock(open);
 
   return (
     <header

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useScrollLock } from "@/lib/use-scroll-lock";
 import { cn } from "@/lib/utils";
 
 const ASPECTS = [
@@ -288,6 +289,7 @@ export function BlogImageEditor({
   const [saturate, setSaturate] = useState(1);
   const [warmth, setWarmth] = useState(0);
   const [filterId, setFilterId] = useState<(typeof FILTERS)[number]["id"]>("original");
+  useScrollLock(open);
 
   const aspect = useMemo(() => ASPECTS.find((a) => a.id === aspectId)?.value ?? null, [aspectId]);
   const filterCss = useMemo(

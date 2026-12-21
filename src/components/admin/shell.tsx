@@ -9,6 +9,7 @@ import { adminNav } from "@/lib/constants";
 import { can, navPermissionFor, roleLabel, type AdminRole } from "@/lib/permissions";
 import { ghostButtonClass } from "@/lib/styles";
 import { useDismissible } from "@/lib/use-dismissible";
+import { useScrollLock } from "@/lib/use-scroll-lock";
 import { cn } from "@/lib/utils";
 
 const groupIcons: Record<string, React.ReactNode> = {
@@ -72,14 +73,7 @@ export function AdminShell({
     setOpen(false);
   }, [pathname]);
 
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [open]);
+  useScrollLock(open);
 
   const visibleNav = useMemo(
     () =>

@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { initialState } from "@/lib/action-state";
 import { loginAccount, registerAccount } from "@/lib/actions/account";
 import { storeButtonClass, storeFieldClass } from "@/lib/styles";
+import { useScrollLock } from "@/lib/use-scroll-lock";
 
 type Mode = "login" | "register";
 
@@ -46,17 +47,15 @@ export function AuthModal({
       handledSuccess.current = false;
       return;
     }
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = previous;
       window.removeEventListener("keydown", onKey);
     };
   }, [open, onClose]);
+  useScrollLock(open);
 
   useEffect(() => {
     if (!open || handledSuccess.current || !state.ok || !state.message) return;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useScrollLock } from "@/lib/use-scroll-lock";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import type { ActionState } from "@/lib/action-state";
@@ -257,6 +258,7 @@ export function PuzzleForm({
   const [previewUrls, setPreviewUrls] = useState<string[]>(puzzle?.images.map((image) => image.imageUrl) ?? []);
   const [draftNote, setDraftNote] = useState("");
   const [showPreview, setShowPreview] = useState(false);
+  useScrollLock(showPreview);
   const [submitIntent, setSubmitIntent] = useState<"draft" | "publish" | null>(null);
   const [autoNote, setAutoNote] = useState("");
 

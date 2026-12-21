@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useScrollLock } from "@/lib/use-scroll-lock";
 import { BlogImageEditor, type BlogImageApplyResult } from "@/components/admin/blog-image-editor";
 import { FieldError } from "@/components/admin/fields";
 import { adminToolbarButtonClass, labelClass } from "@/lib/styles";
@@ -59,6 +60,7 @@ export function RichTextEditor({
   const [editorOpen, setEditorOpen] = useState(false);
   const [editorSource, setEditorSource] = useState<File | null>(null);
   const [videoLinkOpen, setVideoLinkOpen] = useState(false);
+  useScrollLock(videoLinkOpen);
   const [videoLink, setVideoLink] = useState("");
   const loaded = useRef(false);
 
