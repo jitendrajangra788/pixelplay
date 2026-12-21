@@ -98,7 +98,7 @@ server {
 EOF
 
 mkdir -p "$APP_DIR/public/uploads"
-chmod o+x "$HOME" /var/www "$APP_DIR" "$APP_DIR/public" "$APP_DIR/public/uploads"
+sudo chmod o+x /var/www "$APP_DIR" "$APP_DIR/public" "$APP_DIR/public/uploads"
 
 sudo ln -sf /etc/nginx/sites-available/pixelplay /etc/nginx/sites-enabled/pixelplay
 sudo rm -f /etc/nginx/sites-enabled/default
