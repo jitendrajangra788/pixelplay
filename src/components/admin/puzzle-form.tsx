@@ -190,6 +190,70 @@ export function PuzzleForm({
   const [keywordTouched, setKeywordTouched] = useState(Boolean(puzzle?.focusKeyword?.trim()));
   const [published, setPublished] = useState(puzzle?.published ?? false);
   const [featured, setFeatured] = useState(puzzle?.featured ?? false);
+  const [priceInput, setPriceInput] = useState(puzzle ? moneyDefault(puzzle.priceCents) : "");
+  const [mrpInput, setMrpInput] = useState(puzzle ? moneyDefault(puzzle.compareAtCents) : "0");
+  const [discountInput, setDiscountInput] = useState(() => {
+    if (!puzzle || puzzle.compareAtCents <= puzzle.priceCents || puzzle.compareAtCents <= 0) return "";
+    return String(Math.round(((puzzle.compareAtCents - puzzle.priceCents) / puzzle.compareAtCents) * 100));
+  });
+
+  function applyDiscountPercent(pctRaw: string, baseMrpRaw = mrpInput) {
+    setDiscountInput(pctRaw);
+    const pct = Number(pctRaw);
+    const mrp = Number(baseMrpRaw);
+    if (!Number.isFinite(pct) || pct <= 0) {
+      if (mrp > 0 && pctRaw === "") setPriceInput(String(mrp));
+      return;
+    }
+    const clamped = Math.min(95, Math.max(0, pct));
+    // If MRP isn't set yet, use current price as MRP so 10% off works in one tap.
+    const effectiveMrp = Number.isFinite(mrp) && mrp > 0 ? mrp : Number(priceInput);
+    if (!Number.isFinite(effectiveMrp) || effectiveMrp <= 0) return;
+    if (!(Number.isFinite(mrp) && mrp > 0)) {
+      setMrpInput(String(effectiveMrp));
+    }
+    const offer = Math.round(effectiveMrp * (1 - clamped / 100) * 100) / 100;
+    setPriceInput(Number.isInteger(offer) ? String(offer) : offer.toFixed(2));
+  }
+
+  function handleMrpChange(nextMrp: string) {
+    setMrpInput(nextMrp);
+    const mrp = Number(nextMrp);
+    const pct = Number(discountInput);
+    if (Number.isFinite(mrp) && mrp > 0 && Number.isFinite(pct) && pct > 0 && pct < 100) {
+      const offer = Math.round(mrp * (1 - pct / 100) * 100) / 100;
+      setPriceInput(Number.isInteger(offer) ? String(offer) : offer.toFixed(2));
+    } else if (Number.isFinite(mrp) && mrp > 0) {
+      const price = Number(priceInput);
+      if (Number.isFinite(price) && price > 0 && mrp > price) {
+        setDiscountInput(String(Math.round(((mrp - price) / mrp) * 100)));
+      } else {
+        setDiscountInput("");
+      }
+    } else {
+      setDiscountInput("");
+    }
+  }
+
+  function handlePriceChange(nextPrice: string) {
+    setPriceInput(nextPrice);
+    const price = Number(nextPrice);
+    const mrp = Number(mrpInput);
+    if (Number.isFinite(mrp) && mrp > 0 && Number.isFinite(price) && price > 0 && mrp > price) {
+      setDiscountInput(String(Math.round(((mrp - price) / mrp) * 100)));
+    } else {
+      setDiscountInput("");
+    }
+  }
+
+  const liveOfferSummary = useMemo(() => {
+    const price = Number(priceInput);
+    const mrp = Number(mrpInput);
+    if (!Number.isFinite(price) || price <= 0 || !Number.isFinite(mrp) || mrp <= price) return null;
+    const saved = Math.round((mrp - price) * 100) / 100;
+    const pct = Math.round(((mrp - price) / mrp) * 100);
+    return { price, mrp, saved, pct };
+  }, [priceInput, mrpInput]);
   const [previewUrls, setPreviewUrls] = useState<string[]>(puzzle?.images.map((image) => image.imageUrl) ?? []);
   const [draftNote, setDraftNote] = useState("");
   const [showPreview, setShowPreview] = useState(false);
@@ -542,25 +606,85 @@ export function PuzzleForm({
             </div>
           </Section>
 
-          <Section id="pricing" compact title="3. Price & stock" description="Customer price is required. Everything else is optional.">
-            <div className="grid gap-2.5 sm:grid-cols-2">
+          <Section id="pricing" compact title="3. Price, offer & stock" description="Enter MRP + Discount % to auto-calculate Offer price, or type Offer price directly.">
+            <div className="grid gap-2.5 sm:grid-cols-3">
               <TextField
-                label="Customer price (₹)"
-                name="price"
-                inputMode="decimal"
-                defaultValue={puzzle ? moneyDefault(puzzle.priceCents) : ""}
-                error={errors.price}
-                required
-                hint="Shown on the shop"
-              />
-              <TextField
-                label="MRP / old price (₹)"
+                label="MRP / regular price (₹)"
                 name="compareAt"
                 inputMode="decimal"
-                defaultValue={puzzle ? moneyDefault(puzzle.compareAtCents) : "0"}
+                value={mrpInput}
+                onChange={(event) => handleMrpChange(event.target.value)}
                 error={errors.compareAt}
-                hint="Set MRP to show a discount, or leave 0"
+                hint="Original price before discount"
               />
+              <TextField
+                label="Discount (%)"
+                name="discountPercentPreview"
+                type="number"
+                min={0}
+                max={95}
+                step="1"
+                value={discountInput}
+                onChange={(event) => applyDiscountPercent(event.target.value)}
+                placeholder="e.g. 10"
+                hint="Auto-calculates offer price"
+              />
+              <TextField
+                label="Offer / selling price (₹)"
+                name="price"
+                inputMode="decimal"
+                value={priceInput}
+                onChange={(event) => handlePriceChange(event.target.value)}
+                error={errors.price}
+                required
+                hint="Final price shown on shop"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-medium text-neutral-500">Quick offer:</span>
+              {[5, 10, 15, 20, 25, 30].map((pct) => (
+                <button
+                  key={pct}
+                  type="button"
+                  onClick={() => applyDiscountPercent(String(pct))}
+                  className={cn(
+                    "rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition",
+                    discountInput === String(pct)
+                      ? "border-[#c9a227] bg-[#1c1f26] text-[#e4c65a]"
+                      : "border-neutral-200 bg-white text-neutral-700 hover:border-[#c9a227]",
+                  )}
+                >
+                  {pct}% off
+                </button>
+              ))}
+              {discountInput ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDiscountInput("");
+                    setMrpInput("0");
+                  }}
+                  className="rounded-full border border-neutral-200 px-2.5 py-0.5 text-[11px] font-medium text-neutral-500 hover:border-rose-300 hover:text-rose-600"
+                >
+                  Remove offer
+                </button>
+              ) : null}
+            </div>
+
+            {liveOfferSummary ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3 py-2 text-xs text-emerald-950">
+                <span>
+                  Offer live: <strong className="font-bold">₹{liveOfferSummary.price}</strong>{" "}
+                  <span className="text-neutral-500 line-through">₹{liveOfferSummary.mrp}</span>
+                </span>
+                <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[11px] font-semibold text-white">
+                  {liveOfferSummary.pct}% OFF · Save ₹{liveOfferSummary.saved}
+                </span>
+              </div>
+            ) : null}
+
+            <div className="grid gap-2.5 sm:grid-cols-2">
               <TextField
                 label="Your cost (₹)"
                 name="cost"
