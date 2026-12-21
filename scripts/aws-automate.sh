@@ -10,6 +10,10 @@ git fetch origin main && git reset --hard origin/main
 chmod +x scripts/auto-deploy.sh
 mkdir -p "$APP_DIR/logs" "$BACKUP_DIR"
 
+echo "==> 0/6 Building latest code"
+npm ci
+npm run build
+
 echo "==> 1/6 PM2: auto-start on reboot + memory guard"
 pm2 delete pixelplay >/dev/null 2>&1 || true
 pm2 start npm --name pixelplay --max-memory-restart 800M -- start
