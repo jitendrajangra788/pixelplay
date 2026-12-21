@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
 import { logAudit } from "@/lib/audit";
@@ -83,8 +83,8 @@ export async function updateWebsite(_prev: ActionState, formData: FormData): Pro
   });
 
   await logAudit({ actor, action: "settings.website", entityType: "Setting", entityId: "site" });
-  revalidateTag("settings", "max");
-  revalidateTag("home", "max");
+  updateTag("settings");
+  updateTag("home");
   revalidatePath("/", "layout");
   redirect("/admin/settings?saved=1");
 }
@@ -107,8 +107,8 @@ export async function updateSeo(_prev: ActionState, formData: FormData): Promise
     },
   });
   await logAudit({ actor, action: "settings.seo", entityType: "Setting", entityId: "site" });
-  revalidateTag("settings", "max");
-  revalidateTag("home", "max");
+  updateTag("settings");
+  updateTag("home");
   revalidatePath("/", "layout");
   redirect("/admin/seo?saved=1");
 }
@@ -163,7 +163,7 @@ export async function updateCommerce(_prev: ActionState, formData: FormData): Pr
     entityId: "site",
     meta: { currency: parsed.data.currency, taxEnabled: parsed.data.taxEnabled },
   });
-  revalidateTag("settings", "max");
+  updateTag("settings");
   revalidatePath("/", "layout");
   redirect("/admin/settings/commerce?saved=1");
 }
@@ -208,7 +208,7 @@ export async function updateIntegrations(_prev: ActionState, formData: FormData)
     entityId: "site",
     meta: { gateway: parsed.data.paymentGatewayName },
   });
-  revalidateTag("settings", "max");
+  updateTag("settings");
   revalidatePath("/admin/integrations");
   redirect("/admin/integrations?saved=1");
 }

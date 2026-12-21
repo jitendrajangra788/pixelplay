@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
 import { logAudit } from "@/lib/audit";
@@ -16,7 +16,7 @@ function filesFrom(formData: FormData, name: string) {
 }
 
 function revalidatePuzzleCaches(slug: string, previousSlug?: string) {
-  revalidateTag("home", "max");
+  updateTag("home");
   revalidatePath("/puzzles");
   revalidatePath(`/puzzles/${slug}`);
   if (previousSlug) revalidatePath(`/puzzles/${previousSlug}`);

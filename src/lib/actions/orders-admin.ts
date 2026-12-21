@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
 import { logAudit } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth";
@@ -18,7 +18,7 @@ function revalidateOrder(orderId: string, opts?: { catalog?: boolean }) {
   revalidatePath("/account");
   revalidatePath(`/account/orders/${orderId}`);
   if (opts?.catalog) {
-    revalidateTag("home", "max");
+    updateTag("home");
     revalidatePath("/puzzles");
     revalidatePath("/admin/inventory");
   }

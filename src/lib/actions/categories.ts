@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
@@ -113,7 +113,7 @@ export async function createCategory(_prev: ActionState, formData: FormData): Pr
     },
   });
 
-  revalidateTag("home", "max");
+  updateTag("home");
   revalidatePath("/", "layout");
   revalidatePath("/categories");
   revalidatePath("/admin/categories");
@@ -171,7 +171,7 @@ export async function updateCategory(_prev: ActionState, formData: FormData): Pr
       : []),
   ]);
 
-  revalidateTag("home", "max");
+  updateTag("home");
   revalidatePath("/", "layout");
   revalidatePath("/categories");
   revalidatePath(`/categories/${existing.slug}`);
@@ -205,7 +205,7 @@ export async function deleteCategory(_prev: ActionState, formData: FormData): Pr
 
   await removeUpload(existing.coverImage);
   await removeUpload(existing.bannerImage);
-  revalidateTag("home", "max");
+  updateTag("home");
   revalidatePath("/", "layout");
   revalidatePath("/categories");
   revalidatePath(`/categories/${existing.slug}`);
@@ -229,7 +229,7 @@ export async function reorderCategories(formData: FormData): Promise<void> {
     ),
   );
 
-  revalidateTag("home", "max");
+  updateTag("home");
   revalidatePath("/", "layout");
   revalidatePath("/categories");
   revalidatePath("/admin/categories");

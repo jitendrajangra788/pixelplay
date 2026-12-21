@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
 import { requireAdmin } from "@/lib/auth";
@@ -13,8 +13,8 @@ import { checked } from "@/lib/utils";
 import { blogSchema } from "@/lib/validators";
 
 function revalidateBlogs() {
-  revalidateTag("home", "max");
-  revalidateTag("blog-list", "max");
+  updateTag("home");
+  updateTag("blog-list");
   revalidatePath("/", "layout");
   revalidatePath("/blog");
   revalidatePath("/admin/blogs");

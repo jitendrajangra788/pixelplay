@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
 import { requireAdmin } from "@/lib/auth";
@@ -12,7 +12,7 @@ import { parseVideo } from "@/lib/video";
 import { videoSchema } from "@/lib/validators";
 
 function revalidateVideos() {
-  revalidateTag("home", "max");
+  updateTag("home");
   revalidatePath("/", "layout");
   revalidatePath("/videos");
   revalidatePath("/admin/videos");

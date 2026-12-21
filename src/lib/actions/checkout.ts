@@ -1,7 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
 import { getAccount } from "@/lib/account";
@@ -226,7 +226,7 @@ export async function confirmPayment(_prev: ActionState, formData: FormData): Pr
     console.info(`[order-notify] ${commerce.orderNotifyEmail} · order ${order.id} paid · ${order.totalCents} cents`);
   }
 
-  revalidateTag("home", "max");
+  updateTag("home");
   revalidatePath("/puzzles");
   revalidatePath("/admin");
   revalidatePath("/admin/inventory");

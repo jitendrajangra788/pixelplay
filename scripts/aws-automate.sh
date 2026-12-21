@@ -45,7 +45,7 @@ crontab -l 2>/dev/null | grep -v -e auto-deploy.sh -e backup-db.sh -e 'pixelplay
 cat >> "$CRON_TMP" <<EOF
 */2 * * * * $APP_DIR/scripts/auto-deploy.sh
 30 2 * * * $HOME/backup-db.sh >> $APP_DIR/logs/backup.log 2>&1
-*/5 * * * * curl -fsS -m 20 -o /dev/null http://127.0.0.1:3000 || (PATH=/usr/bin:/bin pm2 restart pixelplay >> $APP_DIR/logs/health.log 2>&1) # pixelplay-health
+*/5 * * * * flock -n $APP_DIR/logs/deploy.lock -c 'curl -fsS -m 20 -o /dev/null http://127.0.0.1:3000 || (PATH=/usr/bin:/bin pm2 restart pixelplay >> $APP_DIR/logs/health.log 2>&1)' # pixelplay-health
 EOF
 crontab "$CRON_TMP"
 rm -f "$CRON_TMP"

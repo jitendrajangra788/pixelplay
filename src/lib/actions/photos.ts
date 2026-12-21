@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
 import { requireAdmin } from "@/lib/auth";
@@ -68,7 +68,7 @@ export async function createPhotos(_prev: ActionState, formData: FormData): Prom
 
   if (!created.length) return fail("Choose at least one image.", { images: "Choose at least one image." });
   await prisma.photo.createMany({ data: created });
-  revalidateTag("home", "max");
+  updateTag("home");
   revalidatePath("/", "layout");
   revalidatePath("/gallery");
   revalidatePath("/admin/photos");
@@ -97,7 +97,7 @@ export async function updatePhoto(_prev: ActionState, formData: FormData): Promi
   }
 
   await prisma.photo.update({ where: { id }, data: { ...result.data, imageUrl } });
-  revalidateTag("home", "max");
+  updateTag("home");
   revalidatePath("/", "layout");
   revalidatePath("/gallery");
   revalidatePath("/admin/photos");
@@ -111,7 +111,7 @@ export async function deletePhoto(_prev: ActionState, formData: FormData): Promi
   if (!existing) return fail("That photo no longer exists.");
   await prisma.photo.delete({ where: { id } });
   await removeUpload(existing.imageUrl);
-  revalidateTag("home", "max");
+  updateTag("home");
   revalidatePath("/", "layout");
   revalidatePath("/gallery");
   revalidatePath("/admin/photos");
@@ -125,7 +125,7 @@ export async function setPhotoPublished(_prev: ActionState, formData: FormData):
   const existing = await prisma.photo.findUnique({ where: { id }, select: { id: true } });
   if (!existing) return fail("That photo no longer exists.");
   await prisma.photo.update({ where: { id }, data: { published } });
-  revalidateTag("home", "max");
+  updateTag("home");
   revalidatePath("/", "layout");
   revalidatePath("/gallery");
   revalidatePath("/admin/photos");

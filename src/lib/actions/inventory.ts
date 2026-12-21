@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
 import { logAudit } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth";
@@ -46,7 +46,7 @@ export async function adjustInventory(_prev: ActionState, formData: FormData): P
     },
   });
 
-  revalidateTag("home", "max");
+  updateTag("home");
   revalidatePath("/puzzles");
   revalidatePath(`/puzzles/${existing.slug}`);
   revalidatePath("/admin");
