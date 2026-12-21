@@ -58,8 +58,9 @@ fi
 
 echo "==> 5/7 Installing dependencies, building & seeding..."
 npm ci
+npx prisma migrate deploy
+npm run db:seed
 npm run build
-npm run db:seed || true
 
 echo "==> 6/7 Starting app with PM2..."
 pm2 delete pixelplay >/dev/null 2>&1 || true
