@@ -16,7 +16,12 @@ type Props = SlugProps;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const puzzle = await prisma.puzzle.findUnique({ where: { slug } });
-  return { title: puzzle ? `${puzzle.name} solution` : "Solution" };
+  if (!puzzle) return { title: "Solution", robots: { index: false } };
+  return {
+    title: `${puzzle.name} solution`,
+    description: `Step-by-step solution and video guide for the ${puzzle.name} wooden IQ puzzle.`,
+    alternates: { canonical: `/puzzles/${puzzle.slug}/solution` },
+  };
 }
 
 export default async function PuzzleSolutionPage({ params }: Props) {

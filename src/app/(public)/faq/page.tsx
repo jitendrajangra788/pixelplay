@@ -8,6 +8,7 @@ import { storeButtonClass, storeGhostClass } from "@/lib/styles";
 
 export const metadata: Metadata = {
   title: "FAQ",
+  alternates: { canonical: "/faq" },
   description: "Answers to common questions about shipping, solutions, returns, and the A3 IQ Puzzle shop.",
 };
 

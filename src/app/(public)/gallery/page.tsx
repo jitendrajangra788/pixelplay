@@ -11,6 +11,7 @@ import { cn, firstParam, pageCount, parsePage, withQuery } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Gallery",
+  alternates: { canonical: "/gallery" },
   description: "Photos from events, setups, and the puzzle studio.",
 };
 

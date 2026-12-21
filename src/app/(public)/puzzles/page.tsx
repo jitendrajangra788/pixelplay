@@ -11,10 +11,28 @@ import { getSettings } from "@/lib/queries";
 import { storeChipActiveClass, storeChipClass, storeFieldClass } from "@/lib/styles";
 import { cn, firstParam, formatMoney, pageCount, parsePage, ratingOf, withQuery } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "Shop Puzzles",
-  description: "Browse premium wooden IQ puzzles — mechanical, logical, and educational.",
-};
+export async function generateMetadata({ searchParams }: SearchProps): Promise<Metadata> {
+  const params = await searchParams;
+  const slug = firstParam(params.category);
+  const category = slug
+    ? await prisma.category.findFirst({ where: { slug, active: true }, select: { name: true, slug: true, description: true } })
+    : null;
+  const searching = Boolean(firstParam(params.q));
+  if (category) {
+    return {
+      title: `${category.name} — Wooden IQ Puzzles`,
+      description: category.description || `Shop ${category.name} wooden IQ puzzles and brain teasers online in India.`,
+      alternates: { canonical: `/puzzles?category=${encodeURIComponent(category.slug)}` },
+      robots: searching ? { index: false, follow: true } : undefined,
+    };
+  }
+  return {
+    title: "Shop Wooden IQ Puzzles Online",
+    description: "Browse premium wooden IQ puzzles and brain teasers — mechanical, logical, and educational. Fast delivery across India.",
+    alternates: { canonical: "/puzzles" },
+    robots: searching ? { index: false, follow: true } : undefined,
+  };
+}
 
 export default async function PuzzlesPage({ searchParams }: SearchProps) {
   const params = await searchParams;

@@ -7,6 +7,7 @@ import { formatMoney } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Shipping & Returns",
+  alternates: { canonical: "/shipping" },
   description: "Shipping rates, delivery, exchange-only policy, and online payment at A3 IQ Puzzle.",
 };
 

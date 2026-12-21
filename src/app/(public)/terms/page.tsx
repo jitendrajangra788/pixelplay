@@ -4,7 +4,7 @@ import { PageHeader, PageShell, PolicyCard, StoreTrustStrip } from "@/components
 import { getSettings } from "@/lib/queries";
 import { storeGhostClass } from "@/lib/styles";
 
-export const metadata: Metadata = { title: "Terms & Conditions" };
+export const metadata: Metadata = { title: "Terms & Conditions", alternates: { canonical: "/terms" } };
 
 export default async function TermsPage() {
   const settings = await getSettings();

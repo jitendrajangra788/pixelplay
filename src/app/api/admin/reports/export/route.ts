@@ -30,7 +30,7 @@ export async function GET(request: Request) {
   });
 
   let rows: Array<Record<string, string | number>> = [];
-  let filenameBase = `report-${type}-${filter.range}`;
+  const filenameBase = `report-${type}-${filter.range}`;
 
   if (type === "orders") {
     const data = await getSalesReport(filter, 1, 5000);

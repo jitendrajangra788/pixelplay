@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader, PageShell, PolicyCard, StoreTrustStrip } from "@/components/site/chrome";
 import { getSettings } from "@/lib/queries";
 
-export const metadata: Metadata = { title: "Privacy Policy" };
+export const metadata: Metadata = { title: "Privacy Policy", alternates: { canonical: "/privacy" } };
 
 export default async function PrivacyPage() {
   const settings = await getSettings();

@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { AccountNav } from "@/components/site/account-nav";
 import { PageShell } from "@/components/site/chrome";
 import { getAccount } from "@/lib/account";
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function AccountLayout({ children }: { children: React.ReactNode }) {
   const account = await getAccount();

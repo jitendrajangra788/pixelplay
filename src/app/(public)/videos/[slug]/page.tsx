@@ -18,6 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: video.seoTitle || video.title,
     description: excerpt(video.seoDescription || video.description),
+    alternates: { canonical: `/videos/${video.slug}` },
   };
 }
 

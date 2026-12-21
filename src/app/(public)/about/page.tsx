@@ -8,6 +8,7 @@ import { formatMoney } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "About",
+  alternates: { canonical: "/about" },
   description: "Wooden IQ puzzles to challenge, solve, and evolve — A3 IQ Puzzle, Jaipur.",
 };
 

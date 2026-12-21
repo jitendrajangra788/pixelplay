@@ -13,6 +13,7 @@ import { cn, firstParam, pageCount, parsePage, withQuery } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Blog",
+  alternates: { canonical: "/blog" },
   description: "Puzzle notes, guides, and new arrivals.",
 };
 

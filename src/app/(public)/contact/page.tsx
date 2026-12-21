@@ -6,6 +6,7 @@ import { getSettings } from "@/lib/queries";
 
 export const metadata: Metadata = {
   title: "Contact",
+  alternates: { canonical: "/contact" },
   description: "Questions about a puzzle or order? Send us a note.",
 };
 

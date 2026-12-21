@@ -7,6 +7,7 @@ import { getSettings } from "@/lib/queries";
 
 export const metadata: Metadata = {
   title: "How to play",
+  alternates: { canonical: "/how-to-play" },
   description: "Browse puzzles, read the details, and unlock solutions when you are ready.",
 };
 

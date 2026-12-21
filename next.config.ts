@@ -2,6 +2,17 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
 
+function canonicalHost() {
+  try {
+    const url = new URL(process.env.NEXT_PUBLIC_SITE_URL || "");
+    return url.hostname.startsWith("www.") || url.hostname === "localhost" ? null : url;
+  } catch {
+    return null;
+  }
+}
+
+const canonical = canonicalHost();
+
 const nextConfig: NextConfig = {
   // libheif-js ships a WASM bundle. Keeping these packages external lets the
   // HEIC decoder load that bundle from node_modules on Windows.
@@ -43,9 +54,28 @@ const nextConfig: NextConfig = {
       { source: "/categories", destination: "/puzzles", permanent: true },
       { source: "/categories/:slug", destination: "/puzzles?category=:slug", permanent: true },
       { source: "/shipping-returns", destination: "/shipping", permanent: true },
+      ...(canonical
+        ? [
+            {
+              source: "/:path*",
+              has: [{ type: "host" as const, value: `www.${canonical.hostname}` }],
+              destination: `${canonical.origin}/:path*`,
+              permanent: true,
+            },
+          ]
+        : []),
     ];
   },
   headers: async () => [
+    {
+      source: "/:path*",
+      headers: [
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+      ],
+    },
     {
       source: "/media/:path*",
       headers: [

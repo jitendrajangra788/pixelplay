@@ -11,6 +11,7 @@ import { cn, firstParam, pageCount, parsePage, withQuery } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Videos",
+  alternates: { canonical: "/videos" },
   description: "Solution films and shop videos from the studio.",
 };
 

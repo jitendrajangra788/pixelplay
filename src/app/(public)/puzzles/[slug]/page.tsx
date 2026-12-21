@@ -14,6 +14,8 @@ import { isInStock, stockLabel } from "@/lib/inventory";
 import { PriceDisplay, PriceInline } from "@/components/site/price";
 import { ratingOf } from "@/lib/utils";
 import { parseVideo } from "@/lib/video";
+import { absoluteUrl, jsonLdHtml, oneYearFromToday, plainText, rupees } from "@/lib/seo";
+import { siteUrl } from "@/lib/utils";
 
 type Props = SlugProps;
 
@@ -23,21 +25,31 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     where: { slug },
     include: { images: { orderBy: { sortOrder: "asc" }, take: 1 } },
   });
-  if (!puzzle || !puzzle.published) return { title: "Puzzle" };
-  const title = puzzle.name;
-  const description = puzzle.shortDescription || puzzle.description;
+  if (!puzzle || !puzzle.published) return { title: "Puzzle", robots: { index: false } };
+  const title = puzzle.seoTitle || puzzle.name;
+  const description = plainText(puzzle.seoDescription || puzzle.shortDescription || puzzle.description, 160);
   const image = puzzle.images[0]?.imageUrl;
+  const url = `/puzzles/${puzzle.slug}`;
   return {
     title,
     description,
+    alternates: { canonical: url },
     openGraph: {
+      type: "website",
+      url,
       title,
       description,
       images: image ? [{ url: image, alt: puzzle.name }] : undefined,
     },
     twitter: {
+      card: "summary_large_image",
+      title,
+      description,
       images: image ? [image] : undefined,
     },
+    other: puzzle.priceCents
+      ? { "product:price:amount": rupees(puzzle.priceCents), "product:price:currency": "INR" }
+      : undefined,
   };
 }
 
@@ -73,8 +85,70 @@ export default async function PuzzlePage({ params }: Props) {
     { title: "Warranty", body: puzzle.warrantyText },
   ].filter((block) => block.body.trim());
 
+  const pageUrl = absoluteUrl(`/puzzles/${puzzle.slug}`);
+  const priceValidUntil = oneYearFromToday();
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        "@id": `${pageUrl}#product`,
+        name: puzzle.name,
+        url: pageUrl,
+        description: plainText(puzzle.shortDescription || puzzle.description, 5000),
+        image: puzzle.images.map((image) => absoluteUrl(image.imageUrl)),
+        sku: puzzle.sku || puzzle.slug,
+        gtin: /^\d{8,14}$/.test(puzzle.barcode) ? puzzle.barcode : undefined,
+        mpn: puzzle.sku || undefined,
+        category: puzzle.category.name,
+        brand: { "@type": "Brand", name: puzzle.brand || "A3 IQ Puzzle" },
+        offers: puzzle.priceCents
+          ? {
+              "@type": "Offer",
+              url: pageUrl,
+              priceCurrency: "INR",
+              price: rupees(puzzle.priceCents),
+              priceValidUntil,
+              itemCondition: "https://schema.org/NewCondition",
+              availability: available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+              seller: { "@id": `${siteUrl()}/#organization` },
+              shippingDetails: {
+                "@type": "OfferShippingDetails",
+                shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" },
+              },
+            }
+          : undefined,
+        aggregateRating: summary.reviewCount
+          ? { "@type": "AggregateRating", ratingValue: summary.rating, reviewCount: summary.reviewCount, bestRating: 5, worstRating: 1 }
+          : undefined,
+        review: puzzle.reviews.slice(0, 10).map((review) => ({
+          "@type": "Review",
+          reviewRating: { "@type": "Rating", ratingValue: review.rating, bestRating: 5, worstRating: 1 },
+          author: { "@type": "Person", name: review.user.name || "Customer" },
+          reviewBody: review.body || undefined,
+          datePublished: review.createdAt.toISOString().slice(0, 10),
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+          { "@type": "ListItem", position: 2, name: "Shop", item: absoluteUrl("/puzzles") },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: puzzle.category.name,
+            item: absoluteUrl(`/puzzles?category=${encodeURIComponent(puzzle.category.slug)}`),
+          },
+          { "@type": "ListItem", position: 4, name: puzzle.name, item: pageUrl },
+        ],
+      },
+    ],
+  };
+
   return (
     <div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(structuredData) }} />
       <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
         <nav className="flex flex-wrap items-center gap-2 text-xs text-[#9a9080] sm:text-sm" aria-label="Breadcrumb">
           <Link href="/puzzles" className="transition hover:text-[#e8d48a]">

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { BrandSeal } from "@/components/site/brand-lockup";
@@ -7,6 +8,10 @@ import { HomeGoldStreaks } from "@/components/site/home-gold-streaks";
 import { HomeProductCard } from "@/components/site/home-product-card";
 import { HomeReveal } from "@/components/site/home-reveal";
 import { getHomePage } from "@/lib/queries";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 const pillars = [
   {

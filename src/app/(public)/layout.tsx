@@ -6,6 +6,7 @@ import { ShopProvider } from "@/components/site/shop-provider";
 import { SoftReload } from "@/components/site/soft-reload";
 import { getAccountSession } from "@/lib/account";
 import { getSettings } from "@/lib/queries";
+import { jsonLdHtml, siteGraph } from "@/lib/seo";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   // JWT only — avoid a DB round-trip on every storefront page just for the header.
@@ -14,6 +15,7 @@ export default async function PublicLayout({ children }: { children: React.React
   return (
     <ShopProvider loggedIn={Boolean(account)}>
       <div className="storefront flex min-h-screen flex-1 flex-col">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(siteGraph(settings)) }} />
         <Suspense fallback={null}>
           <NavigationProgress />
         </Suspense>
