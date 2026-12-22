@@ -228,6 +228,7 @@ model User {
   downloads    Download[]
   reviews      Review[]
   orders       ShopOrder[]
+  addresses    UserAddress[]
 
   @@index([disabled, createdAt])
   @@index([name])
@@ -278,6 +279,7 @@ model Puzzle {
   solution            Solution?
   downloads           Download[]
   reviews             Review[]
+  restockRequests     RestockRequest[]
   collections         CollectionPuzzle[]
   createdAt           DateTime        @default(now())
   updatedAt           DateTime        @updatedAt
@@ -348,6 +350,7 @@ model Review {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   rating    Int
   body      String   @default("") @db.Text
+  imageUrl  String   @default("")
   createdAt DateTime @default(now())
 
   @@unique([puzzleId, userId])
@@ -370,12 +373,15 @@ model ShopOrder {
   country        String          @default("")
   shippingCents  Int             @default(0)
   discountCents  Int             @default(0)
+  bundleDiscountCents Int        @default(0)
   promoCode      String          @default("")
   totalCents     Int
   status         String          @default("pending")
   paymentMethod  String          @default("")
   paymentBrand   String          @default("")
   paymentLast4   String          @default("")
+  razorpayOrderId   String       @default("")
+  razorpayPaymentId String       @default("")
   trackingCode   String          @default("")
   carrier        String          @default("")
   trackingUrl    String          @default("")
@@ -479,5 +485,52 @@ model Setting {
   returnsPolicy       String   @default("") @db.Text
   razorpayKeyId       String   @default("")
   stripePublishableKey String  @default("")
+  whatsappNumber      String   @default("")
+  bundleMinQty        Int      @default(0)
+  bundleDiscountPercent Int    @default(0)
   updatedAt           DateTime @updatedAt
+}
+
+model UserAddress {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label      String   @default("Home")
+  name       String   @default("")
+  phone      String   @default("")
+  address1   String   @default("")
+  address2   String   @default("")
+  city       String   @default("")
+  region     String   @default("")
+  postalCode String   @default("")
+  country    String   @default("IN")
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([userId, isDefault])
+  @@index([userId, createdAt])
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  active    Boolean  @default(true)
+  source    String   @default("footer")
+  createdAt DateTime @default(now())
+
+  @@index([active, createdAt])
+}
+
+model RestockRequest {
+  id        String    @id @default(cuid())
+  puzzleId  String
+  puzzle    Puzzle    @relation(fields: [puzzleId], references: [id], onDelete: Cascade)
+  email     String
+  notifiedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@unique([puzzleId, email])
+  @@index([puzzleId, notifiedAt])
+  @@index([notifiedAt, createdAt])
 }

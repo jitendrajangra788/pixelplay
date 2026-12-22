@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 const links = [
   { href: "/account", label: "Overview", match: (path: string) => path === "/account" },
   { href: "/account/orders", label: "Orders", match: (path: string) => path.startsWith("/account/orders") },
+  { href: "/account/addresses", label: "Addresses", match: (path: string) => path.startsWith("/account/addresses") },
   { href: "/account/profile", label: "Profile", match: (path: string) => path.startsWith("/account/profile") },
   { href: "/wishlist", label: "Wishlist", match: (path: string) => path.startsWith("/wishlist") },
   { href: "/cart", label: "Cart", match: (path: string) => path.startsWith("/cart") },

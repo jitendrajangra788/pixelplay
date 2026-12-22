@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { initialState } from "@/lib/action-state";
 import { submitReview } from "@/lib/actions/account";
 import { storeButtonClass, storeFieldClass } from "@/lib/styles";
@@ -16,10 +16,11 @@ export function ReviewForm({
   puzzleId: string;
   returnPath: string;
   signedIn: boolean;
-  current?: { rating: number; body: string };
+  current?: { rating: number; body: string; imageUrl?: string };
 }) {
   const router = useRouter();
   const [state, action] = useActionState(submitReview, initialState);
+  const [preview, setPreview] = useState<string>("");
 
   useEffect(() => {
     if (state.ok) router.refresh();
@@ -55,6 +56,26 @@ export function ReviewForm({
         <textarea name="body" rows={4} defaultValue={current?.body} placeholder="How did this puzzle play?" className={storeFieldClass} aria-invalid={state.fieldErrors?.body ? true : undefined} />
         {state.fieldErrors?.body ? <span className="text-sm text-rose-400">{state.fieldErrors.body}</span> : null}
       </label>
+      <label className="grid gap-1 text-sm font-medium text-[#f3eee4]">
+        Photo of your solved puzzle <span className="font-normal text-[#9a9080]">(optional)</span>
+        <input
+          type="file"
+          name="photo"
+          accept="image/png,image/jpeg,image/webp,image/heic,image/heif"
+          className={storeFieldClass}
+          aria-invalid={state.fieldErrors?.photo ? true : undefined}
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            setPreview(file ? URL.createObjectURL(file) : "");
+          }}
+        />
+        {state.fieldErrors?.photo ? <span className="text-sm text-rose-400">{state.fieldErrors.photo}</span> : null}
+        <span className="text-xs font-normal text-[#7d766a]">JPG, PNG, WEBP or HEIC — shown with your review.</span>
+      </label>
+      {preview || current?.imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={preview || current?.imageUrl} alt="Review photo preview" className="h-28 w-28 rounded-2xl object-cover" />
+      ) : null}
       <button className={`${storeButtonClass} w-fit`}>{current ? "Update rating" : "Save rating"}</button>
     </form>
   );

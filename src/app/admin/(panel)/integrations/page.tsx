@@ -22,7 +22,7 @@ export default async function IntegrationsPage({ searchParams }: SearchProps) {
         description="Payment keys & notify hooks. Secrets stay in env."
       />
       <AdminSettingsTabs active="integrations" />
-      <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {status.map((item) => (
           <div key={item.id} className="rounded-2xl border border-neutral-200 bg-white px-3.5 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
             <div className="flex items-center justify-between gap-2">

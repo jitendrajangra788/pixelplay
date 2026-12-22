@@ -8,6 +8,35 @@ import { storeButtonClass, storeFieldClass } from "@/lib/styles";
 
 type PayMethod = "upi" | "card" | "netbanking" | "wallet";
 
+type RazorpaySuccess = {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+};
+
+type RazorpayInstance = {
+  open: () => void;
+  on: (event: string, callback: (response: { error?: { description?: string } }) => void) => void;
+};
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => RazorpayInstance;
+  }
+}
+
+function loadRazorpayScript(): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (window.Razorpay) return resolve(true);
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
+
 function digitsOnly(value: string) {
   return value.replace(/\D/g, "");
 }
@@ -59,11 +88,13 @@ export function PaymentForm({
   totalLabel,
   gatewayName = "A3 Pay",
   enabledMethods = ["upi", "card", "netbanking", "wallet"],
+  razorpay = null,
 }: {
   orderId: string;
   totalLabel: string;
   gatewayName?: string;
   enabledMethods?: PayMethod[];
+  razorpay?: { customerName: string; email: string; phone: string } | null;
 }) {
   const available = methods.filter((item) => enabledMethods.includes(item.id));
   const [state, action] = useActionState(confirmPayment, initialState);
@@ -76,6 +107,8 @@ export function PaymentForm({
   const [bank, setBank] = useState(banks[0]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [payError, setPayError] = useState("");
+  const [payBusy, setPayBusy] = useState(false);
 
   useEffect(() => {
     if (!state.ok && state.message) setBusy(false);
@@ -118,6 +151,106 @@ export function PaymentForm({
 
     setError("");
     setBusy(true);
+  }
+
+  async function payWithRazorpay() {
+    if (!razorpay || payBusy) return;
+    setPayBusy(true);
+    setPayError("");
+    try {
+      const created = await fetch("/api/payments/razorpay/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId }),
+      }).then((response) => response.json()) as {
+        ok: boolean;
+        message?: string;
+        keyId?: string;
+        razorpayOrderId?: string;
+        amount?: number;
+        currency?: string;
+        orderCode?: string;
+      };
+      if (!created.ok || !created.keyId || !created.razorpayOrderId) {
+        setPayError(created.message || "Could not start payment. Please try again.");
+        setPayBusy(false);
+        return;
+      }
+      const loaded = await loadRazorpayScript();
+      if (!loaded || !window.Razorpay) {
+        setPayError("Payment window could not load. Check your connection and try again.");
+        setPayBusy(false);
+        return;
+      }
+      const rzp = new window.Razorpay({
+        key: created.keyId,
+        amount: created.amount,
+        currency: created.currency || "INR",
+        order_id: created.razorpayOrderId,
+        name: "A3 IQ Puzzle",
+        description: created.orderCode ? `Order ${created.orderCode}` : "Puzzle order",
+        prefill: {
+          name: razorpay.customerName,
+          email: razorpay.email,
+          contact: razorpay.phone,
+        },
+        theme: { color: "#b8962e" },
+        modal: { ondismiss: () => setPayBusy(false) },
+        handler: async (response: RazorpaySuccess) => {
+          setPayError("Verifying your payment…");
+          try {
+            const verified = await fetch("/api/payments/razorpay/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(response),
+            }).then((res) => res.json()) as { ok: boolean; message?: string; redirect?: string };
+            if (verified.ok && verified.redirect) {
+              window.location.href = verified.redirect;
+              return;
+            }
+            setPayError(verified.message || "Payment verification failed. If money was deducted, your order will be confirmed automatically.");
+          } catch {
+            setPayError("Could not verify payment right now. Your order will be confirmed automatically if payment succeeded.");
+          }
+          setPayBusy(false);
+        },
+      });
+      rzp.on("payment.failed", (response) => {
+        setPayError(response.error?.description || "Payment failed. Please try another method.");
+        setPayBusy(false);
+      });
+      rzp.open();
+    } catch {
+      setPayError("Could not start payment. Please try again.");
+      setPayBusy(false);
+    }
+  }
+
+  if (razorpay) {
+    return (
+      <div className="overflow-hidden rounded-[1.5rem] border border-[#d4af37]/20 bg-[#12100c] shadow-[0_24px_60px_-40px_rgba(201,162,39,0.12)]">
+        <div className="flex flex-col gap-2 border-b border-[#d4af37]/20 bg-[#080808] px-4 py-4 text-[#fff] sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/50">Razorpay secure payment</p>
+            <p className="mt-1 text-sm text-white/80">UPI · Cards · Netbanking · Wallets</p>
+          </div>
+          <p className="shrink-0 text-lg font-semibold">{totalLabel}</p>
+        </div>
+        <div className="p-5 sm:p-6">
+          {payError ? (
+            <p className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300" role="alert">
+              {payError}
+            </p>
+          ) : null}
+          <button type="button" onClick={payWithRazorpay} disabled={payBusy} className={`${storeButtonClass} w-full`}>
+            {payBusy ? "Opening secure payment…" : `Pay ${totalLabel} with Razorpay`}
+          </button>
+          <p className="mt-3 text-center text-xs text-neutral-500">
+            256-bit encryption · You will be redirected to Razorpay to complete payment.
+          </p>
+        </div>
+      </div>
+    );
   }
 
   return (

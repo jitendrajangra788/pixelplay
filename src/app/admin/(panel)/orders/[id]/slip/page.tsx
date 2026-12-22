@@ -33,6 +33,7 @@ export default async function PackingSlipPage({ params }: IdProps) {
   const storeName = setting?.siteName?.trim() || "A3 IQ Puzzle";
   const subtotal = order.items.reduce((sum, item) => sum + item.priceCents * item.quantity, 0);
   const discount = order.discountCents || 0;
+  const bundleDiscount = order.bundleDiscountCents || 0;
 
   return (
     <div className="min-h-screen bg-neutral-100 px-3 py-6 print:min-h-0 print:bg-white print:p-0 [print-color-adjust:exact] [-webkit-print-color-adjust:exact]">
@@ -191,6 +192,12 @@ export default async function PackingSlipPage({ params }: IdProps) {
                 <dt className="text-neutral-500">Subtotal</dt>
                 <dd className="tabular-nums">{formatMoney(subtotal)}</dd>
               </div>
+              {bundleDiscount > 0 ? (
+                <div className="flex justify-between gap-4">
+                  <dt className="text-neutral-500">Bundle discount</dt>
+                  <dd className="tabular-nums text-emerald-700">−{formatMoney(bundleDiscount)}</dd>
+                </div>
+              ) : null}
               {discount > 0 ? (
                 <div className="flex justify-between gap-4">
                   <dt className="text-neutral-500">Discount</dt>

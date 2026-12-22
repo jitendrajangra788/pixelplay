@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PuzzleGallery } from "@/components/site/puzzle-gallery";
 import { PuzzleLocalizedContent } from "@/components/site/puzzle-locale";
+import { RestockForm } from "@/components/site/restock-form";
 import { ReviewForm } from "@/components/site/review-form";
 import { ShopActions } from "@/components/site/shop-actions";
 import { Stars } from "@/components/site/stars";
@@ -126,6 +127,7 @@ export default async function PuzzlePage({ params }: Props) {
           reviewRating: { "@type": "Rating", ratingValue: review.rating, bestRating: 5, worstRating: 1 },
           author: { "@type": "Person", name: review.user.name || "Customer" },
           reviewBody: review.body || undefined,
+          ...(review.imageUrl ? { image: absoluteUrl(review.imageUrl) } : {}),
           datePublished: review.createdAt.toISOString().slice(0, 10),
         })),
       },
@@ -238,6 +240,13 @@ export default async function PuzzlePage({ params }: Props) {
                       inStock={available}
                       stockNote={puzzle.trackInventory ? stockLabel(puzzle) : undefined}
                     />
+
+                    {!available && puzzle.priceCents > 0 ? (
+                      <div className="mt-4 rounded-2xl border border-[#d4af37]/20 bg-[#14110e] p-4">
+                        <p className="mb-3 text-sm font-semibold text-[#f3eee4]">Sold out right now</p>
+                        <RestockForm puzzleId={puzzle.id} defaultEmail={account?.email ?? ""} />
+                      </div>
+                    ) : null}
                   </div>
 
                   {puzzle.solution?.published ? (
@@ -341,7 +350,7 @@ export default async function PuzzlePage({ params }: Props) {
               puzzleId={puzzle.id}
               returnPath={`/puzzles/${puzzle.slug}`}
               signedIn={Boolean(account)}
-              current={mine ? { rating: mine.rating, body: mine.body } : undefined}
+              current={mine ? { rating: mine.rating, body: mine.body, imageUrl: mine.imageUrl || undefined } : undefined}
             />
             {puzzle.reviews.length ? (
               <ul className="mt-6 space-y-3 border-t border-[#d4af37]/15 pt-6">
@@ -350,6 +359,17 @@ export default async function PuzzlePage({ params }: Props) {
                     <Stars value={review.rating} compact />
                     <p className="mt-2 text-sm font-semibold text-[#f3eee4]">{review.user.name || "Customer"}</p>
                     {review.body ? <p className="mt-1 text-sm leading-6 text-[#9a9080]">{review.body}</p> : null}
+                    {review.imageUrl ? (
+                      <a
+                        href={review.imageUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="relative mt-3 block h-28 w-28 overflow-hidden rounded-xl"
+                        aria-label={`Photo by ${review.user.name || "customer"}`}
+                      >
+                        <Cover src={review.imageUrl} alt="" sizes="112px" />
+                      </a>
+                    ) : null}
                   </li>
                 ))}
               </ul>

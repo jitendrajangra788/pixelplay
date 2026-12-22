@@ -8,7 +8,8 @@ import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
 import { getAccount, safeReturnPath } from "@/lib/account";
 import { prisma } from "@/lib/db";
 import { ACCOUNT_COOKIE, signSession } from "@/lib/session-token";
-import { accountSchema, customerLoginSchema, profileSchema, reviewSchema } from "@/lib/validators";
+import { removeUpload, saveImage } from "@/lib/uploads";
+import { accountSchema, addressSchema, customerLoginSchema, profileSchema, reviewSchema } from "@/lib/validators";
 
 async function establishSession(user: { id: string; email: string; name: string }) {
   const token = await signSession({ sub: user.id, email: user.email, name: user.name });
@@ -141,13 +142,110 @@ export async function submitReview(_prev: ActionState, formData: FormData): Prom
   });
   if (!puzzle?.published) return fail("That puzzle is not available.");
 
+  // Optional photo of the solved puzzle.
+  const existing = await prisma.review.findUnique({
+    where: { puzzleId_userId: { puzzleId: puzzle.id, userId: account.id } },
+    select: { imageUrl: true },
+  });
+  let imageUrl = existing?.imageUrl ?? "";
+  const photo = formData.get("photo");
+  if (photo instanceof File && photo.size > 0) {
+    try {
+      const saved = await saveImage(photo);
+      if (saved) {
+        if (imageUrl) await removeUpload(imageUrl).catch(() => undefined);
+        imageUrl = saved;
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "That photo could not be saved.";
+      return fail(message, { photo: message });
+    }
+  }
+
   await prisma.review.upsert({
     where: { puzzleId_userId: { puzzleId: puzzle.id, userId: account.id } },
-    update: { rating: Number(parsed.data.rating), body: parsed.data.body ?? "" },
-    create: { puzzleId: puzzle.id, userId: account.id, rating: Number(parsed.data.rating), body: parsed.data.body ?? "" },
+    update: { rating: Number(parsed.data.rating), body: parsed.data.body ?? "", imageUrl },
+    create: { puzzleId: puzzle.id, userId: account.id, rating: Number(parsed.data.rating), body: parsed.data.body ?? "", imageUrl },
   });
   revalidatePath(`/puzzles/${puzzle.slug}`);
   revalidatePath("/puzzles");
   revalidatePath("/");
   return { ok: true, message: "Your rating is saved." };
+}
+
+export async function addAddress(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const account = await getAccount();
+  if (!account) return fail("Log in to save an address.");
+
+  const parsed = addressSchema.safeParse({
+    label: formData.get("label") ?? "",
+    name: formData.get("name"),
+    phone: formData.get("phone"),
+    address1: formData.get("address1"),
+    address2: formData.get("address2") ?? "",
+    city: formData.get("city"),
+    region: formData.get("region"),
+    postalCode: formData.get("postalCode"),
+    country: formData.get("country") ?? "IN",
+  });
+  if (!parsed.success) return fail("Check the address fields.", fieldErrors(parsed.error.issues));
+
+  const existingCount = await prisma.userAddress.count({ where: { userId: account.id } });
+  const makeDefault = existingCount === 0 || String(formData.get("isDefault") ?? "") === "1";
+  if (makeDefault) {
+    await prisma.userAddress.updateMany({ where: { userId: account.id }, data: { isDefault: false } });
+  }
+  await prisma.userAddress.create({
+    data: {
+      userId: account.id,
+      label: parsed.data.label || "Home",
+      name: parsed.data.name,
+      phone: parsed.data.phone,
+      address1: parsed.data.address1,
+      address2: parsed.data.address2 ?? "",
+      city: parsed.data.city,
+      region: parsed.data.region,
+      postalCode: parsed.data.postalCode,
+      country: parsed.data.country,
+      isDefault: makeDefault,
+    },
+  });
+  revalidatePath("/account/addresses");
+  revalidatePath("/account");
+  return { ok: true, message: "Address saved." };
+}
+
+export async function deleteAddress(formData: FormData): Promise<void> {
+  const account = await getAccount();
+  if (!account) return;
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+  const target = await prisma.userAddress.findFirst({ where: { id, userId: account.id }, select: { id: true, isDefault: true } });
+  if (!target) return;
+  await prisma.userAddress.delete({ where: { id: target.id } });
+  if (target.isDefault) {
+    const next = await prisma.userAddress.findFirst({
+      where: { userId: account.id },
+      orderBy: { createdAt: "asc" },
+      select: { id: true },
+    });
+    if (next) await prisma.userAddress.update({ where: { id: next.id }, data: { isDefault: true } });
+  }
+  revalidatePath("/account/addresses");
+  revalidatePath("/account");
+}
+
+export async function setDefaultAddress(formData: FormData): Promise<void> {
+  const account = await getAccount();
+  if (!account) return;
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+  const target = await prisma.userAddress.findFirst({ where: { id, userId: account.id }, select: { id: true } });
+  if (!target) return;
+  await prisma.$transaction([
+    prisma.userAddress.updateMany({ where: { userId: account.id }, data: { isDefault: false } }),
+    prisma.userAddress.update({ where: { id: target.id }, data: { isDefault: true } }),
+  ]);
+  revalidatePath("/account/addresses");
+  revalidatePath("/account");
 }

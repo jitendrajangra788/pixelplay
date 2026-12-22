@@ -4,6 +4,7 @@ import { Header } from "@/components/site/header";
 import { NavigationProgress } from "@/components/site/navigation-progress";
 import { ShopProvider } from "@/components/site/shop-provider";
 import { SoftReload } from "@/components/site/soft-reload";
+import { WhatsAppFloat } from "@/components/site/whatsapp-float";
 import { getAccountSession } from "@/lib/account";
 import { getSettings } from "@/lib/queries";
 import { jsonLdHtml, siteGraph } from "@/lib/seo";
@@ -23,6 +24,7 @@ export default async function PublicLayout({ children }: { children: React.React
         <Header siteName={settings.siteName} accountName={account?.name || ""} />
         <main className="flex-1">{children}</main>
         <Footer settings={settings} />
+        <WhatsAppFloat number={settings.whatsappNumber ?? ""} />
       </div>
     </ShopProvider>
   );

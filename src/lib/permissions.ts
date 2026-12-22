@@ -64,7 +64,7 @@ export function navPermissionFor(href: string): Permission | null {
   }
   if (href.startsWith("/admin/orders")) return "orders:manage";
   if (href.startsWith("/admin/promos")) return "promos:manage";
-  if (href.startsWith("/admin/customers") || href.startsWith("/admin/downloads")) {
+  if (href.startsWith("/admin/customers") || href.startsWith("/admin/downloads") || href.startsWith("/admin/newsletter")) {
     return "customers:manage";
   }
   if (href.startsWith("/admin/blogs") || href.startsWith("/admin/faqs") || href.startsWith("/admin/enquiries")) {

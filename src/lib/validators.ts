@@ -245,11 +245,20 @@ export const commerceSchema = z.object({
     .refine((value) => value === "" || z.string().email().safeParse(value).success, "Enter a valid notify email."),
   shippingPolicy: optionalText(8000),
   returnsPolicy: optionalText(8000),
+  bundleMinQty: z
+    .string()
+    .trim()
+    .refine((value) => value === "" || (Number.isInteger(Number(value)) && Number(value) >= 0 && Number(value) <= 99), "Bundle quantity must be 0–99 (0 disables)."),
+  bundleDiscountPercent: z
+    .string()
+    .trim()
+    .refine((value) => value === "" || (Number.isInteger(Number(value)) && Number(value) >= 0 && Number(value) <= 100), "Bundle discount must be 0–100%."),
 });
 
 export const integrationsSchema = z.object({
   razorpayKeyId: optionalText(120),
   stripePublishableKey: optionalText(200),
+  whatsappNumber: optionalText(30),
   paymentGatewayName: required("Gateway name", 2, 60),
   enableUpi: z.boolean(),
   enableCard: z.boolean(),
@@ -363,6 +372,18 @@ export const reviewSchema = z.object({
   puzzleId: z.string().trim().min(1),
   rating: z.string().trim().refine((value) => ["1", "2", "3", "4", "5"].includes(value), "Choose a rating from 1 to 5."),
   body: optionalText(1000),
+});
+
+export const addressSchema = z.object({
+  label: optionalText(40),
+  name: required("Full name", 2, 80),
+  phone: z.string().trim().min(7, "Enter a phone number.").max(20, "Phone number is too long."),
+  address1: required("Address", 4, 120),
+  address2: optionalText(120),
+  city: required("City", 2, 80),
+  region: required("State or region", 2, 80),
+  postalCode: required("Postal code", 3, 12),
+  country: z.enum(["US", "CA", "GB", "IN", "AU"]),
 });
 
 export const loginSchema = z.object({

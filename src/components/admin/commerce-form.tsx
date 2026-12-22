@@ -43,6 +43,8 @@ export function CommerceForm({
     orderNotifyEmail: string;
     shippingPolicy: string;
     returnsPolicy: string;
+    bundleMinQty: number;
+    bundleDiscountPercent: number;
   };
   saved?: boolean;
 }) {
@@ -50,6 +52,8 @@ export function CommerceForm({
   const errors = state.fieldErrors ?? {};
   const [flatInput, setFlatInput] = useState(centsToDollars(settings.flatShippingCents));
   const [freeInput, setFreeInput] = useState(centsToDollars(settings.freeShippingCents));
+  const [bundleQtyInput, setBundleQtyInput] = useState(settings.bundleMinQty ? String(settings.bundleMinQty) : "");
+  const [bundlePctInput, setBundlePctInput] = useState(settings.bundleDiscountPercent ? String(settings.bundleDiscountPercent) : "");
 
   const flatCents = dollarsToCents(String(parseMoneyInput(flatInput)));
   const freeCents = dollarsToCents(String(parseMoneyInput(freeInput)));
@@ -221,6 +225,44 @@ export function CommerceForm({
               </div>
             </div>
             {errors.enableUpi ? <p className="mt-2 text-sm text-rose-600">Enable at least one payment method.</p> : null}
+          </div>
+
+          <div className="border-t border-neutral-100 pt-4">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-neutral-400">Bundle / combo offer</p>
+            <p className="mt-1 text-xs leading-5 text-neutral-500">
+              Automatic discount when the cart holds enough items — applies before any promo code.
+              Leave both at 0 to switch off.
+            </p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <TextField
+                label="Min items for bundle"
+                name="bundleMinQty"
+                inputMode="numeric"
+                value={bundleQtyInput}
+                onChange={(event) => setBundleQtyInput(event.target.value.replace(/[^\d]/g, "").slice(0, 2))}
+                error={errors.bundleMinQty}
+                hint="Example: 2 = discount on 2+ puzzles"
+              />
+              <TextField
+                label="Bundle discount %"
+                name="bundleDiscountPercent"
+                inputMode="numeric"
+                value={bundlePctInput}
+                onChange={(event) => setBundlePctInput(event.target.value.replace(/[^\d]/g, "").slice(0, 3))}
+                error={errors.bundleDiscountPercent}
+                hint="Example: 10 = 10% off"
+              />
+            </div>
+            {Number(bundleQtyInput) > 0 && Number(bundlePctInput) > 0 ? (
+              <p className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs leading-5 text-emerald-900">
+                Customers automatically get <strong>{bundlePctInput}% off</strong> when their cart has{" "}
+                <strong>{bundleQtyInput}+ items</strong>. Shown in cart and checkout totals.
+              </p>
+            ) : (
+              <p className="mt-3 rounded-xl border border-neutral-200 bg-[#fafafa] px-3.5 py-2.5 text-xs leading-5 text-neutral-500">
+                Bundle offer is off. Set both values to switch it on.
+              </p>
+            )}
           </div>
         </AdminFormCard>
 

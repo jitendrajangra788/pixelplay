@@ -71,6 +71,9 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
             <Link href={`/admin/orders/${order.id}/slip`} className={buttonClass} target="_blank">
               Packing slip
             </Link>
+            <Link href={`/admin/orders/${order.id}/invoice`} className={compactGhostButtonClass} target="_blank">
+              Invoice (PDF)
+            </Link>
             {order.accessToken ? (
               <Link href={`/checkout/confirmation/${order.accessToken}`} className={compactGhostButtonClass} target="_blank">
                 Customer view
@@ -177,6 +180,9 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
 
             <dl className="mt-1 space-y-2 border-t border-neutral-100 pt-3 text-sm">
               <MoneyRow label="Subtotal" value={formatMoney(subtotal)} />
+              {order.bundleDiscountCents > 0 ? (
+                <MoneyRow label="Bundle discount" value={`−${formatMoney(order.bundleDiscountCents)}`} tone="ok" />
+              ) : null}
               {order.discountCents > 0 || order.promoCode ? (
                 <MoneyRow
                   label={`Discount${order.promoCode ? ` · ${order.promoCode}` : ""}`}

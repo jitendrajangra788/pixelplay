@@ -32,6 +32,7 @@ export async function evaluatePromo(input: {
   subtotalCents: number;
   email?: string;
   rates?: ShippingRates;
+  excludeOrderId?: string;
 }): Promise<PromoEval> {
   const code = normalizeCode(input.code);
   if (!code) return { ok: false, message: "Enter a promo code." };
@@ -59,6 +60,7 @@ export async function evaluatePromo(input: {
         email: input.email.toLowerCase(),
         promoCode: code,
         status: { notIn: ["cancelled"] },
+        ...(input.excludeOrderId ? { id: { not: input.excludeOrderId } } : {}),
       },
     });
     if (prior > 0) return { ok: false, message: "This promo can only be used once per email." };
@@ -104,4 +106,26 @@ export async function incrementPromoUsage(code: string) {
     where: { code: normalized },
     data: { usedCount: { increment: 1 } },
   });
+}
+
+/**
+ * Automatic bundle/combo discount: when the cart holds at least
+ * `bundleMinQty` items in total, `bundleDiscountPercent` comes off the
+ * subtotal before any promo code is applied. 0 / 0 disables the offer.
+ */
+export function bundleDiscountFor(input: {
+  subtotalCents: number;
+  totalQty: number;
+  bundleMinQty: number;
+  bundleDiscountPercent: number;
+}): { discountCents: number; applies: boolean } {
+  const minQty = Math.max(0, Math.trunc(input.bundleMinQty));
+  const percent = Math.min(100, Math.max(0, input.bundleDiscountPercent));
+  if (!minQty || !percent || input.totalQty < minQty || input.subtotalCents <= 0) {
+    return { discountCents: 0, applies: false };
+  }
+  return {
+    discountCents: Math.min(input.subtotalCents, Math.round((input.subtotalCents * percent) / 100)),
+    applies: true,
+  };
 }

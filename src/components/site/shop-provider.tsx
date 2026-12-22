@@ -16,6 +16,7 @@ type ShopContextValue = {
   addCart: (item: CatalogRef, qty?: number) => void;
   setQty: (item: CatalogRef, qty: number) => void;
   toggleWish: (item: CatalogRef) => void;
+  addWish: (item: CatalogRef) => void;
   remove: (list: ListName, item: CatalogRef) => void;
   clearCart: () => void;
   has: (list: ListName, item: CatalogRef) => boolean;
@@ -174,6 +175,14 @@ export function ShopProvider({ children, loggedIn = false }: { children: React.R
           const next = current.some((entry) => catalogKey(entry) === catalogKey(item))
             ? current.filter((entry) => catalogKey(entry) !== catalogKey(item))
             : [...current, item];
+          write("puzzle-wishlist", next);
+          return next;
+        });
+      },
+      addWish(item) {
+        setWishlist((current) => {
+          if (current.some((entry) => catalogKey(entry) === catalogKey(item))) return current;
+          const next = [...current, item];
           write("puzzle-wishlist", next);
           return next;
         });

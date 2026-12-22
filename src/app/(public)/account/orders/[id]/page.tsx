@@ -3,10 +3,14 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { SurfaceCard } from "@/components/site/chrome";
 import { OrderTracker } from "@/components/site/order-tracker";
+import { ReorderButton } from "@/components/site/reorder-button";
+import { WhatsAppIcon } from "@/components/site/whatsapp-float";
 import { getAccount } from "@/lib/account";
 import { getAccountOrder } from "@/lib/account-orders";
+import { prisma } from "@/lib/db";
 import { formatDate, formatMoney } from "@/lib/utils";
 import { orderCode, paymentLabel, statusLabel, statusTone } from "@/lib/order-tracking";
+import { whatsappLink } from "@/lib/whatsapp";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -23,7 +27,13 @@ export default async function AccountOrderDetailPage({ params }: Props) {
   const order = await getAccountOrder(account.id, account.email, id);
   if (!order) notFound();
 
-  const subtotal = order.totalCents - order.shippingCents + order.discountCents;
+  const setting = await prisma.setting.findUnique({ where: { id: "site" }, select: { whatsappNumber: true } });
+  const whatsappHref = whatsappLink(
+    setting?.whatsappNumber,
+    `Hi A3 IQ Puzzle! I need help with my order ${orderCode(order.id)}.`,
+  );
+
+  const subtotal = order.totalCents - order.shippingCents + order.discountCents + order.bundleDiscountCents;
 
   return (
     <div>
@@ -81,6 +91,12 @@ export default async function AccountOrderDetailPage({ params }: Props) {
                 <dt>Subtotal</dt>
                 <dd>{formatMoney(subtotal)}</dd>
               </div>
+              {order.bundleDiscountCents > 0 ? (
+                <div className="flex justify-between text-emerald-400">
+                  <dt>Bundle discount</dt>
+                  <dd>−{formatMoney(order.bundleDiscountCents)}</dd>
+                </div>
+              ) : null}
               {order.discountCents > 0 ? (
                 <div className="flex justify-between text-emerald-400">
                   <dt>Discount{order.promoCode ? ` (${order.promoCode})` : ""}</dt>
@@ -97,6 +113,29 @@ export default async function AccountOrderDetailPage({ params }: Props) {
               </div>
             </dl>
             {order.status !== "pending" ? <p className="mt-3 text-xs text-[#7d766a]">{paymentLabel(order)}</p> : null}
+            <div className="mt-4 flex flex-wrap gap-2 print:hidden">
+              <Link
+                href={`/account/orders/${order.id}/invoice`}
+                className="inline-flex min-h-10 items-center rounded-full border border-[#d4af37]/30 px-4 text-sm font-semibold text-[#e8d48a] transition hover:bg-[#d4af37]/10"
+              >
+                Download invoice (PDF)
+              </Link>
+              {whatsappHref ? (
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#25d366]/50 px-4 text-sm font-semibold text-[#25d366] transition hover:bg-[#25d366]/10"
+                >
+                  <WhatsAppIcon className="h-4 w-4" />
+                  WhatsApp support
+                </a>
+              ) : null}
+              <ReorderButton
+                items={order.items}
+                className="inline-flex min-h-10 items-center rounded-full border border-[#d4af37]/30 px-4 text-sm font-semibold text-[#e8d48a] transition hover:bg-[#d4af37]/10"
+              />
+            </div>
           </SurfaceCard>
 
           <SurfaceCard className="p-5 sm:p-6">

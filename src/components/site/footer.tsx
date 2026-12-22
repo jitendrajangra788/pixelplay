@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandLockup } from "@/components/site/brand-lockup";
+import { NewsletterForm } from "@/components/site/newsletter-form";
 import { SocialIconRow, socialLinksFromSettings } from "@/components/site/social-icons";
 import type { Setting } from "@prisma/client";
 
@@ -33,7 +34,7 @@ export function Footer({ settings }: { settings: Setting }) {
   const phoneDigits = settings.contactPhone?.replace(/\D/g, "") || "";
 
   return (
-    <footer className="relative mt-auto border-t border-[#d4af37]/15 bg-[#050505] text-[#f3eee4]">
+    <footer className="relative mt-auto border-t border-[#d4af37]/15 bg-[#050505] text-[#f3eee4] print:hidden">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#c9a227]/50 to-transparent" />
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-11 sm:gap-12 sm:px-6 sm:py-14 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
@@ -59,6 +60,8 @@ export function Footer({ settings }: { settings: Setting }) {
           )}
 
           <SocialIconRow items={socials} className="mt-5" />
+
+          <NewsletterForm />
         </div>
 
         <div className="grid grid-cols-2 gap-8 sm:contents">

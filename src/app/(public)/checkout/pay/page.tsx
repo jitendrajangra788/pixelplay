@@ -7,6 +7,7 @@ import { PaymentForm } from "@/components/site/payment-form";
 import { PageHeader, PageShell, SurfaceCard } from "@/components/site/chrome";
 import { CHECKOUT_COOKIE } from "@/lib/checkout-cookie";
 import { prisma } from "@/lib/db";
+import { getRazorpayConfig } from "@/lib/razorpay";
 import { enabledPaymentMethods, getStoreCommerce } from "@/lib/store-config";
 import { formatMoney } from "@/lib/utils";
 
@@ -15,17 +16,21 @@ export const metadata: Metadata = { title: "Payment" };
 export default async function PayPage() {
   const orderId = (await cookies()).get(CHECKOUT_COOKIE)?.value;
   if (!orderId) redirect("/checkout");
-  const [order, commerce] = await Promise.all([
+  const [order, commerce, razorpayConfig] = await Promise.all([
     prisma.shopOrder.findUnique({ where: { id: orderId }, include: { items: true } }),
     getStoreCommerce(),
+    getRazorpayConfig(),
   ]);
   if (!order) redirect("/checkout");
   if (order.status !== "pending") {
     if (order.status === "cancelled") redirect("/cart");
     redirect(`/checkout/confirmation/${order.accessToken}`);
   }
-  const subtotal = order.totalCents - order.shippingCents + order.discountCents;
+  const subtotal = order.totalCents - order.shippingCents + order.discountCents + order.bundleDiscountCents;
   const methods = enabledPaymentMethods(commerce);
+  const razorpay = razorpayConfig.live
+    ? { customerName: order.shippingName, email: order.email, phone: order.phone }
+    : null;
 
   return (
     <PageShell>
@@ -47,6 +52,7 @@ export default async function PayPage() {
               totalLabel={formatMoney(order.totalCents)}
               gatewayName={commerce.paymentGatewayName}
               enabledMethods={[...methods]}
+              razorpay={razorpay}
             />
           </div>
         </div>
@@ -77,6 +83,12 @@ export default async function PayPage() {
               <dt>Subtotal</dt>
               <dd>{formatMoney(subtotal)}</dd>
             </div>
+            {order.bundleDiscountCents > 0 ? (
+              <div className="flex justify-between text-emerald-400">
+                <dt>Bundle discount {commerce.bundleDiscountPercent ? `(${commerce.bundleDiscountPercent}% off ${commerce.bundleMinQty}+ items)` : ""}</dt>
+                <dd>−{formatMoney(order.bundleDiscountCents)}</dd>
+              </div>
+            ) : null}
             {order.discountCents > 0 ? (
               <div className="flex justify-between text-emerald-400">
                 <dt>Discount{order.promoCode ? ` (${order.promoCode})` : ""}</dt>

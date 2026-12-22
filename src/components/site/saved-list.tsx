@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CatalogCard } from "@/lib/catalog";
 import { catalogKey } from "@/lib/catalog";
 import { CheckoutSteps } from "@/components/site/checkout-steps";
@@ -19,6 +19,36 @@ export function SavedList({ mode }: { mode: "cart" | "wishlist" }) {
   const [items, setItems] = useState<CatalogCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [confirmed, setConfirmed] = useState(false);
+  const [bundleCfg, setBundleCfg] = useState<{ bundleMinQty: number; bundleDiscountPercent: number } | null>(null);
+  const [shareCopied, setShareCopied] = useState(false);
+  const shareMerged = useRef(false);
+
+  // Opening a shared wishlist link (?share=puzzle:id,...) merges those items in.
+  useEffect(() => {
+    if (mode !== "wishlist" || !shop.ready || shareMerged.current) return;
+    shareMerged.current = true;
+    const raw = new URLSearchParams(window.location.search).get("share") ?? "";
+    const kinds = new Set(["puzzle", "photo", "video"]);
+    for (const part of raw.split(",").slice(0, 40)) {
+      const [kind, id] = part.split(":");
+      if (kind && id && kinds.has(kind)) shop.addWish({ kind: kind as "puzzle" | "photo" | "video", id });
+    }
+    if (raw) window.history.replaceState(null, "", window.location.pathname);
+  }, [mode, shop]);
+
+  useEffect(() => {
+    if (mode !== "cart") return;
+    let active = true;
+    fetch("/api/store-config")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (active && data) setBundleCfg({ bundleMinQty: data.bundleMinQty ?? 0, bundleDiscountPercent: data.bundleDiscountPercent ?? 0 });
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [mode]);
 
   useEffect(() => {
     setConfirmed(false);
@@ -83,10 +113,40 @@ export function SavedList({ mode }: { mode: "cart" | "wishlist" }) {
     })
     .join(",");
   const itemCount = mode === "cart" ? shop.cart.reduce((sum, line) => sum + line.qty, 0) : items.length;
+  const bundleEnabled = Boolean(bundleCfg && bundleCfg.bundleMinQty > 0 && bundleCfg.bundleDiscountPercent > 0);
+  const pricedQty = items
+    .filter((item) => item.kind === "puzzle" && item.priceCents)
+    .reduce((sum, item) => sum + (shop.cart.find((line) => catalogKey(line) === catalogKey(item))?.qty ?? 1), 0);
+  const bundleApplies = Boolean(bundleEnabled && bundleCfg && pricedQty >= bundleCfg.bundleMinQty);
+  const bundleDiscountCents = bundleApplies && bundleCfg ? Math.round((subtotal * bundleCfg.bundleDiscountPercent) / 100) : 0;
 
   return (
     <div>
       {mode === "cart" ? <CheckoutSteps current="cart" /> : null}
+      {mode === "wishlist" && items.length ? (
+        <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-[#d4af37]/20 bg-[#14110e] px-4 py-3">
+          <p className="min-w-0 flex-1 text-sm text-[#9a9080]">
+            Send this wishlist to family or friends — they can save everything with one link.
+          </p>
+          <button
+            type="button"
+            className="inline-flex min-h-10 shrink-0 items-center rounded-full border border-[#d4af37]/35 px-4 text-sm font-semibold text-[#e8d48a] transition hover:bg-[#d4af37]/10"
+            onClick={async () => {
+              const share = items.map((item) => catalogKey(item)).join(",");
+              const url = `${window.location.origin}/wishlist?share=${encodeURIComponent(share)}`;
+              try {
+                await navigator.clipboard.writeText(url);
+                setShareCopied(true);
+                setTimeout(() => setShareCopied(false), 2500);
+              } catch {
+                window.prompt("Copy your wishlist link:", url);
+              }
+            }}
+          >
+            {shareCopied ? "Link copied ✓" : "Copy share link"}
+          </button>
+        </div>
+      ) : null}
       <ul className={`${mode === "cart" ? "mt-6" : ""} space-y-3`}>
         {items.map((item) => {
           const qty = shop.cart.find((line) => catalogKey(line) === catalogKey(item))?.qty ?? 1;
@@ -157,6 +217,17 @@ export function SavedList({ mode }: { mode: "cart" | "wishlist" }) {
             <p className="mt-1.5 font-[family-name:var(--font-syne)] text-3xl font-bold tracking-tight text-[#f3eee4] sm:text-4xl">
               {formatMoney(subtotal)}
             </p>
+            {bundleEnabled && bundleCfg ? (
+              bundleApplies ? (
+                <p className="mt-2 inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
+                  Bundle discount −{formatMoney(bundleDiscountCents)} ({bundleCfg.bundleDiscountPercent}% off {bundleCfg.bundleMinQty}+ items) applies at checkout
+                </p>
+              ) : (
+                <p className="mt-2 text-xs font-medium text-[#c9a227]">
+                  Add {bundleCfg.bundleMinQty - pricedQty} more item{bundleCfg.bundleMinQty - pricedQty === 1 ? "" : "s"} to unlock {bundleCfg.bundleDiscountPercent}% bundle discount
+                </p>
+              )
+            ) : null}
           </div>
 
           {orderLines ? (

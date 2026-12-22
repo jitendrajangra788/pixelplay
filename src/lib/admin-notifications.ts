@@ -2,7 +2,7 @@ import "server-only";
 
 import { prisma } from "@/lib/db";
 
-export type AdminNotificationType = "order.paid" | "enquiry.new";
+export type AdminNotificationType = "order.paid" | "enquiry.new" | "restock.notified" | "inventory.low";
 
 export async function createAdminNotification(input: {
   type: AdminNotificationType;

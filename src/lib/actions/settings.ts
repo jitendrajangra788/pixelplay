@@ -129,6 +129,8 @@ export async function updateCommerce(_prev: ActionState, formData: FormData): Pr
     orderNotifyEmail: formData.get("orderNotifyEmail") ?? "",
     shippingPolicy: formData.get("shippingPolicy") ?? "",
     returnsPolicy: formData.get("returnsPolicy") ?? "",
+    bundleMinQty: String(formData.get("bundleMinQty") ?? "0"),
+    bundleDiscountPercent: String(formData.get("bundleDiscountPercent") ?? "0"),
   });
   if (!parsed.success) return fail("Check the commerce fields.", fieldErrors(parsed.error.issues));
   if (!parsed.data.enableUpi && !parsed.data.enableCard && !parsed.data.enableNetbanking && !parsed.data.enableWallet) {
@@ -153,6 +155,8 @@ export async function updateCommerce(_prev: ActionState, formData: FormData): Pr
       orderNotifyEmail: (parsed.data.orderNotifyEmail ?? "").toLowerCase(),
       shippingPolicy: parsed.data.shippingPolicy ?? "",
       returnsPolicy: parsed.data.returnsPolicy ?? "",
+      bundleMinQty: parsed.data.bundleMinQty ? Number(parsed.data.bundleMinQty) : 0,
+      bundleDiscountPercent: parsed.data.bundleDiscountPercent ? Number(parsed.data.bundleDiscountPercent) : 0,
     },
   });
 
@@ -173,6 +177,7 @@ export async function updateIntegrations(_prev: ActionState, formData: FormData)
   const parsed = integrationsSchema.safeParse({
     razorpayKeyId: formData.get("razorpayKeyId") ?? "",
     stripePublishableKey: formData.get("stripePublishableKey") ?? "",
+    whatsappNumber: formData.get("whatsappNumber") ?? "",
     paymentGatewayName: formData.get("paymentGatewayName"),
     enableUpi: checked(formData, "enableUpi"),
     enableCard: checked(formData, "enableCard"),
@@ -192,6 +197,7 @@ export async function updateIntegrations(_prev: ActionState, formData: FormData)
     data: {
       razorpayKeyId: parsed.data.razorpayKeyId ?? "",
       stripePublishableKey: parsed.data.stripePublishableKey ?? "",
+      whatsappNumber: (parsed.data.whatsappNumber ?? "").replace(/[^\d+]/g, "").slice(0, 20),
       paymentGatewayName: parsed.data.paymentGatewayName,
       enableUpi: parsed.data.enableUpi,
       enableCard: parsed.data.enableCard,

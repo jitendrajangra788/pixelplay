@@ -17,6 +17,9 @@ export type StoreCommerce = ShippingRates & {
   returnsPolicy: string;
   razorpayKeyId: string;
   stripePublishableKey: string;
+  whatsappNumber: string;
+  bundleMinQty: number;
+  bundleDiscountPercent: number;
 };
 
 const ratesFallback = defaultShippingRates();
@@ -36,6 +39,9 @@ const fallback: StoreCommerce = {
   returnsPolicy: "",
   razorpayKeyId: "",
   stripePublishableKey: "",
+  whatsappNumber: "",
+  bundleMinQty: 0,
+  bundleDiscountPercent: 0,
 };
 
 export async function getStoreCommerce(): Promise<StoreCommerce> {
@@ -57,6 +63,9 @@ export async function getStoreCommerce(): Promise<StoreCommerce> {
       returnsPolicy: true,
       razorpayKeyId: true,
       stripePublishableKey: true,
+      whatsappNumber: true,
+      bundleMinQty: true,
+      bundleDiscountPercent: true,
     },
   });
   if (!setting) return fallback;
@@ -76,6 +85,9 @@ export async function getStoreCommerce(): Promise<StoreCommerce> {
     returnsPolicy: setting.returnsPolicy,
     razorpayKeyId: setting.razorpayKeyId,
     stripePublishableKey: setting.stripePublishableKey,
+    whatsappNumber: setting.whatsappNumber ?? "",
+    bundleMinQty: setting.bundleMinQty ?? 0,
+    bundleDiscountPercent: setting.bundleDiscountPercent ?? 0,
   };
 }
 
@@ -102,9 +114,11 @@ export function getIntegrationStatus(commerce: StoreCommerce) {
       name: "Razorpay",
       kind: "Payment",
       status: commerce.razorpayKeyId || process.env.RAZORPAY_KEY_ID ? ("configured" as const) : ("idle" as const),
-      detail: commerce.razorpayKeyId
-        ? `Key ${commerce.razorpayKeyId.slice(0, 8)}… (public). Secret stays in env if set.`
-        : "Add a Key ID in Integrations, or set RAZORPAY_KEY_ID in env for live mode later.",
+      detail: process.env.RAZORPAY_KEY_SECRET
+        ? `Live checkout active — customers pay via Razorpay (UPI, cards, netbanking). Webhook: /api/payments/razorpay/webhook.`
+        : commerce.razorpayKeyId
+          ? `Key ID saved, but RAZORPAY_KEY_SECRET is not set in env — demo gateway is still serving checkout.`
+          : "Add Key ID here + RAZORPAY_KEY_SECRET in server env to switch to live Razorpay payments.",
     },
     {
       id: "stripe",
@@ -123,6 +137,24 @@ export function getIntegrationStatus(commerce: StoreCommerce) {
       detail: commerce.orderNotifyEmail
         ? `Notify ${commerce.orderNotifyEmail} on paid orders (logged until SMTP is connected).`
         : "Set an order notify email to capture paid-order alerts.",
+    },
+    {
+      id: "whatsapp",
+      name: "WhatsApp chat",
+      kind: "Notifications",
+      status: commerce.whatsappNumber ? ("configured" as const) : ("idle" as const),
+      detail: commerce.whatsappNumber
+        ? `Floating WhatsApp button + order chat links use ${commerce.whatsappNumber}.`
+        : "Add a WhatsApp number in Integrations to show the chat button.",
+    },
+    {
+      id: "smtp",
+      name: "Email (SMTP)",
+      kind: "Notifications",
+      status: process.env.SMTP_HOST ? ("configured" as const) : ("idle" as const),
+      detail: process.env.SMTP_HOST
+        ? "Order confirmations, shipping and restock emails are sent to customers."
+        : "Set SMTP_HOST/PORT/USER/PASS in server env to email customers automatically (else orders log only).",
     },
   ];
 }

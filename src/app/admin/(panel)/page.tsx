@@ -36,7 +36,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
   const denied = firstParam(params.denied) === "1";
   const range = parseDashboardRange(firstParam(params.range));
   const rangeMeta = ranges.find((item) => item.id === range) ?? ranges[1];
-  const [data, unreadOrders, latestAlerts] = await Promise.all([
+  const [data, unreadOrders, latestAlerts, newsletterActive, restockWaiting] = await Promise.all([
     getAdminDashboard(range),
     prisma.adminNotification.count({ where: { type: "order.paid", readAt: null } }),
     prisma.adminNotification.findMany({
@@ -45,6 +45,8 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
       take: 5,
       select: { id: true, title: true, body: true, href: true, readAt: true, createdAt: true },
     }),
+    prisma.newsletterSubscriber.count({ where: { active: true } }),
+    prisma.restockRequest.count({ where: { notifiedAt: null } }),
   ]);
 
   const topMax = Math.max(...data.topSelling.map((item) => item.revenueCents), 1);
@@ -239,6 +241,36 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
             <p className="mt-2 text-xs text-neutral-500">{metric.hint}</p>
           </Link>
         ))}
+      </div>
+
+      {/* Audience strip */}
+      <div className="mt-5 grid gap-3 sm:grid-cols-3">
+        <Link
+          href="/admin/newsletter"
+          className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-[#c9a227]/45 sm:p-5"
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">Newsletter subscribers</p>
+          <p className="mt-2 font-[family-name:var(--font-syne)] text-2xl font-bold tabular-nums text-neutral-950">{newsletterActive}</p>
+          <p className="mt-1 text-xs text-neutral-500">Footer signups — open the list &amp; export CSV →</p>
+        </Link>
+        <Link
+          href="/admin/inventory"
+          className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-[#c9a227]/45 sm:p-5"
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">Restock waitlist</p>
+          <p className="mt-2 font-[family-name:var(--font-syne)] text-2xl font-bold tabular-nums text-neutral-950">{restockWaiting}</p>
+          <p className="mt-1 text-xs text-neutral-500">Customers emailed automatically when stock returns →</p>
+        </Link>
+        <Link
+          href="/admin/integrations"
+          className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-[#c9a227]/45 sm:p-5"
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">Payments</p>
+          <p className="mt-2 font-[family-name:var(--font-syne)] text-2xl font-bold tracking-tight text-neutral-950">
+            {process.env.RAZORPAY_KEY_SECRET ? "Razorpay live" : "Demo gateway"}
+          </p>
+          <p className="mt-1 text-xs text-neutral-500">Keys, WhatsApp &amp; email setup in Integrations →</p>
+        </Link>
       </div>
 
       {/* Fulfillment pipeline */}

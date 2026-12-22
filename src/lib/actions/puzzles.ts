@@ -7,6 +7,7 @@ import { logAudit } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { slugify, uniqueSlug } from "@/lib/slug";
+import { notifyRestock } from "@/lib/restock-notify";
 import { removeUpload, saveImage, savePdf, saveVideo } from "@/lib/uploads";
 import { puzzleSchema } from "@/lib/validators";
 import { checked, dollarsToCents } from "@/lib/utils";
@@ -434,6 +435,13 @@ export async function updatePuzzle(_prev: ActionState, formData: FormData): Prom
   });
   await Promise.all(existing.images.filter((image) => removeIds.has(image.id)).map((image) => removeUpload(image.imageUrl)));
   revalidatePuzzleCaches(nextSlug, existing.slug !== nextSlug ? existing.slug : undefined);
+
+  // If this edit brought a sold-out puzzle back in stock, email its waitlist.
+  const nowInStock = !result.data.trackInventory || optionalInt(result.data.stockQty, 0) > 0;
+  const wasInStock = !existing.trackInventory || existing.stockQty > 0;
+  if (!wasInStock && nowInStock) {
+    await notifyRestock(id).catch(() => undefined);
+  }
 
   // Skip full page reload when media files did not change — publish/text saves feel instant.
   const mediaChanged =

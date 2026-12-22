@@ -19,6 +19,7 @@ export function IntegrationsForm({
     orderNotifyEmail: string;
     razorpayKeyId: string;
     stripePublishableKey: string;
+    whatsappNumber: string;
   };
   saved?: boolean;
 }) {
@@ -72,6 +73,26 @@ export function IntegrationsForm({
             <p className="text-xs text-neutral-500">
               Razorpay and Stripe secret keys stay in server env — do not store them here.
             </p>
+            <div className="rounded-2xl border border-neutral-200 bg-[#fafafa] px-3.5 py-3 text-xs leading-5 text-neutral-600">
+              <p className="font-semibold text-neutral-900">To go live with Razorpay:</p>
+              <p className="mt-1">
+                1) Paste your Key ID above. 2) On the server set{" "}
+                <code className="rounded bg-neutral-100 px-1 py-0.5">RAZORPAY_KEY_SECRET</code> and{" "}
+                <code className="rounded bg-neutral-100 px-1 py-0.5">RAZORPAY_WEBHOOK_SECRET</code> in the
+                server <code className="rounded bg-neutral-100 px-1 py-0.5">.env</code>, then restart the app. 3)
+                In Razorpay Dashboard → Settings → Webhooks, add{" "}
+                <code className="rounded bg-neutral-100 px-1 py-0.5">/api/payments/razorpay/webhook</code> with
+                the same webhook secret. Until the secret is set, the demo gateway keeps serving checkout.
+              </p>
+            </div>
+            <TextField
+              label="WhatsApp number (with country code)"
+              name="whatsappNumber"
+              defaultValue={settings.whatsappNumber}
+              error={errors.whatsappNumber}
+              placeholder="91 98765 43210"
+              hint="Shows the floating WhatsApp button and order chat links on the storefront."
+            />
           </AdminFormCard>
         </AdminFormMain>
         <AdminFormAside>

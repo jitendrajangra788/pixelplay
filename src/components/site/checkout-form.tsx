@@ -18,10 +18,23 @@ export function CheckoutForm({
   defaults,
   rates,
   taxNote,
+  bundle,
+  savedAddress,
 }: {
   defaults: { email: string; name: string; phone?: string; address?: string } | null;
   rates: { freeShippingCents: number; flatShippingCents: number };
   taxNote?: string;
+  bundle?: { minQty: number; percent: number };
+  savedAddress?: {
+    name: string;
+    phone: string;
+    address1: string;
+    address2: string;
+    city: string;
+    region: string;
+    postalCode: string;
+    country: string;
+  } | null;
 }) {
   const shop = useShop();
   const savedKey = shop.cart.map((item) => catalogKey(item)).join(",");
@@ -34,7 +47,7 @@ export function CheckoutForm({
   const [discountCents, setDiscountCents] = useState(0);
   const [shippingOverride, setShippingOverride] = useState<number | null>(null);
   const [email, setEmail] = useState(defaults?.email ?? "");
-  const [country, setCountry] = useState("IN");
+  const [country, setCountry] = useState(savedAddress?.country || "IN");
   const [state, action] = useActionState(startCheckout, initialState);
 
   useEffect(() => {
@@ -76,6 +89,13 @@ export function CheckoutForm({
   }, 0);
   const baseShipping = priced.length ? shippingFor(subtotal, rates) : 0;
   const shipping = shippingOverride ?? baseShipping;
+  const totalQty = priced.reduce((sum, item) => {
+    const qty = shop.cart.find((line) => catalogKey(line) === catalogKey(item))?.qty ?? 1;
+    return sum + qty;
+  }, 0);
+  const bundleApplies = Boolean(bundle && bundle.minQty > 0 && bundle.percent > 0 && totalQty >= bundle.minQty);
+  const bundleDiscountCents = bundleApplies && bundle ? Math.round((subtotal * bundle.percent) / 100) : 0;
+  const afterBundle = Math.max(0, subtotal - bundleDiscountCents);
   const lines = priced
     .map((item) => {
       const qty = shop.cart.find((line) => catalogKey(line) === catalogKey(item))?.qty ?? 1;
@@ -89,7 +109,7 @@ export function CheckoutForm({
     try {
       const params = new URLSearchParams({
         code: promoInput.trim(),
-        subtotal: String(subtotal),
+        subtotal: String(afterBundle),
         email,
       });
       const response = await fetch(`/api/promo?${params}`);
@@ -147,8 +167,8 @@ export function CheckoutForm({
               autoComplete="email"
               onChange={(event) => setEmail(event.target.value)}
             />
-            <Field label="Full name" name="shippingName" defaultValue={defaults?.name} error={state.fieldErrors?.shippingName} autoComplete="name" />
-            <Field label="Phone" name="phone" defaultValue={defaults?.phone} autoComplete="tel" error={state.fieldErrors?.phone} />
+            <Field label="Full name" name="shippingName" defaultValue={savedAddress?.name || defaults?.name} error={state.fieldErrors?.shippingName} autoComplete="name" />
+            <Field label="Phone" name="phone" defaultValue={savedAddress?.phone || defaults?.phone} autoComplete="tel" error={state.fieldErrors?.phone} />
             <label className="grid gap-1 text-sm font-medium text-[#f3eee4]">
               Country
               <select
@@ -165,18 +185,18 @@ export function CheckoutForm({
               {state.fieldErrors?.country ? <span className="text-sm text-rose-400">{state.fieldErrors.country}</span> : null}
             </label>
             <div className="sm:col-span-2">
-              <Field label="Address" name="address1" defaultValue={defaults?.address} autoComplete="address-line1" error={state.fieldErrors?.address1} />
+              <Field label="Address" name="address1" defaultValue={savedAddress?.address1 || defaults?.address} autoComplete="address-line1" error={state.fieldErrors?.address1} />
             </div>
             <div className="sm:col-span-2">
-              <Field label="Apartment, suite (optional)" name="address2" autoComplete="address-line2" error={state.fieldErrors?.address2} />
+              <Field label="Apartment, suite (optional)" name="address2" defaultValue={savedAddress?.address2} autoComplete="address-line2" error={state.fieldErrors?.address2} />
             </div>
-            <Field label="City" name="city" autoComplete="address-level2" error={state.fieldErrors?.city} />
+            <Field label="City" name="city" defaultValue={savedAddress?.city} autoComplete="address-level2" error={state.fieldErrors?.city} />
             {country === "IN" ? (
               <label className="grid gap-1 text-sm font-medium text-[#f3eee4]">
                 State
                 <select
                   name="region"
-                  defaultValue=""
+                  defaultValue={savedAddress?.region || ""}
                   autoComplete="address-level1"
                   className={storeFieldClass}
                   aria-invalid={state.fieldErrors?.region ? true : undefined}
@@ -194,9 +214,9 @@ export function CheckoutForm({
                 {state.fieldErrors?.region ? <span className="text-sm text-rose-400">{state.fieldErrors.region}</span> : null}
               </label>
             ) : (
-              <Field label="State or region" name="region" autoComplete="address-level1" error={state.fieldErrors?.region} />
+              <Field label="State or region" name="region" defaultValue={savedAddress?.region} autoComplete="address-level1" error={state.fieldErrors?.region} />
             )}
-            <Field label="Postal code" name="postalCode" autoComplete="postal-code" error={state.fieldErrors?.postalCode} />
+            <Field label="Postal code" name="postalCode" defaultValue={savedAddress?.postalCode} autoComplete="postal-code" error={state.fieldErrors?.postalCode} />
           </div>
 
           <div className="rounded-2xl border border-[#d4af37]/20 bg-[#14110e] p-4">
@@ -235,6 +255,8 @@ export function CheckoutForm({
         subtotal={subtotal}
         shipping={shipping}
         discountCents={discountCents}
+        bundleDiscountCents={bundleDiscountCents}
+        bundleLabel={bundleApplies && bundle ? `Bundle (${bundle.percent}% off ${bundle.minQty}+ items)` : ""}
         promoCode={promoApplied}
         loading={!shop.ready || loading}
         catalogError={catalogError}
@@ -265,6 +287,8 @@ export function OrderSummary({
   subtotal,
   shipping,
   discountCents = 0,
+  bundleDiscountCents = 0,
+  bundleLabel = "",
   promoCode = "",
   loading,
   catalogError = false,
@@ -275,12 +299,14 @@ export function OrderSummary({
   subtotal: number;
   shipping: number;
   discountCents?: number;
+  bundleDiscountCents?: number;
+  bundleLabel?: string;
   promoCode?: string;
   loading: boolean;
   catalogError?: boolean;
   freeShippingAt?: number;
 }) {
-  const total = Math.max(0, subtotal - discountCents) + shipping;
+  const total = Math.max(0, subtotal - bundleDiscountCents - discountCents) + shipping;
   return (
     <aside className="h-fit rounded-3xl border border-[#d4af37]/20 bg-[#12100c] p-5 lg:sticky lg:top-24">
       <h2 className="text-2xl font-semibold tracking-tight text-[#f3eee4]">Order summary</h2>
@@ -317,6 +343,9 @@ export function OrderSummary({
       </ul>
       <dl className="mt-5 space-y-2 border-t border-[#d4af37]/15 pt-4 text-sm">
         <div className="flex justify-between text-[#9a9080]"><dt>Subtotal</dt><dd>{formatMoney(subtotal)}</dd></div>
+        {bundleDiscountCents > 0 ? (
+          <div className="flex justify-between text-emerald-400"><dt>{bundleLabel || "Bundle discount"}</dt><dd>−{formatMoney(bundleDiscountCents)}</dd></div>
+        ) : null}
         {discountCents > 0 ? (
           <div className="flex justify-between text-emerald-400">
             <dt>Discount{promoCode ? ` (${promoCode})` : ""}</dt>

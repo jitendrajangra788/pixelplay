@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReorderButton } from "@/components/site/reorder-button";
 import { formatDate, formatMoney } from "@/lib/utils";
 import { orderCode, paymentLabel, statusLabel, statusTone } from "@/lib/order-tracking";
 
@@ -13,7 +14,7 @@ type OrderCardOrder = {
   paymentMethod: string;
   paymentBrand: string;
   paymentLast4: string;
-  items: { id: string; title: string; quantity: number; priceCents: number }[];
+  items: { id: string; puzzleId: string | null; title: string; quantity: number; priceCents: number }[];
 };
 
 export function OrderCard({ order }: { order: OrderCardOrder }) {
@@ -48,9 +49,15 @@ export function OrderCard({ order }: { order: OrderCardOrder }) {
         <p className="mt-2 text-xs text-[#7d766a]">{paymentLabel(order)}</p>
       ) : null}
       {order.trackingCode ? <p className="mt-1 text-xs font-medium text-[#e8d48a]">Tracking {order.trackingCode}</p> : null}
-      <Link href={`/account/orders/${order.id}`} className="mt-4 inline-flex text-sm font-semibold text-[#e8d48a] underline decoration-[#d4af37]/30 underline-offset-4 hover:decoration-[#e8d48a]">
-        Track order →
-      </Link>
+      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <Link href={`/account/orders/${order.id}`} className="inline-flex min-h-10 items-center text-sm font-semibold text-[#e8d48a] underline decoration-[#d4af37]/30 underline-offset-4 hover:decoration-[#c9a227]">
+          Track order →
+        </Link>
+        <ReorderButton
+          items={order.items}
+          className="inline-flex min-h-10 items-center text-sm font-medium text-[#9a9080] transition hover:text-[#e8d48a]"
+        />
+      </div>
     </li>
   );
 }

@@ -53,7 +53,7 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
     <header
       ref={headerRef}
       className={cn(
-        "z-40 border-b transition-[background,box-shadow,border-color] duration-300",
+        "z-40 border-b transition-[background,box-shadow,border-color] duration-300 print:hidden",
         isHome && !scrolled ? "absolute inset-x-0 top-0" : "sticky top-0",
         isHome && !scrolled
           ? "border-transparent bg-transparent"

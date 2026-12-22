@@ -6,6 +6,7 @@ import { logAudit } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { markOrderAlertsRead } from "@/lib/admin-notifications";
+import { sendOrderShippedEmail } from "@/lib/mail";
 import { makeTrackingCode, normalizeStatus, statusLabel } from "@/lib/order-tracking";
 import { orderNoteSchema, orderStatusSchema, orderTrackingSchema } from "@/lib/validators";
 import { checked } from "@/lib/utils";
@@ -15,6 +16,7 @@ function revalidateOrder(orderId: string, opts?: { catalog?: boolean }) {
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${orderId}`);
   revalidatePath(`/admin/orders/${orderId}/slip`);
+  revalidatePath(`/admin/orders/${orderId}/invoice`);
   revalidatePath("/account");
   revalidatePath(`/account/orders/${orderId}`);
   if (opts?.catalog) {
@@ -132,6 +134,12 @@ export async function updateOrderStatus(_prev: ActionState, formData: FormData):
     await markOrderAlertsRead(order.id).catch(() => undefined);
   }
 
+  // Customer gets a shipping email with tracking as soon as it ships.
+  if (status === "shipped") {
+    const fresh = await prisma.shopOrder.findUnique({ where: { id: order.id } });
+    if (fresh) await sendOrderShippedEmail(fresh).catch(() => undefined);
+  }
+
   revalidateOrder(order.id, { catalog: shouldRestock });
 
   let message = `Order marked ${statusLabel(status)}.`;
@@ -164,7 +172,7 @@ export async function updateOrderTracking(_prev: ActionState, formData: FormData
     }
   }
 
-  const order = await prisma.shopOrder.findUnique({ where: { id: parsed.data.orderId }, select: { id: true } });
+  const order = await prisma.shopOrder.findUnique({ where: { id: parsed.data.orderId }, select: { id: true, status: true } });
   if (!order) return fail("That order no longer exists.");
 
   await prisma.shopOrder.update({
@@ -176,6 +184,12 @@ export async function updateOrderTracking(_prev: ActionState, formData: FormData
       autoProgress: false,
     },
   });
+
+  // If the order already shipped, email the customer the fresh tracking details.
+  if (normalizeStatus(order.status) === "shipped" && (parsed.data.trackingCode || parsed.data.carrier)) {
+    const fresh = await prisma.shopOrder.findUnique({ where: { id: order.id } });
+    if (fresh) await sendOrderShippedEmail(fresh).catch(() => undefined);
+  }
 
   await logAudit({
     actor,

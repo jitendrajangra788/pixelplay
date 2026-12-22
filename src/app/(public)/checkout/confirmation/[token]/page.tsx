@@ -5,9 +5,12 @@ import { CheckoutSteps } from "@/components/site/checkout-steps";
 import { ClearCart } from "@/components/site/clear-cart";
 import { PageHeader, PageShell, SurfaceCard } from "@/components/site/chrome";
 import { OrderSuccessChime } from "@/components/site/order-success-chime";
+import { WhatsAppIcon } from "@/components/site/whatsapp-float";
 import { prisma } from "@/lib/db";
+import { orderCode } from "@/lib/order-tracking";
 import { storeButtonClass, storeGhostClass } from "@/lib/styles";
 import { formatMoney } from "@/lib/utils";
+import { whatsappLink } from "@/lib/whatsapp";
 
 export const metadata: Metadata = { title: "Order confirmed" };
 
@@ -18,6 +21,11 @@ export default async function ConfirmationPage({ params }: Props) {
   const order = await prisma.shopOrder.findUnique({ where: { accessToken: token }, include: { items: true } });
   // Keep receipt available after packing/shipped/delivered — only unpaid/cancelled are invalid.
   if (!order || order.status === "pending" || order.status === "cancelled") notFound();
+  const setting = await prisma.setting.findUnique({ where: { id: "site" }, select: { whatsappNumber: true } });
+  const whatsappHref = whatsappLink(
+    setting?.whatsappNumber,
+    `Hi A3 IQ Puzzle! I just placed order ${orderCode(order.id)}. Please share packing/shipping updates here.`,
+  );
 
   const methodLabel =
     order.paymentMethod === "upi"
@@ -29,7 +37,7 @@ export default async function ConfirmationPage({ params }: Props) {
           : "Card";
 
   const firstName = order.shippingName.split(" ")[0];
-  const subtotal = order.totalCents - order.shippingCents + order.discountCents;
+  const subtotal = order.totalCents - order.shippingCents + order.discountCents + order.bundleDiscountCents;
 
   return (
     <PageShell narrow>
@@ -61,6 +69,12 @@ export default async function ConfirmationPage({ params }: Props) {
             <dt>Subtotal</dt>
             <dd>{formatMoney(subtotal)}</dd>
           </div>
+          {order.bundleDiscountCents > 0 ? (
+            <div className="flex justify-between text-emerald-400">
+              <dt>Bundle discount</dt>
+              <dd>−{formatMoney(order.bundleDiscountCents)}</dd>
+            </div>
+          ) : null}
           {order.discountCents > 0 ? (
             <div className="flex justify-between text-emerald-400">
               <dt>Discount</dt>
@@ -92,6 +106,15 @@ export default async function ConfirmationPage({ params }: Props) {
         )}
         <Link href="/puzzles" className={storeGhostClass}>
           Keep shopping
+        </Link>
+        {whatsappHref ? (
+          <a href={whatsappHref} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-full border border-[#25d366]/50 px-5 text-sm font-semibold text-[#25d366] transition hover:bg-[#25d366]/10">
+            <WhatsAppIcon className="h-5 w-5" />
+            Get updates on WhatsApp
+          </a>
+        ) : null}
+        <Link href={`/checkout/confirmation/${order.accessToken}/invoice`} className={storeGhostClass}>
+          Download invoice (PDF)
         </Link>
         {order.userId ? (
           <Link href="/account" className={storeGhostClass}>
