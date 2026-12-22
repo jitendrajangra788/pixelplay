@@ -336,9 +336,16 @@ export function AdminShell({
 
       <div className="min-w-0">
         <header className="sticky top-0 z-20 border-b border-neutral-200 bg-white/95 backdrop-blur print:hidden">
-          <div className="flex items-center gap-3 px-4 py-3 sm:px-6">
-            <button type="button" className="rounded-xl border border-neutral-200 px-3 py-2 text-sm font-medium text-neutral-700 lg:hidden" onClick={() => setOpen(true)}>
-              Menu
+          <div className="flex items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
+            <button
+              type="button"
+              aria-label="Open menu"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-neutral-200 text-neutral-700 transition hover:border-neutral-400 lg:hidden"
+              onClick={() => setOpen(true)}
+            >
+              <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" strokeLinecap="round" />
+              </svg>
             </button>
 
             <div className="relative min-w-0 flex-1" ref={searchRef}>
@@ -353,7 +360,7 @@ export function AdminShell({
                   setProfileOpen(false);
                 }}
                 placeholder="Search…"
-                className="w-full min-w-0 rounded-xl border border-neutral-200 bg-[#f8f8f9] px-3 py-2 text-sm text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-400 focus:bg-white sm:px-4 sm:py-2.5"
+                className="h-10 w-full min-w-0 rounded-xl border border-neutral-200 bg-[#f8f8f9] px-3 py-2 text-sm text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-400 focus:bg-white sm:px-4 sm:py-2.5"
                 aria-label="Search pages, products, orders"
               />
               {searchHits.length ? (
@@ -373,7 +380,7 @@ export function AdminShell({
               ) : null}
             </div>
 
-            <Link href="/" className={cn(ghostButtonClass, "hidden px-3 py-2 sm:inline-flex")}>
+            <Link href="/" className={cn(ghostButtonClass, "px-3 py-2 max-sm:hidden")}>
               View site
             </Link>
 
@@ -388,7 +395,7 @@ export function AdminShell({
                   setProfileOpen((value) => !value);
                   setQuery("");
                 }}
-                className="flex items-center gap-2 rounded-xl border border-neutral-200 px-2.5 py-1.5 text-left transition hover:border-neutral-400"
+                className="flex shrink-0 items-center gap-2 rounded-xl border border-neutral-200 p-1 text-left transition hover:border-neutral-400 sm:px-2.5 sm:py-1.5"
               >
                 <span className="grid h-8 w-8 place-items-center rounded-full bg-[#1c1f26] text-xs font-semibold text-[#c9a227]">
                   {name.slice(0, 1).toUpperCase()}
@@ -405,6 +412,9 @@ export function AdminShell({
                     <p className="truncate text-xs text-neutral-500">{email}</p>
                     <p className="mt-0.5 text-[11px] text-neutral-400">{roleLabel(role)}</p>
                   </div>
+                  <Link href="/" onClick={() => setProfileOpen(false)} className="block px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50 sm:hidden">
+                    View site
+                  </Link>
                   {can(role, "settings:manage") ? (
                     <Link href="/admin/settings" onClick={() => setProfileOpen(false)} className="block px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">
                       Store settings
@@ -463,7 +473,18 @@ export function AdminHeader({
           </h1>
           {description ? <p className="mt-1.5 text-sm leading-6 text-[#c4bfb6]">{description}</p> : null}
         </div>
-        {action ? <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:justify-end">{action}</div> : null}
+        {action ? (
+          <div
+            className={cn(
+              "flex w-full flex-wrap gap-2 sm:w-auto sm:justify-end",
+              "[&_:is(a,button)]:whitespace-nowrap",
+              "[&_:is(a,button):not(.border)]:bg-[linear-gradient(180deg,#e8d48a_0%,#c9a227_100%)] [&_:is(a,button):not(.border)]:text-[#1c1f26] [&_:is(a,button):not(.border):hover]:brightness-105",
+              "max-sm:[&>div]:w-full max-sm:[&>div]:flex-row max-sm:[&>div]:flex-wrap max-sm:[&>:is(a,button)]:flex-1 max-sm:[&>div>:is(a,button)]:flex-1",
+            )}
+          >
+            {action}
+          </div>
+        ) : null}
       </div>
     </section>
   );
@@ -534,7 +555,7 @@ function AdminBackBar({ pathname }: { pathname: string }) {
         </svg>
         <span className="truncate">Back to {trail.back.label}</span>
       </Link>
-      <ol className="flex min-w-0 flex-wrap items-center gap-1 text-xs text-neutral-500">
+      <ol className="flex min-w-0 flex-wrap items-center gap-1 text-xs text-neutral-500 max-sm:hidden">
         {trail.crumbs.map((crumb, index) => {
           const last = index === trail.crumbs.length - 1;
           return (
