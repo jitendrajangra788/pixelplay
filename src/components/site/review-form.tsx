@@ -70,7 +70,7 @@ export function ReviewForm({
           }}
         />
         {state.fieldErrors?.photo ? <span className="text-sm text-rose-400">{state.fieldErrors.photo}</span> : null}
-        <span className="text-xs font-normal text-[#7d766a]">JPG, PNG, WEBP or HEIC — shown with your review.</span>
+        <span className="text-xs font-normal text-[#8a8276]">JPG, PNG, WEBP or HEIC — shown with your review.</span>
       </label>
       {preview || current?.imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element

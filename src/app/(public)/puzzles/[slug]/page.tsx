@@ -156,11 +156,11 @@ export default async function PuzzlePage({ params }: Props) {
           <Link href="/puzzles" className="transition hover:text-[#e8d48a]">
             Shop
           </Link>
-          <span className="text-[#7d766a]">/</span>
+          <span className="text-[#8a8276]">/</span>
           <Link href={`/puzzles?category=${encodeURIComponent(puzzle.category.slug)}`} className="transition hover:text-[#e8d48a]">
             {puzzle.category.name}
           </Link>
-          <span className="text-[#7d766a]">/</span>
+          <span className="text-[#8a8276]">/</span>
           <span className="min-w-0 break-words text-[#d7cfc2]">{puzzle.name}</span>
         </nav>
 
@@ -177,7 +177,7 @@ export default async function PuzzlePage({ params }: Props) {
               >
                 {puzzle.category.name}
               </Link>
-              <span className="text-[#7d766a]">·</span>
+              <span className="text-[#8a8276]">·</span>
               {available ? (
                 <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-500/30">
                   In stock
@@ -269,7 +269,7 @@ export default async function PuzzlePage({ params }: Props) {
                   <details key={block.title} className="group py-1">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-4 text-sm font-semibold tracking-wide text-[#f3eee4]">
                       <span>{block.title}</span>
-                      <span className="text-lg text-[#7d766a] transition group-open:rotate-45">+</span>
+                      <span className="text-lg text-[#8a8276] transition group-open:rotate-45">+</span>
                     </summary>
                     <p className="pb-5 whitespace-pre-line text-[0.95rem] leading-7 text-[#b7aea0]">{block.body}</p>
                   </details>

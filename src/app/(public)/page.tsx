@@ -166,7 +166,7 @@ export default async function HomePage() {
                     <span className="relative block h-[70%] w-[70%] overflow-hidden rounded-lg bg-[#1a1612] sm:rounded-xl">
                       <Cover
                         src={category.coverImage || (category.slug === "iq-puzzles" ? "/media/puzzle/img_1937.webp" : "/media/puzzle/img_1995.webp")}
-                        alt={category.name}
+                        alt=""
                         quality={70}
                         sizes="140px"
                         className="home-category-media transition duration-700 ease-out"

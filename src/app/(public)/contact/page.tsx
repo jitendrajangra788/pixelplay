@@ -39,7 +39,7 @@ export default async function ContactPage() {
           />
           <dl className="mt-8 space-y-3 text-sm">
             <div className="rounded-xl border border-[#d4af37]/15 bg-[#12100c]/80 px-3.5 py-3">
-              <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7d766a]">Email</dt>
+              <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8a8276]">Email</dt>
               <dd className="mt-1.5">
                 <a className="inline-flex min-h-10 items-center break-all text-[#d7cfc2] transition hover:text-[#e8d48a]" href={`mailto:${settings.contactEmail}`}>
                   {settings.contactEmail || "a3iqpuzzle@gmail.com"}
@@ -47,7 +47,7 @@ export default async function ContactPage() {
               </dd>
             </div>
             <div className="rounded-xl border border-[#d4af37]/15 bg-[#12100c]/80 px-3.5 py-3">
-              <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7d766a]">Phone</dt>
+              <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8a8276]">Phone</dt>
               <dd className="mt-1.5">
                 <a className="inline-flex min-h-10 items-center text-[#d7cfc2] transition hover:text-[#e8d48a]" href={`tel:${digitsOnly(settings.contactPhone) || settings.contactPhone}`}>
                   {settings.contactPhone || "+91 6367964540"}
@@ -56,7 +56,7 @@ export default async function ContactPage() {
             </div>
             {wa ? (
               <div className="rounded-xl border border-[#d4af37]/15 bg-[#12100c]/80 px-3.5 py-3">
-                <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7d766a]">WhatsApp</dt>
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8a8276]">WhatsApp</dt>
                 <dd className="mt-1.5">
                   <a className="inline-flex min-h-10 items-center text-[#d7cfc2] transition hover:text-[#e8d48a]" href={wa} target="_blank" rel="noreferrer">
                     Chat on WhatsApp
@@ -65,12 +65,12 @@ export default async function ContactPage() {
               </div>
             ) : null}
             <div className="rounded-xl border border-[#d4af37]/15 bg-[#12100c]/80 px-3.5 py-3">
-              <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7d766a]">Pickup address</dt>
+              <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8a8276]">Pickup address</dt>
               <dd className="mt-1.5 max-w-sm leading-6 text-[#d7cfc2]">{settings.contactAddress}</dd>
             </div>
             {socials.length ? (
               <div className="rounded-xl border border-[#d4af37]/15 bg-[#12100c]/80 px-3.5 py-3">
-                <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7d766a]">Social</dt>
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8a8276]">Social</dt>
                 <dd className="mt-2.5">
                   <SocialIconRow items={socials} />
                 </dd>

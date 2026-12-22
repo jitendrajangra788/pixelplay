@@ -175,14 +175,14 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
           <form action="/puzzles" className="mx-auto flex w-full max-w-6xl flex-col gap-2 sm:flex-row" onSubmit={() => setSearchOpen(false)}>
             <label className="relative block w-full min-w-0">
               <span className="sr-only">Search puzzles</span>
-              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#7d766a]">
+              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#8a8276]">
                 <SearchIcon />
               </span>
               <input
                 name="q"
                 autoFocus
                 placeholder="Search puzzles..."
-                className="w-full rounded-full border border-[#d4af37]/25 bg-[#12100c] py-3 pl-11 pr-4 text-sm text-[#f3eee4] outline-none transition placeholder:text-[#7d766a] focus:border-[#c9a227]/60 focus:ring-4 focus:ring-[#c9a227]/10"
+                className="w-full rounded-full border border-[#d4af37]/25 bg-[#12100c] py-3 pl-11 pr-4 text-sm text-[#f3eee4] outline-none transition placeholder:text-[#8a8276] focus:border-[#c9a227]/60 focus:ring-4 focus:ring-[#c9a227]/10"
               />
             </label>
             <button

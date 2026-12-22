@@ -113,7 +113,7 @@ export default async function PuzzlesPage({ searchParams }: SearchProps) {
         ))}
       </div>
 
-      <p className="mt-5 text-xs text-[#7d766a] sm:mt-6">
+      <p className="mt-5 text-xs text-[#8a8276] sm:mt-6">
         {total} puzzle{total === 1 ? "" : "s"}
         {q ? ` for “${q}”` : ""}
         {category ? ` · ${categories.find((item) => item.slug === category)?.name ?? category}` : ""}

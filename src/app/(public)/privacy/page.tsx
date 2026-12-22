@@ -28,7 +28,7 @@ export default async function PrivacyPage() {
           <p>Your cart and wishlist stay in this browser only. They are not saved to our servers unless you check out.</p>
           <p>
             Questions about this policy? Email{" "}
-            <a className="text-[#e8d48a] transition hover:text-[#f0d56a]" href={`mailto:${settings.contactEmail}`}>
+            <a className="text-[#e8d48a] underline underline-offset-2 transition hover:text-[#f0d56a]" href={`mailto:${settings.contactEmail}`}>
               {settings.contactEmail}
             </a>
             .

@@ -112,7 +112,7 @@ export default async function AccountOrderDetailPage({ params }: Props) {
                 <dd>{formatMoney(order.totalCents)}</dd>
               </div>
             </dl>
-            {order.status !== "pending" ? <p className="mt-3 text-xs text-[#7d766a]">{paymentLabel(order)}</p> : null}
+            {order.status !== "pending" ? <p className="mt-3 text-xs text-[#8a8276]">{paymentLabel(order)}</p> : null}
             <div className="mt-4 flex flex-wrap gap-2 print:hidden">
               <Link
                 href={`/account/orders/${order.id}/invoice`}

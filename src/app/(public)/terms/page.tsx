@@ -52,7 +52,7 @@ export default async function TermsPage() {
           </p>
           <p>
             Spot something that should be corrected? Contact{" "}
-            <a className="text-[#e8d48a] transition hover:text-[#f0d56a]" href={`mailto:${settings.contactEmail}`}>
+            <a className="text-[#e8d48a] underline underline-offset-2 transition hover:text-[#f0d56a]" href={`mailto:${settings.contactEmail}`}>
               {settings.contactEmail}
             </a>
             .

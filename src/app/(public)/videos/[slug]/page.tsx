@@ -40,7 +40,7 @@ export default async function VideoPage({ params }: Props) {
         <Link href="/videos" className="transition hover:text-[#e8d48a]">
           Videos
         </Link>
-        <span className="px-2 text-[#7d766a]">/</span>
+        <span className="px-2 text-[#8a8276]">/</span>
         <Link href={`/puzzles?category=${encodeURIComponent(video.category.slug)}`} className="transition hover:text-[#e8d48a]">
           {video.category.name}
         </Link>

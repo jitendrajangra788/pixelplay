@@ -64,7 +64,7 @@ export default async function ShippingPage() {
                 <strong className="font-semibold text-[#d7cfc2]">No returns or refunds.</strong> We only offer{" "}
                 <strong className="font-semibold text-[#d7cfc2]">exchange</strong> when a puzzle arrives damaged, incomplete, or
                 is not what you ordered. Email{" "}
-                <a className="text-[#e8d48a] transition hover:text-[#f0d56a]" href={`mailto:${settings.contactEmail}`}>
+                <a className="text-[#e8d48a] underline underline-offset-2 transition hover:text-[#f0d56a]" href={`mailto:${settings.contactEmail}`}>
                   {settings.contactEmail}
                 </a>{" "}
                 within 7 days of delivery with your order number and clear photos.

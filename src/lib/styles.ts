@@ -51,7 +51,7 @@ export const storeGhostClass =
   "inline-flex items-center justify-center rounded-full border border-[#d4af37]/35 bg-white/[0.04] px-4 py-2.5 text-sm font-semibold text-[#f3eee4] transition hover:border-[#e8d48a]/70 hover:bg-white/10";
 
 export const storeFieldClass =
-  "w-full rounded-xl border border-[#d4af37]/25 bg-[#12100c] px-4 py-2.5 text-sm text-[#f3eee4] outline-none transition placeholder:text-[#7d766a] focus:border-[#c9a227]/60 focus:ring-4 focus:ring-[#c9a227]/10";
+  "w-full rounded-xl border border-[#d4af37]/25 bg-[#12100c] px-4 py-2.5 text-sm text-[#f3eee4] outline-none transition placeholder:text-[#8a8276] focus:border-[#c9a227]/60 focus:ring-4 focus:ring-[#c9a227]/10";
 
 export const storeChipClass =
   "inline-flex items-center justify-center rounded-full border border-[#d4af37]/25 bg-[#12100c] px-4 py-2 text-sm text-[#d7cfc2] transition hover:border-[#d4af37]/55 hover:text-[#e8d48a]";

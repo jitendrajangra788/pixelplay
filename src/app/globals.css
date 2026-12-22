@@ -280,7 +280,7 @@ label {
 
 .storefront .text-neutral-400,
 .storefront .text-neutral-300 {
-  color: #7d766a;
+  color: #8a8276;
 }
 
 .storefront .text-accent-soft,
@@ -302,7 +302,7 @@ label {
 }
 
 .storefront .placeholder\:text-neutral-400::placeholder {
-  color: #7d766a;
+  color: #8a8276;
 }
 
 .storefront input.text-white,

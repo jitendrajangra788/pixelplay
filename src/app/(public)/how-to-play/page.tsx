@@ -63,7 +63,7 @@ export default async function HowToPlayPage() {
 
       <p className="mt-8 text-sm leading-6 text-[#9a9080]">
         Still stuck? Write to{" "}
-        <a className="text-[#e8d48a] transition hover:text-[#f0d56a]" href={`mailto:${settings.contactEmail}`}>
+        <a className="text-[#e8d48a] underline underline-offset-2 transition hover:text-[#f0d56a]" href={`mailto:${settings.contactEmail}`}>
           {settings.contactEmail}
         </a>
         .

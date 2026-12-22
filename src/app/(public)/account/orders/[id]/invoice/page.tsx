@@ -32,7 +32,7 @@ export default async function AccountInvoicePage({ params }: Props) {
         <PrintButton />
       </div>
       <OrderInvoice order={order} siteName={setting?.siteName || "A3 IQ Puzzle"} />
-      <p className="mt-4 text-center text-xs text-[#7d766a] print:hidden">
+      <p className="mt-4 text-center text-xs text-[#8a8276] print:hidden">
         Invoice for order {orderCode(order.id)} · Use the button above to save as PDF.
       </p>
     </div>

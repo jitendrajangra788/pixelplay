@@ -81,7 +81,7 @@ export default async function AboutPage() {
       ) : null}
 
       {settings.contactAddress ? (
-        <p className="mt-8 text-center text-xs leading-5 text-[#7d766a] sm:mt-10">
+        <p className="mt-8 text-center text-xs leading-5 text-[#8a8276] sm:mt-10">
           Studio / pickup · {settings.contactAddress}
         </p>
       ) : null}

@@ -75,7 +75,7 @@ export default async function PuzzleSolutionPage({ params }: Props) {
               {solution.steps.map((step, index) => (
                 <li key={step.id}>
                   <SurfaceCard>
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7d766a]">Step {index + 1}</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8a8276]">Step {index + 1}</p>
                     <p className="mt-1 font-semibold text-[#f3eee4]">{step.title}</p>
                     <p className="mt-2 text-sm leading-6 text-[#b7aea0]">{step.body}</p>
                   </SurfaceCard>

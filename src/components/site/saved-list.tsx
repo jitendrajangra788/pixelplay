@@ -171,7 +171,7 @@ export function SavedList({ mode }: { mode: "cart" | "wishlist" }) {
                     {mode === "cart" && qty > 1 ? ` · ${formatMoney(item.priceCents * qty)}` : ""}
                   </p>
                 ) : (
-                  <p className="mt-2 text-sm text-[#7d766a]">No store price</p>
+                  <p className="mt-2 text-sm text-[#8a8276]">No store price</p>
                 )}
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   {mode === "cart" ? (
@@ -262,12 +262,12 @@ export function SavedList({ mode }: { mode: "cart" | "wishlist" }) {
                 <button
                   type="button"
                   disabled
-                  className="inline-flex h-12 w-full cursor-not-allowed items-center justify-center rounded-full border border-[#d4af37]/20 bg-[#1a1612] px-6 text-sm font-semibold text-[#6f675c]"
+                  className="inline-flex h-12 w-full cursor-not-allowed items-center justify-center rounded-full border border-[#d4af37]/20 bg-[#1a1612] px-6 text-sm font-semibold text-[#8a8276]"
                 >
                   Tick the box to continue
                 </button>
               )}
-              <p className="text-center text-[11px] leading-4 text-[#7d766a]">
+              <p className="text-center text-[11px] leading-4 text-[#8a8276]">
                 Guests can checkout · Online pay only · Exchange only (no returns / cash)
               </p>
             </div>

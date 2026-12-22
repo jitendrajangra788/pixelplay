@@ -83,11 +83,11 @@ export function Footer({ settings }: { settings: Setting }) {
       </div>
 
       <div className="border-t border-white/5">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-4 text-xs leading-5 text-[#7d766a] sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-4 text-xs leading-5 text-[#8a8276] sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>
             © {new Date().getFullYear()} {settings.siteName}. All rights reserved.
           </p>
-          <p className="text-balance text-[#6f675c]">Online payment only · Exchange only · No cash / COD</p>
+          <p className="text-balance text-[#8a8276]">Online payment only · Exchange only · No cash / COD</p>
         </div>
       </div>
     </footer>

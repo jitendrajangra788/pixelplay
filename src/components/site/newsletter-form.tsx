@@ -29,7 +29,7 @@ export function NewsletterForm() {
           type="email"
           required
           placeholder="you@example.com"
-          className="min-h-11 min-w-0 flex-1 rounded-full border border-[#d4af37]/25 bg-[#12100c] px-4 text-sm text-[#f3eee4] outline-none placeholder:text-[#7d766a] focus:border-[#c9a227]/60"
+          className="min-h-11 min-w-0 flex-1 rounded-full border border-[#d4af37]/25 bg-[#12100c] px-4 text-sm text-[#f3eee4] outline-none placeholder:text-[#8a8276] focus:border-[#c9a227]/60"
           aria-invalid={state.fieldErrors?.email ? true : undefined}
         />
         <button

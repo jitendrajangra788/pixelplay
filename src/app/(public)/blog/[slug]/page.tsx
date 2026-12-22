@@ -95,7 +95,7 @@ export default async function BlogPostPage({ params }: Props) {
           <Link href="/blog" className="transition hover:text-[#e8d48a]">
             Blog
           </Link>
-          <span className="px-2 text-[#7d766a]">/</span>
+          <span className="px-2 text-[#8a8276]">/</span>
           <span className="text-[#9a9080]">{post.category.name}</span>
         </p>
         <h1 className="page-title mt-3 max-w-3xl [text-wrap:balance]">{post.title}</h1>

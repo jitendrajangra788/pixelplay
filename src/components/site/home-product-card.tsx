@@ -81,7 +81,7 @@ export function HomeProductCard({ item, tag }: { item: CatalogCard; tag?: string
             shop.addCart(ref);
             setAdded(true);
           }}
-          className="product-card-cta mt-auto inline-flex h-10 w-full shrink-0 items-center justify-center rounded-lg border border-[#d4af37]/40 bg-[#14110e] px-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#e8d48a] transition hover:border-[#d4af37]/75 hover:bg-[#c9a227]/12 hover:text-[#f0d56a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e4c65a]/60 disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-transparent disabled:text-[#7d766a] sm:h-11 sm:px-3 sm:text-xs sm:tracking-[0.12em]"
+          className="product-card-cta mt-auto inline-flex h-10 w-full shrink-0 items-center justify-center rounded-lg border border-[#d4af37]/40 bg-[#14110e] px-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#e8d48a] transition hover:border-[#d4af37]/75 hover:bg-[#c9a227]/12 hover:text-[#f0d56a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e4c65a]/60 disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-transparent disabled:text-[#8a8276] sm:h-11 sm:px-3 sm:text-xs sm:tracking-[0.12em]"
         >
           {!canBuy ? "Out of stock" : added ? "Added" : inCart ? (
             <>

@@ -244,7 +244,7 @@ export function CheckoutForm({
             {state.fieldErrors?.promoCode ? <p className="mt-2 text-sm text-rose-300">{state.fieldErrors.promoCode}</p> : null}
           </div>
 
-          {taxNote ? <p className="text-xs text-[#7d766a]">{taxNote}</p> : null}
+          {taxNote ? <p className="text-xs text-[#8a8276]">{taxNote}</p> : null}
           <button className={storeButtonClass} disabled={!lines || loading}>Continue to payment gateway</button>
           <Link href="/cart" className="text-center text-sm font-medium text-[#9a9080] hover:text-[#e8d48a]">← Back to cart</Link>
         </form>

@@ -103,7 +103,7 @@ export default async function AccountPage({ searchParams }: SearchProps) {
             <p className="mt-2 text-sm leading-6 text-[#9a9080]">Status updates for every order on this account.</p>
           </div>
           {active[0] ? (
-            <p className="text-xs font-medium text-[#7d766a]">Latest: {statusLabel(active[0].status)}</p>
+            <p className="text-xs font-medium text-[#8a8276]">Latest: {statusLabel(active[0].status)}</p>
           ) : null}
         </div>
         {orders.length ? (

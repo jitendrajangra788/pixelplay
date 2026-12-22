@@ -91,7 +91,7 @@ export function ProductCard({ item }: { item: CatalogCard }) {
                   shop.addCart(ref);
                   setAdded(true);
                 }}
-                className="product-card-cta inline-flex h-10 w-full shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#e4c65a] to-[#b8962e] px-3 text-xs font-semibold text-[#1a1408] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e4c65a]/70 disabled:cursor-not-allowed disabled:from-[#3a352c] disabled:to-[#3a352c] disabled:text-[#7d766a] sm:h-11 sm:text-sm"
+                className="product-card-cta inline-flex h-10 w-full shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#e4c65a] to-[#b8962e] px-3 text-xs font-semibold text-[#1a1408] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e4c65a]/70 disabled:cursor-not-allowed disabled:from-[#3a352c] disabled:to-[#3a352c] disabled:text-[#8a8276] sm:h-11 sm:text-sm"
               >
                 {!canBuy ? "Unavailable" : added ? "Added" : inCart ? "In cart · Add more" : "Add to cart"}
               </button>

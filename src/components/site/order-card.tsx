@@ -46,7 +46,7 @@ export function OrderCard({ order }: { order: OrderCardOrder }) {
         {order.items.length > 3 ? <li>+{order.items.length - 3} more</li> : null}
       </ul>
       {order.status !== "pending" ? (
-        <p className="mt-2 text-xs text-[#7d766a]">{paymentLabel(order)}</p>
+        <p className="mt-2 text-xs text-[#8a8276]">{paymentLabel(order)}</p>
       ) : null}
       {order.trackingCode ? <p className="mt-1 text-xs font-medium text-[#e8d48a]">Tracking {order.trackingCode}</p> : null}
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
