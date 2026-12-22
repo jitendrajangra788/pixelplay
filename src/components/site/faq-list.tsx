@@ -7,10 +7,13 @@ import { storeFieldClass, storeGhostClass } from "@/lib/styles";
 export function FaqList({
   items,
   contactHref = "/contact",
+  headingLevel = 3,
 }: {
   items: { id: string; question: string; answer: string }[];
   contactHref?: string;
+  headingLevel?: 2 | 3;
 }) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   const [open, setOpen] = useState<string | null>(items[0]?.id ?? null);
   const [query, setQuery] = useState("");
 
@@ -51,7 +54,7 @@ export function FaqList({
             const expanded = open === item.id;
             return (
               <div key={item.id} className="bg-[#12100c]">
-                <h3>
+                <Heading>
                   <button
                     type="button"
                     className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-[#14110e]"
@@ -63,7 +66,7 @@ export function FaqList({
                       {expanded ? "–" : "+"}
                     </span>
                   </button>
-                </h3>
+                </Heading>
                 {expanded ? (
                   <p className="whitespace-pre-line px-5 pb-5 text-sm leading-7 text-[#b7aea0]">{item.answer}</p>
                 ) : null}

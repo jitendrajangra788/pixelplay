@@ -50,7 +50,7 @@ export default async function FaqPage() {
 
         <div className="mx-auto mt-8 max-w-3xl sm:mt-10">
           {faqs.length ? (
-            <FaqList items={faqs} />
+            <FaqList items={faqs} headingLevel={2} />
           ) : (
             <EmptyNote href="/contact" action="Contact us">
               No published questions right now. Message the studio and we will help.
