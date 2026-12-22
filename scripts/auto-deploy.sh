@@ -26,13 +26,28 @@ REMOTE="$(git rev-parse origin/main)"
     npm ci || { echo "npm ci failed"; }
   fi
 
-  if npm run build; then
-    pm2 reload pixelplay --update-env || pm2 restart pixelplay
-    echo "==== deploy OK"
+  # Build beside the live `.next` so visitors keep getting the old build until
+  # the new one is complete, then swap the directories and reload.
+  rm -rf .next-build
+  [ -d .next/cache ] && mkdir -p .next-build && cp -a .next/cache .next-build/cache
+
+  if NEXT_DIST_DIR=.next-build npm run build; then
+    rm -rf .next-old
+    [ -d .next ] && mv .next .next-old
+    mv .next-build .next
+    if pm2 reload pixelplay --update-env || pm2 restart pixelplay; then
+      echo "==== deploy OK"
+    else
+      echo "==== reload FAILED — restoring previous build"
+      rm -rf .next && mv .next-old .next
+      pm2 restart pixelplay
+    fi
   else
-    echo "==== build FAILED — rolling back to ${LOCAL:0:7}"
+    echo "==== build FAILED — rolling back to ${LOCAL:0:7} (live build untouched)"
+    rm -rf .next-build
     git reset --hard "$LOCAL"
-    [ -n "$LOCK_CHANGED" ] && npm ci
-    npm run build && pm2 restart pixelplay
+    if [ -n "$LOCK_CHANGED" ]; then
+      npm ci && pm2 restart pixelplay
+    fi
   fi
 } >>"$LOG" 2>&1

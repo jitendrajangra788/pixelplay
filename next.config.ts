@@ -14,6 +14,9 @@ function canonicalHost() {
 const canonical = canonicalHost();
 
 const nextConfig: NextConfig = {
+  // Deploys build into a separate directory and swap it in, so the running
+  // server never reads a half-built `.next`.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   // libheif-js ships a WASM bundle. Keeping these packages external lets the
   // HEIC decoder load that bundle from node_modules on Windows.
   serverExternalPackages: ["heic-convert", "heic-decode", "libheif-js"],
