@@ -867,7 +867,7 @@ export function PuzzleForm({
                   setSeoTitle(event.target.value);
                 }}
                 error={errors.seoTitle}
-                maxLength={70}
+                maxLength={120}
               />
             </div>
             <div>
@@ -885,7 +885,7 @@ export function PuzzleForm({
                   setSeoDescription(event.target.value);
                 }}
                 error={errors.seoDescription}
-                maxLength={160}
+                maxLength={320}
               />
             </div>
             <div>

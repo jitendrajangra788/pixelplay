@@ -25,6 +25,22 @@ export function FormSuccess({ message }: { message?: string }) {
   );
 }
 
+const fieldLabels: Record<string, string> = {
+  seoTitle: "SEO title",
+  seoDescription: "Meta description",
+  focusKeyword: "Focus keyword",
+  categoryId: "Category",
+  compareAt: "Compare-at price",
+  productVideoUrl: "Product video URL",
+  videoUrl: "Solution video URL",
+};
+
+function fieldLabel(field: string) {
+  if (fieldLabels[field]) return fieldLabels[field];
+  const words = field.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 /** Prefer this over raw FormError — only shows error chrome when !ok. */
 export function FormStatus({ state, className }: { state: ActionState; className?: string }) {
   if (!state.message) return null;
@@ -39,7 +55,16 @@ export function FormStatus({ state, className }: { state: ActionState; className
     <p className={cn("rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700", className)} role="alert">
       {state.message}
       {state.fieldErrors && Object.keys(state.fieldErrors).length ? (
-        <span className="mt-1 block text-xs text-rose-600/90">Fix the highlighted fields below, then try again.</span>
+        <>
+          <span className="mt-1 block text-xs text-rose-600/90">Fix the highlighted fields below, then try again.</span>
+          <span className="mt-2 block space-y-0.5 text-xs">
+            {Object.entries(state.fieldErrors).map(([field, message]) => (
+              <span key={field} className="block">
+                • <strong className="font-semibold">{fieldLabel(field)}</strong>: {message}
+              </span>
+            ))}
+          </span>
+        </>
       ) : null}
     </p>
   );
