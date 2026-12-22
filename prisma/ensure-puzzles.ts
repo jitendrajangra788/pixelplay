@@ -1,6 +1,5 @@
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
-import { slugify } from "../src/lib/slug";
 
 const prisma = new PrismaClient();
 
@@ -9,33 +8,6 @@ function usdCentsToInrPaise(cents: number) {
 }
 
 async function main() {
-const photos = await prisma.photo.findMany({
-  where: { category: { slug: "iq-puzzles", active: true } },
-  include: { category: true },
-  orderBy: { createdAt: "asc" },
-});
-
-const prices = [2495, 2795, 3295, 3495, 2995].map(usdCentsToInrPaise);
-let created = 0;
-for (const photo of photos) {
-  const slug = slugify(photo.title);
-  const existing = await prisma.puzzle.findUnique({ where: { slug }, select: { id: true } });
-  if (existing) continue;
-  const description = photo.description.trim().length >= 10 ? photo.description.trim() : `${photo.title}. A wooden puzzle from the ${photo.category.name} shelf.`;
-  await prisma.puzzle.create({
-    data: {
-      name: photo.title,
-      slug,
-      description,
-      published: true,
-      priceCents: prices[created % prices.length],
-      categoryId: photo.categoryId,
-      images: { create: [{ imageUrl: photo.imageUrl, alt: photo.title, sortOrder: 0 }] },
-    },
-  });
-  created += 1;
-}
-
 const priced = await prisma.puzzle.findMany({
   where: { priceCents: { gt: 0, lt: 20000 } },
   select: { id: true, priceCents: true },
@@ -74,8 +46,6 @@ for (const orderId of touchedOrders) {
   });
 }
 if (touchedOrders.size) console.log(`Converted ${touchedOrders.size} orders to INR.`);
-
-console.log(`Puzzles created: ${created}`);
 
 const retired = ["open-world", "action-stories", "fantasy-realms", "competitive", "setup-lab", "retro-rooms"];
 const retiredRows = await prisma.category.findMany({ where: { slug: { in: retired } }, select: { id: true, slug: true } });
