@@ -181,7 +181,7 @@ export function RichTextEditor({
   }
 
   return (
-    <div>
+    <div className="min-w-0">
       <div className="mb-1.5 flex flex-wrap items-end justify-between gap-2">
         <span className={labelClass}>{label}</span>
         {status || busy ? (
