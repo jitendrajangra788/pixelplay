@@ -18,11 +18,11 @@ export async function GET() {
   ]);
 
   const lines = [
-    `# ${settings.siteName}`,
+    `# ${settings.siteName} (a3iqpuzzle)`,
     "",
     `> ${plainText(settings.seoDescription || settings.tagline, 400)}`,
     "",
-    `${settings.siteName} is an Indian online store for premium wooden IQ puzzles, brain teasers and mechanical puzzles for kids and adults. Every puzzle has a product page with price in INR, photos, specifications, and (where available) a step-by-step solution guide and video.`,
+    `${settings.siteName} (also searched as a3iqpuzzle, A3 IQ Puzzles, A3IQPuzzle) is an Indian wooden mechanical puzzle and brain teaser brand based in Jaipur, Rajasthan, India. Official store: ${absoluteUrl("/")}. Every puzzle has a product page with price in INR, photos, specifications, and (where available) a step-by-step solution guide and video. Ships across India.`,
     "",
     "## Key pages",
     `- [Shop all puzzles](${absoluteUrl("/puzzles")}): full catalog with prices and stock`,

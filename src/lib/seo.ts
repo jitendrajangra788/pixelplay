@@ -42,6 +42,7 @@ export function siteGraph(settings: Setting) {
         "@type": ["Organization", "OnlineStore"],
         "@id": orgId,
         name: settings.siteName,
+        alternateName: ["a3iqpuzzle", "A3 IQ Puzzles", "A3IQPuzzle", "A3iqpuzzle"],
         url: base,
         logo: absoluteUrl("/icon.svg"),
         image: settings.heroImage ? absoluteUrl(settings.heroImage) : absoluteUrl("/opengraph-image"),
@@ -49,9 +50,13 @@ export function siteGraph(settings: Setting) {
         slogan: settings.tagline,
         email: settings.contactEmail || undefined,
         telephone: settings.contactPhone || undefined,
-        address: settings.contactAddress
-          ? { "@type": "PostalAddress", streetAddress: settings.contactAddress, addressCountry: "IN" }
-          : undefined,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: settings.contactAddress || undefined,
+          addressLocality: "Jaipur",
+          addressRegion: "Rajasthan",
+          addressCountry: "IN",
+        },
         areaServed: { "@type": "Country", name: "India" },
         currenciesAccepted: settings.currency || "INR",
         sameAs: socialProfiles(settings),
@@ -71,6 +76,7 @@ export function siteGraph(settings: Setting) {
         "@id": `${base}/#website`,
         url: base,
         name: settings.siteName,
+        alternateName: ["a3iqpuzzle", "A3 IQ Puzzles", "A3IQPuzzle"],
         description: settings.seoDescription,
         inLanguage: "en-IN",
         publisher: { "@id": orgId },
