@@ -61,6 +61,11 @@ export function excerpt(text: string, max = 160) {
   return `${clean.slice(0, max - 1).trimEnd()}…`;
 }
 
+export function readingMinutes(html: string) {
+  const words = html.replace(/<[^>]*>/g, " ").split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 200));
+}
+
 export function checked(formData: FormData, name: string) {
   const values = formData.getAll(name).map(String);
   // CheckField posts "true"; bare HTML checkboxes post "on".

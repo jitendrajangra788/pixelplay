@@ -8,6 +8,7 @@ import { ImageField } from "@/components/admin/image-field";
 import { AdminBadge, AdminFormCard, AdminFormStack } from "@/components/admin/list-ui";
 import { initialState } from "@/lib/action-state";
 import { updateWebsite } from "@/lib/actions/settings";
+import { contentOf } from "@/lib/page-content";
 
 function LiveLink({ href, label }: { href: string; label: string }) {
   return (
@@ -155,11 +156,51 @@ export function WebsiteForm({ settings, saved }: { settings: Setting; saved?: bo
             rows={5}
             defaultValue={settings.aboutBody}
             error={errors.aboutBody}
+            hint="First paragraph shows in the hero. Leave a blank line between paragraphs — the rest becomes “Our story”."
             required
           />
           <ImageField label="About image" name="aboutImage" current={settings.aboutImage} error={errors.aboutImage} />
         </AdminFormCard>
       </AdminFormStack>
+
+      <AdminFormCard title="About page sections" description="Cards and banner on /about. One item per line as “Title | Description”.">
+        <div className="flex items-center justify-between gap-2 text-xs text-neutral-500">
+          <span>Clear a box to bring back the built-in text</span>
+          <LiveLink href="/about" label="Preview" />
+        </div>
+        <div className="grid gap-2.5 lg:grid-cols-2">
+          <TextArea
+            label="What we stand for (cards)"
+            name="aboutValues"
+            rows={6}
+            defaultValue={contentOf(settings, "aboutValues")}
+            error={errors.aboutValues}
+            hint="Up to 4 look best. Example: Premium build | Solid materials and precise fits."
+          />
+          <TextArea
+            label="Why puzzles? (points)"
+            name="aboutReasons"
+            rows={6}
+            defaultValue={contentOf(settings, "aboutReasons")}
+            error={errors.aboutReasons}
+            hint="Up to 3 look best."
+          />
+        </div>
+        <div className="grid gap-2.5 md:grid-cols-2">
+          <TextField
+            label="Bottom banner title"
+            name="aboutCtaTitle"
+            defaultValue={contentOf(settings, "aboutCtaTitle")}
+            error={errors.aboutCtaTitle}
+          />
+          <TextField
+            label="Bottom banner text"
+            name="aboutCtaText"
+            defaultValue={contentOf(settings, "aboutCtaText")}
+            error={errors.aboutCtaText}
+          />
+        </div>
+      </AdminFormCard>
 
       <AdminFormCard title="Contact desk" description="Contact page + footer. Email, phone, address, and social.">
         <div className="flex items-center justify-between gap-2 text-xs text-neutral-500">
@@ -195,7 +236,48 @@ export function WebsiteForm({ settings, saved }: { settings: Setting; saved?: bo
           defaultValue={settings.contactAddress}
           error={errors.contactAddress}
           required
+          hint="Also used for the Google Map on /contact."
         />
+
+        <div className="grid gap-2.5 md:grid-cols-2">
+          <TextField
+            label="Contact page heading"
+            name="contactTitle"
+            defaultValue={contentOf(settings, "contactTitle")}
+            error={errors.contactTitle}
+            hint="The last word is highlighted in gold."
+          />
+          <TextField
+            label="Reply-time badge"
+            name="contactResponse"
+            defaultValue={contentOf(settings, "contactResponse")}
+            error={errors.contactResponse}
+          />
+        </div>
+        <TextArea
+          label="Contact page intro"
+          name="contactIntro"
+          rows={3}
+          defaultValue={contentOf(settings, "contactIntro")}
+          error={errors.contactIntro}
+        />
+        <div className="grid gap-2.5 md:grid-cols-2">
+          <TextField
+            label="Business hours"
+            name="contactHours"
+            defaultValue={contentOf(settings, "contactHours")}
+            error={errors.contactHours}
+            placeholder="Mon – Sat · 10:00 am – 7:00 pm"
+            hint="Leave blank to hide."
+          />
+          <TextArea
+            label="Good to know (one per line)"
+            name="contactNotes"
+            rows={3}
+            defaultValue={contentOf(settings, "contactNotes")}
+            error={errors.contactNotes}
+          />
+        </div>
 
         <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           <TextField label="Instagram" name="instagram" defaultValue={settings.instagram} error={errors.instagram} placeholder="https://instagram.com/…" />

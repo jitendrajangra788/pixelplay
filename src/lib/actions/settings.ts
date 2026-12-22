@@ -11,6 +11,17 @@ import { dollarsToCents, checked } from "@/lib/utils";
 import { commerceSchema, integrationsSchema, optionalSocial, seoSchema, websiteSchema } from "@/lib/validators";
 
 const socialFields = ["facebook", "instagram", "youtube", "twitter", "discord"] as const;
+const pageContentFields = [
+  "aboutValues",
+  "aboutReasons",
+  "aboutCtaTitle",
+  "aboutCtaText",
+  "contactTitle",
+  "contactIntro",
+  "contactResponse",
+  "contactHours",
+  "contactNotes",
+] as const;
 
 export async function updateWebsite(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const actor = await requirePermission("settings:manage");
@@ -22,6 +33,7 @@ export async function updateWebsite(_prev: ActionState, formData: FormData): Pro
     heroSubtitle: formData.get("heroSubtitle"),
     aboutTitle: formData.get("aboutTitle"),
     aboutBody: formData.get("aboutBody"),
+    ...Object.fromEntries(pageContentFields.map((field) => [field, formData.get(field) ?? ""])),
     contactEmail: formData.get("contactEmail"),
     contactPhone: formData.get("contactPhone"),
     contactAddress: formData.get("contactAddress"),
@@ -73,6 +85,7 @@ export async function updateWebsite(_prev: ActionState, formData: FormData): Pro
       heroSubtitle: parsed.data.heroSubtitle,
       aboutTitle: parsed.data.aboutTitle,
       aboutBody: parsed.data.aboutBody,
+      ...Object.fromEntries(pageContentFields.map((field) => [field, parsed.data[field] ?? ""])),
       contactEmail: parsed.data.contactEmail.toLowerCase(),
       contactPhone: parsed.data.contactPhone,
       contactAddress: parsed.data.contactAddress,

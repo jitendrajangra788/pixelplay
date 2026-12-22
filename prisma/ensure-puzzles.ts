@@ -86,6 +86,22 @@ if (settings?.siteName === "Nexora") {
   console.log("Renamed the site to A3 IQ Puzzles.");
 }
 
+const aboutSettings = await prisma.setting.findUnique({ where: { id: "site" }, select: { aboutBody: true, aboutTitle: true } });
+if (aboutSettings?.aboutBody.includes("organizes promotion for games")) {
+  await prisma.setting.update({
+    where: { id: "site" },
+    data: {
+      aboutTitle: aboutSettings.aboutTitle === "A3 IQ Puzzles" ? "Puzzles built to make you think." : aboutSettings.aboutTitle,
+      aboutBody: [
+        "A3 IQ Puzzles is a Jaipur studio creating premium mechanical and logic puzzles — the kind you hold in your hands, turn over, and keep thinking about long after you put them down.",
+        "Every puzzle is chosen and refined until the mechanism feels just right: hard enough to challenge you, fair enough to be solved. We photograph each piece ourselves, write honest descriptions, and publish step-by-step solution guides so that stuck never means stuck forever.",
+        "Whether you are a seasoned puzzler hunting for your next obsession or looking for a thoughtful gift, we want every A3 puzzle to feel worth the challenge.",
+      ].join("\n\n"),
+    },
+  });
+  console.log("Refreshed the About page copy.");
+}
+
 const demoEmail = "demo@a3iq.gg";
 const demoHash = await bcrypt.hash("Demo@12345", 10);
 await prisma.user.upsert({

@@ -71,6 +71,7 @@ export function BlogCard({
   category,
   image,
   date,
+  minutes,
 }: {
   href: string;
   title: string;
@@ -78,18 +79,38 @@ export function BlogCard({
   category: string;
   image?: string | null;
   date: Date | string;
+  minutes?: number;
 }) {
   return (
-    <Link href={href} className="group block h-full">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#14110e] ring-1 ring-[#d4af37]/20">
-        <Cover src={image} alt="" className="transition duration-500 group-hover:scale-105" />
+    <Link href={href} className="lux-card group flex h-full flex-col overflow-hidden rounded-2xl">
+      <div className="relative aspect-[16/10] overflow-hidden bg-[#14110e]">
+        <Cover src={image} alt="" sizes="(min-width: 1024px) 24rem, (min-width: 640px) 50vw, 100vw" className="transition duration-700 group-hover:scale-[1.06]" />
+        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/55 to-transparent" />
+        <span className="absolute left-3 top-3 rounded-full border border-[#f0d56a]/40 bg-black/65 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#f0d56a] backdrop-blur">
+          {category}
+        </span>
       </div>
-      <p className="mt-4 text-xs font-medium uppercase tracking-[0.14em] text-[#9a9080]">
-        {category} · {formatDate(date)}
-      </p>
-      <h3 className="mt-2 text-xl font-semibold tracking-tight text-[#f3eee4] transition group-hover:text-[#e8d48a]">{title}</h3>
-      <p className="mt-2 line-clamp-3 text-sm leading-6 text-[#9a9080]">{excerpt}</p>
-      <span className="mt-4 inline-block text-sm text-[#9a9080] transition group-hover:text-[#e8d48a]">Read more →</span>
+      <div className="flex flex-1 flex-col p-5">
+        <p className="flex flex-wrap items-center gap-x-2 text-xs text-[#9a9080]">
+          <time dateTime={new Date(date).toISOString()}>{formatDate(date)}</time>
+          {minutes ? (
+            <>
+              <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#d4af37]/60" />
+              {minutes} min read
+            </>
+          ) : null}
+        </p>
+        <h3 className="mt-2 font-[family-name:var(--font-syne)] text-lg font-bold leading-snug tracking-tight text-[#f3eee4] transition group-hover:text-[#f0d56a] sm:text-xl">
+          {title}
+        </h3>
+        <p className="mt-2 line-clamp-3 text-sm leading-6 text-[#a69d8f]">{excerpt}</p>
+        <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-[#d4af37]">
+          Read story
+          <span aria-hidden="true" className="transition group-hover:translate-x-1">
+            →
+          </span>
+        </span>
+      </div>
     </Link>
   );
 }

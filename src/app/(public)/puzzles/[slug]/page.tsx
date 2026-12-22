@@ -13,12 +13,34 @@ import { prisma } from "@/lib/db";
 import type { SlugProps } from "@/lib/page-types";
 import { isInStock, stockLabel } from "@/lib/inventory";
 import { PriceDisplay, PriceInline } from "@/components/site/price";
-import { ratingOf } from "@/lib/utils";
+import { discountPercent, ratingOf } from "@/lib/utils";
 import { parseVideo } from "@/lib/video";
+import { getSettings } from "@/lib/queries";
+import { whatsappLink } from "@/lib/whatsapp";
+import { WhatsAppIcon } from "@/components/site/whatsapp-float";
 import { absoluteUrl, jsonLdHtml, oneYearFromToday, plainText, rupees } from "@/lib/seo";
 import { siteUrl } from "@/lib/utils";
 
 type Props = SlugProps;
+
+function RatingStars({ value, size = "md" }: { value: number; size?: "sm" | "md" }) {
+  const rounded = Math.round(value);
+  return (
+    <span className="flex items-center gap-0.5" role="img" aria-label={`${value} out of 5 stars`}>
+      {[1, 2, 3, 4, 5].map((star) => (
+        <svg key={star} viewBox="0 0 24 24" className={size === "sm" ? "h-4 w-4" : "h-5 w-5"} aria-hidden="true">
+          <path
+            d="M12 2.8l2.8 5.7 6.3.9-4.55 4.43 1.07 6.27L12 17.14 6.38 20.1l1.07-6.27L2.9 9.4l6.3-.9L12 2.8Z"
+            fill={star <= rounded ? "#D4AF37" : "none"}
+            stroke={star <= rounded ? "#D4AF37" : "#5a5245"}
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+        </svg>
+      ))}
+    </span>
+  );
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -67,7 +89,11 @@ export default async function PuzzlePage({ params }: Props) {
   });
   if (!puzzle || !puzzle.published || !puzzle.category.active) notFound();
   const summary = ratingOf(puzzle.reviews);
-  const [account, related] = await Promise.all([
+  const ratingBars = [5, 4, 3, 2, 1].map((star) => {
+    const count = puzzle.reviews.filter((review) => review.rating === star).length;
+    return { star, count, percent: summary.reviewCount ? Math.round((count / summary.reviewCount) * 100) : 0 };
+  });
+  const [account, related, faqs, settings] = await Promise.all([
     getAccountSession(),
     prisma.puzzle.findMany({
       where: { published: true, categoryId: puzzle.categoryId, id: { not: puzzle.id }, category: { active: true } },
@@ -75,7 +101,10 @@ export default async function PuzzlePage({ params }: Props) {
       orderBy: { createdAt: "desc" },
       take: 4,
     }),
+    prisma.faq.findMany({ where: { active: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }], take: 6 }),
+    getSettings(),
   ]);
+  const askOnWhatsApp = whatsappLink(settings.whatsappNumber, `Hi A3 IQ Puzzle! I have a question about ${puzzle.name}.`);
   const mine = account ? puzzle.reviews.find((review) => review.user.id === account.id) : undefined;
   const available = isInStock(puzzle);
   const productVideo = puzzle.productVideoUrl ? parseVideo(puzzle.productVideoUrl) : null;
@@ -166,7 +195,14 @@ export default async function PuzzlePage({ params }: Props) {
 
         <div className="mt-6 grid items-start gap-8 lg:mt-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14">
           <div className="lg:sticky lg:top-24">
-            <PuzzleGallery images={puzzle.images} name={puzzle.name} video={productVideo} />
+            <PuzzleGallery
+              images={puzzle.images}
+              name={puzzle.name}
+              video={productVideo}
+              puzzleId={puzzle.id}
+              discount={discountPercent(puzzle.priceCents, puzzle.compareAtCents)}
+              share={{ url: pageUrl, image: puzzle.images[0] ? absoluteUrl(puzzle.images[0].imageUrl) : undefined }}
+            />
           </div>
 
           <div>
@@ -239,6 +275,8 @@ export default async function PuzzlePage({ params }: Props) {
                       priced={puzzle.priceCents > 0}
                       inStock={available}
                       stockNote={puzzle.trackInventory ? stockLabel(puzzle) : undefined}
+                      priceCents={puzzle.priceCents}
+                      compareAtCents={puzzle.compareAtCents}
                     />
 
                     {!available && puzzle.priceCents > 0 ? (
@@ -246,8 +284,7 @@ export default async function PuzzlePage({ params }: Props) {
                         <p className="mb-3 text-sm font-semibold text-[#f3eee4]">Sold out right now</p>
                         <RestockForm puzzleId={puzzle.id} defaultEmail={account?.email ?? ""} />
                       </div>
-                    ) : null}
-                  </div>
+                    ) : null}                  </div>
 
                   {puzzle.solution?.published ? (
                     <Link
@@ -278,6 +315,58 @@ export default async function PuzzlePage({ params }: Props) {
             ) : null}
           </div>
         </div>
+
+        {faqs.length ? (
+          <section id="faq" className="mt-16 scroll-mt-24 sm:mt-20">
+            <div className="grid gap-5 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-6">
+              <div className="h-fit rounded-2xl border border-[#D4AF37]/20 bg-[#151515] p-5 sm:p-6">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">FAQ</p>
+                <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-[#f3eee4]">
+                  Questions? We&apos;ve got answers
+                </h2>
+                <p className="mt-2 text-sm leading-6 text-[#9a9080]">
+                  Shipping, solutions, exchange and payment — everything you need before you order.
+                </p>
+                <div className="mt-5 flex flex-col gap-2.5">
+                  {askOnWhatsApp ? (
+                    <a
+                      href={askOnWhatsApp}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#25d366] px-4 text-sm font-semibold text-[#06260f] transition hover:brightness-110"
+                    >
+                      <WhatsAppIcon className="h-5 w-5" />
+                      Ask about this puzzle
+                    </a>
+                  ) : null}
+                  <Link
+                    href="/faq"
+                    className="inline-flex h-11 items-center justify-center rounded-xl border border-[#D4AF37]/35 px-4 text-sm font-semibold text-[#e8d48a] transition hover:bg-[#D4AF37]/10"
+                  >
+                    View all FAQs →
+                  </Link>
+                </div>
+              </div>
+
+              <div className="divide-y divide-[#D4AF37]/15 overflow-hidden rounded-2xl border border-[#D4AF37]/20 bg-[#151515]">
+                {faqs.map((faq, index) => (
+                  <details key={faq.id} className="group" open={index === 0}>
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-[#1b1a17] sm:px-6 [&::-webkit-details-marker]:hidden">
+                      <h3 className="min-w-0 text-sm font-semibold text-[#f3eee4] [text-wrap:pretty] sm:text-[0.95rem]">{faq.question}</h3>
+                      <span
+                        aria-hidden="true"
+                        className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#D4AF37]/12 text-base text-[#D4AF37] transition duration-200 group-open:rotate-45"
+                      >
+                        +
+                      </span>
+                    </summary>
+                    <p className="whitespace-pre-line px-5 pb-5 text-sm leading-7 text-[#b7aea0] sm:px-6">{faq.answer}</p>
+                  </details>
+                ))}
+              </div>
+            </div>
+          </section>
+        ) : null}
 
         {related.length ? (
           <section className="mt-16 sm:mt-20">
@@ -340,43 +429,91 @@ export default async function PuzzlePage({ params }: Props) {
           </section>
         ) : null}
 
-        <section className="mt-16 max-w-3xl sm:mt-20">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8f7320]">Reviews</p>
-          <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-[#f3eee4]">
+        <section id="reviews" className="mt-16 scroll-mt-24 sm:mt-20">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">Reviews</p>
+          <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-[#f3eee4] sm:text-3xl">
             Customer ratings
           </h2>
-          <div className="mt-6 rounded-2xl border border-[#d4af37]/20 bg-[#12100c] p-5 shadow-[0_16px_40px_-32px_rgba(201,162,39,0.12)] sm:p-6">
-            <ReviewForm
-              puzzleId={puzzle.id}
-              returnPath={`/puzzles/${puzzle.slug}`}
-              signedIn={Boolean(account)}
-              current={mine ? { rating: mine.rating, body: mine.body, imageUrl: mine.imageUrl || undefined } : undefined}
-            />
-            {puzzle.reviews.length ? (
-              <ul className="mt-6 space-y-3 border-t border-[#d4af37]/15 pt-6">
-                {puzzle.reviews.map((review) => (
-                  <li key={review.id} className="rounded-2xl border border-[#d4af37]/20 bg-[#14110e] p-4">
-                    <Stars value={review.rating} compact />
-                    <p className="mt-2 text-sm font-semibold text-[#f3eee4]">{review.user.name || "Customer"}</p>
-                    {review.body ? <p className="mt-1 text-sm leading-6 text-[#9a9080]">{review.body}</p> : null}
+          <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-6">
+            <div className="h-fit rounded-2xl border border-[#D4AF37]/20 bg-[#151515] p-5 sm:p-6">
+              <div className="flex items-end gap-3">
+                <span className="font-[family-name:var(--font-display)] text-5xl font-semibold leading-none text-[#f3eee4]">
+                  {summary.reviewCount ? summary.rating.toFixed(1) : "0.0"}
+                </span>
+                <span className="pb-1 text-sm text-[#8a8276]">out of 5</span>
+              </div>
+              <div className="mt-3">
+                <RatingStars value={summary.rating} />
+              </div>
+              <p className="mt-2 text-sm text-[#bdb7aa]">
+                {summary.reviewCount
+                  ? `Based on ${summary.reviewCount} ${summary.reviewCount === 1 ? "review" : "reviews"}`
+                  : "No reviews yet"}
+              </p>
+              <ul className="mt-5 space-y-2">
+                {ratingBars.map((bar) => (
+                  <li key={bar.star} className="flex items-center gap-3 text-xs text-[#bdb7aa]">
+                    <span className="w-9 shrink-0 tabular-nums">{bar.star} ★</span>
+                    <span className="h-2 flex-1 overflow-hidden rounded-full bg-[#2a2722]">
+                      <span className="block h-full rounded-full bg-[#D4AF37]" style={{ width: `${bar.percent}%` }} />
+                    </span>
+                    <span className="w-8 shrink-0 text-right tabular-nums text-[#8a8276]">{bar.count}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="rounded-2xl border border-[#D4AF37]/20 bg-[#151515] p-5 sm:p-6">
+              <ReviewForm
+                puzzleId={puzzle.id}
+                returnPath={`/puzzles/${puzzle.slug}`}
+                signedIn={Boolean(account)}
+                current={mine ? { rating: mine.rating, body: mine.body, imageUrl: mine.imageUrl || undefined } : undefined}
+              />
+            </div>
+          </div>
+
+          {puzzle.reviews.length ? (
+            <ul className="mt-6 grid gap-4 md:grid-cols-2">
+              {puzzle.reviews.map((review) => {
+                const name = review.user.name || "Customer";
+                return (
+                  <li key={review.id} className="rounded-2xl border border-[#D4AF37]/15 bg-[#151515] p-5">
+                    <div className="flex items-center gap-3">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#D4AF37]/15 text-sm font-bold uppercase text-[#D4AF37]">
+                        {name.trim().charAt(0) || "C"}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-[#f3eee4]">{name}</p>
+                        <p className="text-xs text-[#8a8276]">
+                          {review.createdAt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="mt-3">
+                      <RatingStars value={review.rating} size="sm" />
+                    </div>
+                    {review.body ? <p className="mt-2 break-words text-sm leading-6 text-[#bdb7aa]">{review.body}</p> : null}
                     {review.imageUrl ? (
                       <a
                         href={review.imageUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="relative mt-3 block h-28 w-28 overflow-hidden rounded-xl"
-                        aria-label={`Photo by ${review.user.name || "customer"}`}
+                        className="relative mt-3 block h-24 w-24 overflow-hidden rounded-xl border border-[#D4AF37]/20"
+                        aria-label={`Photo by ${name}`}
                       >
-                        <Cover src={review.imageUrl} alt="" sizes="112px" />
+                        <Cover src={review.imageUrl} alt="" sizes="96px" />
                       </a>
                     ) : null}
                   </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-4 text-sm text-[#9a9080]">Be the first to review this puzzle.</p>
-            )}
-          </div>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="mt-6 rounded-2xl border border-dashed border-[#D4AF37]/25 px-5 py-6 text-center text-sm text-[#9a9080]">
+              Be the first to review this puzzle.
+            </p>
+          )}
         </section>
       </div>
     </div>

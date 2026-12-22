@@ -459,6 +459,15 @@ model Setting {
   aboutTitle          String
   aboutBody           String   @db.Text
   aboutImage          String   @default("")
+  aboutValues         String   @default("") @db.Text
+  aboutReasons        String   @default("") @db.Text
+  aboutCtaTitle       String   @default("")
+  aboutCtaText        String   @default("")
+  contactTitle        String   @default("")
+  contactIntro        String   @default("") @db.Text
+  contactResponse     String   @default("")
+  contactHours        String   @default("")
+  contactNotes        String   @default("") @db.Text
   contactEmail        String
   contactPhone        String
   contactAddress      String

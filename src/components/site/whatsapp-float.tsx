@@ -17,8 +17,8 @@ export function WhatsAppFloat({ number }: { number: string }) {
       target="_blank"
       rel="noreferrer"
       aria-label="Chat with us on WhatsApp"
-      className="fixed right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-[#25d366] text-white shadow-[0_16px_35px_-12px_rgba(37,211,102,0.7)] transition hover:scale-105 hover:bg-[#1eb857] print:hidden sm:right-5"
-      style={{ bottom: "max(1rem, env(safe-area-inset-bottom))" }}
+      className="fixed right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-[#25d366] text-white shadow-[0_16px_35px_-12px_rgba(37,211,102,0.7)] transition-[transform,bottom,background-color] duration-300 hover:scale-105 hover:bg-[#1eb857] print:hidden sm:right-5"
+      style={{ bottom: "calc(max(1rem, env(safe-area-inset-bottom)) + var(--sticky-bar-h, 0px))" }}
     >
       <WhatsAppIcon />
     </a>

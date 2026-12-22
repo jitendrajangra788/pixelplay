@@ -2,9 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CatalogKind } from "@/lib/catalog";
+import { PriceInline } from "@/components/site/price";
 import { useShop } from "@/components/site/shop-provider";
+import { discountPercent } from "@/lib/utils";
+
+const STICKY_BAR_HEIGHT = "4.25rem";
 
 export function ShopActions({
   id,
@@ -13,6 +17,8 @@ export function ShopActions({
   priced = true,
   inStock = true,
   stockNote,
+  priceCents = 0,
+  compareAtCents = 0,
 }: {
   id: string;
   kind: CatalogKind;
@@ -20,6 +26,8 @@ export function ShopActions({
   priced?: boolean;
   inStock?: boolean;
   stockNote?: string;
+  priceCents?: number;
+  compareAtCents?: number | null;
 }) {
   const shop = useShop();
   const router = useRouter();
@@ -28,6 +36,39 @@ export function ShopActions({
   const inCart = shop.has("cart", ref);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
+  const buttonsRef = useRef<HTMLDivElement>(null);
+  const [showBar, setShowBar] = useState(false);
+  const canBuy = priced && inStock;
+  const off = discountPercent(priceCents, compareAtCents ?? 0);
+
+  useEffect(() => {
+    const target = buttonsRef.current;
+    if (!canBuy || !target) return;
+    const phone = window.matchMedia("(max-width: 1023px)");
+    let passed = false;
+    const update = () => setShowBar(phone.matches && passed);
+    const observer = new IntersectionObserver(([entry]) => {
+      passed = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+      update();
+    });
+    observer.observe(target);
+    phone.addEventListener("change", update);
+    return () => {
+      observer.disconnect();
+      phone.removeEventListener("change", update);
+    };
+  }, [canBuy]);
+
+  useEffect(() => {
+    if (!showBar) return;
+    const root = document.documentElement;
+    root.style.setProperty("--sticky-bar-h", STICKY_BAR_HEIGHT);
+    document.body.style.paddingBottom = STICKY_BAR_HEIGHT;
+    return () => {
+      root.style.removeProperty("--sticky-bar-h");
+      document.body.style.paddingBottom = "";
+    };
+  }, [showBar]);
 
   function bump(delta: number) {
     setQty((current) => Math.min(20, Math.max(1, current + delta)));
@@ -76,8 +117,8 @@ export function ShopActions({
         </div>
       </div>
 
-      {priced && inStock ? (
-        <div className="grid gap-2.5 sm:grid-cols-2">
+      {canBuy ? (
+        <div ref={buttonsRef} className="grid gap-2.5 sm:grid-cols-2">
           <button
             type="button"
             onClick={addToCart}
@@ -142,6 +183,41 @@ export function ShopActions({
         ))}
       </ul>
       <span className="sr-only">{title}</span>
+
+      {canBuy ? (
+        <div
+          aria-hidden={!showBar}
+          inert={!showBar}
+          className={`fixed inset-x-0 bottom-0 z-50 border-t border-[#D4AF37]/25 bg-[#0d0c0a]/95 px-3 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_-18px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur-md transition-transform duration-300 print:hidden lg:hidden ${
+            showBar ? "translate-y-0" : "translate-y-full"
+          }`}
+        >
+          <div className="mx-auto flex max-w-xl items-center gap-2.5">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-xs text-[#9a9080]">{title}</p>
+              <div className="flex items-baseline gap-1.5 text-[#f3eee4]">
+                <PriceInline cents={priceCents * qty} className="text-base" />
+                {off > 0 ? <span className="text-xs font-semibold text-[#e8a54b]">-{off}%</span> : null}
+                {qty > 1 ? <span className="text-[11px] text-[#8a8276]">× {qty}</span> : null}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={addToCart}
+              className="inline-flex h-11 shrink-0 items-center justify-center rounded-xl border border-[#D4AF37]/50 px-3.5 text-sm font-semibold text-[#e8d48a] transition hover:bg-[#D4AF37]/10"
+            >
+              {inCart || added ? "Added ✓" : "Add to cart"}
+            </button>
+            <button
+              type="button"
+              onClick={buyNow}
+              className="store-gold-cta inline-flex h-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-b from-[#f0d56a] to-[#c9a227] px-4 text-sm font-semibold text-[#1a1408] transition hover:brightness-110"
+            >
+              Buy now
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
