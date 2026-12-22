@@ -65,9 +65,6 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
         description={`${adminStatusText(order.status)} · ${formatDate(order.createdAt)}`}
         action={
           <div className="flex flex-wrap gap-2">
-            <Link href="/admin/orders" className={compactGhostButtonClass}>
-              ← Orders
-            </Link>
             <Link href={`/admin/orders/${order.id}/slip`} className={buttonClass} target="_blank">
               Packing slip
             </Link>

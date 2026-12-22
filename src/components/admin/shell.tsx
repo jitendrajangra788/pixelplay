@@ -429,7 +429,10 @@ export function AdminShell({
           </div>
         </header>
 
-        <div className="admin-workspace w-full min-w-0 px-4 py-4 sm:px-6 sm:py-5 lg:px-7 lg:py-6 xl:px-8">{children}</div>
+        <div className="admin-workspace w-full min-w-0 px-4 py-4 sm:px-6 sm:py-5 lg:px-7 lg:py-6 xl:px-8">
+          <AdminBackBar pathname={pathname} />
+          {children}
+        </div>
       </div>
     </div>
   );
@@ -463,6 +466,98 @@ export function AdminHeader({
         {action ? <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:justify-end">{action}</div> : null}
       </div>
     </section>
+  );
+}
+
+const allNavLinks: { href: string; label: string }[] = adminNav.flatMap((group) => group.items.map(({ href, label }) => ({ href, label })));
+const extraPages: Record<string, string> = { "/admin/password": "Change password" };
+const recordLabels: Record<string, string> = {
+  "/admin/orders": "Order",
+  "/admin/customers": "Customer",
+  "/admin/staff": "Staff member",
+};
+const actionLabels: Record<string, string> = { new: "New", edit: "Edit", invoice: "Invoice", slip: "Packing slip" };
+
+type Crumb = { href?: string; label: string };
+
+function adminTrail(pathname: string): { crumbs: Crumb[]; back: { href: string; label: string } } | null {
+  const path = pathname.replace(/\/+$/, "") || "/admin";
+  if (path === "/admin" || !path.startsWith("/admin/")) return null;
+  const dashboard = { href: "/admin", label: "Dashboard" };
+  const ancestors = allNavLinks
+    .filter((link) => link.href !== "/admin" && (path === link.href || path.startsWith(`${link.href}/`)))
+    .sort((a, b) => a.href.length - b.href.length);
+  const section = ancestors[ancestors.length - 1];
+
+  if (!section) {
+    return { crumbs: [dashboard, { label: extraPages[path] ?? "Page" }], back: dashboard };
+  }
+
+  const sectionParent = ancestors.length > 1 ? ancestors[ancestors.length - 2] : dashboard;
+  if (path === section.href) {
+    const crumbs: Crumb[] = [dashboard, ...ancestors.slice(0, -1), { label: section.label }];
+    return { crumbs, back: sectionParent };
+  }
+
+  const tail = path.slice(section.href.length + 1).split("/");
+  const crumbs: Crumb[] = [dashboard, ...ancestors];
+  if (tail[0] === "new") {
+    crumbs.push({ label: "New" });
+    return { crumbs, back: section };
+  }
+  const recordHref = `${section.href}/${tail[0]}`;
+  const recordLabel = recordLabels[section.href] ?? "Details";
+  const action = tail[1];
+  if (!action) {
+    crumbs.push({ label: recordLabel });
+    return { crumbs, back: section };
+  }
+  if (action === "edit") {
+    crumbs.push({ label: "Edit" });
+    return { crumbs, back: section };
+  }
+  crumbs.push({ href: recordHref, label: recordLabel }, { label: actionLabels[action] ?? action });
+  return { crumbs, back: { href: recordHref, label: recordLabel } };
+}
+
+function AdminBackBar({ pathname }: { pathname: string }) {
+  const trail = adminTrail(pathname);
+  if (!trail) return null;
+  return (
+    <nav aria-label="Breadcrumb" className="mb-3 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 print:hidden">
+      <Link
+        href={trail.back.href}
+        className="group inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-neutral-200 bg-white pl-2.5 pr-3.5 text-sm font-medium text-neutral-800 shadow-sm transition hover:border-[#c9a227] hover:text-[#8f7320]"
+      >
+        <svg viewBox="0 0 20 20" className="h-4 w-4 transition group-hover:-translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+          <path d="M12.5 4.5 7 10l5.5 5.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <span className="truncate">Back to {trail.back.label}</span>
+      </Link>
+      <ol className="flex min-w-0 flex-wrap items-center gap-1 text-xs text-neutral-500">
+        {trail.crumbs.map((crumb, index) => {
+          const last = index === trail.crumbs.length - 1;
+          return (
+            <li key={`${crumb.label}-${index}`} className="flex min-w-0 items-center gap-1">
+              {index > 0 ? (
+                <svg viewBox="0 0 20 20" className="h-3 w-3 shrink-0 text-neutral-300" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="m7.5 5 5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              ) : null}
+              {crumb.href && !last ? (
+                <Link href={crumb.href} className="truncate rounded px-1 py-0.5 transition hover:bg-neutral-200/60 hover:text-neutral-900">
+                  {crumb.label}
+                </Link>
+              ) : (
+                <span aria-current={last ? "page" : undefined} className={cn("truncate px-1 py-0.5", last && "font-semibold text-neutral-800")}>
+                  {crumb.label}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
   );
 }
 

@@ -34,9 +34,6 @@ export default async function EditBlogPage({ params }: IdProps) {
                 {blog.published ? "Scheduled — not live yet" : "Draft — not published"}
               </span>
             )}
-            <Link href="/admin/blogs" className={ghostButtonClass}>
-              ← Posts
-            </Link>
           </div>
         }
       />

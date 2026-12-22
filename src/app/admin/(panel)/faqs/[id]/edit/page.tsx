@@ -24,9 +24,6 @@ export default async function EditFaqPage({ params }: IdProps) {
             <Link href="/faq" target="_blank" className={ghostButtonClass}>
               View public FAQ
             </Link>
-            <Link href="/admin/faqs" className={ghostButtonClass}>
-              ← FAQs
-            </Link>
           </div>
         }
       />

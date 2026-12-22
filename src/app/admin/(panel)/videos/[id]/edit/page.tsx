@@ -30,9 +30,6 @@ export default async function EditVideoPage({ params }: IdProps) {
             ) : (
               <span className="self-center text-xs text-[#9a9080]">Draft — not published</span>
             )}
-            <Link href="/admin/videos" className={ghostButtonClass}>
-              ← Videos
-            </Link>
           </div>
         }
       />

@@ -31,9 +31,6 @@ export default async function EditCategoryPage({ params }: IdProps) {
             <Link href={`/categories/${category.slug}`} target="_blank" className={ghostButtonClass}>
               View shop
             </Link>
-            <Link href="/admin/categories" className={ghostButtonClass}>
-              ← Categories
-            </Link>
           </div>
         }
       />

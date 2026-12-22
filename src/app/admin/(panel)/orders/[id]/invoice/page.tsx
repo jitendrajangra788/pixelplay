@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { OrderInvoice } from "@/components/site/order-invoice";
 import { PrintButton } from "@/components/site/print-button";
@@ -20,9 +19,7 @@ export default async function AdminInvoicePage({ params }: IdProps) {
   return (
     <div className="mx-auto w-full max-w-3xl">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link href={`/admin/orders/${order.id}`} className="text-sm font-semibold text-[#8f7320] hover:underline">
-          ← Order #{orderCode(order.id)}
-        </Link>
+        <p className="text-sm font-semibold text-neutral-700">Invoice · Order #{orderCode(order.id)}</p>
         <PrintButton />
       </div>
       <OrderInvoice order={order} siteName={setting?.siteName || "A3 IQ Puzzle"} />

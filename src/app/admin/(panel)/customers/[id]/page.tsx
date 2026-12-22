@@ -7,7 +7,6 @@ import { AdminHeader } from "@/components/admin/shell";
 import { getAdminCustomer } from "@/lib/admin-customers";
 import type { IdProps } from "@/lib/page-types";
 import { orderCode, statusLabel } from "@/lib/order-tracking";
-import { ghostButtonClass } from "@/lib/styles";
 import { formatDate, formatMoney } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Customer" };
@@ -25,11 +24,6 @@ export default async function AdminCustomerDetailPage({ params }: IdProps) {
       <AdminHeader
         title={user.name || user.email}
         description={`${user.email}${user.disabled ? " · Disabled" : hasAccount ? " · Registered" : " · Contact stub"}`}
-        action={
-          <Link href="/admin/customers" className={ghostButtonClass}>
-            ← Customers
-          </Link>
-        }
       />
 
       <AdminStatGrid cols={4}>

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { BlogForm } from "@/components/admin/forms";
 import { AdminHeader } from "@/components/admin/shell";
 import { prisma } from "@/lib/db";
-import { ghostButtonClass } from "@/lib/styles";
 
 export const metadata: Metadata = { title: "New post" };
 
@@ -14,11 +13,6 @@ export default async function NewBlogPage() {
       <AdminHeader
         title="New post"
         description="Write the story, insert photos & videos in the body, then Publish = live on /blog."
-        action={
-          <Link href="/admin/blogs" className={ghostButtonClass}>
-            ← Posts
-          </Link>
-        }
       />
       {!categories.length ? (
         <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
