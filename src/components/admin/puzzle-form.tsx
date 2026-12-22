@@ -456,11 +456,23 @@ export function PuzzleForm({
       <input ref={featuredInputRef} type="hidden" name="featured" value={featured ? "true" : "false"} />
       <input type="hidden" name="categoryId" value={categoryId} />
 
-      <div className="sticky top-[3.65rem] z-10 -mx-4 mb-3 border-b border-neutral-200/80 bg-[#f3f4f6]/95 px-4 pb-2.5 pt-1 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-8 lg:top-16 lg:px-8">
+      <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-neutral-200 bg-white/95 px-3 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_-20px_rgba(15,23,42,0.35)] backdrop-blur sm:hidden">
+        <button type="button" className={cn(ghostButtonClass, "px-3")} onClick={() => setShowPreview(true)}>
+          Preview
+        </button>
+        <button type="button" className={cn(ghostButtonClass, "flex-1")} disabled={Boolean(submitIntent)} onClick={() => submitAs("draft")}>
+          <PendingLabel idle="Save" busy="Saving…" active={submitIntent === "draft"} />
+        </button>
+        <button type="button" className={cn(accentButtonClass, "flex-1")} disabled={Boolean(submitIntent)} onClick={() => submitAs("publish")}>
+          <PendingLabel idle="Publish" busy="Publishing…" active={submitIntent === "publish"} />
+        </button>
+      </div>
+
+      <div className="sticky top-[3.8rem] z-10 -mx-4 mb-3 border-b border-neutral-200/80 bg-[#f3f4f6]/95 px-4 pb-2 pt-1 backdrop-blur-md sm:-mx-6 sm:px-6 sm:pb-2.5 lg:-mx-8 lg:top-16 lg:px-8">
         <div className="rounded-xl border border-neutral-200 bg-white p-2.5 shadow-sm sm:p-3">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-400 max-sm:hidden">
                 <Link href="/admin/puzzles" className="hover:text-[#8f7320]">
                   Products
                 </Link>
@@ -474,7 +486,7 @@ export function PuzzleForm({
                 <p className="mt-0.5 truncate text-[10px] text-[#8f7320]">{autoNote || draftNote}</p>
               ) : null}
             </div>
-            <div className="flex shrink-0 flex-wrap gap-1.5">
+            <div className="flex shrink-0 flex-wrap gap-1.5 max-sm:hidden">
               <button type="button" className={ghostButtonClass} onClick={() => setShowPreview(true)}>
                 Preview
               </button>
@@ -503,7 +515,7 @@ export function PuzzleForm({
       <FormStatus state={state} className="mb-3" />
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 xl:grid-cols-[minmax(0,1fr)_18rem] xl:items-start xl:gap-4">
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 pb-10">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 pb-24 sm:pb-10">
           <Section id="media" tone="accent" compact title="1. Photos & video" description="First photo is the cover. Video is optional.">
             <PuzzleImageField
               existing={puzzle?.images}

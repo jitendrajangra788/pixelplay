@@ -153,8 +153,28 @@ export function getIntegrationStatus(commerce: StoreCommerce) {
       kind: "Notifications",
       status: process.env.SMTP_HOST ? ("configured" as const) : ("idle" as const),
       detail: process.env.SMTP_HOST
-        ? "Order confirmations, shipping and restock emails are sent to customers."
+        ? "Paid, packing, shipped, delivered, refund and restock emails + segment campaigns are sent to customers."
         : "Set SMTP_HOST/PORT/USER/PASS in server env to email customers automatically (else orders log only).",
+    },
+    {
+      id: "whatsapp-api",
+      name: "WhatsApp auto-updates",
+      kind: "Notifications",
+      status: process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_ID ? ("active" as const) : ("idle" as const),
+      detail:
+        process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_ID
+          ? `Order status changes send the "${process.env.WHATSAPP_TEMPLATE || "order_update"}" template to the customer.`
+          : "Optional Meta WhatsApp Cloud API: set WHATSAPP_TOKEN, WHATSAPP_PHONE_ID and an approved 3-variable template (name, order, update).",
+    },
+    {
+      id: "shiprocket",
+      name: "Shiprocket",
+      kind: "Shipping",
+      status: process.env.SHIPROCKET_EMAIL && process.env.SHIPROCKET_PASSWORD ? ("active" as const) : ("idle" as const),
+      detail:
+        process.env.SHIPROCKET_EMAIL && process.env.SHIPROCKET_PASSWORD
+          ? `One-click AWB, label and pickup from each order (pickup "${process.env.SHIPROCKET_PICKUP || "Primary"}").`
+          : "Set SHIPROCKET_EMAIL + SHIPROCKET_PASSWORD (API user) and SHIPROCKET_PICKUP in server env for one-click shipping.",
     },
   ];
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AdminAlertsBell } from "@/components/admin/alerts-bell";
+import { AdminCommandSearch } from "@/components/admin/command-search";
 import { logout } from "@/lib/actions/auth";
 import { adminNav } from "@/lib/constants";
 import { can, navPermissionFor, roleLabel, type AdminRole } from "@/lib/permissions";
@@ -58,18 +59,13 @@ export function AdminShell({
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [query, setQuery] = useState("");
   const profileRef = useRef<HTMLDivElement>(null);
-  const searchRef = useRef<HTMLDivElement>(null);
   const closeProfile = useCallback(() => setProfileOpen(false), []);
-  const closeSearch = useCallback(() => setQuery(""), []);
 
   useDismissible(profileOpen, closeProfile, profileRef);
-  useDismissible(Boolean(query.trim()), closeSearch, searchRef);
 
   useEffect(() => {
     setProfileOpen(false);
-    setQuery("");
     setOpen(false);
   }, [pathname]);
 
@@ -128,12 +124,6 @@ export function AdminShell({
     () => visibleNav.flatMap((group) => group.items.map((item) => ({ ...item, section: group.title }))),
     [visibleNav],
   );
-
-  const searchHits = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
-    return flatLinks.filter((item) => item.label.toLowerCase().includes(q) || item.href.includes(q)).slice(0, 6);
-  }, [flatLinks, query]);
 
   return (
     <div className={cn("admin-app min-h-screen scroll-smooth bg-[#f3f4f6] text-neutral-900 lg:grid", collapsed ? "lg:grid-cols-[76px_1fr]" : "lg:grid-cols-[248px_1fr]")}>
@@ -348,37 +338,7 @@ export function AdminShell({
               </svg>
             </button>
 
-            <div className="relative min-w-0 flex-1" ref={searchRef}>
-              <label className="sr-only" htmlFor="admin-global-search">
-                Search admin
-              </label>
-              <input
-                id="admin-global-search"
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  setProfileOpen(false);
-                }}
-                placeholder="Search…"
-                className="h-10 w-full min-w-0 rounded-xl border border-neutral-200 bg-[#f8f8f9] px-3 py-2 text-sm text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-400 focus:bg-white sm:px-4 sm:py-2.5"
-                aria-label="Search pages, products, orders"
-              />
-              {searchHits.length ? (
-                <div className="absolute left-0 right-0 top-[calc(100%+0.4rem)] z-30 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-lg">
-                  {searchHits.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setQuery("")}
-                      className="block border-b border-neutral-100 px-4 py-2.5 text-sm last:border-0 hover:bg-neutral-50"
-                    >
-                      <span className="font-medium text-neutral-900">{item.label}</span>
-                      <span className="ml-2 text-xs text-neutral-400">{item.section}</span>
-                    </Link>
-                  ))}
-                </div>
-              ) : null}
-            </div>
+            <AdminCommandSearch links={flatLinks} onOpen={closeProfile} />
 
             <Link href="/" className={cn(ghostButtonClass, "px-3 py-2 max-sm:hidden")}>
               View site
@@ -391,10 +351,7 @@ export function AdminShell({
                 type="button"
                 aria-expanded={profileOpen}
                 aria-haspopup="menu"
-                onClick={() => {
-                  setProfileOpen((value) => !value);
-                  setQuery("");
-                }}
+                onClick={() => setProfileOpen((value) => !value)}
                 className="flex shrink-0 items-center gap-2 rounded-xl border border-neutral-200 p-1 text-left transition hover:border-neutral-400 sm:px-2.5 sm:py-1.5"
               >
                 <span className="grid h-8 w-8 place-items-center rounded-full bg-[#1c1f26] text-xs font-semibold text-[#c9a227]">
@@ -426,7 +383,7 @@ export function AdminShell({
                     </Link>
                   ) : null}
                   <Link href="/admin/password" onClick={() => setProfileOpen(false)} className="block px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">
-                    Change password
+                    Security & 2-step login
                   </Link>
                   <form action={logout}>
                     <button type="submit" className="block w-full px-3 py-2 text-left text-sm text-rose-600 hover:bg-rose-50">
@@ -465,13 +422,13 @@ export function AdminHeader({
         aria-hidden="true"
         className="pointer-events-none absolute -right-14 -top-16 h-44 w-44 rounded-full bg-[radial-gradient(circle,rgba(201,162,39,0.26)_0%,transparent_68%)]"
       />
-      <div className="relative flex flex-col gap-4 p-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:p-5">
+      <div className="relative flex flex-col gap-3.5 p-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:p-5">
         <div className="min-w-0 max-w-2xl">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#e8d48a]">{eyebrow}</p>
-          <h1 className="mt-1.5 font-[family-name:var(--font-syne)] text-2xl font-bold tracking-tight text-[#f8fafc] sm:text-[1.75rem]">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#e8d48a] sm:text-[11px]">{eyebrow}</p>
+          <h1 className="mt-1 font-[family-name:var(--font-syne)] text-[1.4rem] font-bold leading-tight tracking-tight text-[#f8fafc] sm:mt-1.5 sm:text-[1.75rem]">
             {title}
           </h1>
-          {description ? <p className="mt-1.5 text-sm leading-6 text-[#c4bfb6]">{description}</p> : null}
+          {description ? <p className="mt-1.5 text-[13px] leading-5 text-[#c4bfb6] max-sm:line-clamp-2 sm:text-sm sm:leading-6">{description}</p> : null}
         </div>
         {action ? (
           <div
@@ -491,7 +448,11 @@ export function AdminHeader({
 }
 
 const allNavLinks: { href: string; label: string }[] = adminNav.flatMap((group) => group.items.map(({ href, label }) => ({ href, label })));
-const extraPages: Record<string, string> = { "/admin/password": "Change password" };
+const extraPages: Record<string, string> = {
+  "/admin/password": "Account security",
+  "/admin/customers/campaign": "Email campaign",
+  "/admin/orders/slips": "Packing slips",
+};
 const recordLabels: Record<string, string> = {
   "/admin/orders": "Order",
   "/admin/customers": "Customer",

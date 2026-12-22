@@ -225,6 +225,11 @@ export const inventoryAdjustSchema = z.object({
     .refine((value) => Number.isInteger(Number(value)) && Number(value) >= 0 && Number(value) <= 1_000_000, "Enter a whole low-stock threshold."),
   trackInventory: z.boolean(),
   allowBackorder: z.boolean(),
+  price: z
+    .string()
+    .trim()
+    .optional()
+    .refine((value) => !value || (Number.isFinite(Number(value)) && Number(value) >= 0 && Number(value) <= 10_000_000), "Enter a valid price."),
 });
 
 export const seoSchema = z.object({

@@ -331,7 +331,29 @@ export async function getProductReport(filter: ReportFilter, page = 1, pageSize 
   const lowStock = stockRows.filter((row) => row.stockQty > 0 && row.stockQty <= row.lowStockAt);
   const outOfStock = stockRows.filter((row) => row.stockQty <= 0);
 
+  const profit = products.reduce(
+    (sum, row) => {
+      const hasCost = row.puzzleId ? (puzzleMap.get(row.puzzleId)?.costCents ?? 0) > 0 : false;
+      sum.revenueCents += row.revenueCents;
+      if (hasCost) {
+        sum.costedRevenueCents += row.revenueCents;
+        sum.costCents += row.costCents;
+      } else {
+        sum.missingCost += 1;
+      }
+      return sum;
+    },
+    { revenueCents: 0, costedRevenueCents: 0, costCents: 0, missingCost: 0 },
+  );
+
   return {
+    profit: {
+      ...profit,
+      marginCents: profit.costedRevenueCents - profit.costCents,
+      marginPct: profit.costedRevenueCents
+        ? Math.round(((profit.costedRevenueCents - profit.costCents) / profit.costedRevenueCents) * 1000) / 10
+        : null,
+    },
     products: paginate(products, page, pageSize),
     bestSelling: bestSelling.slice(0, 10),
     topRevenue: products.slice(0, 10),
@@ -437,11 +459,25 @@ export async function getCustomerReport(filter: ReportFilter, page = 1, pageSize
       totalCents: true,
       userId: true,
       shippingName: true,
+      city: true,
+      region: true,
       createdAt: true,
     },
     orderBy: { createdAt: "desc" },
     take: 5000,
   });
+
+  const cityMap = new Map<string, { city: string; region: string; orders: number; revenueCents: number }>();
+  for (const order of orders) {
+    const city = order.city.trim();
+    if (!city) continue;
+    const key = city.toLowerCase();
+    const current = cityMap.get(key) || { city, region: order.region, orders: 0, revenueCents: 0 };
+    current.orders += 1;
+    current.revenueCents += order.totalCents;
+    cityMap.set(key, current);
+  }
+  const cities = [...cityMap.values()].sort((a, b) => b.revenueCents - a.revenueCents).slice(0, 12);
 
   const map = new Map<
     string,
@@ -492,6 +528,9 @@ export async function getCustomerReport(filter: ReportFilter, page = 1, pageSize
     uniqueBuyers: map.size,
     newCustomers,
     returningCustomers: returning,
+    repeatRatePct: map.size ? Math.round((returning / map.size) * 1000) / 10 : 0,
+    avgLtvCents: map.size ? Math.round(orders.reduce((sum, order) => sum + order.totalCents, 0) / map.size) : 0,
+    cities,
   };
 }
 

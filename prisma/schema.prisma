@@ -14,6 +14,8 @@ model Admin {
   name         String
   role         String    @default("owner")
   active       Boolean   @default(true)
+  totpSecret   String    @default("")
+  totpEnabled  Boolean   @default(false)
   lastLoginAt  DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
@@ -389,6 +391,13 @@ model ShopOrder {
   customerNote   String          @default("") @db.Text
   autoProgress   Boolean         @default(true)
   restocked      Boolean         @default(false)
+  refundedCents  Int             @default(0)
+  refundId       String          @default("")
+  refundNote     String          @default("")
+  refundedAt     DateTime?
+  shiprocketOrderId    String    @default("")
+  shiprocketShipmentId String    @default("")
+  labelUrl       String          @default("")
   paidAt         DateTime?
   packedAt       DateTime?
   shippedAt      DateTime?

@@ -80,10 +80,10 @@ export function AdminStat({
                     : "bg-neutral-200",
         )}
       />
-      <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">{label}</p>
+      <p className="truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">{label}</p>
       <p
         className={cn(
-          "mt-1.5 text-lg font-semibold tabular-nums sm:text-xl",
+          "mt-1.5 truncate text-lg font-semibold tabular-nums sm:text-xl",
           tone === "danger"
             ? "text-rose-700"
             : tone === "warn"
@@ -99,7 +99,7 @@ export function AdminStat({
       >
         {value}
       </p>
-      {hint ? <p className="mt-1 text-[10px] text-neutral-500">{hint}</p> : null}
+      {hint ? <p className="mt-1 truncate text-[10px] text-neutral-500">{hint}</p> : null}
     </div>
   );
 }
@@ -108,7 +108,8 @@ export function AdminStatGrid({ children, cols = 4 }: { children: React.ReactNod
   return (
     <div
       className={cn(
-        "mb-4 grid grid-cols-2 gap-2.5 sm:gap-3",
+        "-mx-4 mb-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:gap-3 sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden",
+        "max-sm:[&>*]:min-w-[8.25rem] max-sm:[&>*]:shrink-0 max-sm:[&>*]:snap-start",
         cols === 3 ? "sm:grid-cols-3" : cols === 5 ? "sm:grid-cols-3 lg:grid-cols-5" : "sm:grid-cols-4",
       )}
     >
@@ -195,14 +196,14 @@ export function AdminFilterChips({
   param?: string;
 }) {
   return (
-    <div className="mb-3 flex flex-wrap gap-1.5">
+    <div className="-mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden">
       {items.map((item) => {
         const isActive = active === item.id || (!active && item.id === "all");
         return (
           <Link
             key={item.id}
             href={withQuery(pathname, { q, [param]: item.id === "all" ? "" : item.id })}
-            className={cn(isActive ? adminFilterChipActiveClass : adminFilterChipClass)}
+            className={cn("shrink-0", isActive ? adminFilterChipActiveClass : adminFilterChipClass)}
           >
             {item.label}
             {item.count != null ? ` · ${item.count}` : ""}

@@ -6,6 +6,7 @@ import {
   AdminEmpty,
   AdminPagination,
   AdminResultMeta,
+  AdminSearchBar,
   AdminStat,
   AdminStatGrid,
 } from "@/components/admin/list-ui";
@@ -17,7 +18,6 @@ import {
   adminFilterChipActiveClass,
   adminFilterChipClass,
   buttonClass,
-  fieldClass,
   ghostButtonClass,
 } from "@/lib/styles";
 import { cn, firstParam, pageCount, parsePage, withQuery } from "@/lib/utils";
@@ -32,16 +32,23 @@ function parseFilter(raw: string): FilterId {
   return (allowed.includes(raw as FilterId) ? raw : "all") as FilterId;
 }
 
+function daysAgo(days: number) {
+  return new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+}
+
 export default async function AdminInventoryPage({ searchParams }: SearchProps) {
   const params = await searchParams;
   const q = firstParam(params.q);
   const filter = parseFilter(firstParam(params.status) || "all");
 
-  const puzzles = await prisma.puzzle.findMany({
+  const salesSince = daysAgo(30);
+  const [puzzles, sold] = await Promise.all([
+    prisma.puzzle.findMany({
     select: {
       id: true,
       name: true,
       sku: true,
+      priceCents: true,
       trackInventory: true,
       stockQty: true,
       lowStockAt: true,
@@ -51,12 +58,24 @@ export default async function AdminInventoryPage({ searchParams }: SearchProps) 
       images: { select: { imageUrl: true }, orderBy: { sortOrder: "asc" }, take: 1 },
     },
     orderBy: [{ trackInventory: "desc" }, { stockQty: "asc" }, { name: "asc" }],
-  });
+    }),
+    prisma.shopOrderItem.groupBy({
+      by: ["puzzleId"],
+      where: {
+        puzzleId: { not: null },
+        order: { status: { in: ["paid", "packing", "shipped", "delivered"] }, createdAt: { gte: salesSince } },
+      },
+      _sum: { quantity: true },
+    }),
+  ]);
+  const soldMap = new Map(sold.map((row) => [row.puzzleId, row._sum.quantity ?? 0]));
 
   const rows = puzzles.map((puzzle) => ({
     id: puzzle.id,
     name: puzzle.name,
     sku: puzzle.sku,
+    priceCents: puzzle.priceCents,
+    soldLast30: soldMap.get(puzzle.id) ?? 0,
     trackInventory: puzzle.trackInventory,
     stockQty: puzzle.stockQty,
     lowStockAt: puzzle.lowStockAt,
@@ -132,13 +151,14 @@ export default async function AdminInventoryPage({ searchParams }: SearchProps) 
         <AdminStat label="Backorder" value={backorder.length} tone={backorder.length ? "warn" : "ok"} className="col-span-2 sm:col-span-1" />
       </AdminStatGrid>
 
-      <form method="get" className="mb-4 flex flex-col gap-2 sm:max-w-xl sm:flex-row">
-        {filter !== "all" ? <input type="hidden" name="status" value={filter} /> : null}
-        <input name="q" defaultValue={q} placeholder="Search name, SKU, category…" className={fieldClass} />
-        <button className={`${ghostButtonClass} sm:shrink-0`}>Search</button>
-      </form>
+      <AdminSearchBar
+        action="/admin/inventory"
+        q={q}
+        placeholder="Search name, SKU, category…"
+        hidden={{ status: filter !== "all" ? filter : undefined }}
+      />
 
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden [&>*]:shrink-0">
         {filters.map((item) => (
           <Link
             key={item.id}

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useActionState, useMemo, useState } from "react";
 import { initialState } from "@/lib/action-state";
 import { updateCommerce } from "@/lib/actions/settings";
-import { CheckField, FormStatus, SelectField, SubmitButton, TextArea, TextField } from "@/components/admin/fields";
+import { CheckField, FormStatus, MobileSaveBar, SelectField, SubmitButton, TextArea, TextField } from "@/components/admin/fields";
 import { AdminFormCard, AdminFormStack } from "@/components/admin/list-ui";
 import { shippingFor } from "@/lib/shipping";
 import { centsToDollars, cn, dollarsToCents, formatMoney, moneyParts } from "@/lib/utils";
@@ -293,6 +293,7 @@ export function CommerceForm({
           </div>
         </AdminFormCard>
       </AdminFormStack>
+      <MobileSaveBar>Save commerce settings</MobileSaveBar>
     </form>
   );
 }

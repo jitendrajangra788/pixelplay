@@ -185,10 +185,10 @@ export default async function AdminBlogsPage({ searchParams }: SearchProps) {
           const hasPhoto = contentHasPhoto(post.content);
           return (
             <AdminListCard key={post.id} className="!p-0 overflow-hidden sm:!p-0">
-              <div className="flex flex-col gap-0 sm:flex-row">
+              <div className="flex flex-row gap-0">
                 <Link
                   href={`/admin/blogs/${post.id}/edit`}
-                  className="relative block aspect-[16/10] w-full shrink-0 overflow-hidden bg-neutral-100 sm:aspect-auto sm:h-auto sm:w-40"
+                  className="relative block min-h-[7rem] w-24 shrink-0 self-stretch overflow-hidden bg-neutral-100 sm:w-40"
                 >
                   {post.featuredImage ? (
                     <Image
@@ -199,7 +199,7 @@ export default async function AdminBlogsPage({ searchParams }: SearchProps) {
                       sizes="160px"
                     />
                   ) : (
-                    <span className="grid h-full min-h-[7.5rem] place-items-center text-xs font-medium text-neutral-400 sm:min-h-full">
+                    <span className="grid h-full place-items-center text-xs font-medium text-neutral-400">
                       No cover
                     </span>
                   )}
@@ -210,26 +210,26 @@ export default async function AdminBlogsPage({ searchParams }: SearchProps) {
                   ) : null}
                 </Link>
 
-                <div className="flex min-w-0 flex-1 flex-col gap-3 p-3.5 sm:flex-row sm:items-start sm:justify-between sm:p-4">
+                <div className="flex min-w-0 flex-1 flex-col gap-2.5 p-3 sm:flex-row sm:items-start sm:justify-between sm:gap-3 sm:p-4">
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="truncate font-sans text-base font-semibold text-neutral-950">{post.title}</h3>
+                    <h3 className="line-clamp-2 font-sans text-sm font-semibold leading-5 text-neutral-950 sm:truncate sm:text-base">{post.title}</h3>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       <AdminBadge tone={blogBadgeTone(label)}>{label}</AdminBadge>
                       {post.featured ? <AdminBadge tone="accent">Featured</AdminBadge> : null}
                       {hasVideo ? <AdminBadge tone="info">Has video</AdminBadge> : null}
                       {hasPhoto && !hasVideo ? <AdminBadge tone="neutral">Has photo</AdminBadge> : null}
                     </div>
                     {post.excerpt ? (
-                      <p className="mt-1.5 line-clamp-2 text-sm leading-5 text-neutral-600">{post.excerpt}</p>
+                      <p className="mt-1.5 line-clamp-2 text-sm leading-5 text-neutral-600 max-sm:hidden">{post.excerpt}</p>
                     ) : null}
-                    <p className="mt-2 text-xs text-neutral-500">
+                    <p className="mt-1.5 truncate text-[11px] text-neutral-500 sm:mt-2 sm:text-xs">
                       {post.category.name} · Updated {formatDate(post.updatedAt)}
                     </p>
                     {post.publishAt && label === "Scheduled" ? (
                       <p className="mt-1 text-xs font-medium text-amber-800">Goes live {formatDate(post.publishAt)}</p>
                     ) : null}
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:justify-end sm:gap-2">
                     {label === "Published" ? (
                       <Link
                         href={`/blog/${post.slug}`}

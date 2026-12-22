@@ -19,6 +19,7 @@ export async function adjustInventory(_prev: ActionState, formData: FormData): P
     lowStockAt: String(formData.get("lowStockAt") ?? ""),
     trackInventory: checked(formData, "trackInventory"),
     allowBackorder: checked(formData, "allowBackorder"),
+    price: formData.has("price") ? String(formData.get("price") ?? "") : undefined,
   });
   if (!parsed.success) return fail("Check the inventory fields.", fieldErrors(parsed.error.issues));
 
@@ -39,6 +40,7 @@ export async function adjustInventory(_prev: ActionState, formData: FormData): P
       lowStockAt: Number(parsed.data.lowStockAt),
       trackInventory: parsed.data.trackInventory,
       allowBackorder: parsed.data.allowBackorder,
+      ...(parsed.data.price ? { priceCents: Math.round(Number(parsed.data.price) * 100) } : {}),
     },
   });
 
@@ -72,6 +74,7 @@ export async function adjustInventory(_prev: ActionState, formData: FormData): P
     meta: {
       stockQty: Number(parsed.data.stockQty),
       trackInventory: parsed.data.trackInventory,
+      ...(parsed.data.price ? { price: Number(parsed.data.price) } : {}),
     },
   });
 

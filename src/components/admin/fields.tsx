@@ -186,6 +186,17 @@ export function SubmitButton({ children, className }: { children: React.ReactNod
   );
 }
 
+export function MobileSaveBar({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <div aria-hidden="true" className="h-20 sm:hidden" />
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-white/95 px-3 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_-20px_rgba(15,23,42,0.35)] backdrop-blur sm:hidden">
+        <SubmitButton className="py-2.5">{children}</SubmitButton>
+      </div>
+    </>
+  );
+}
+
 export function DeleteButton({
   action,
   id,

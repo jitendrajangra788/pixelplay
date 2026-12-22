@@ -3,7 +3,7 @@
 import { useActionState, useMemo, useState } from "react";
 import { createBlog, updateBlog } from "@/lib/actions/blogs";
 import { initialState } from "@/lib/action-state";
-import { CheckField, FormStatus, SelectField, SubmitButton, TextArea, TextField } from "@/components/admin/fields";
+import { CheckField, FormStatus, MobileSaveBar, SelectField, SubmitButton, TextArea, TextField } from "@/components/admin/fields";
 import { ImageField } from "@/components/admin/image-field";
 import { AdminFormAside, AdminFormCard, AdminFormMain, AdminFormStack } from "@/components/admin/list-ui";
 import { RichTextEditor } from "@/components/admin/rich-text";
@@ -194,6 +194,7 @@ export function BlogForm({ categories, blog }: { categories: Option[]; blog?: Bl
           </AdminFormCard>
         </AdminFormAside>
       </AdminFormStack>
+      <MobileSaveBar>{blog ? "Save post" : "Publish post"}</MobileSaveBar>
     </form>
   );
 }

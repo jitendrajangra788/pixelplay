@@ -40,10 +40,12 @@ export function OrderStatusForm({
   shippedAt,
   packedAt,
   paidAt,
+  compact = false,
 }: {
   orderId: string;
   status: string;
   showRestock?: boolean;
+  compact?: boolean;
   deliveredAt?: Date | string | null;
   shippedAt?: Date | string | null;
   packedAt?: Date | string | null;
@@ -61,6 +63,60 @@ export function OrderStatusForm({
   useEffect(() => {
     if (state.ok || quickState.ok) router.refresh();
   }, [state.ok, state.message, quickState.ok, quickState.message, router]);
+
+  if (compact) {
+    const doneIndex = flowIndex + 1;
+    return (
+      <div className="space-y-2">
+        {current === "cancelled" ? (
+          <p className="text-xs font-medium text-rose-700">Cancelled · order closed</p>
+        ) : current === "pending" ? (
+          <p className="text-xs font-medium text-amber-800">Awaiting payment · fulfillment unlocks after payment</p>
+        ) : (
+          <div className="flex items-center gap-1" aria-label={`Fulfillment: ${statusLabel(current)}`}>
+            {FLOW.map((step, index) => (
+              <div key={step} className="min-w-0 flex-1">
+                <div
+                  className={cn(
+                    "h-1.5 rounded-full",
+                    index < doneIndex ? "bg-emerald-500" : index === doneIndex ? "bg-[#c9a227]" : "bg-neutral-200",
+                  )}
+                />
+                <p
+                  className={cn(
+                    "mt-1 truncate text-[10px] font-semibold",
+                    index < doneIndex ? "text-emerald-700" : index === doneIndex ? "text-[#8f7320]" : "text-neutral-400",
+                  )}
+                >
+                  {stepMeta(step).short}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {next ? (
+            <form action={quickAction}>
+              <input type="hidden" name="orderId" value={orderId} />
+              <input type="hidden" name="status" value={next} />
+              <button type="submit" className={compactButtonClass}>
+                {stepMeta(next).action} →
+              </button>
+            </form>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => setAdvanced((v) => !v)}
+            className="text-[11px] font-medium text-neutral-500 underline-offset-2 hover:text-neutral-800 hover:underline"
+          >
+            {advanced ? "Hide" : current === "pending" ? "Mark paid manually…" : "Change status…"}
+          </button>
+        </div>
+        {advanced ? <StatusSelectForm orderId={orderId} status={status} showRestock={showRestock} action={action} /> : null}
+        <FormStatus state={feedback} />
+      </div>
+    );
+  }
 
   if (current === "delivered") {
     const stamps = [

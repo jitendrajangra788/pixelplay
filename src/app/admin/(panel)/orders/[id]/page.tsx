@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { OrderNoteForm, RestockOrderButton } from "@/components/admin/order-fulfillment-forms";
+import { OrderNoteForm, RefundOrderForm, RestockOrderButton, ShiprocketPanel } from "@/components/admin/order-fulfillment-forms";
+import { CopyButton } from "@/components/admin/copy-button";
 import { OrderStatusForm } from "@/components/admin/order-status-form";
 import { TrackingEditor } from "@/components/admin/tracking-editor";
 import { AdminBadge, AdminFormCard } from "@/components/admin/list-ui";
@@ -9,9 +10,12 @@ import { AdminHeader } from "@/components/admin/shell";
 import { markOrderAlertsRead } from "@/lib/admin-notifications";
 import { prisma } from "@/lib/db";
 import type { IdProps } from "@/lib/page-types";
+import { customerWhatsappMessage } from "@/lib/order-messages";
 import { normalizeStatus, orderCode, orderTimeline, paymentLabel, statusLabel } from "@/lib/order-tracking";
-import { buttonClass, compactGhostButtonClass } from "@/lib/styles";
+import { shiprocketConfigured } from "@/lib/shiprocket";
+import { buttonClass, compactGhostButtonClass, ghostButtonClass } from "@/lib/styles";
 import { cn, formatDate, formatMoney } from "@/lib/utils";
+import { whatsappLink } from "@/lib/whatsapp";
 
 export const metadata: Metadata = { title: "Order detail" };
 
@@ -57,6 +61,17 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
   const code = orderCode(order.id);
   const customerHref = order.user ? `/admin/customers/${order.user.id}` : null;
   const itemCount = order.items.reduce((sum, item) => sum + item.quantity, 0);
+  const whatsapp = whatsappLink(order.phone, customerWhatsappMessage(order));
+  const fullAddress = [
+    order.shippingName,
+    order.address1,
+    order.address2,
+    [order.city, order.region, order.postalCode].filter(Boolean).join(", "),
+    order.country,
+    order.phone ? `Phone: ${order.phone}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   return (
     <>
@@ -68,11 +83,11 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
             <Link href={`/admin/orders/${order.id}/slip`} className={buttonClass} target="_blank">
               Packing slip
             </Link>
-            <Link href={`/admin/orders/${order.id}/invoice`} className={compactGhostButtonClass} target="_blank">
-              Invoice (PDF)
+            <Link href={`/admin/orders/${order.id}/invoice`} className={ghostButtonClass} target="_blank">
+              Invoice
             </Link>
             {order.accessToken ? (
-              <Link href={`/checkout/confirmation/${order.accessToken}`} className={compactGhostButtonClass} target="_blank">
+              <Link href={`/checkout/confirmation/${order.accessToken}`} className={cn(ghostButtonClass, "max-sm:hidden")} target="_blank">
                 Customer view
               </Link>
             ) : null}
@@ -84,6 +99,9 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 px-4 py-3.5 sm:px-5">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <AdminBadge tone={adminBadgeTone(order.status)}>{adminStatusText(order.status)}</AdminBadge>
+            {order.refundedCents > 0 ? (
+              <AdminBadge tone="danger">Refunded {formatMoney(order.refundedCents)}</AdminBadge>
+            ) : null}
             {status === "delivered" ? (
               <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
                 ✓ Fulfilled
@@ -104,15 +122,32 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
             </p>
           </div>
         </div>
-        <div className="grid gap-0 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-0 lg:grid-cols-4">
           <SummaryCell label="Customer" value={order.shippingName || order.email} href={customerHref} />
-          <SummaryCell label="Email" value={order.email} href={`mailto:${order.email}`} />
+          <SummaryCell label="Phone" value={order.phone || "—"} href={order.phone ? `tel:${order.phone.replace(/[^\d+]/g, "")}` : null} />
           <SummaryCell label="Payment" value={status === "pending" ? "Awaiting payment" : paymentLabel(order)} />
           <SummaryCell
             label="Destination"
             value={[order.city, order.region, order.postalCode].filter(Boolean).join(", ") || "—"}
             last
           />
+        </div>
+        <div className="flex flex-wrap gap-1.5 border-t border-neutral-100 bg-[#fafafa] px-4 py-3 sm:px-5">
+          {whatsapp ? (
+            <a href={whatsapp} target="_blank" rel="noreferrer" className={compactGhostButtonClass}>
+              WhatsApp customer
+            </a>
+          ) : null}
+          {order.phone ? (
+            <a href={`tel:${order.phone.replace(/[^\d+]/g, "")}`} className={compactGhostButtonClass}>
+              Call
+            </a>
+          ) : null}
+          <a href={`mailto:${order.email}?subject=${encodeURIComponent(`Your A3 IQ Puzzle order #${code}`)}`} className={compactGhostButtonClass}>
+            Email
+          </a>
+          <CopyButton text={fullAddress} label="Copy address" />
+          {order.trackingCode ? <CopyButton text={order.trackingCode} label="Copy tracking" /> : null}
         </div>
       </section>
 
@@ -272,6 +307,16 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
             </div>
           </AdminFormCard>
 
+          <AdminFormCard title="Courier" description="Shiprocket — AWB, label and pickup.">
+            <ShiprocketPanel
+              orderId={order.id}
+              status={status}
+              configured={shiprocketConfigured()}
+              trackingCode={order.trackingCode}
+              labelUrl={order.labelUrl}
+            />
+          </AdminFormCard>
+
           <AdminFormCard title="Tracking">
             <TrackingEditor
               orderId={order.id}
@@ -284,6 +329,21 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
           <AdminFormCard title="Staff note" description="Internal only.">
             <OrderNoteForm orderId={order.id} adminNote={order.adminNote} />
           </AdminFormCard>
+
+          {order.paidAt ? (
+            <AdminFormCard
+              title="Refund"
+              description={order.refundedAt ? `Last refund ${formatDate(order.refundedAt)}${order.refundNote ? ` · ${order.refundNote}` : ""}` : "Full or partial."}
+            >
+              <RefundOrderForm
+                orderId={order.id}
+                refundableCents={order.totalCents - order.refundedCents}
+                refundedCents={order.refundedCents}
+                razorpay={Boolean(order.razorpayPaymentId)}
+                cancelled={status === "cancelled"}
+              />
+            </AdminFormCard>
+          ) : null}
         </div>
       </div>
     </>

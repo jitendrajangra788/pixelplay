@@ -1,6 +1,7 @@
 "use server";
 
 import bcrypt from "bcryptjs";
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
@@ -8,6 +9,7 @@ import { logAudit } from "@/lib/audit";
 import { requireAdmin, safeNextPath } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { SESSION_COOKIE, signSession } from "@/lib/session-token";
+import { generateTotpSecret, verifyTotp } from "@/lib/totp";
 import { loginSchema } from "@/lib/validators";
 
 export async function login(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -23,6 +25,21 @@ export async function login(_prev: ActionState, formData: FormData): Promise<Act
     const valid = admin ? await bcrypt.compare(parsed.data.password, admin.passwordHash) : false;
     if (!admin || !valid) return fail("Those credentials don't match an admin account.");
     if (!admin.active) return fail("This admin account is deactivated.");
+    if (admin.totpEnabled) {
+      const code = String(formData.get("code") ?? "").trim();
+      if (!code) {
+        return fail("Enter the 6-digit code from your authenticator app.", { code: "Open your authenticator app for the code." });
+      }
+      if (!verifyTotp(admin.totpSecret, code)) {
+        await logAudit({
+          actor: { id: admin.id, email: admin.email },
+          action: "auth.totp_failed",
+          entityType: "Admin",
+          entityId: admin.id,
+        });
+        return fail("That code didn't work. Codes change every 30 seconds — try the current one.", { code: "Wrong or expired code." });
+      }
+    }
 
     await prisma.admin.update({
       where: { id: admin.id },
@@ -57,6 +74,41 @@ export async function logout() {
   const cookieStore = await cookies();
   cookieStore.delete(SESSION_COOKIE);
   redirect("/admin/login");
+}
+
+export async function startTotpSetup(): Promise<void> {
+  const actor = await requireAdmin();
+  const admin = await prisma.admin.findUnique({ where: { id: actor.id }, select: { totpEnabled: true } });
+  if (!admin || admin.totpEnabled) return;
+  await prisma.admin.update({ where: { id: actor.id }, data: { totpSecret: generateTotpSecret() } });
+  revalidatePath("/admin/password");
+}
+
+export async function confirmTotpSetup(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const actor = await requireAdmin();
+  const admin = await prisma.admin.findUnique({ where: { id: actor.id }, select: { totpSecret: true, totpEnabled: true } });
+  if (!admin?.totpSecret) return fail("Start the setup first.");
+  if (admin.totpEnabled) return { ok: true, message: "2-step login is already on." };
+  if (!verifyTotp(admin.totpSecret, String(formData.get("code") ?? ""))) {
+    return fail("That code didn't match. Check the phone's clock and try the current code.", { code: "Wrong or expired code." });
+  }
+  await prisma.admin.update({ where: { id: actor.id }, data: { totpEnabled: true } });
+  await logAudit({ actor, action: "auth.totp_enabled", entityType: "Admin", entityId: actor.id });
+  revalidatePath("/admin/password");
+  return { ok: true, message: "2-step login is on. You'll need the app code every time you sign in." };
+}
+
+export async function disableTotp(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const actor = await requireAdmin();
+  const admin = await prisma.admin.findUnique({ where: { id: actor.id }, select: { totpSecret: true, totpEnabled: true } });
+  if (!admin?.totpEnabled) return { ok: true, message: "2-step login is already off." };
+  if (!verifyTotp(admin.totpSecret, String(formData.get("code") ?? ""))) {
+    return fail("Enter a current code from your app to turn this off.", { code: "Wrong or expired code." });
+  }
+  await prisma.admin.update({ where: { id: actor.id }, data: { totpEnabled: false, totpSecret: "" } });
+  await logAudit({ actor, action: "auth.totp_disabled", entityType: "Admin", entityId: actor.id });
+  revalidatePath("/admin/password");
+  return { ok: true, message: "2-step login turned off." };
 }
 
 export async function changeAdminPassword(_prev: ActionState, formData: FormData): Promise<ActionState> {

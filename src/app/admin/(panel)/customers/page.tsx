@@ -9,11 +9,12 @@ import {
   AdminStatGrid,
 } from "@/components/admin/list-ui";
 import { AdminHeader } from "@/components/admin/shell";
-import { getAdminCustomers, parseCustomerSegment } from "@/lib/admin-customers";
+import { AT_RISK_DAYS, getAdminCustomers, parseCustomerSegment, VIP_SPEND_CENTS } from "@/lib/admin-customers";
 import type { SearchProps } from "@/lib/page-types";
 import {
   adminFilterChipActiveClass,
   adminFilterChipClass,
+  buttonClass,
   compactGhostButtonClass,
 } from "@/lib/styles";
 import { cn, firstParam, formatDate, formatMoney } from "@/lib/utils";
@@ -29,8 +30,12 @@ export default async function AdminCustomersPage({ searchParams }: SearchProps) 
 
   const filters = [
     { id: "all", label: "All", count: data.counts.all },
-    { id: "accounts", label: "Registered", count: data.counts.accounts },
     { id: "buyers", label: "Buyers", count: data.counts.buyers },
+    { id: "vip", label: "VIP", count: data.counts.vip },
+    { id: "repeat", label: "Repeat", count: data.counts.repeat },
+    { id: "at-risk", label: "At risk", count: data.counts["at-risk"] },
+    { id: "no-order", label: "No orders", count: data.counts["no-order"] },
+    { id: "accounts", label: "Registered", count: data.counts.accounts },
     { id: "disabled", label: "Disabled", count: data.counts.disabled },
   ] as const;
 
@@ -50,14 +55,19 @@ export default async function AdminCustomersPage({ searchParams }: SearchProps) 
     <>
       <AdminHeader
         title="Customers"
-        description="Search accounts, spend, tags, and linked activity. Solution unlock stubs appear here too."
+        description={`Segments update automatically — VIP spent ${formatMoney(VIP_SPEND_CENTS)}+, At risk = no order in ${AT_RISK_DAYS} days.`}
+        action={
+          <Link href={`/admin/customers/campaign${segment !== "all" ? `?segment=${segment}` : ""}`} className={buttonClass}>
+            Email a segment
+          </Link>
+        }
       />
 
       <AdminStatGrid cols={4}>
         <AdminStat label="Customers" value={data.counts.all} />
-        <AdminStat label="Registered" value={data.counts.accounts} tone="ok" />
         <AdminStat label="Buyers" value={data.counts.buyers} tone="accent" />
-        <AdminStat label="Disabled" value={data.counts.disabled} tone={data.counts.disabled ? "danger" : "neutral"} />
+        <AdminStat label="VIP" value={data.counts.vip} tone="ok" />
+        <AdminStat label="At risk" value={data.counts["at-risk"]} tone={data.counts["at-risk"] ? "warn" : "neutral"} />
       </AdminStatGrid>
 
       <AdminSearchBar
@@ -67,7 +77,7 @@ export default async function AdminCustomersPage({ searchParams }: SearchProps) 
         hidden={{ segment: segment !== "all" ? segment : "" }}
       />
 
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden [&>*]:shrink-0">
         {filters.map((filter) => {
           const active = segment === filter.id;
           return (
@@ -96,11 +106,16 @@ export default async function AdminCustomersPage({ searchParams }: SearchProps) 
                   ) : (
                     <AdminBadge>Contact only</AdminBadge>
                   )}
-                  {customer.orderCount > 0 ? <AdminBadge tone="accent">Buyer</AdminBadge> : null}
+                  {customer.segment.id !== "no-order" ? (
+                    <AdminBadge tone={customer.segment.tone}>{customer.segment.label}</AdminBadge>
+                  ) : null}
                 </div>
-                <p className="mt-1 text-sm text-neutral-600">{customer.email}</p>
+                <p className="mt-1 truncate text-sm text-neutral-600">{customer.email}</p>
                 {customer.tags ? <p className="mt-1 text-xs text-[#9a7b1f]">{customer.tags}</p> : null}
-                <p className="mt-2 text-xs text-neutral-500">Joined {formatDate(customer.createdAt)}</p>
+                <p className="mt-2 text-xs text-neutral-500">
+                  Joined {formatDate(customer.createdAt)}
+                  {customer.lastOrderAt ? ` · Last order ${formatDate(customer.lastOrderAt)}` : ""}
+                </p>
               </div>
               <div className="flex flex-wrap items-end gap-4 sm:flex-col sm:items-end">
                 <div className="text-sm">

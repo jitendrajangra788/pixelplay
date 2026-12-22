@@ -49,6 +49,7 @@ export default async function StaffPage({ searchParams }: SearchProps) {
       email: true,
       role: true,
       active: true,
+      totpEnabled: true,
       lastLoginAt: true,
       createdAt: true,
       updatedAt: true,
@@ -117,7 +118,7 @@ export default async function StaffPage({ searchParams }: SearchProps) {
 
       <AdminSearchBar action="/admin/staff" q={q} placeholder="Search name or email…" hidden={searchHidden} />
 
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden [&>*]:shrink-0">
         {(
           [
             { id: "all" as const, label: "All", count: normalized.length },
@@ -135,7 +136,7 @@ export default async function StaffPage({ searchParams }: SearchProps) {
         ))}
       </div>
 
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden [&>*]:shrink-0">
         {[
           { id: "all" as RoleFilter, label: "Any role", count: normalized.length },
           ...ADMIN_ROLES.map((id) => ({ id: id as RoleFilter, label: roleLabel(id), count: byRole(id) })),
@@ -163,6 +164,7 @@ export default async function StaffPage({ searchParams }: SearchProps) {
                   </Link>
                   <AdminBadge tone={row.active ? "ok" : "danger"}>{row.active ? "Active" : "Inactive"}</AdminBadge>
                   <AdminBadge tone="info">{row.roleLabel}</AdminBadge>
+                  <AdminBadge tone={row.totpEnabled ? "ok" : "warn"}>{row.totpEnabled ? "2-step on" : "No 2-step"}</AdminBadge>
                 </div>
                 <p className="mt-1 text-sm text-muted">{row.email}</p>
                 <p className="mt-1 text-xs text-neutral-500">Last login {row.lastLoginAt ? formatDate(row.lastLoginAt) : "—"}</p>

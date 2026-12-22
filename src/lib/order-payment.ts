@@ -3,7 +3,7 @@ import "server-only";
 import { revalidatePath, updateTag } from "next/cache";
 import { notifyPaidOrder } from "@/lib/admin-notifications";
 import { prisma } from "@/lib/db";
-import { sendOrderConfirmationEmail } from "@/lib/mail";
+import { notifyCustomerOrderStatus } from "@/lib/customer-notify";
 import { evaluatePromo, incrementPromoUsage } from "@/lib/promos";
 
 export type CompletePaidResult =
@@ -117,7 +117,7 @@ export async function completePaidOrder(input: {
     totalCents: order.totalCents,
     shippingName: order.shippingName,
   }).catch(() => undefined);
-  await sendOrderConfirmationEmail(order).catch(() => undefined);
+  await notifyCustomerOrderStatus(order.id, "paid").catch(() => undefined);
 
   try {
     updateTag("home");

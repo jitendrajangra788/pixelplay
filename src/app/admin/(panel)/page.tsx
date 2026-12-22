@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AdminBadge, AdminMoney } from "@/components/admin/list-ui";
 import { SalesChart } from "@/components/admin/sales-chart";
 import { getAdminDashboard, parseDashboardRange, type DashboardRange } from "@/lib/admin-dashboard";
+import { getAdminActor } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import type { SearchProps } from "@/lib/page-types";
 import { orderCode, statusLabel } from "@/lib/order-tracking";
@@ -31,12 +32,50 @@ function adminStatusLabel(status: string) {
   return statusLabel(status);
 }
 
+const IST_OFFSET_MS = 330 * 60 * 1000;
+const divider = { borderColor: "rgba(255,255,255,0.1)" };
+
+function istDayStart() {
+  const ist = new Date(Date.now() + IST_OFFSET_MS);
+  ist.setUTCHours(0, 0, 0, 0);
+  return new Date(ist.getTime() - IST_OFFSET_MS);
+}
+
+function istGreeting() {
+  const hour = new Date(Date.now() + IST_OFFSET_MS).getUTCHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
+type IconName = "box" | "plus" | "receipt" | "chat" | "pen" | "tag" | "layers" | "store";
+
+const iconPaths: Record<IconName, string> = {
+  box: "M3.5 6.5 10 3l6.5 3.5v7L10 17l-6.5-3.5v-7ZM3.5 6.5 10 10m0 0 6.5-3.5M10 10v7",
+  plus: "M10 4v12M4 10h12",
+  receipt: "M5 2.5h10v15l-2.5-1.5L10 17.5 7.5 16 5 17.5v-15ZM7.5 7h5M7.5 10h5M7.5 13h3",
+  chat: "M4 4.5h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1Z",
+  pen: "m12.5 3.5 4 4L7 17H3v-4l9.5-9.5Z",
+  tag: "M3 3h6.5l7.5 7.5-6.5 6.5L3 9.5V3Zm3.5 3.5h.01",
+  layers: "M10 3 2.5 7 10 11l7.5-4L10 3ZM2.5 10.5 10 14.5l7.5-4M2.5 14 10 18l7.5-4",
+  store: "M3 7.5 4.5 3h11L17 7.5M3 7.5h14M3 7.5a2.3 2.3 0 0 0 4.7 0 2.3 2.3 0 0 0 4.6 0 2.3 2.3 0 0 0 4.7 0M4.5 9.5V17h11V9.5M8 17v-4h4v4",
+};
+
+function ActionIcon({ name }: { name: IconName }) {
+  return (
+    <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={iconPaths[name]} />
+    </svg>
+  );
+}
+
 export default async function DashboardPage({ searchParams }: SearchProps) {
   const params = await searchParams;
   const denied = firstParam(params.denied) === "1";
   const range = parseDashboardRange(firstParam(params.range));
   const rangeMeta = ranges.find((item) => item.id === range) ?? ranges[1];
-  const [data, unreadOrders, latestAlerts, newsletterActive, restockWaiting] = await Promise.all([
+  const todayStart = istDayStart();
+  const [data, unreadOrders, latestAlerts, newsletterActive, restockWaiting, actor, todayAgg, awaitingPayment] = await Promise.all([
     getAdminDashboard(range),
     prisma.adminNotification.count({ where: { type: "order.paid", readAt: null } }),
     prisma.adminNotification.findMany({
@@ -47,21 +86,81 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
     }),
     prisma.newsletterSubscriber.count({ where: { active: true } }),
     prisma.restockRequest.count({ where: { notifiedAt: null } }),
+    getAdminActor(),
+    prisma.shopOrder.aggregate({
+      where: { createdAt: { gte: todayStart }, status: { in: ["paid", "packing", "shipped", "delivered"] } },
+      _sum: { totalCents: true },
+      _count: true,
+    }),
+    prisma.shopOrder.count({ where: { status: "pending" } }),
   ]);
+
+  const firstName = actor?.name?.split(" ")[0] || "there";
+  const lowStockCount = data.lowStock.length;
+  const seoMissing = data.seo.puzzlesMissingSeo + data.seo.blogsMissingSeo;
+
+  const quickActions: Array<{ label: string; href: string; icon: IconName; badge?: number; primary?: boolean }> = [
+    { label: "Fulfill orders", href: "/admin/orders?status=fulfill", icon: "box", badge: data.fulfillment.open, primary: true },
+    { label: "Add product", href: "/admin/puzzles/new", icon: "plus" },
+    { label: "All orders", href: "/admin/orders", icon: "receipt" },
+    { label: "Enquiries", href: "/admin/enquiries", icon: "chat", badge: data.metrics.unreadEnquiries },
+    { label: "New blog post", href: "/admin/blogs/new", icon: "pen" },
+    { label: "Promo code", href: "/admin/promos/new", icon: "tag" },
+    { label: "Inventory", href: "/admin/inventory", icon: "layers", badge: lowStockCount },
+    { label: "View store", href: "/", icon: "store" },
+  ];
+
+  const attention = [
+    {
+      show: data.fulfillment.open > 0,
+      label: `${data.fulfillment.open} ${data.fulfillment.open === 1 ? "order" : "orders"} to pack`,
+      hint: "Paid and waiting for dispatch",
+      href: "/admin/orders?status=fulfill",
+      tone: "warn" as const,
+    },
+    {
+      show: data.metrics.unreadEnquiries > 0,
+      label: `${data.metrics.unreadEnquiries} unread ${data.metrics.unreadEnquiries === 1 ? "enquiry" : "enquiries"}`,
+      hint: "Customers waiting for a reply",
+      href: "/admin/enquiries",
+      tone: "info" as const,
+    },
+    {
+      show: lowStockCount > 0,
+      label: `${lowStockCount} ${lowStockCount === 1 ? "product" : "products"} low on stock`,
+      hint: "Restock before they sell out",
+      href: "/admin/inventory",
+      tone: "danger" as const,
+    },
+    {
+      show: awaitingPayment > 0,
+      label: `${awaitingPayment} awaiting payment`,
+      hint: "Checkouts not paid yet",
+      href: "/admin/orders?status=pending",
+      tone: "neutral" as const,
+    },
+    {
+      show: seoMissing > 0,
+      label: `${seoMissing} ${seoMissing === 1 ? "page" : "pages"} missing SEO`,
+      hint: "Add titles and descriptions for Google",
+      href: "/admin/seo",
+      tone: "neutral" as const,
+    },
+  ].filter((item) => item.show);
 
   const topMax = Math.max(...data.topSelling.map((item) => item.revenueCents), 1);
 
   const metrics = [
     {
       label: "Revenue",
-      value: <AdminMoney cents={data.metrics.revenueCents} />,
+      value: <AdminMoney cents={data.metrics.revenueCents} size="lg" className="sm:text-[1.75rem]" />,
       hint: `${data.metrics.paidOrders} paid orders`,
       href: "/admin/orders",
       accent: true,
     },
     {
       label: "Average order",
-      value: <AdminMoney cents={data.metrics.aovCents} />,
+      value: <AdminMoney cents={data.metrics.aovCents} size="lg" className="sm:text-[1.75rem]" />,
       hint: `${data.metrics.orders} total checkouts`,
       href: "/admin/reports",
       accent: false,
@@ -143,23 +242,24 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
 
         <div className="relative flex flex-col gap-5 p-4 sm:p-5 lg:flex-row lg:items-end lg:justify-between lg:gap-8 lg:p-6">
           <div className="min-w-0 max-w-xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e8d48a]">A3 IQ Puzzle · Ops</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e8d48a]">
+              {new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "short", timeZone: "Asia/Kolkata" }).format(new Date())}
+            </p>
             <h1 className="mt-1.5 font-[family-name:var(--font-syne)] text-2xl font-bold tracking-tight text-[#f8fafc] sm:text-3xl">
-              Studio overview
+              {istGreeting()}, {firstName}
             </h1>
             <p className="mt-1.5 text-sm leading-6 text-[#c4bfb6]">
-              Sales, fulfillment, and catalog health · <span className="text-[#e8d48a]">{rangeMeta.full}</span>
+              {unreadOrders > 0 ? (
+                <>
+                  <span className="font-semibold text-[#e8d48a]">
+                    {unreadOrders} new paid {unreadOrders === 1 ? "order" : "orders"}
+                  </span>{" "}
+                  waiting for you.
+                </>
+              ) : (
+                "Here’s how the studio is doing today."
+              )}
             </p>
-            {unreadOrders > 0 ? (
-              <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-[#e8d48a]/35 bg-[#c9a227]/15 px-3 py-1.5 text-xs font-semibold text-[#e8d48a]">
-                <span className="grid h-5 w-5 place-items-center rounded-full bg-[#e8d48a] text-[10px] font-bold text-[#1c1f26]">
-                  {unreadOrders > 9 ? "9+" : unreadOrders}
-                </span>
-                New paid {unreadOrders === 1 ? "order" : "orders"} waiting to fulfill
-              </p>
-            ) : (
-              <p className="mt-3 text-xs text-[#9a9080]">No unread paid-order alerts right now.</p>
-            )}
           </div>
 
           <div className="flex min-w-0 flex-col gap-3 lg:items-end">
@@ -179,44 +279,121 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
               </Link>
             ))}
             </div>
-            <div className="flex flex-wrap gap-2 lg:justify-end">
-              <Link
-                href="/admin/orders?status=fulfill"
-                className="inline-flex rounded-full bg-[#e8d48a] px-4 py-2 text-xs font-bold text-[#1c1f26] transition hover:bg-[#f0d56a]"
-              >
-                Fulfill orders →
-              </Link>
-              <Link
-                href="/admin/puzzles/new"
-                className="inline-flex rounded-full border border-[#ffffff33] bg-[#ffffff0f] px-4 py-2 text-xs font-semibold text-[#f3eee4] transition hover:bg-[#ffffff1a]"
-              >
-                Add puzzle
-              </Link>
             <Link
               href={range === "30d" ? "/admin/reports" : `/admin/reports?range=${range}`}
-                className="inline-flex rounded-full border border-[#ffffff33] bg-[#ffffff0f] px-4 py-2 text-xs font-semibold text-[#f3eee4] transition hover:bg-[#ffffff1a]"
-              >
-                Reports
-              </Link>
-              <Link
-                href="/admin/settings"
-                className="inline-flex rounded-full border border-[#ffffff33] bg-[#ffffff0f] px-4 py-2 text-xs font-semibold text-[#f3eee4] transition hover:bg-[#ffffff1a]"
-              >
-                Settings
+              className="text-xs font-semibold text-[#e8d48a] transition hover:text-[#f8e9b0]"
+            >
+              Full reports →
             </Link>
-            </div>
           </div>
+        </div>
+
+        <div className="relative grid grid-cols-3 border-t" style={{ borderColor: "rgba(255,255,255,0.1)" }}>
+          {[
+            { label: "Sales today", value: <AdminMoney cents={todayAgg._sum.totalCents || 0} size="lg" className="!text-[#f8fafc] sm:text-2xl" /> },
+            { label: "Paid today", value: todayAgg._count },
+            { label: "To pack", value: data.fulfillment.open, href: "/admin/orders?status=fulfill" },
+          ].map((stat, index) => {
+            const body = (
+              <>
+                <p className="truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9a9080] sm:text-[11px] sm:tracking-[0.14em]">{stat.label}</p>
+                <div className="mt-1 truncate font-sans text-lg font-bold tabular-nums text-[#f8fafc] sm:text-2xl">{stat.value}</div>
+              </>
+            );
+            return stat.href ? (
+              <Link key={stat.label} href={stat.href} className="min-w-0 border-l px-3 py-3 transition hover:bg-[#ffffff0d] sm:px-5 sm:py-4" style={divider}>
+                {body}
+              </Link>
+            ) : (
+              <div key={stat.label} className={cn("min-w-0 px-3 py-3 sm:px-5 sm:py-4", index > 0 && "border-l")} style={divider}>
+                {body}
+              </div>
+            );
+          })}
         </div>
       </section>
 
+      {/* Quick actions */}
+      <nav aria-label="Quick actions" className="mt-4 grid grid-cols-4 gap-2 sm:gap-2.5 lg:grid-cols-8">
+        {quickActions.map((action) => (
+          <Link
+            key={action.label}
+            href={action.href}
+            className={cn(
+              "group relative flex flex-col items-center gap-1.5 rounded-2xl border px-1.5 py-3 text-center transition hover:-translate-y-0.5 sm:py-3.5",
+              action.primary
+                ? "border-[#e8d48a] bg-gradient-to-b from-[#fff8dc] to-[#fffbeb] hover:border-[#c9a227]"
+                : "border-neutral-200 bg-white hover:border-[#c9a227]/50 hover:shadow-[0_14px_30px_-24px_rgba(15,23,42,0.45)]",
+            )}
+          >
+            <span
+              className={cn(
+                "grid h-9 w-9 place-items-center rounded-xl transition",
+                action.primary ? "bg-[#1c1f26] text-[#e8d48a]" : "bg-[#f5f5f4] text-neutral-700 group-hover:bg-[#1c1f26] group-hover:text-[#e8d48a]",
+              )}
+            >
+              <ActionIcon name={action.icon} />
+            </span>
+            <span className="text-[11px] font-semibold leading-tight text-neutral-800 sm:text-xs">{action.label}</span>
+            {action.badge ? (
+              <span className="absolute right-1.5 top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
+                {action.badge > 99 ? "99+" : action.badge}
+              </span>
+            ) : null}
+          </Link>
+        ))}
+      </nav>
+
+      {/* Needs attention */}
+      <section className="mt-4 rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-[family-name:var(--font-syne)] text-lg font-bold tracking-tight text-neutral-950">Needs your attention</h2>
+          {attention.length ? (
+            <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-600 ring-1 ring-rose-200">{attention.length}</span>
+          ) : null}
+        </div>
+        {attention.length ? (
+          <ul className="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+            {attention.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="group flex items-center gap-3 rounded-xl border border-neutral-100 bg-[#fafafa] px-3 py-2.5 transition hover:border-[#c9a227]/50 hover:bg-[#fffbeb]/60"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "h-2.5 w-2.5 shrink-0 rounded-full",
+                      item.tone === "warn" ? "bg-amber-400" : item.tone === "danger" ? "bg-rose-500" : item.tone === "info" ? "bg-sky-500" : "bg-neutral-400",
+                    )}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold text-neutral-900">{item.label}</span>
+                    <span className="block truncate text-xs text-neutral-500">{item.hint}</span>
+                  </span>
+                  <span className="shrink-0 text-neutral-300 transition group-hover:translate-x-0.5 group-hover:text-[#8f7320]" aria-hidden="true">
+                    →
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-3 flex items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50/70 px-3 py-3 text-sm font-medium text-emerald-800">
+            <span aria-hidden="true">✓</span> All caught up — nothing needs action right now.
+          </p>
+        )}
+      </section>
+
       {/* KPI cards */}
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <h2 className="mt-6 mb-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-400">{rangeMeta.full}</h2>
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
         {metrics.map((metric) => (
           <Link
             key={metric.label}
             href={metric.href}
             className={cn(
-              "group relative overflow-hidden rounded-2xl border bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-30px_rgba(15,23,42,0.4)] sm:p-5",
+              "group relative min-w-0 overflow-hidden rounded-2xl border bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-30px_rgba(15,23,42,0.4)] sm:p-5",
               metric.accent
                 ? "border-[#e8d48a]/90 bg-gradient-to-b from-[#fffbeb] to-white"
                 : metric.warn
@@ -232,45 +409,39 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
               )}
             />
             <div className="flex items-start justify-between gap-2">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">{metric.label}</p>
-              <span className="text-[11px] font-medium text-neutral-300 transition group-hover:text-[#8f7320]">Open →</span>
+              <p className="truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400 sm:text-[11px] sm:tracking-[0.14em]">{metric.label}</p>
+              <span className="hidden text-[11px] font-medium text-neutral-300 transition group-hover:text-[#8f7320] sm:inline">Open →</span>
             </div>
-            <div className="mt-3 font-[family-name:var(--font-syne)] text-2xl font-bold tracking-tight text-neutral-950 sm:text-[1.75rem]">
+            <div className="mt-2 truncate font-sans text-xl font-bold tabular-nums tracking-tight text-neutral-950 sm:mt-3 sm:text-[1.75rem]">
               {metric.value}
             </div>
-            <p className="mt-2 text-xs text-neutral-500">{metric.hint}</p>
+            <p className="mt-1 truncate text-[11px] text-neutral-500 sm:mt-2 sm:text-xs">{metric.hint}</p>
           </Link>
         ))}
       </div>
 
       {/* Audience strip */}
-      <div className="mt-5 grid gap-3 sm:grid-cols-3">
-        <Link
-          href="/admin/newsletter"
-          className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-[#c9a227]/45 sm:p-5"
-        >
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">Newsletter subscribers</p>
-          <p className="mt-2 font-[family-name:var(--font-syne)] text-2xl font-bold tabular-nums text-neutral-950">{newsletterActive}</p>
-          <p className="mt-1 text-xs text-neutral-500">Footer signups — open the list &amp; export CSV →</p>
-        </Link>
-        <Link
-          href="/admin/inventory"
-          className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-[#c9a227]/45 sm:p-5"
-        >
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">Restock waitlist</p>
-          <p className="mt-2 font-[family-name:var(--font-syne)] text-2xl font-bold tabular-nums text-neutral-950">{restockWaiting}</p>
-          <p className="mt-1 text-xs text-neutral-500">Customers emailed automatically when stock returns →</p>
-        </Link>
-        <Link
-          href="/admin/integrations"
-          className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-[#c9a227]/45 sm:p-5"
-        >
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">Payments</p>
-          <p className="mt-2 font-[family-name:var(--font-syne)] text-2xl font-bold tracking-tight text-neutral-950">
-            {process.env.RAZORPAY_KEY_SECRET ? "Razorpay live" : "Demo gateway"}
-          </p>
-          <p className="mt-1 text-xs text-neutral-500">Keys, WhatsApp &amp; email setup in Integrations →</p>
-        </Link>
+      <div className="mt-2.5 grid grid-cols-3 gap-2.5 sm:mt-3 sm:gap-3">
+        {[
+          { label: "Subscribers", value: newsletterActive, hint: "Newsletter list & CSV", href: "/admin/newsletter" },
+          { label: "Waitlist", value: restockWaiting, hint: "Auto-emailed on restock", href: "/admin/inventory" },
+          {
+            label: "Payments",
+            value: process.env.RAZORPAY_KEY_SECRET ? "Live" : "Demo",
+            hint: process.env.RAZORPAY_KEY_SECRET ? "Razorpay connected" : "Set keys in Integrations",
+            href: "/admin/integrations",
+          },
+        ].map((item) => (
+          <Link
+            key={item.label}
+            href={item.href}
+            className="min-w-0 rounded-2xl border border-neutral-200 bg-white p-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-[#c9a227]/45 sm:p-5"
+          >
+            <p className="truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400 sm:text-[11px]">{item.label}</p>
+            <p className="mt-1.5 truncate font-sans text-lg font-bold tabular-nums text-neutral-950 sm:text-2xl">{item.value}</p>
+            <p className="mt-0.5 hidden truncate text-xs text-neutral-500 sm:block">{item.hint} →</p>
+          </Link>
+        ))}
       </div>
 
       {/* Fulfillment pipeline */}
@@ -330,7 +501,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
                 </p>
                 <p
                   className={cn(
-                    "mt-2 font-[family-name:var(--font-syne)] text-3xl font-bold tracking-tight",
+                    "mt-2 font-sans text-3xl font-bold tabular-nums tracking-tight",
                     active ? "text-neutral-950" : "text-neutral-300",
                   )}
                 >
@@ -429,9 +600,9 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
                 <Link
                   key={order.id}
                   href={`/admin/orders/${order.id}`}
-                  className="flex flex-col gap-2 px-4 py-3.5 transition hover:bg-[#fafafa] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5"
+                  className="flex items-center justify-between gap-3 px-4 py-3.5 transition hover:bg-[#fafafa] sm:gap-4 sm:px-5"
                 >
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold text-neutral-950">{orderCode(order.id)}</span>
                       <AdminBadge tone={statusTone(order.status)}>{adminStatusLabel(order.status)}</AdminBadge>
@@ -439,7 +610,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
                     <p className="mt-1 truncate text-sm text-neutral-600">{order.shippingName || order.email}</p>
                     <p className="mt-0.5 text-xs text-neutral-400">{formatDate(order.createdAt)}</p>
                   </div>
-                  <div className="sm:text-right">
+                  <div className="shrink-0 text-right">
                     <AdminMoney cents={order.totalCents} size="sm" />
                   </div>
                         </Link>
@@ -566,7 +737,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
                 className="rounded-xl border border-neutral-100 bg-[#fafafa] px-3 py-3 transition hover:border-[#c9a227]/45 hover:bg-[#fffbeb]/50"
               >
                 <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">{item.label}</p>
-                <p className="mt-1.5 font-[family-name:var(--font-syne)] text-xl font-bold tabular-nums text-neutral-950">{item.value}</p>
+                <p className="mt-1.5 font-sans text-xl font-bold tabular-nums text-neutral-950">{item.value}</p>
               </Link>
             ))}
           </div>

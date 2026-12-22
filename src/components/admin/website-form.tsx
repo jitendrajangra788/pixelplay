@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState, useMemo, useState } from "react";
 import type { Setting } from "@prisma/client";
-import { FormStatus, SubmitButton, TextArea, TextField } from "@/components/admin/fields";
+import { FormStatus, MobileSaveBar, SubmitButton, TextArea, TextField } from "@/components/admin/fields";
 import { ImageField } from "@/components/admin/image-field";
 import { AdminBadge, AdminFormCard, AdminFormStack } from "@/components/admin/list-ui";
 import { initialState } from "@/lib/action-state";
@@ -301,6 +301,7 @@ export function WebsiteForm({ settings, saved }: { settings: Setting; saved?: bo
           <SubmitButton>Save website settings</SubmitButton>
         </div>
       </AdminFormCard>
+      <MobileSaveBar>Save website settings</MobileSaveBar>
     </form>
   );
 }

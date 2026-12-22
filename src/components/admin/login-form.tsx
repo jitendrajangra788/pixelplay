@@ -48,6 +48,7 @@ function Field({
   error,
   required,
   children,
+  ...inputProps
 }: {
   label: string;
   name: string;
@@ -56,7 +57,7 @@ function Field({
   error?: string;
   required?: boolean;
   children?: React.ReactNode;
-}) {
+} & Omit<React.InputHTMLAttributes<HTMLInputElement>, "children">) {
   return (
     <label className="block">
       <span className="mb-1.5 block text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-[#6e675c]">
@@ -68,6 +69,7 @@ function Field({
           type={type}
           autoComplete={autoComplete}
           required={required}
+          {...inputProps}
           aria-invalid={error ? true : undefined}
           className={cn(
             "admin-login-input w-full rounded-xl border bg-[#1c1812] px-4 py-3 text-sm text-[#f3eee4] outline-none transition",
@@ -89,7 +91,10 @@ function Field({
 export function LoginForm({ nextPath }: { nextPath: string }) {
   const [state, action] = useActionState(login, initialState);
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const errors = state.fieldErrors ?? {};
+  const needsCode = Boolean(errors.code);
 
   return (
     <form
@@ -119,6 +124,8 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
           autoComplete="username"
           required
           error={errors.email}
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
         />
         <Field
           label="Password"
@@ -127,6 +134,8 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
           autoComplete="current-password"
           required
           error={errors.password}
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
         >
           <button
             type="button"
@@ -137,6 +146,21 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
             {showPassword ? "Hide" : "Show"}
           </button>
         </Field>
+        {needsCode ? (
+          <Field
+            key="code"
+            label="Authenticator code"
+            name="code"
+            autoComplete="one-time-code"
+            inputMode="numeric"
+            pattern="[0-9 ]*"
+            maxLength={7}
+            placeholder="123 456"
+            autoFocus
+            required
+            error={errors.code}
+          />
+        ) : null}
       <Submit />
       </div>
 

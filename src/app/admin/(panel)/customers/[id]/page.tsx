@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CustomerDisableForm, CustomerNoteForm, CustomerTagsForm } from "@/components/admin/customer-forms";
-import { AdminFormCard, AdminStat, AdminStatGrid } from "@/components/admin/list-ui";
+import { AdminBadge, AdminFormCard, AdminStat, AdminStatGrid } from "@/components/admin/list-ui";
+import { compactGhostButtonClass } from "@/lib/styles";
+import { whatsappLink } from "@/lib/whatsapp";
 import { AdminHeader } from "@/components/admin/shell";
 import { getAdminCustomer } from "@/lib/admin-customers";
 import type { IdProps } from "@/lib/page-types";
@@ -16,21 +18,44 @@ export default async function AdminCustomerDetailPage({ params }: IdProps) {
   const data = await getAdminCustomer(id);
   if (!data) notFound();
 
-  const { user, enquiries, guestOrders, lifetimeCents, paidOrderCount } = data;
+  const { user, enquiries, guestOrders, lifetimeCents, paidOrderCount, aovCents, stats, segment } = data;
   const hasAccount = Boolean(user.passwordHash);
+  const phone = user.phone || user.orders.find((order) => order.phone)?.phone || "";
+  const whatsapp = whatsappLink(phone, `Hi ${user.name.split(" ")[0] || "there"}, this is A3 IQ Puzzle.`);
 
   return (
     <>
       <AdminHeader
         title={user.name || user.email}
-        description={`${user.email}${user.disabled ? " · Disabled" : hasAccount ? " · Registered" : " · Contact stub"}`}
+        description={`${segment.label} · ${user.email}${user.disabled ? " · Disabled" : hasAccount ? " · Registered" : " · Contact stub"}`}
       />
 
+      <div className="mb-3 flex flex-wrap gap-1.5">
+        <AdminBadge tone={segment.tone}>{segment.label}</AdminBadge>
+        {whatsapp ? (
+          <a href={whatsapp} target="_blank" rel="noreferrer" className={compactGhostButtonClass}>
+            WhatsApp
+          </a>
+        ) : null}
+        {phone ? (
+          <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className={compactGhostButtonClass}>
+            Call
+          </a>
+        ) : null}
+        <a href={`mailto:${user.email}`} className={compactGhostButtonClass}>
+          Email
+        </a>
+      </div>
+
       <AdminStatGrid cols={4}>
-        <AdminStat label="Lifetime" value={formatMoney(lifetimeCents)} />
+        <AdminStat label="Lifetime value" value={formatMoney(lifetimeCents)} tone={lifetimeCents ? "accent" : "neutral"} />
         <AdminStat label="Paid orders" value={String(paidOrderCount)} />
-        <AdminStat label="Reviews" value={String(user.reviews.length)} />
-        <AdminStat label="Downloads" value={String(user.downloads.length)} />
+        <AdminStat label="Avg. order" value={formatMoney(aovCents)} />
+        <AdminStat
+          label="Last order"
+          value={stats ? formatDate(stats.lastOrderAt) : "—"}
+          hint={stats ? `First ${formatDate(stats.firstOrderAt)}` : undefined}
+        />
       </AdminStatGrid>
 
       <div className="mt-3 grid gap-3 xl:grid-cols-[1.3fr_1fr]">

@@ -6,9 +6,10 @@ import {
   AdminPagination,
   AdminSearchBar,
   AdminStat,
-  AdminStatGrid,
 } from "@/components/admin/list-ui";
 import { OrderStatusForm } from "@/components/admin/order-status-form";
+import { OrderSelectBox, OrdersBulkBar } from "@/components/admin/orders-bulk-bar";
+import { customerWhatsappMessage } from "@/lib/order-messages";
 import { AdminHeader } from "@/components/admin/shell";
 import { getAdminOrders, parseOrderStatusFilter } from "@/lib/admin-orders";
 import { prisma } from "@/lib/db";
@@ -20,6 +21,7 @@ import {
   compactGhostButtonClass,
 } from "@/lib/styles";
 import { cn, firstParam, formatDate, formatMoney } from "@/lib/utils";
+import { whatsappLink } from "@/lib/whatsapp";
 
 export const metadata: Metadata = { title: "Orders" };
 
@@ -97,13 +99,23 @@ export default async function OrdersPage({ searchParams }: SearchProps) {
         </div>
       ) : null}
 
-      <AdminStatGrid cols={5}>
-        <AdminStat label="Orders" value={totalOrders} />
-        <AdminStat label="To fulfill" value={data.fulfillCount} tone={data.fulfillCount ? "accent" : "neutral"} />
-        <AdminStat label="Awaiting pay" value={awaiting} tone={awaiting ? "warn" : "neutral"} />
-        <AdminStat label="Packing" value={packing} tone={packing ? "info" : "neutral"} />
-        <AdminStat label="Shipped" value={shipped} tone="ok" className="col-span-2 sm:col-span-1" />
-      </AdminStatGrid>
+      <div className="mb-4 grid grid-cols-4 gap-2 sm:gap-3">
+        {[
+          { id: "fulfill", label: "To fulfill", value: data.fulfillCount, tone: "accent" as const },
+          { id: "pending", label: "Awaiting", value: awaiting, tone: "warn" as const },
+          { id: "packing", label: "Packing", value: packing, tone: "info" as const },
+          { id: "shipped", label: "Shipped", value: shipped, tone: "ok" as const },
+        ].map((stat) => (
+          <Link key={stat.id} href={hrefFor({ status: stat.id, page: 1 })} className="block min-w-0 transition hover:-translate-y-0.5">
+            <AdminStat
+              label={stat.label}
+              value={stat.value}
+              tone={stat.value ? stat.tone : "neutral"}
+              className={cn("h-full px-2.5 py-2.5 sm:px-3.5 sm:py-3", status === stat.id && "ring-2 ring-[#c9a227]/60")}
+            />
+          </Link>
+        ))}
+      </div>
 
       <AdminSearchBar
         action="/admin/orders"
@@ -127,48 +139,67 @@ export default async function OrdersPage({ searchParams }: SearchProps) {
         })}
       </div>
 
-      <div className="space-y-3">
-        {data.orders.map((order) => (
-          <article key={order.id} className="rounded-xl border border-neutral-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-4">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Link href={`/admin/orders/${order.id}`} className="text-base font-semibold text-neutral-950 hover:underline">
-                    {orderCode(order.id)}
-                  </Link>
-                  <AdminBadge tone={statusTone(order.status)}>{adminStatusLabel(order.status)}</AdminBadge>
-                </div>
-                <p className="mt-1 text-sm text-neutral-700">{order.shippingName || order.email}</p>
-                <p className="mt-1 text-xs text-neutral-500">
-                  {order.items.map((item) => `${item.quantity}× ${item.title}`).join(", ")}
-                </p>
-                <p className="mt-1 text-xs text-neutral-500">
-                  {order.email} · {order.city}, {order.region}
-                  {order.trackingCode ? ` · ${order.trackingCode}` : ""}
-                  {order.carrier ? ` · ${order.carrier}` : ""}
-                </p>
-              </div>
-              <div className="sm:text-right">
-                <p className="text-lg font-semibold tabular-nums text-neutral-950">{formatMoney(order.totalCents)}</p>
-                <p className="mt-1 text-xs text-neutral-500">
-                  Ship {order.shippingCents ? formatMoney(order.shippingCents) : "Free"}
-                  {order.status !== "pending" ? ` · ${paymentLabel(order)}` : ""} · {formatDate(order.createdAt)}
-                </p>
-                <div className="mt-3 flex flex-wrap gap-2 sm:justify-end">
-                  <Link href={`/admin/orders/${order.id}`} className={compactGhostButtonClass}>
-                    Open
-                  </Link>
-                  <Link href={`/admin/orders/${order.id}/slip`} className={compactGhostButtonClass} target="_blank">
-                    Packing slip
-                  </Link>
+      {data.orders.length ? <OrdersBulkBar /> : null}
+
+      <div className="space-y-3 pb-16">
+        {data.orders.map((order) => {
+          const wa = whatsappLink(order.phone, customerWhatsappMessage(order));
+          const itemsLine = order.items.map((item) => `${item.quantity}× ${item.title}`).join(", ");
+          return (
+            <article
+              key={order.id}
+              className="rounded-2xl border border-neutral-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-neutral-300 sm:p-4"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <OrderSelectBox id={order.id} label={orderCode(order.id)} />
+                <Link href={`/admin/orders/${order.id}`} className="group min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-base font-semibold text-neutral-950 group-hover:underline">#{orderCode(order.id)}</span>
+                    <AdminBadge tone={statusTone(order.status)}>{adminStatusLabel(order.status)}</AdminBadge>
+                  </div>
+                  <p className="mt-1 truncate text-sm font-medium text-neutral-800">{order.shippingName || order.email}</p>
+                  <p className="mt-0.5 line-clamp-1 text-xs text-neutral-500">{itemsLine}</p>
+                </Link>
+                <div className="shrink-0 text-right">
+                  <p className="text-base font-bold tabular-nums text-neutral-950 sm:text-lg">{formatMoney(order.totalCents)}</p>
+                  <p className="mt-0.5 text-[11px] text-neutral-500">{formatDate(order.createdAt)}</p>
                 </div>
               </div>
-            </div>
-            <div className="mt-3 border-t border-neutral-100 pt-3">
-              <OrderStatusForm orderId={order.id} status={order.status} showRestock />
-            </div>
-          </article>
-        ))}
+
+              <p className="mt-2 truncate text-[11px] text-neutral-500">
+                {[order.city && `${order.city}${order.region ? `, ${order.region}` : ""}`, order.status !== "pending" ? paymentLabel(order) : null, order.shippingCents ? `Ship ${formatMoney(order.shippingCents)}` : "Free shipping", order.trackingCode ? `${order.carrier ? `${order.carrier} ` : ""}${order.trackingCode}` : null]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+
+              <div className="mt-3 border-t border-neutral-100 pt-3">
+                <OrderStatusForm orderId={order.id} status={order.status} showRestock compact />
+              </div>
+
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                <Link href={`/admin/orders/${order.id}`} className={compactGhostButtonClass}>
+                  Open
+                </Link>
+                {wa ? (
+                  <a href={wa} target="_blank" rel="noreferrer" className={cn(compactGhostButtonClass, "gap-1 text-emerald-700")}>
+                    WhatsApp
+                  </a>
+                ) : null}
+                {order.phone ? (
+                  <a href={`tel:${order.phone.replace(/[^\d+]/g, "")}`} className={compactGhostButtonClass}>
+                    Call
+                  </a>
+                ) : null}
+                <a href={`mailto:${order.email}`} className={cn(compactGhostButtonClass, "max-sm:hidden")}>
+                  Email
+                </a>
+                <Link href={`/admin/orders/${order.id}/slip`} className={compactGhostButtonClass} target="_blank">
+                  Slip
+                </Link>
+              </div>
+            </article>
+          );
+        })}
         {!data.orders.length ? (
           <AdminEmpty>
             {totalOrders === 0

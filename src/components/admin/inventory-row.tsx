@@ -17,6 +17,8 @@ export function InventoryRow({
     id: string;
     name: string;
     sku: string;
+    priceCents: number;
+    soldLast30: number;
     trackInventory: boolean;
     stockQty: number;
     lowStockAt: number;
@@ -29,6 +31,7 @@ export function InventoryRow({
   const [state, formAction] = useActionState(adjustInventory, initialState);
   const [stockQty, setStockQty] = useState(String(puzzle.stockQty));
   const [lowStockAt, setLowStockAt] = useState(String(puzzle.lowStockAt));
+  const [price, setPrice] = useState(String(puzzle.priceCents / 100));
   const [trackInventory, setTrackInventory] = useState(puzzle.trackInventory);
   const [allowBackorder, setAllowBackorder] = useState(puzzle.allowBackorder);
 
@@ -41,7 +44,10 @@ export function InventoryRow({
   const status = stockStatus(live);
   const meta = stockStatusMeta(status);
   const fill = stockFillRatio(live);
+  const perDay = puzzle.soldLast30 / 30;
+  const daysLeft = trackInventory && perDay > 0 ? Math.floor(live.stockQty / perDay) : null;
   const dirty =
+    Math.round(Number(price) * 100) !== puzzle.priceCents ||
     Number(stockQty) !== puzzle.stockQty ||
     Number(lowStockAt) !== puzzle.lowStockAt ||
     trackInventory !== puzzle.trackInventory ||
@@ -96,7 +102,19 @@ export function InventoryRow({
                 <p className="mt-1 text-[11px] text-neutral-400">
                   Threshold {live.lowStockAt || 5}
                   {allowBackorder ? " · backorders on" : ""}
+                  {" · "}
+                  {puzzle.soldLast30} sold / 30d
                 </p>
+                {daysLeft != null ? (
+                  <p
+                    className={cn(
+                      "mt-0.5 text-[11px] font-semibold",
+                      daysLeft <= 7 ? "text-rose-600" : daysLeft <= 21 ? "text-amber-700" : "text-emerald-700",
+                    )}
+                  >
+                    ≈ {daysLeft} day{daysLeft === 1 ? "" : "s"} of stock left
+                  </p>
+                ) : null}
               </div>
             ) : (
               <p className="mt-2 text-[11px] text-neutral-400">Enable tracking to manage stock levels.</p>
@@ -122,7 +140,21 @@ export function InventoryRow({
           <input type="hidden" name="trackInventory" value={trackInventory ? "true" : "false"} />
           <input type="hidden" name="allowBackorder" value={allowBackorder ? "true" : "false"} />
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-3 gap-2.5">
+            <label className="block">
+              <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Price ₹</span>
+              <input
+                name="price"
+                type="number"
+                min={0}
+                step="0.01"
+                inputMode="decimal"
+                value={price}
+                onChange={(event) => setPrice(event.target.value)}
+                className={fieldClass}
+              />
+              {state.fieldErrors?.price ? <span className="mt-1 block text-xs text-rose-600">{state.fieldErrors.price}</span> : null}
+            </label>
             <label className="block">
               <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Stock qty</span>
               <input

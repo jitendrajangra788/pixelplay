@@ -37,15 +37,15 @@ export default async function AuditPage({ searchParams }: SearchProps) {
     <>
       <AdminHeader title="Audit log" description="Staff changes to settings, orders, catalog & accounts." />
 
-      <form className="flex flex-wrap gap-2">
+      <form className="flex gap-2">
         {action ? <input type="hidden" name="action" value={action} /> : null}
         {entityType ? <input type="hidden" name="entityType" value={entityType} /> : null}
-        <input name="q" defaultValue={q} placeholder="Search actor, action, entity…" className={`${fieldClass} min-w-0 w-full flex-1 sm:min-w-[12rem]`} />
-        <button className={ghostButtonClass}>Search</button>
+        <input name="q" defaultValue={q} placeholder="Search actor, action, entity…" className={`${fieldClass} min-w-0 flex-1`} />
+        <button className={`${ghostButtonClass} shrink-0`}>Search</button>
       </form>
 
       {data.entityTypes.length ? (
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden [&>*]:shrink-0">
           <Link
             href={hrefFor({ entityType: "", page: 1 })}
             className={`rounded-full border px-3 py-1.5 text-xs ${!entityType ? "border-[#c9a227] bg-[#c9a227]/12 font-medium text-[#8f7320]" : "border-neutral-300 text-neutral-600 hover:border-[#c9a227] hover:text-[#8f7320]"}`}

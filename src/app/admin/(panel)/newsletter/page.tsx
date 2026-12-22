@@ -56,7 +56,7 @@ export default async function NewsletterAdminPage({ searchParams }: SearchProps)
         ))}
       </div>
 
-      <form method="get" className="mb-4 flex max-w-md gap-2">
+      <form method="get" className="mb-4 flex w-full gap-2 sm:max-w-md">
         <input
           name="q"
           defaultValue={query}

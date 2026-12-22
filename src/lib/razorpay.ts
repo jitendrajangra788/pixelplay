@@ -124,6 +124,33 @@ export async function fetchRazorpayPayment(
   }
 }
 
+export async function refundRazorpayPayment(input: {
+  config: RazorpayConfig;
+  paymentId: string;
+  amountCents: number;
+  notes?: Record<string, string>;
+}): Promise<{ id: string; status: string }> {
+  const response = await fetch(
+    `https://api.razorpay.com/v1/payments/${encodeURIComponent(input.paymentId)}/refund`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: authHeader(input.config.keySecret),
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ amount: input.amountCents, speed: "normal", notes: input.notes ?? {} }),
+      cache: "no-store",
+    },
+  );
+  const data = (await response.json().catch(() => null)) as
+    | { id?: string; status?: string; error?: { description?: string } }
+    | null;
+  if (!response.ok || !data?.id) {
+    throw new Error(data?.error?.description || `Razorpay refund failed (${response.status}).`);
+  }
+  return { id: data.id, status: data.status || "processed" };
+}
+
 function safeEqual(a: string, b: string) {
   const left = Buffer.from(a);
   const right = Buffer.from(b);

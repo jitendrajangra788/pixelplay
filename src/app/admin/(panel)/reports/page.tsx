@@ -15,7 +15,7 @@ import {
 import { requirePermission } from "@/lib/auth";
 import type { SearchProps } from "@/lib/page-types";
 import { orderCode, statusLabel } from "@/lib/order-tracking";
-import { cn, firstParam, formatDate } from "@/lib/utils";
+import { cn, firstParam, formatDate, formatMoney } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Reports" };
 
@@ -489,6 +489,29 @@ export default async function AdminReportsPage({ searchParams }: SearchProps) {
           ) : null}
 
           {tab === "products" ? (
+            <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {[
+                { label: "Product revenue", value: formatMoney(products.profit.revenueCents), hint: "Line items, before shipping" },
+                { label: "Cost of goods", value: formatMoney(products.profit.costCents), hint: "From product cost prices" },
+                { label: "Gross profit", value: formatMoney(products.profit.marginCents), hint: "Revenue minus cost" },
+                {
+                  label: "Margin",
+                  value: products.profit.marginPct == null ? "—" : `${products.profit.marginPct}%`,
+                  hint: products.profit.missingCost
+                    ? `${products.profit.missingCost} product${products.profit.missingCost === 1 ? "" : "s"} missing a cost price`
+                    : "All sold products have a cost",
+                },
+              ].map((item) => (
+                <div key={item.label} className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">{item.label}</p>
+                  <p className="mt-2 truncate font-sans text-xl font-bold tabular-nums text-neutral-950 sm:text-2xl">{item.value}</p>
+                  <p className="mt-1.5 text-xs text-neutral-500">{item.hint}</p>
+                </div>
+              ))}
+            </div>
+          ) : null}
+
+          {tab === "products" ? (
             <Panel className="mt-5" padded={false}>
               <div className="border-b border-neutral-100 px-4 py-3.5 sm:px-5">
                 <SectionHead title="Product performance" hint="From paid order line items" />
@@ -599,20 +622,61 @@ export default async function AdminReportsPage({ searchParams }: SearchProps) {
           ) : null}
 
           {tab === "overview" || tab === "customers" ? (
-            <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
               {[
-                { label: "New customers", value: customers.newCustomers, hint: "Accounts created in range" },
-                { label: "Returning", value: customers.returningCustomers, hint: "Buyers with 2+ paid orders" },
-                { label: "Unique buyers", value: customers.uniqueBuyers, hint: "Distinct emails in range" },
+                { label: "New customers", value: String(customers.newCustomers), hint: "Accounts created in range" },
+                { label: "Returning", value: String(customers.returningCustomers), hint: "Buyers with 2+ paid orders" },
+                { label: "Unique buyers", value: String(customers.uniqueBuyers), hint: "Distinct emails in range" },
+                { label: "Repeat rate", value: `${customers.repeatRatePct}%`, hint: "Share of buyers who came back" },
+                { label: "Avg. customer value", value: formatMoney(customers.avgLtvCents), hint: "Spend per buyer in range" },
               ].map((item) => (
                 <div key={item.label} className="relative overflow-hidden rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5">
                   <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-neutral-200" />
                   <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">{item.label}</p>
-                  <p className="mt-3 font-[family-name:var(--font-syne)] text-3xl font-bold tabular-nums text-neutral-950">{item.value}</p>
+                  <p className="mt-3 truncate font-sans text-2xl font-bold tabular-nums text-neutral-950 sm:text-3xl">{item.value}</p>
                   <p className="mt-2 text-xs text-neutral-500">{item.hint}</p>
                 </div>
               ))}
             </div>
+          ) : null}
+
+          {tab === "customers" ? (
+            <Panel className="mt-5" padded={false}>
+              <div className="border-b border-neutral-100 px-4 py-3.5 sm:px-5">
+                <SectionHead title="Top cities" hint="Where paid orders ship" />
+              </div>
+              {customers.cities.length ? (
+                <ul className="divide-y divide-neutral-100">
+                  {customers.cities.map((row, index) => {
+                    const top = customers.cities[0]?.revenueCents || 1;
+                    return (
+                      <li key={row.city} className="flex items-center gap-3 px-4 py-2.5 text-sm sm:px-5">
+                        <span className="w-5 shrink-0 text-xs font-semibold tabular-nums text-neutral-400">{index + 1}</span>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-medium text-neutral-900">
+                            {row.city}
+                            {row.region ? <span className="text-neutral-400">, {row.region}</span> : null}
+                          </p>
+                          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-neutral-100">
+                            <div className="h-full rounded-full bg-[#c9a227]" style={{ width: `${Math.max(4, (row.revenueCents / top) * 100)}%` }} />
+                          </div>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <MoneyCell cents={row.revenueCents} />
+                          <p className="text-[11px] text-neutral-500">
+                            {row.orders} order{row.orders === 1 ? "" : "s"}
+                          </p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <div className="px-4 py-6 sm:px-5">
+                  <EmptyState message="No shipped-to cities in this range." />
+                </div>
+              )}
+            </Panel>
           ) : null}
 
           {tab === "customers" ? (

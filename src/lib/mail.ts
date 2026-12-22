@@ -14,6 +14,10 @@ function smtpConfigured() {
   return Boolean(process.env.SMTP_HOST);
 }
 
+export function mailConfigured() {
+  return smtpConfigured();
+}
+
 function fromAddress() {
   return process.env.MAIL_FROM || process.env.SMTP_FROM || "A3 IQ Puzzle <no-reply@a3iqpuzzle.com>";
 }
@@ -96,6 +100,53 @@ export async function sendOrderShippedEmail(order: MailOrder) {
     `You can also follow progress in your account: ${siteUrl()}/account/orders`,
   ].join("\n");
   return sendMail({ to: order.email, subject: `Order ${orderCode(order.id)} shipped — A3 IQ Puzzle`, text });
+}
+
+export async function sendOrderPackingEmail(order: MailOrder) {
+  const text = [
+    `Hi ${order.shippingName || "there"},`,
+    ``,
+    `Order ${orderCode(order.id)} is being packed right now. We'll email tracking details as soon as it ships.`,
+    ``,
+    `Follow progress in your account: ${siteUrl()}/account/orders`,
+  ].join("\n");
+  return sendMail({ to: order.email, subject: `Order ${orderCode(order.id)} is being packed — A3 IQ Puzzle`, text });
+}
+
+export async function sendOrderDeliveredEmail(order: MailOrder) {
+  const text = [
+    `Hi ${order.shippingName || "there"},`,
+    ``,
+    `Order ${orderCode(order.id)} has been delivered. We hope you enjoy the puzzle!`,
+    ``,
+    `Loved it? A quick review helps other puzzlers: ${siteUrl()}/account/orders`,
+    `Anything wrong with the package? Reply to this email and we'll sort it out.`,
+  ].join("\n");
+  return sendMail({ to: order.email, subject: `Order ${orderCode(order.id)} delivered — A3 IQ Puzzle`, text });
+}
+
+export async function sendOrderCancelledEmail(order: MailOrder) {
+  const text = [
+    `Hi ${order.shippingName || "there"},`,
+    ``,
+    `Order ${orderCode(order.id)} has been cancelled.`,
+    `If you already paid, any refund is processed back to your original payment method.`,
+    ``,
+    `Questions? Reach us from ${siteUrl()}/contact.`,
+  ].join("\n");
+  return sendMail({ to: order.email, subject: `Order ${orderCode(order.id)} cancelled — A3 IQ Puzzle`, text });
+}
+
+export async function sendRefundEmail(order: MailOrder & { refundCents: number }) {
+  const text = [
+    `Hi ${order.shippingName || "there"},`,
+    ``,
+    `We've issued a refund of ${formatMoney(order.refundCents)} for order ${orderCode(order.id)}.`,
+    `It usually reaches your original payment method within 5–7 working days.`,
+    ``,
+    `Questions? Reach us from ${siteUrl()}/contact.`,
+  ].join("\n");
+  return sendMail({ to: order.email, subject: `Refund for order ${orderCode(order.id)} — A3 IQ Puzzle`, text });
 }
 
 export async function sendRestockEmail(email: string, puzzleName: string, slug: string) {
