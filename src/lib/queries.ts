@@ -51,6 +51,7 @@ function puzzleCard(puzzle: {
   description: string;
   featured: boolean;
   priceCents: number;
+  compareAtCents?: number | null;
   trackInventory?: boolean;
   stockQty?: number;
   allowBackorder?: boolean;
@@ -71,6 +72,7 @@ function puzzleCard(puzzle: {
     blurb: puzzle.description,
     featured: puzzle.featured,
     priceCents: puzzle.priceCents,
+    compareAtCents: puzzle.compareAtCents ?? undefined,
     rating: rating.rating,
     reviewCount: rating.reviewCount,
     trackInventory: puzzle.trackInventory ?? false,
@@ -224,6 +226,7 @@ async function loadHomePage() {
         description: true,
         featured: true,
         priceCents: true,
+        compareAtCents: true,
         trackInventory: true,
         stockQty: true,
         allowBackorder: true,
@@ -280,25 +283,20 @@ async function loadHomePage() {
     }
   }
 
+  const productImageByCategory = new Map<string, string>();
+  for (const puzzle of puzzles) {
+    const image = puzzle.images[0]?.imageUrl;
+    if (image && !productImageByCategory.has(puzzle.category.slug)) productImageByCategory.set(puzzle.category.slug, image);
+  }
   const homePinned = categories.filter((category) => category.showOnHome);
-  const homeSlugs = ["iq-puzzles"];
-  const bySlug = new Map(categories.map((category) => [category.slug, category]));
-  const picked = homeSlugs.flatMap((slug) => {
-    const category = bySlug.get(slug);
-    return category?.name && (category.coverImage || slug) ? [category] : [];
-  });
-  const puzzleCategory = categories.find((category) => category.slug === "iq-puzzles");
-  const otherCategories = categories.filter((category) => category.slug !== "iq-puzzles");
+  const stocked = categories.filter((category) => productImageByCategory.has(category.slug));
   const heroFromPuzzle = featured.find((item) => item.kind === "puzzle" && item.image)?.image || "";
 
   return {
     settings,
-    categories: (homePinned.length
-      ? homePinned
-      : picked.length
-        ? picked
-        : [...(puzzleCategory ? [puzzleCategory] : []), ...otherCategories]
-    ).slice(0, 6),
+    categories: (homePinned.length ? homePinned : stocked.length ? stocked : categories)
+      .slice(0, 4)
+      .map((category) => ({ ...category, coverImage: category.coverImage || productImageByCategory.get(category.slug) || "" })),
     featured,
     arrivals,
     heroImage: settings.heroImage || heroFromPuzzle,
@@ -308,7 +306,7 @@ async function loadHomePage() {
   };
 }
 
-export const getHomePage = unstable_cache(loadHomePage, ["home-page-v6"], {
+export const getHomePage = unstable_cache(loadHomePage, ["home-page-v8"], {
   revalidate: 60,
   tags: ["home", "settings", "blog-list"],
 });

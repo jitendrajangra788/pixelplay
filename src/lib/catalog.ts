@@ -11,6 +11,7 @@ export type CatalogCard = {
   blurb: string;
   featured: boolean;
   priceCents: number | null;
+  compareAtCents?: number;
   rating: number;
   reviewCount: number;
   trackInventory?: boolean;

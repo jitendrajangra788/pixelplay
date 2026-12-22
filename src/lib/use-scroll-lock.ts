@@ -36,8 +36,8 @@ function unlock() {
   if (lockCount === 0 || --lockCount > 0) return;
   const body = document.body;
   Object.assign(body.style, savedStyles);
+  window.scrollTo({ top: savedScrollY, behavior: "instant" });
   document.documentElement.classList.remove("scroll-locked");
-  window.scrollTo(0, savedScrollY);
 }
 
 export function useScrollLock(active: boolean) {

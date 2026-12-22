@@ -160,7 +160,7 @@ export default async function AdminPuzzlesPage({ searchParams }: SearchProps) {
                       {status === "low" || status === "out" ? (
                         <AdminBadge tone="danger">{status === "out" ? "Out" : "Low stock"}</AdminBadge>
                       ) : null}
-                    </div>
+      </div>
                     <p className="mt-1 text-xs text-neutral-500">
                       {puzzle.category.name}
                       {puzzle.sku ? ` · ${puzzle.sku}` : " · No SKU"}

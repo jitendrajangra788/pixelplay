@@ -585,9 +585,9 @@ export function PuzzleForm({
                   <option key={category.id} value={category.id}>
                     {category.name.replace(/^—\s*/, "")}
                   </option>
-                ))}
-              </SelectField>
-            </div>
+            ))}
+          </SelectField>
+        </div>
             <div>
               <p className="mb-1 text-xs font-medium text-neutral-700">
                 Short line (product cards)
@@ -605,8 +605,8 @@ export function PuzzleForm({
                 error={errors.shortDescription}
                 maxLength={500}
               />
-            </div>
-          </Section>
+        </div>
+      </Section>
 
           <Section id="pricing" compact title="3. Price, offer & stock" description="Enter MRP + Discount % to auto-calculate Offer price, or type Offer price directly.">
             <div className="grid gap-2.5 sm:grid-cols-3">
@@ -683,7 +683,7 @@ export function PuzzleForm({
                 <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[11px] font-semibold text-white">
                   {liveOfferSummary.pct}% OFF · Save ₹{liveOfferSummary.saved}
                 </span>
-              </div>
+        </div>
             ) : null}
 
             <div className="grid gap-2.5 sm:grid-cols-2">
@@ -704,14 +704,14 @@ export function PuzzleForm({
               />
               <TextField label="Stock qty" name="stockQty" type="number" min={0} defaultValue={puzzle?.stockQty ?? 0} error={errors.stockQty} />
               <TextField label="Low-stock alert" name="lowStockAt" type="number" min={0} defaultValue={puzzle?.lowStockAt ?? 5} error={errors.lowStockAt} />
-              <TextField label="SKU" name="sku" defaultValue={puzzle?.sku} error={errors.sku} />
-              <TextField label="Barcode" name="barcode" defaultValue={puzzle?.barcode} error={errors.barcode} />
-            </div>
+          <TextField label="SKU" name="sku" defaultValue={puzzle?.sku} error={errors.sku} />
+          <TextField label="Barcode" name="barcode" defaultValue={puzzle?.barcode} error={errors.barcode} />
+        </div>
             <div className="flex flex-wrap gap-x-5 gap-y-2 rounded-lg border border-neutral-100 bg-[#faf9f6] px-3 py-2">
               <CheckField label="Track stock" name="trackInventory" defaultChecked={puzzle?.trackInventory} />
               <CheckField label="Allow backorder" name="allowBackorder" defaultChecked={puzzle?.allowBackorder} />
-            </div>
-          </Section>
+        </div>
+      </Section>
 
           <Section id="content" compact title="4. Product details" description="Full description and how-to on the product page.">
             <RichTextEditor
@@ -724,9 +724,9 @@ export function PuzzleForm({
             <div className="grid gap-2.5 sm:grid-cols-2">
               <TextArea label="How to play" name="instructionsText" rows={3} defaultValue={puzzle?.instructionsText} error={errors.instructionsText} />
               <TextArea label="Features" name="featuresText" rows={3} defaultValue={puzzle?.featuresText} error={errors.featuresText} />
-            </div>
+        </div>
             <TextArea label="Benefits" name="benefitsText" rows={2} defaultValue={puzzle?.benefitsText} error={errors.benefitsText} />
-          </Section>
+      </Section>
 
           <div id="more" className="scroll-mt-[9.5rem] grid gap-2">
             <p className="px-0.5 text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-400">More (optional)</p>
@@ -741,7 +741,7 @@ export function PuzzleForm({
               </div>
             </MorePanel>
             <MorePanel title="Hindi copy" hint="optional">
-              <TextField label="Name (Hindi)" name="nameHi" defaultValue={puzzle?.nameHi} error={errors.nameHi} />
+        <TextField label="Name (Hindi)" name="nameHi" defaultValue={puzzle?.nameHi} error={errors.nameHi} />
               <TextArea label="Short (Hindi)" name="shortDescriptionHi" rows={2} defaultValue={puzzle?.shortDescriptionHi} error={errors.shortDescriptionHi} />
               <TextArea label="Full (Hindi)" name="descriptionHi" rows={3} defaultValue={puzzle?.descriptionHi} error={errors.descriptionHi} />
               <TextArea label="Instructions (Hindi)" name="instructionsTextHi" rows={2} defaultValue={puzzle?.instructionsTextHi} error={errors.instructionsTextHi} />
@@ -753,7 +753,7 @@ export function PuzzleForm({
               <TextArea label="Summary" name="summary" rows={2} defaultValue={puzzle?.solution?.summary} error={errors.summary} />
               <TextArea label="Steps (one per line)" name="steps" rows={3} defaultValue={puzzle?.solution?.steps.map((step) => step.body).join("\n")} error={errors.steps} />
               <TextField label="Solution video URL" name="videoUrl" defaultValue={puzzle?.solution?.videoUrl} error={errors.videoUrl} />
-              <label className="block">
+        <label className="block">
                 <span className="mb-1 block text-xs font-medium text-neutral-700">Solution PDF</span>
                 <input
                   name="pdf"
@@ -837,7 +837,7 @@ export function PuzzleForm({
                   className="h-3.5 w-3.5 accent-[#c9a227]"
                 />
                 Show on homepage
-              </label>
+        </label>
             </div>
             <div className="mt-2.5 flex flex-col gap-1.5">
               <button type="button" className={`${ghostButtonClass} w-full`} disabled={Boolean(submitIntent)} onClick={() => submitAs("draft")}>

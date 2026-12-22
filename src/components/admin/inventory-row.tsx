@@ -73,7 +73,7 @@ export function InventoryRow({
                 <span className="rounded-full border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-neutral-500">
                   Draft
                 </span>
-              ) : null}
+        ) : null}
             </div>
             <p className="mt-1 text-xs text-neutral-500">
               {puzzle.categoryName}

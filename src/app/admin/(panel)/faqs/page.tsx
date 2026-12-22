@@ -32,8 +32,8 @@ export default async function AdminFaqsPage({ searchParams }: SearchProps) {
   const status = (firstParam(params.status) || "all") as FilterId;
 
   const searchWhere = q
-    ? {
-        OR: [
+        ? {
+            OR: [
           { question: { contains: q, mode: "insensitive" as const } },
           { answer: { contains: q, mode: "insensitive" as const } },
         ],
@@ -82,9 +82,9 @@ export default async function AdminFaqsPage({ searchParams }: SearchProps) {
             <Link href="/faq" target="_blank" className={ghostButtonClass}>
               View public FAQ
             </Link>
-            <Link href="/admin/faqs/new" className={buttonClass}>
-              New question
-            </Link>
+          <Link href="/admin/faqs/new" className={buttonClass}>
+            New question
+          </Link>
           </div>
         }
       />
@@ -127,13 +127,13 @@ export default async function AdminFaqsPage({ searchParams }: SearchProps) {
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {attention.map((faq) => (
               <li key={faq.id}>
-                <Link
+          <Link
                   href={`/admin/faqs/${faq.id}/edit`}
                   className="block rounded-xl border border-amber-100 bg-white/90 px-3 py-2.5 transition hover:border-amber-300"
                 >
                   <p className="line-clamp-2 text-sm font-medium text-neutral-900">{faq.question}</p>
                   <p className="mt-0.5 text-xs text-neutral-500">Hidden · Edit</p>
-                </Link>
+          </Link>
               </li>
             ))}
           </ul>
@@ -151,18 +151,18 @@ export default async function AdminFaqsPage({ searchParams }: SearchProps) {
                 </div>
                 <h3 className="mt-1 text-base font-semibold text-neutral-950">{faq.question}</h3>
                 <p className="mt-2 line-clamp-2 text-sm leading-6 text-neutral-500">{faq.answer}</p>
-              </div>
+      </div>
               <div className="flex flex-wrap items-center gap-2 sm:justify-end">
                 <Link href={`/admin/faqs/${faq.id}/edit`} className={compactGhostButtonClass}>
-                  Edit
-                </Link>
+                      Edit
+                    </Link>
                 <FaqActiveToggle id={faq.id} active={faq.active} />
-                <DeleteButton action={deleteFaq} id={faq.id} />
-              </div>
+                    <DeleteButton action={deleteFaq} id={faq.id} />
+                  </div>
             </div>
           </AdminListCard>
-        ))}
-        {!faqs.length ? (
+            ))}
+            {!faqs.length ? (
           <AdminEmpty>
             {totalAll === 0 ? (
               <>
@@ -175,7 +175,7 @@ export default async function AdminFaqsPage({ searchParams }: SearchProps) {
               "No questions match these filters."
             )}
           </AdminEmpty>
-        ) : null}
+            ) : null}
       </div>
 
       <AdminPagination

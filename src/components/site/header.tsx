@@ -24,7 +24,9 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [barHeight, setBarHeight] = useState(0);
   const headerRef = useRef<HTMLElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const loggedIn = Boolean(accountName) || shop.loggedIn;
   const accountLabel = accountName ? `Account, ${accountName}` : "Account";
   const isHome = pathname === "/";
@@ -36,25 +38,35 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
   useDismissible(open || searchOpen, closeMenus, headerRef);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => {
+      // Scroll lock pins the body with a negative top, so scrollY reads 0 while the menu is open.
+      if (document.documentElement.classList.contains("scroll-locked")) return;
+      setScrolled(window.scrollY > 8);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
     setOpen(false);
     setSearchOpen(false);
-  }, [pathname]);
+  }
 
   useScrollLock(open);
 
+  const overlaysHero = isHome && !scrolled;
+
   return (
+    <>
+    {open && !overlaysHero ? <div aria-hidden="true" style={{ height: barHeight }} className="print:hidden" /> : null}
     <header
       ref={headerRef}
       className={cn(
         "z-40 border-b transition-[background,box-shadow,border-color] duration-300 print:hidden",
-        isHome && !scrolled ? "absolute inset-x-0 top-0" : "sticky top-0",
+        open ? "fixed inset-x-0 top-0" : overlaysHero ? "absolute inset-x-0 top-0" : "sticky top-0",
         isHome && !scrolled
           ? "border-transparent bg-transparent"
           : "border-[#d4af37]/20 bg-[#070707]/92 shadow-[0_16px_40px_-28px_rgba(0,0,0,0.85)] backdrop-blur-2xl",
@@ -62,7 +74,7 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
     >
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#c9a227]/35 to-transparent" />
 
-      <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-3 sm:grid-cols-[auto_1fr_auto] sm:gap-3 sm:px-6 sm:py-3.5 lg:grid-cols-[minmax(0,1.1fr)_auto_minmax(0,1.1fr)] lg:gap-6">
+      <div ref={barRef} className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-3 sm:grid-cols-[auto_1fr_auto] sm:gap-3 sm:px-6 sm:py-3.5 lg:grid-cols-[minmax(0,1.1fr)_auto_minmax(0,1.1fr)] lg:gap-6">
         <Link
           href="/"
           className="min-w-0 justify-self-start rounded-full outline-none transition focus-visible:ring-2 focus-visible:ring-[#c9a227]/40"
@@ -159,6 +171,11 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
             aria-expanded={open}
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => {
+              setBarHeight(
+                searchOpen
+                  ? (barRef.current?.getBoundingClientRect().height ?? 0) + 1
+                  : (headerRef.current?.getBoundingClientRect().height ?? 0),
+              );
               setOpen((value) => !value);
               setSearchOpen(false);
             }}
@@ -252,6 +269,7 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
         </div>
       ) : null}
     </header>
+    </>
   );
 }
 

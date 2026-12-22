@@ -137,7 +137,7 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
             {showPassword ? "Hide" : "Show"}
           </button>
         </Field>
-        <Submit />
+      <Submit />
       </div>
 
       <p className="mt-5 text-center text-[11px] leading-5 text-[#6e675c]">

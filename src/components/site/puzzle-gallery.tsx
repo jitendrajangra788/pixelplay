@@ -36,7 +36,7 @@ export function PuzzleGallery({
   );
 
   if (!current) {
-    return <div className="aspect-[4/5] rounded-3xl bg-[#1a1612] sm:aspect-square" />;
+    return <div className="aspect-square rounded-3xl bg-[#1a1612]" />;
   }
 
   const coverForVideo = images[0]?.imageUrl ?? video?.thumbnail ?? null;
@@ -88,11 +88,11 @@ export function PuzzleGallery({
 
       <div className={multi ? "order-1 lg:order-2" : ""}>
         <div className="relative overflow-hidden rounded-[1.75rem] border border-[#d4af37]/25 bg-[linear-gradient(180deg,#14110e_0%,#1a1612_100%)] shadow-[0_24px_60px_-40px_rgba(201,162,39,0.15)]">
-          <div className="relative aspect-[4/5] sm:aspect-square">
+          <div className={`relative aspect-square ${current.kind === "image" ? "bg-[#ffffff]" : ""}`}>
             {current.kind === "image" ? (
               <button
                 type="button"
-                className="absolute inset-3 cursor-zoom-in sm:inset-6"
+                className="absolute inset-2 cursor-zoom-in sm:inset-6"
                 onClick={() => setViewer(Math.max(0, images.findIndex((image) => image.id === current.id)))}
                 aria-label="Open full-screen photo"
               >

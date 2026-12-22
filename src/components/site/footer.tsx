@@ -36,15 +36,15 @@ export function Footer({ settings }: { settings: Setting }) {
   return (
     <footer className="relative mt-auto border-t border-[#d4af37]/15 bg-[#050505] text-[#f3eee4] print:hidden">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#c9a227]/50 to-transparent" />
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-11 sm:gap-12 sm:px-6 sm:py-14 md:grid-cols-[1.4fr_1fr_1fr]">
-        <div>
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] gap-10 px-4 py-11 sm:gap-12 sm:px-6 sm:py-14 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="min-w-0">
           <Link href="/" aria-label={settings.siteName} className="inline-flex">
             <BrandLockup name={settings.siteName} large light />
           </Link>
           <p className="mt-4 max-w-sm text-sm leading-6 text-[#9a9080]">{blurb}</p>
 
           {(settings.contactEmail || settings.contactPhone) && (
-            <p className="mt-4 max-w-sm text-sm leading-6 text-[#9a9080]">
+            <p className="mt-4 max-w-sm break-words text-sm leading-6 text-[#9a9080]">
               {settings.contactEmail ? (
                 <a className="inline-flex min-h-9 items-center transition hover:text-[#e8d48a] sm:min-h-0" href={`mailto:${settings.contactEmail}`}>
                   {settings.contactEmail}
@@ -64,9 +64,9 @@ export function Footer({ settings }: { settings: Setting }) {
           <NewsletterForm />
         </div>
 
-        <div className="grid grid-cols-2 gap-8 sm:contents">
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-4 gap-y-8 sm:contents">
           {columns.map((column) => (
-            <div key={column.title}>
+            <div key={column.title} className="min-w-0">
               <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#e8d48a]">{column.title}</p>
               <ul className="mt-4 space-y-2.5 text-sm text-[#b7aea0]">
                 {column.links.map((item) => (
