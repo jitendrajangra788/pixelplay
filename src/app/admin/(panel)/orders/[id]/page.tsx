@@ -7,39 +7,34 @@ import { OrderStatusForm } from "@/components/admin/order-status-form";
 import { TrackingEditor } from "@/components/admin/tracking-editor";
 import { AdminBadge, AdminFormCard } from "@/components/admin/list-ui";
 import { AdminHeader } from "@/components/admin/shell";
-import { markOrderAlertsRead } from "@/lib/admin-notifications";
+import { markOrderAlertsRead, pruneOrphanOrderAlerts } from "@/lib/admin-notifications";
 import { prisma } from "@/lib/db";
 import type { IdProps } from "@/lib/page-types";
 import { customerWhatsappMessage } from "@/lib/order-messages";
-import { normalizeStatus, orderCode, orderTimeline, paymentLabel, statusLabel } from "@/lib/order-tracking";
+import { fulfillmentState, nextOrderAction, normalizeStatus, orderCode, orderTimeline, paymentLabel, paymentState, statusLabel } from "@/lib/order-tracking";
 import { shiprocketConfigured } from "@/lib/shiprocket";
 import { buttonClass, compactGhostButtonClass, ghostButtonClass } from "@/lib/styles";
 import { cn, formatDate, formatMoney } from "@/lib/utils";
 import { whatsappLink } from "@/lib/whatsapp";
+import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Order detail" };
-
-function adminBadgeTone(status: string): "neutral" | "ok" | "warn" | "danger" | "info" | "accent" {
-  const s = normalizeStatus(status);
-  if (s === "delivered") return "ok";
-  if (s === "cancelled") return "danger";
-  if (s === "pending") return "warn";
-  if (s === "shipped" || s === "packing") return "info";
-  if (s === "paid") return "accent";
-  return "neutral";
-}
 
 function adminStatusText(status: string) {
   return normalizeStatus(status) === "delivered" ? "Completed" : statusLabel(status);
 }
 
 export default async function AdminOrderDetailPage({ params }: IdProps) {
+  await requirePermission("orders:manage");
   const { id } = await params;
   const order = await prisma.shopOrder.findUnique({
     where: { id },
     include: { items: true, user: { select: { id: true, name: true, email: true } } },
   });
-  if (!order) notFound();
+  if (!order) {
+    await pruneOrphanOrderAlerts();
+    notFound();
+  }
   await markOrderAlertsRead(order.id);
 
   const puzzleIds = order.items.map((item) => item.puzzleId).filter((value): value is string => Boolean(value));
@@ -58,6 +53,9 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
   const timeline = orderTimeline(order);
   const subtotal = order.items.reduce((sum, item) => sum + item.priceCents * item.quantity, 0);
   const status = normalizeStatus(order.status);
+  const payment = paymentState(order);
+  const fulfillment = fulfillmentState(order.status);
+  const next = nextOrderAction(order);
   const code = orderCode(order.id);
   const customerHref = order.user ? `/admin/customers/${order.user.id}` : null;
   const itemCount = order.items.reduce((sum, item) => sum + item.quantity, 0);
@@ -98,14 +96,10 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
       <section className="mb-4 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 px-4 py-3.5 sm:px-5">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <AdminBadge tone={adminBadgeTone(order.status)}>{adminStatusText(order.status)}</AdminBadge>
+            <AdminBadge tone={payment.tone}>Payment · {payment.label}</AdminBadge>
+            <AdminBadge tone={fulfillment.tone}>Fulfillment · {fulfillment.label}</AdminBadge>
             {order.refundedCents > 0 ? (
               <AdminBadge tone="danger">Refunded {formatMoney(order.refundedCents)}</AdminBadge>
-            ) : null}
-            {status === "delivered" ? (
-              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
-                ✓ Fulfilled
-              </span>
             ) : null}
             {order.trackingCode ? (
               <span className="max-w-full truncate rounded-full border border-neutral-200 bg-[#fafafa] px-2.5 py-0.5 text-[11px] font-medium text-neutral-600">
@@ -150,6 +144,18 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
           {order.trackingCode ? <CopyButton text={order.trackingCode} label="Copy tracking" /> : null}
         </div>
       </section>
+
+      {next ? (
+        <div className="mb-4 flex items-start gap-3 rounded-2xl border border-[#c9a227]/35 bg-[#fffbeb] px-4 py-3">
+          <span aria-hidden="true" className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#c9a227] text-xs font-bold text-white">
+            →
+          </span>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-neutral-950">Next: {next.title}</p>
+            <p className="mt-0.5 text-xs text-neutral-600">{next.detail}</p>
+          </div>
+        </div>
+      ) : null}
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.9fr)] xl:items-start">
         <div className="grid gap-4">

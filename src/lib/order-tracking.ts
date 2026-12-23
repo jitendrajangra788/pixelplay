@@ -58,6 +58,62 @@ export function statusTone(status: string) {
   }
 }
 
+export type BadgeTone = "neutral" | "ok" | "warn" | "danger" | "info" | "accent";
+
+type PaymentFacts = {
+  status: string;
+  totalCents: number;
+  refundedCents: number;
+  razorpayPaymentId: string;
+  paidAt: Date | null;
+};
+
+/** Money side of an order, independent of where the parcel is. */
+export function paymentState(order: PaymentFacts): { label: string; tone: BadgeTone } {
+  const status = normalizeStatus(order.status);
+  const paid = status !== "pending" && (status !== "cancelled" || Boolean(order.paidAt));
+  if (!paid) return status === "cancelled" ? { label: "Not paid", tone: "neutral" } : { label: "Unpaid", tone: "warn" };
+  if (order.refundedCents >= order.totalCents && order.refundedCents > 0) return { label: "Refunded", tone: "danger" };
+  if (order.refundedCents > 0) return { label: "Partly refunded", tone: "warn" };
+  if (!order.razorpayPaymentId) return { label: "Paid · test", tone: "neutral" };
+  return { label: "Paid", tone: "ok" };
+}
+
+/** Parcel side of an order. */
+export function fulfillmentState(status: string): { label: string; tone: BadgeTone } {
+  switch (normalizeStatus(status)) {
+    case "packing":
+      return { label: "Packing", tone: "info" };
+    case "shipped":
+      return { label: "Shipped", tone: "info" };
+    case "delivered":
+      return { label: "Delivered", tone: "ok" };
+    case "cancelled":
+      return { label: "Cancelled", tone: "danger" };
+    case "paid":
+      return { label: "Unfulfilled", tone: "accent" };
+    default:
+      return { label: "Not started", tone: "neutral" };
+  }
+}
+
+export function nextOrderAction(order: { status: string; trackingCode: string }): { title: string; detail: string } | null {
+  switch (normalizeStatus(order.status)) {
+    case "pending":
+      return { title: "Waiting for payment", detail: "Nothing to ship yet. Follow up with the customer or cancel if it stays unpaid." };
+    case "paid":
+      return { title: "Start packing", detail: "Move to Packing and print the packing slip." };
+    case "packing":
+      return order.trackingCode
+        ? { title: "Mark as shipped", detail: "Tracking is added — hand over the parcel and mark it shipped." }
+        : { title: "Add tracking, then ship", detail: "Enter the courier and tracking number before marking it shipped." };
+    case "shipped":
+      return { title: "Confirm delivery", detail: "Mark delivered once the courier confirms the drop-off." };
+    default:
+      return null;
+  }
+}
+
 export function orderCode(id: string) {
   return id.slice(-8).toUpperCase();
 }

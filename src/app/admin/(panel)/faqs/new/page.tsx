@@ -4,10 +4,12 @@ import { FaqForm } from "@/components/admin/faq-form";
 import { AdminHeader } from "@/components/admin/shell";
 import { prisma } from "@/lib/db";
 import { ghostButtonClass } from "@/lib/styles";
+import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "New question" };
 
 export default async function NewFaqPage() {
+  await requirePermission("content:write");
   const last = await prisma.faq.findFirst({
     orderBy: { sortOrder: "desc" },
     select: { sortOrder: true },

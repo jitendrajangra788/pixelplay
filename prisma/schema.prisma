@@ -506,6 +506,17 @@ model Setting {
   whatsappNumber      String   @default("")
   bundleMinQty        Int      @default(0)
   bundleDiscountPercent Int    @default(0)
+  homeEyebrow         String   @default("Challenge · Solve · Evolve")
+  homeTitle           String   @default("Premium Intelligence")
+  homeTitleAccent     String   @default("Puzzles")
+  homeSubtitle        String   @default("Mechanical · Logical · Educational")
+  homeCtaLabel        String   @default("Shop Now")
+  homeCtaHref         String   @default("/puzzles")
+  homeBannerImage     String   @default("")
+  homeFeaturedIds     String   @default("") @db.Text
+  homeSections        String   @default("benefits,featured,categories,steps,guide")
+  homeHiddenSections  String   @default("")
+  homeDraft           String   @default("") @db.Text
   updatedAt           DateTime @updatedAt
 }
 

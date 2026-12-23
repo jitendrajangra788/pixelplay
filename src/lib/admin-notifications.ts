@@ -48,6 +48,23 @@ export async function notifyNewEnquiry(enquiry: { id: string; name: string; subj
   });
 }
 
+/** Orders can be removed straight from the database; drop their alerts so links never 404. */
+export async function pruneOrphanOrderAlerts() {
+  const alerts = await prisma.adminNotification.findMany({
+    where: { type: "order.paid" },
+    select: { entityId: true },
+    distinct: ["entityId"],
+  });
+  const ids = alerts.map((alert) => alert.entityId).filter(Boolean);
+  if (!ids.length) return;
+  const existing = await prisma.shopOrder.findMany({ where: { id: { in: ids } }, select: { id: true } });
+  const keep = new Set(existing.map((order) => order.id));
+  const gone = ids.filter((id) => !keep.has(id));
+  if (gone.length) {
+    await prisma.adminNotification.deleteMany({ where: { type: "order.paid", entityId: { in: gone } } });
+  }
+}
+
 /** Mark matching paid-order alerts read when an admin opens the order. */
 export async function markOrderAlertsRead(orderId: string) {
   await prisma.adminNotification.updateMany({

@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { PromoForm } from "@/components/admin/promo-form";
 import { AdminHeader } from "@/components/admin/shell";
 import { createPromo } from "@/lib/actions/promos";
+import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "New promo" };
 
-export default function NewPromoPage() {
+export default async function NewPromoPage() {
+  await requirePermission("promos:manage");
   return (
     <>
       <AdminHeader

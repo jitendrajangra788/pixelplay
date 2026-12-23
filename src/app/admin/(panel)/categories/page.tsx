@@ -14,6 +14,7 @@ import { prisma } from "@/lib/db";
 import type { SearchProps } from "@/lib/page-types";
 import { buttonClass, ghostButtonClass } from "@/lib/styles";
 import { firstParam } from "@/lib/utils";
+import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Categories" };
 
@@ -25,6 +26,7 @@ function parseFilter(raw: string): FilterId {
 }
 
 export default async function AdminCategoriesPage({ searchParams }: SearchProps) {
+  await requirePermission("catalog:write");
   const params = await searchParams;
   const q = firstParam(params.q);
   const filter = parseFilter(firstParam(params.status) || "all");

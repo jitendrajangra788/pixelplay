@@ -146,8 +146,9 @@ export function AdminSearchBar({
   );
 }
 
-export function AdminSettingsTabs({ active }: { active: "website" | "commerce" | "seo" | "integrations" }) {
+export function AdminSettingsTabs({ active }: { active: "homepage" | "website" | "commerce" | "seo" | "integrations" }) {
   const tabs = [
+    { id: "homepage" as const, href: "/admin/settings/homepage", label: "Homepage", hint: "Banner · Featured · Sections" },
     { id: "website" as const, href: "/admin/settings", label: "Website & branding", hint: "Brand · About · Contact" },
     { id: "commerce" as const, href: "/admin/settings/commerce", label: "Payments & shipping", hint: "Shipping · Tax · Pay" },
     { id: "seo" as const, href: "/admin/seo", label: "SEO", hint: "Titles · Meta" },
@@ -323,12 +324,14 @@ export function AdminFormCard({
   children,
   tone = "default",
   className,
+  action,
 }: {
   title: string;
   description?: string;
   children: React.ReactNode;
   tone?: "default" | "accent";
   className?: string;
+  action?: React.ReactNode;
 }) {
   return (
     <section
@@ -339,9 +342,12 @@ export function AdminFormCard({
       )}
     >
       {tone === "accent" ? <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[#c9a227]" /> : null}
-      <div className="mb-3.5 border-b border-neutral-100 pb-3">
-        <h2 className="font-[family-name:var(--font-syne)] text-base font-bold tracking-tight text-neutral-950">{title}</h2>
-        {description ? <p className="mt-1 text-xs leading-5 text-neutral-500">{description}</p> : null}
+      <div className="mb-3.5 flex flex-wrap items-start justify-between gap-2 border-b border-neutral-100 pb-3">
+        <div className="min-w-0">
+          <h2 className="font-[family-name:var(--font-syne)] text-base font-bold tracking-tight text-neutral-950">{title}</h2>
+          {description ? <p className="mt-1 text-xs leading-5 text-neutral-500">{description}</p> : null}
+        </div>
+        {action}
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3.5">{children}</div>
     </section>

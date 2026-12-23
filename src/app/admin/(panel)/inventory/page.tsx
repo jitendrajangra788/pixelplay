@@ -22,6 +22,7 @@ import {
 } from "@/lib/styles";
 import { cn, firstParam, pageCount, parsePage, withQuery } from "@/lib/utils";
 import { prisma } from "@/lib/db";
+import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Inventory" };
 
@@ -37,6 +38,7 @@ function daysAgo(days: number) {
 }
 
 export default async function AdminInventoryPage({ searchParams }: SearchProps) {
+  await requirePermission("inventory:write");
   const params = await searchParams;
   const q = firstParam(params.q);
   const filter = parseFilter(firstParam(params.status) || "all");

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { LayoutDashboard, Package, PenSquare, ShieldCheck, ShoppingBag, Store, type LucideIcon } from "lucide-react";
 import { AdminAlertsBell } from "@/components/admin/alerts-bell";
 import { AdminCommandSearch } from "@/components/admin/command-search";
 import { logout } from "@/lib/actions/auth";
@@ -13,41 +14,13 @@ import { useDismissible } from "@/lib/use-dismissible";
 import { useScrollLock } from "@/lib/use-scroll-lock";
 import { cn } from "@/lib/utils";
 
-const groupIcons: Record<string, React.ReactNode> = {
-  Overview: (
-    <path d="M4 4h7v7H4V4Zm9 0h7v4h-7V4ZM4 13h7v7H4v-7Zm9 2h7v5h-7v-5Z" strokeLinecap="round" strokeLinejoin="round" />
-  ),
-  Catalog: (
-    <path d="M4.5 7.5 12 3l7.5 4.5v9L12 21l-7.5-4.5v-9Z M12 12v9 M12 12 4.5 7.5 M12 12l7.5-4.5" strokeLinecap="round" strokeLinejoin="round" />
-  ),
-  Sales: (
-    <>
-      <path d="M3 7h18v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M3 7 5.5 3h13L21 7 M8 11h8" strokeLinecap="round" strokeLinejoin="round" />
-    </>
-  ),
-  Content: (
-    <>
-      <path d="M7 4h8l4 4v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M15 4v4h4 M9 13h6 M9 17h4" strokeLinecap="round" strokeLinejoin="round" />
-    </>
-  ),
-  Settings: (
-    <>
-      <circle cx="12" cy="12" r="3" />
-      <path
-        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </>
-  ),
-  Team: (
-    <>
-      <circle cx="9" cy="8" r="3.5" />
-      <path d="M2.5 20a6.5 6.5 0 0 1 13 0 M16 4.6a3.5 3.5 0 0 1 0 6.8 M18 14.5a6.5 6.5 0 0 1 3.5 5.5" strokeLinecap="round" strokeLinejoin="round" />
-    </>
-  ),
+const groupIcons: Record<string, LucideIcon> = {
+  Dashboard: LayoutDashboard,
+  "Product Catalog": Package,
+  "Sales & Commerce": ShoppingBag,
+  "Content Studio": PenSquare,
+  "Store Configuration": Store,
+  "Team & Security": ShieldCheck,
 };
 
 export function AdminShell({
@@ -194,7 +167,7 @@ export function AdminShell({
               const groupBadgeCount =
                 (group.items.some((item) => "badge" in item && item.badge === "enquiries") ? unread : 0) +
                 (group.items.some((item) => "badge" in item && item.badge === "orders") ? unreadOrders : 0);
-              const icon = groupIcons[group.title];
+              const Icon = groupIcons[group.title] ?? LayoutDashboard;
 
               if (collapsed) {
                 return (
@@ -211,9 +184,7 @@ export function AdminShell({
                         groupActive ? "bg-[#c9a227]/20 text-[#e6cf8a] ring-1 ring-[#c9a227]/30" : "bg-white/[0.04] text-white/65 hover:bg-white/[0.08] hover:text-white",
                       )}
                     >
-                      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-                        {icon}
-                      </svg>
+                      <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                       {groupUnread ? <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-[#c9a227]" /> : null}
                     </button>
                   </div>
@@ -237,9 +208,7 @@ export function AdminShell({
                         groupActive || isOpen ? "bg-[#c9a227]/20 text-[#e6cf8a]" : "bg-white/[0.05] text-white/55",
                       )}
                     >
-                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                        {icon}
-                      </svg>
+                      <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                     </span>
                     <span className="min-w-0 flex-1 truncate font-medium tracking-tight">{group.title}</span>
                     {groupUnread ? (

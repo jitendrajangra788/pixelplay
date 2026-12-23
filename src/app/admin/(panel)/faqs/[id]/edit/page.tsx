@@ -6,10 +6,12 @@ import { AdminHeader } from "@/components/admin/shell";
 import { prisma } from "@/lib/db";
 import type { IdProps } from "@/lib/page-types";
 import { ghostButtonClass } from "@/lib/styles";
+import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Edit question" };
 
 export default async function EditFaqPage({ params }: IdProps) {
+  await requirePermission("content:write");
   const { id } = await params;
   const faq = await prisma.faq.findUnique({ where: { id } });
   if (!faq) notFound();

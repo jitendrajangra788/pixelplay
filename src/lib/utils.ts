@@ -89,8 +89,11 @@ export function isUploadedMedia(src?: string | null) {
   return Boolean(src?.startsWith("/uploads/"));
 }
 
+export const PRODUCTION_SITE_URL = "https://a3iqpuzzle.com";
+
 export function siteUrl() {
-  return (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+  const fallback = process.env.NODE_ENV === "production" ? PRODUCTION_SITE_URL : "http://localhost:3000";
+  return (process.env.NEXT_PUBLIC_SITE_URL || fallback).replace(/\/$/, "");
 }
 
 export function hostLabel(value: string) {

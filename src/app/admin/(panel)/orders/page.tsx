@@ -14,7 +14,7 @@ import { AdminHeader } from "@/components/admin/shell";
 import { getAdminOrders, parseOrderStatusFilter } from "@/lib/admin-orders";
 import { prisma } from "@/lib/db";
 import type { SearchProps } from "@/lib/page-types";
-import { ORDER_STATUSES, orderCode, paymentLabel, statusLabel } from "@/lib/order-tracking";
+import { ORDER_STATUSES, fulfillmentState, nextOrderAction, orderCode, paymentLabel, paymentState, statusLabel } from "@/lib/order-tracking";
 import {
   adminFilterChipActiveClass,
   adminFilterChipClass,
@@ -22,24 +22,12 @@ import {
 } from "@/lib/styles";
 import { cn, firstParam, formatDate, formatMoney } from "@/lib/utils";
 import { whatsappLink } from "@/lib/whatsapp";
+import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Orders" };
 
-function statusTone(status: string): "neutral" | "ok" | "warn" | "danger" | "info" | "accent" {
-  if (status === "delivered") return "ok";
-  if (status === "cancelled") return "danger";
-  if (status === "pending") return "warn";
-  if (status === "shipped" || status === "packing") return "info";
-  if (status === "paid") return "accent";
-  return "neutral";
-}
-
-function adminStatusLabel(status: string) {
-  if (status === "delivered") return "Completed";
-  return statusLabel(status);
-}
-
 export default async function OrdersPage({ searchParams }: SearchProps) {
+  await requirePermission("orders:manage");
   const params = await searchParams;
   const status = parseOrderStatusFilter(firstParam(params.status));
   const q = firstParam(params.q) ?? "";
@@ -145,6 +133,9 @@ export default async function OrdersPage({ searchParams }: SearchProps) {
         {data.orders.map((order) => {
           const wa = whatsappLink(order.phone, customerWhatsappMessage(order));
           const itemsLine = order.items.map((item) => `${item.quantity}× ${item.title}`).join(", ");
+          const payment = paymentState(order);
+          const fulfillment = fulfillmentState(order.status);
+          const next = nextOrderAction(order);
           return (
             <article
               key={order.id}
@@ -155,7 +146,8 @@ export default async function OrdersPage({ searchParams }: SearchProps) {
                 <Link href={`/admin/orders/${order.id}`} className="group min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-base font-semibold text-neutral-950 group-hover:underline">#{orderCode(order.id)}</span>
-                    <AdminBadge tone={statusTone(order.status)}>{adminStatusLabel(order.status)}</AdminBadge>
+                    <AdminBadge tone={payment.tone}>{payment.label}</AdminBadge>
+                    <AdminBadge tone={fulfillment.tone}>{fulfillment.label}</AdminBadge>
                   </div>
                   <p className="mt-1 truncate text-sm font-medium text-neutral-800">{order.shippingName || order.email}</p>
                   <p className="mt-0.5 line-clamp-1 text-xs text-neutral-500">{itemsLine}</p>
@@ -171,6 +163,11 @@ export default async function OrdersPage({ searchParams }: SearchProps) {
                   .filter(Boolean)
                   .join(" · ")}
               </p>
+              {next ? (
+                <p className="mt-1.5 text-xs text-neutral-700">
+                  <span className="font-semibold text-[#8f7320]">Next:</span> {next.title}
+                </p>
+              ) : null}
 
               <div className="mt-3 border-t border-neutral-100 pt-3">
                 <OrderStatusForm orderId={order.id} status={order.status} showRestock compact />

@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 import { unstable_cache } from "next/cache";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { EmptyNote, PageShell } from "@/components/site/chrome";
 import { Cover } from "@/components/site/cover";
 import { Pagination } from "@/components/site/pagination";
 import { ProductCard } from "@/components/site/product-card";
-import { ShopSortSelect } from "@/components/site/shop-sort-select";
+import { ShopControls } from "@/components/site/shop-controls";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { puzzleCardInclude, puzzleWhere } from "@/lib/puzzle-query";
 import type { SearchProps } from "@/lib/page-types";
 import { getSettings, puzzleCard } from "@/lib/queries";
+import { parseShopSort, type ShopSort } from "@/lib/shop-sort";
 import { freeShippingQualifier } from "@/lib/shipping";
 import { cn, firstParam, pageCount, parsePage, withQuery } from "@/lib/utils";
 
@@ -42,7 +44,7 @@ export default async function PuzzlesPage({ searchParams }: SearchProps) {
   const q = firstParam(params.q);
   const category = firstParam(params.category);
   const solution = firstParam(params.solution);
-  const sort = firstParam(params.sort) === "name" ? "name" : "newest";
+  const sort = parseShopSort(firstParam(params.sort));
   const per = firstParam(params.per) === "48" ? 48 : 24;
   const [{ pages, page, categories, cards, total, showcase }, settings] = await Promise.all([
     loadShop(q, category, solution, sort, per, parsePage(params.page)),
@@ -52,7 +54,7 @@ export default async function PuzzlesPage({ searchParams }: SearchProps) {
     q,
     category,
     solution,
-    sort: sort === "name" ? "name" : undefined,
+    sort: sort === "featured" ? undefined : sort,
     per: per === 48 ? "48" : undefined,
   };
   const shippingNote = freeShippingQualifier(settings);
@@ -60,33 +62,33 @@ export default async function PuzzlesPage({ searchParams }: SearchProps) {
   return (
     <PageShell>
       <section className="relative isolate overflow-hidden rounded-3xl border border-[#d4af37]/25 bg-[radial-gradient(ellipse_at_78%_45%,rgba(201,162,39,0.16),transparent_58%),linear-gradient(180deg,#0d0b08,#070605)] shadow-[0_30px_80px_-50px_rgba(201,162,39,0.35)]">
-        <div className="grid items-center gap-5 px-5 py-7 sm:px-8 sm:py-9 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-6 lg:px-10 lg:py-10">
+        <div className="grid items-center gap-5 px-4 py-5 sm:px-8 sm:py-9 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-6 lg:px-10 lg:py-10">
           <div className="min-w-0">
-            <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#e4c65a]">
+            <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#e4c65a] sm:text-[11px] sm:tracking-[0.24em]">
               A3 Premium Collection <span aria-hidden="true" className="h-px w-6 bg-[#e4c65a]/70" />
             </p>
-            <h1 className="mt-3 font-[family-name:var(--font-syne)] text-[2rem] font-bold leading-[1.08] text-white sm:text-[2.6rem] lg:text-[3rem]">
+            <h1 className="mt-2 font-[family-name:var(--font-syne)] text-[1.6rem] font-bold leading-[1.1] text-white sm:mt-3 sm:text-[2.6rem] lg:text-[3rem]">
               Explore Premium
-              <span className="block text-[#e4c65a]">IQ Puzzles</span>
+              <span className="text-[#e4c65a] sm:block"> IQ Puzzles</span>
             </h1>
-            <p className="mt-3 max-w-md text-sm leading-6 text-[#d7cfc2] sm:text-[0.95rem]">
+            <p className="mt-2 max-w-md text-sm leading-6 text-[#d7cfc2] sm:mt-3 sm:text-[0.95rem]">
               Challenge your mind with handcrafted wooden puzzles.
             </p>
-            <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-3">
+            <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2.5 sm:mt-5 sm:gap-x-6 sm:gap-y-3">
               <BannerPerk title="Free Shipping" note={shippingNote} icon={<TruckIcon />} />
               <BannerPerk title="Secure Payment" note="100% Safe" icon={<ShieldIcon />} />
-              <BannerPerk title="Jaipur Studio" note="Ships across India" icon={<PinIcon />} />
+              <BannerPerk title="Jaipur Studio" note="Ships across India" icon={<PinIcon />} className="max-sm:hidden" />
             </ul>
             <a
               href="#catalog"
-              className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#e4c65a] to-[#b8962e] px-6 py-3 text-sm font-semibold text-[#1a1408] shadow-[0_10px_28px_-12px_rgba(228,198,90,0.7)] transition hover:brightness-110"
+              className="mt-6 hidden items-center gap-2 rounded-full bg-gradient-to-b from-[#e4c65a] to-[#b8962e] px-6 py-3 text-sm font-semibold text-[#1a1408] shadow-[0_10px_28px_-12px_rgba(228,198,90,0.7)] transition hover:brightness-110 sm:inline-flex"
             >
               Shop Now <span aria-hidden="true">→</span>
             </a>
           </div>
 
           {showcase.length ? (
-            <div aria-hidden="true" className="relative mx-auto h-44 w-full max-w-md sm:h-64 lg:h-72">
+            <div aria-hidden="true" className="relative mx-auto hidden h-64 w-full max-w-md sm:block lg:h-72">
               <div className="absolute left-1/2 top-1 h-52 w-52 -translate-x-1/2 rounded-full border-2 border-[#e4c65a]/55 border-b-transparent shadow-[0_0_40px_-6px_rgba(228,198,90,0.45)] sm:h-72 sm:w-72" />
               <div className="absolute inset-x-2 bottom-1 h-10 rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.85),transparent_70%)]" />
               {showcase.map((src, index) => (
@@ -128,14 +130,8 @@ export default async function PuzzlesPage({ searchParams }: SearchProps) {
           ))}
         </nav>
 
-        <form
-          method="get"
-          className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 border-t border-[#d4af37]/15 p-3 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:px-4"
-        >
-          {category ? <input type="hidden" name="category" value={category} /> : null}
-          {solution ? <input type="hidden" name="solution" value={solution} /> : null}
-          {per === 48 ? <input type="hidden" name="per" value="48" /> : null}
-          <p className="col-start-1 row-start-1 min-w-0 text-sm text-[#b7aea0]">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 border-t border-[#d4af37]/15 p-3 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:px-4">
+          <p className="col-start-1 row-start-2 min-w-0 text-sm text-[#b7aea0] sm:row-start-1" aria-live="polite">
             Showing <span className="font-semibold text-[#f3eee4]">{total}</span> puzzle{total === 1 ? "" : "s"}
             {q ? (
               <>
@@ -153,33 +149,14 @@ export default async function PuzzlesPage({ searchParams }: SearchProps) {
               </Link>
             ) : null}
           </p>
-
-          <label className="relative col-span-2 row-start-2 block min-w-0 sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:w-60">
-            <span className="sr-only">Search puzzles</span>
-            <svg viewBox="0 0 20 20" aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9a9080]" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <circle cx="9" cy="9" r="5.5" />
-              <path d="M13.5 13.5 17 17" />
-            </svg>
-            <input
-              type="search"
-              name="q"
-              defaultValue={q}
-              placeholder="Search puzzles..."
-              className="h-10 w-full rounded-full border border-[#d4af37]/30 bg-[#12100c] pl-10 pr-4 text-sm text-[#f3eee4] outline-none transition placeholder:text-[#8a8276] focus:border-[#c9a227]/70 focus:ring-4 focus:ring-[#c9a227]/10"
-            />
-          </label>
-          <ShopSortSelect
-            defaultValue={sort}
-            className="col-start-2 row-start-1 h-10 cursor-pointer rounded-full border-0 sm:col-start-3 bg-gradient-to-b from-[#e4c65a] to-[#b8962e] px-4 text-sm font-semibold text-[#1a1408] outline-none focus-visible:ring-2 focus-visible:ring-[#e4c65a]/60"
-          />
-          <button type="submit" className="sr-only">
-            Search
-          </button>
-        </form>
+          <Suspense fallback={<div className="col-span-2 row-start-1 h-10 sm:col-span-2 sm:col-start-2 sm:w-[23rem]" />}>
+            <ShopControls q={q} sort={sort} />
+          </Suspense>
+        </div>
       </div>
 
       {cards.length ? (
-        <ul className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-4 md:grid-cols-3 lg:gap-5 xl:grid-cols-4">
+        <ul className="mt-4 grid grid-cols-2 gap-2.5 min-[400px]:gap-3 sm:mt-6 sm:gap-4 md:grid-cols-3 lg:gap-5 xl:grid-cols-4">
           {cards.map((item) => (
             <li key={item.id} className="h-full min-w-0">
               <ProductCard item={item} />
@@ -199,7 +176,7 @@ export default async function PuzzlesPage({ searchParams }: SearchProps) {
 }
 
 const loadShop = unstable_cache(
-  async (q: string, category: string, solution: string, sort: string, per: number, requestedPage: number) => {
+  async (q: string, category: string, solution: string, sort: ShopSort, per: number, requestedPage: number) => {
     const where = puzzleWhere({ q, category, solution });
     const [total, categories, showcasePuzzles] = await Promise.all([
       prisma.puzzle.count({ where }),
@@ -220,7 +197,7 @@ const loadShop = unstable_cache(
     const puzzles = await prisma.puzzle.findMany({
       where,
       include: puzzleCardInclude,
-      orderBy: sort === "name" ? { name: "asc" } : { createdAt: "desc" },
+      orderBy: shopOrderBy[sort],
       skip: (page - 1) * per,
       take: per,
     });
@@ -233,9 +210,17 @@ const loadShop = unstable_cache(
       cards: puzzles.map(puzzleCard),
     };
   },
-  ["puzzle-shop-v2"],
+  ["puzzle-shop-v3"],
   { revalidate: 60, tags: ["home"] },
 );
+
+const shopOrderBy: Record<ShopSort, Prisma.PuzzleOrderByWithRelationInput[]> = {
+  featured: [{ featured: "desc" }, { createdAt: "desc" }],
+  newest: [{ createdAt: "desc" }],
+  "price-asc": [{ priceCents: "asc" }, { name: "asc" }],
+  "price-desc": [{ priceCents: "desc" }, { name: "asc" }],
+  name: [{ name: "asc" }],
+};
 
 const showcaseSlots = [
   ["left-1/2 w-32 -translate-x-1/2 sm:w-48"],
@@ -252,9 +237,9 @@ const shopChipClass =
 const shopChipIdleClass = "border-[#d4af37]/30 bg-[#12100c] text-[#e8e2d6] hover:border-[#d4af37]/60 hover:text-[#e8d48a]";
 const shopChipActiveClass = "border-transparent bg-gradient-to-b from-[#e4c65a] to-[#b8962e] text-[#1a1408]";
 
-function BannerPerk({ title, note, icon }: { title: string; note: string; icon: ReactNode }) {
+function BannerPerk({ title, note, icon, className }: { title: string; note: string; icon: ReactNode; className?: string }) {
   return (
-    <li className="flex items-center gap-2.5">
+    <li className={cn("flex items-center gap-2.5", className)}>
       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#d4af37]/45 text-[#e4c65a]">{icon}</span>
       <span className="text-xs leading-tight text-[#d7cfc2]">
         <span className="block font-semibold text-[#f3eee4]">{title}</span>

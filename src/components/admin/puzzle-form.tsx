@@ -23,6 +23,7 @@ const STUDIO_SECTIONS = [
   { id: "basics", label: "Name" },
   { id: "pricing", label: "Price" },
   { id: "content", label: "Details" },
+  { id: "solution", label: "Solution" },
   { id: "more", label: "More" },
 ] as const;
 
@@ -460,11 +461,13 @@ export function PuzzleForm({
         <button type="button" className={cn(ghostButtonClass, "px-3")} onClick={() => setShowPreview(true)}>
           Preview
         </button>
-        <button type="button" className={cn(ghostButtonClass, "flex-1")} disabled={Boolean(submitIntent)} onClick={() => submitAs("draft")}>
-          <PendingLabel idle="Save" busy="Saving…" active={submitIntent === "draft"} />
-        </button>
+        {published ? null : (
+          <button type="button" className={cn(ghostButtonClass, "flex-1")} disabled={Boolean(submitIntent)} onClick={() => submitAs("draft")}>
+            <PendingLabel idle="Save draft" busy="Saving…" active={submitIntent === "draft"} />
+          </button>
+        )}
         <button type="button" className={cn(accentButtonClass, "flex-1")} disabled={Boolean(submitIntent)} onClick={() => submitAs("publish")}>
-          <PendingLabel idle="Publish" busy="Publishing…" active={submitIntent === "publish"} />
+          <PendingLabel idle={published ? "Save" : "Publish"} busy={published ? "Saving…" : "Publishing…"} active={submitIntent === "publish"} />
         </button>
       </div>
 
@@ -490,11 +493,13 @@ export function PuzzleForm({
               <button type="button" className={ghostButtonClass} onClick={() => setShowPreview(true)}>
                 Preview
               </button>
-              <button type="button" className={ghostButtonClass} disabled={Boolean(submitIntent)} onClick={() => submitAs("draft")}>
-                <PendingLabel idle="Save" busy="Saving…" active={submitIntent === "draft"} />
-              </button>
+              {published ? null : (
+                <button type="button" className={ghostButtonClass} disabled={Boolean(submitIntent)} onClick={() => submitAs("draft")}>
+                  <PendingLabel idle="Save draft" busy="Saving…" active={submitIntent === "draft"} />
+                </button>
+              )}
               <button type="button" className={accentButtonClass} disabled={Boolean(submitIntent)} onClick={() => submitAs("publish")}>
-                <PendingLabel idle="Publish" busy="Publishing…" active={submitIntent === "publish"} />
+                <PendingLabel idle={published ? "Save" : "Publish"} busy={published ? "Saving…" : "Publishing…"} active={submitIntent === "publish"} />
               </button>
             </div>
           </div>
@@ -740,6 +745,30 @@ export function PuzzleForm({
             <TextArea label="Benefits" name="benefitsText" rows={2} defaultValue={puzzle?.benefitsText} error={errors.benefitsText} />
       </Section>
 
+          <Section id="solution" compact title="5. Solution guide" description="Steps, video and PDF shown on the Solutions page. Leave empty if there is no guide yet.">
+            <TextArea label="Summary" name="summary" rows={2} defaultValue={puzzle?.solution?.summary} error={errors.summary} />
+            <TextArea label="Steps (one per line)" name="steps" rows={4} defaultValue={puzzle?.solution?.steps.map((step) => step.body).join("\n")} error={errors.steps} />
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <TextField label="Solution video URL" name="videoUrl" defaultValue={puzzle?.solution?.videoUrl} error={errors.videoUrl} />
+              <label className="block">
+                <span className="mb-1 block text-xs font-medium text-neutral-700">Solution PDF</span>
+                <input
+                  name="pdf"
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  className="block w-full text-xs text-neutral-700 file:mr-2 file:rounded-full file:border-0 file:bg-[#1c1f26] file:px-2.5 file:py-1 file:text-[10px] file:font-semibold file:text-[#e4c65a]"
+                />
+                {puzzle?.solution?.pdfUrl ? <span className="mt-1 block truncate text-[11px] text-neutral-500">Current: {puzzle.solution.pdfUrl}</span> : null}
+                <FieldError message={errors.pdf} />
+              </label>
+            </div>
+            {puzzle?.solution?.pdfUrl ? <CheckField label="Remove PDF" name="removePdf" /> : null}
+            <div className="flex flex-wrap gap-x-5 gap-y-2">
+              <CheckField label="Ask email before solution" name="requireEmail" defaultChecked={puzzle?.solution?.requireEmail ?? true} />
+              <CheckField label="Publish solution" name="solutionPublished" defaultChecked={puzzle?.solution?.published} />
+            </div>
+          </Section>
+
           <div id="more" className="scroll-mt-[9.5rem] grid gap-2">
             <p className="px-0.5 text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-400">More (optional)</p>
             <MorePanel title="Size, specs & warranty" hint="optional">
@@ -760,27 +789,6 @@ export function PuzzleForm({
             </MorePanel>
             <MorePanel title="Variants" hint="Name | SKU | Option | Price | Stock">
               <TextArea label="Variants" name="variants" rows={3} defaultValue={variantsText(puzzle?.variants)} error={errors.variants} />
-            </MorePanel>
-            <MorePanel title="Solution guide" hint="optional">
-              <TextArea label="Summary" name="summary" rows={2} defaultValue={puzzle?.solution?.summary} error={errors.summary} />
-              <TextArea label="Steps (one per line)" name="steps" rows={3} defaultValue={puzzle?.solution?.steps.map((step) => step.body).join("\n")} error={errors.steps} />
-              <TextField label="Solution video URL" name="videoUrl" defaultValue={puzzle?.solution?.videoUrl} error={errors.videoUrl} />
-        <label className="block">
-                <span className="mb-1 block text-xs font-medium text-neutral-700">Solution PDF</span>
-                <input
-                  name="pdf"
-                  type="file"
-                  accept="application/pdf,.pdf"
-                  className="block w-full text-xs text-neutral-700 file:mr-2 file:rounded-full file:border-0 file:bg-[#1c1f26] file:px-2.5 file:py-1 file:text-[10px] file:font-semibold file:text-[#e4c65a]"
-                />
-                {puzzle?.solution?.pdfUrl ? <span className="mt-1 block truncate text-[11px] text-neutral-500">Current: {puzzle.solution.pdfUrl}</span> : null}
-                <FieldError message={errors.pdf} />
-              </label>
-              {puzzle?.solution?.pdfUrl ? <CheckField label="Remove PDF" name="removePdf" /> : null}
-              <div className="flex flex-wrap gap-x-5 gap-y-2">
-                <CheckField label="Ask email before solution" name="requireEmail" defaultChecked={puzzle?.solution?.requireEmail ?? true} />
-                <CheckField label="Publish solution" name="solutionPublished" defaultChecked={puzzle?.solution?.published} />
-              </div>
             </MorePanel>
           </div>
         </div>
@@ -852,11 +860,19 @@ export function PuzzleForm({
         </label>
             </div>
             <div className="mt-2.5 flex flex-col gap-1.5">
-              <button type="button" className={`${ghostButtonClass} w-full`} disabled={Boolean(submitIntent)} onClick={() => submitAs("draft")}>
-                <PendingLabel idle="Save draft" busy="Saving…" active={submitIntent === "draft"} />
+              <button
+                type="button"
+                className={`${ghostButtonClass} w-full`}
+                disabled={Boolean(submitIntent)}
+                onClick={() => {
+                  if (published && !window.confirm("Move this product to draft? It will disappear from the shop until you publish it again.")) return;
+                  submitAs("draft");
+                }}
+              >
+                <PendingLabel idle={published ? "Move to draft" : "Save draft"} busy="Saving…" active={submitIntent === "draft"} />
               </button>
               <button type="button" className={`${accentButtonClass} w-full`} disabled={Boolean(submitIntent)} onClick={() => submitAs("publish")}>
-                <PendingLabel idle="Publish" busy="Publishing…" active={submitIntent === "publish"} />
+                <PendingLabel idle={published ? "Save" : "Publish"} busy={published ? "Saving…" : "Publishing…"} active={submitIntent === "publish"} />
               </button>
             </div>
           </div>

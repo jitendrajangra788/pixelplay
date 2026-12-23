@@ -21,12 +21,14 @@ import type { SearchProps } from "@/lib/page-types";
 import { buttonClass, compactGhostButtonClass } from "@/lib/styles";
 import { firstParam, pageCount, parsePage, withQuery } from "@/lib/utils";
 import { Prisma } from "@prisma/client";
+import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Videos" };
 
 type FilterId = "all" | "published" | "draft" | "featured";
 
 export default async function AdminVideosPage({ searchParams }: SearchProps) {
+  await requirePermission("catalog:write");
   const params = await searchParams;
   const q = firstParam(params.q);
   const status = (firstParam(params.status) || "all") as FilterId;

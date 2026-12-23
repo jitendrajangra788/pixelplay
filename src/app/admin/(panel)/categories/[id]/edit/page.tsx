@@ -7,10 +7,12 @@ import { flattenCategoryOptions } from "@/lib/category-tree";
 import { prisma } from "@/lib/db";
 import type { IdProps } from "@/lib/page-types";
 import { ghostButtonClass } from "@/lib/styles";
+import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Edit category" };
 
 export default async function EditCategoryPage({ params }: IdProps) {
+  await requirePermission("catalog:write");
   const { id } = await params;
   const category = await prisma.category.findUnique({ where: { id }, include: { links: { orderBy: { title: "asc" } } } });
   if (!category) notFound();

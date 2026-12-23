@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
 import { notifyNewEnquiry } from "@/lib/admin-notifications";
-import { requireAdmin } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { enquirySchema } from "@/lib/validators";
 
@@ -36,7 +36,7 @@ export async function createEnquiry(_prev: ActionState, formData: FormData): Pro
 }
 
 export async function setEnquiryRead(formData: FormData) {
-  await requireAdmin();
+  await requirePermission("content:write");
   const id = String(formData.get("id") ?? "");
   const read = formData.get("read") === "true";
   await prisma.enquiry.update({ where: { id }, data: { read } }).catch(() => null);
@@ -50,7 +50,7 @@ export async function setEnquiryRead(formData: FormData) {
 }
 
 export async function deleteEnquiry(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
+  await requirePermission("content:write");
   const id = String(formData.get("id") ?? "");
   await prisma.enquiry.delete({ where: { id } }).catch(() => null);
   revalidatePath("/admin/enquiries");

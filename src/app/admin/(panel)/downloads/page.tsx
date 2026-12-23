@@ -14,6 +14,7 @@ import { ADMIN_PAGE_SIZE } from "@/lib/constants";
 import { prisma } from "@/lib/db";
 import type { SearchProps } from "@/lib/page-types";
 import { firstParam, formatDate, pageCount, parsePage, withQuery } from "@/lib/utils";
+import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Downloads" };
 
@@ -24,6 +25,7 @@ function parseFilter(raw: string): FilterId {
 }
 
 export default async function DownloadsPage({ searchParams }: SearchProps) {
+  await requirePermission("customers:manage");
   const params = await searchParams;
   const q = firstParam(params.q);
   const filter = parseFilter(firstParam(params.status) || "all");

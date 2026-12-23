@@ -5,10 +5,12 @@ import { PrintButton } from "@/components/site/print-button";
 import { prisma } from "@/lib/db";
 import { orderCode } from "@/lib/order-tracking";
 import type { IdProps } from "@/lib/page-types";
+import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Invoice" };
 
 export default async function AdminInvoicePage({ params }: IdProps) {
+  await requirePermission("orders:manage");
   const { id } = await params;
   const [order, setting] = await Promise.all([
     prisma.shopOrder.findUnique({ where: { id }, include: { items: true } }),

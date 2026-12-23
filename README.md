@@ -39,4 +39,4 @@ Set these environment variables on Vercel, then run `npx prisma migrate deploy` 
 - `AUTH_SECRET` (at least 32 characters)
 - `ADMIN_EMAIL`
 - `ADMIN_PASSWORD`
-- `NEXT_PUBLIC_SITE_URL` (the Vercel URL)
+- `NEXT_PUBLIC_SITE_URL` (`https://a3iqpuzzle.com`)

@@ -102,6 +102,12 @@ async function applyOrderStatus(
   }
   if (status === "cancelled") {
     data.cancelledAt = order.cancelledAt ?? now;
+  } else {
+    const rank = ["pending", "paid", "packing", "shipped", "delivered"].indexOf(status);
+    if (rank < 2) data.packedAt = null;
+    if (rank < 3) data.shippedAt = null;
+    if (rank < 4) data.deliveredAt = null;
+    data.cancelledAt = null;
   }
 
   const shouldRestock =

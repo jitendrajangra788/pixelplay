@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   const actor = await getAdminActor();
-  if (!actor || !can(actor.role, "content:write")) {
+  if (!actor || !(can(actor.role, "content:write") || can(actor.role, "catalog:write"))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

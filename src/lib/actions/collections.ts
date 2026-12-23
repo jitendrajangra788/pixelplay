@@ -3,7 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
-import { requireAdmin } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { uniqueSlug } from "@/lib/slug";
 import { removeUpload, saveImage } from "@/lib/uploads";
@@ -30,7 +30,7 @@ function readCollection(formData: FormData) {
 }
 
 export async function createCollection(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
+  await requirePermission("catalog:write");
   const result = readCollection(formData);
   if (!result.ok) return result.state;
 
@@ -72,7 +72,7 @@ export async function createCollection(_prev: ActionState, formData: FormData): 
 }
 
 export async function updateCollection(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
+  await requirePermission("catalog:write");
   const id = String(formData.get("id") ?? "");
   const existing = await prisma.collection.findUnique({ where: { id } });
   if (!existing) return fail("That collection no longer exists.");
@@ -122,7 +122,7 @@ export async function updateCollection(_prev: ActionState, formData: FormData): 
 }
 
 export async function deleteCollection(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
+  await requirePermission("catalog:write");
   const id = String(formData.get("id") ?? "");
   const existing = await prisma.collection.findUnique({ where: { id } });
   if (!existing) return fail("That collection no longer exists.");

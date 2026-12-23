@@ -1,10 +1,13 @@
 import { cookies } from "next/headers";
-import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { SOLUTION_COOKIE } from "@/lib/solution-access";
-import { siteUrl } from "@/lib/utils";
 
 type Context = { params: Promise<{ slug: string }> };
+
+// Relative Location keeps the visitor on whichever host they came from (localhost, www, apex).
+function redirectTo(location: string) {
+  return new Response(null, { status: 307, headers: { Location: location } });
+}
 
 export async function GET(_request: Request, context: Context) {
   const { slug } = await context.params;
@@ -12,14 +15,15 @@ export async function GET(_request: Request, context: Context) {
     where: { slug },
     include: { solution: true, category: true },
   });
+  const solutionPage = `/puzzles/${encodeURIComponent(slug)}/solution`;
   if (!puzzle || !puzzle.published || !puzzle.category.active || !puzzle.solution?.published || !puzzle.solution.pdfUrl) {
-    return NextResponse.redirect(new URL(`/puzzles/${slug}/solution`, siteUrl()));
+    return redirectTo(solutionPage);
   }
 
   const jar = await cookies();
   const email = jar.get(SOLUTION_COOKIE)?.value ?? "";
   if (puzzle.solution.requireEmail && !email) {
-    return NextResponse.redirect(new URL(`/puzzles/${slug}/solution`, siteUrl()));
+    return redirectTo(solutionPage);
   }
 
   const user = email ? await prisma.user.findUnique({ where: { email } }) : null;
@@ -27,8 +31,5 @@ export async function GET(_request: Request, context: Context) {
     data: { puzzleId: puzzle.id, email, userId: user?.id },
   });
 
-  const file = puzzle.solution.pdfUrl.startsWith("http")
-    ? puzzle.solution.pdfUrl
-    : new URL(puzzle.solution.pdfUrl, siteUrl()).toString();
-  return NextResponse.redirect(file);
+  return redirectTo(puzzle.solution.pdfUrl);
 }

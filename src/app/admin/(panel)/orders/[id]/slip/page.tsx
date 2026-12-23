@@ -3,10 +3,12 @@ import { notFound } from "next/navigation";
 import { getSlipSetting, PackingSlip } from "@/components/admin/packing-slip";
 import { prisma } from "@/lib/db";
 import type { IdProps } from "@/lib/page-types";
+import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Packing slip" };
 
 export default async function PackingSlipPage({ params }: IdProps) {
+  await requirePermission("orders:manage");
   const { id } = await params;
   const [order, setting] = await Promise.all([
     prisma.shopOrder.findUnique({ where: { id }, include: { items: true } }),

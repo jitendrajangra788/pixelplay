@@ -22,6 +22,7 @@ import { isLowStock, stockLabel, stockStatus } from "@/lib/inventory";
 import type { SearchProps } from "@/lib/page-types";
 import { buttonClass, compactGhostButtonClass, ghostButtonClass } from "@/lib/styles";
 import { firstParam, formatMoney, isUploadedMedia, pageCount, parsePage, withQuery } from "@/lib/utils";
+import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Products" };
 
@@ -33,6 +34,7 @@ function parseFilter(raw: string): FilterId {
 }
 
 export default async function AdminPuzzlesPage({ searchParams }: SearchProps) {
+  await requirePermission("catalog:write");
   const params = await searchParams;
   const q = firstParam(params.q);
   const filter = parseFilter(firstParam(params.status) || "all");

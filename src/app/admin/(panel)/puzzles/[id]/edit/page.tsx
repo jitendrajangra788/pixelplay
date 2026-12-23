@@ -6,10 +6,12 @@ import { flattenCategoryOptions } from "@/lib/category-tree";
 import { prisma } from "@/lib/db";
 import type { IdProps } from "@/lib/page-types";
 import { siteUrl } from "@/lib/utils";
+import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Edit Puzzle" };
 
 export default async function EditPuzzlePage({ params }: IdProps) {
+  await requirePermission("catalog:write");
   const { id } = await params;
   const [puzzle, categories] = await Promise.all([
     prisma.puzzle.findUnique({

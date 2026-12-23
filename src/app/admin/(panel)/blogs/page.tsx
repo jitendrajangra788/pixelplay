@@ -23,6 +23,7 @@ import type { SearchProps } from "@/lib/page-types";
 import { buttonClass, compactGhostButtonClass } from "@/lib/styles";
 import { cn, firstParam, formatDate, isUploadedMedia, pageCount, parsePage, withQuery } from "@/lib/utils";
 import { Prisma } from "@prisma/client";
+import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Blog" };
 
@@ -43,6 +44,7 @@ function contentHasPhoto(html: string) {
 }
 
 export default async function AdminBlogsPage({ searchParams }: SearchProps) {
+  await requirePermission("content:write");
   const params = await searchParams;
   const q = firstParam(params.q);
   const status = (firstParam(params.status) || "all") as FilterId;

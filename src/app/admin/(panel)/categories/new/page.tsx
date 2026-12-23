@@ -3,10 +3,12 @@ import { CategoryForm } from "@/components/admin/forms";
 import { AdminHeader } from "@/components/admin/shell";
 import { flattenCategoryOptions } from "@/lib/category-tree";
 import { prisma } from "@/lib/db";
+import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "New category" };
 
 export default async function NewCategoryPage() {
+  await requirePermission("catalog:write");
   const rows = await prisma.category.findMany({
     select: { id: true, name: true, parentId: true, sortOrder: true },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],

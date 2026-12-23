@@ -2,7 +2,7 @@
  * Puppeteer layout smoke: mobile / tablet / desktop overflow + JS errors.
  * Usage: node scripts/check-responsive-layout.mjs [baseUrl]
  */
-const base = (process.argv[2] || "https://pixelplay-ypbz.vercel.app").replace(/\/$/, "");
+const base = (process.argv[2] || "https://a3iqpuzzle.com").replace(/\/$/, "");
 
 const paths = [
   "/",

@@ -7,10 +7,12 @@ import { isBlogLive } from "@/lib/content-visibility";
 import { prisma } from "@/lib/db";
 import type { IdProps } from "@/lib/page-types";
 import { ghostButtonClass } from "@/lib/styles";
+import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Edit post" };
 
 export default async function EditBlogPage({ params }: IdProps) {
+  await requirePermission("content:write");
   const { id } = await params;
   const [blog, categories] = await Promise.all([
     prisma.blog.findUnique({ where: { id } }),

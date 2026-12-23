@@ -297,7 +297,13 @@ export function WebsiteForm({ settings, saved }: { settings: Setting; saved?: bo
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-100 pt-3">
-          <p className="text-xs text-neutral-500">Homepage hero stays fixed. Other fields go live on save.</p>
+          <p className="text-xs text-neutral-500">
+            Homepage banner is edited under{" "}
+            <Link href="/admin/settings/homepage" className="font-semibold text-[#8f7320] hover:underline">
+              Homepage
+            </Link>
+            . Other fields go live on save.
+          </p>
           <SubmitButton>Save website settings</SubmitButton>
         </div>
       </AdminFormCard>

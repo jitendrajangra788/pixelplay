@@ -18,10 +18,12 @@ import {
   compactGhostButtonClass,
 } from "@/lib/styles";
 import { cn, firstParam, formatDate, formatMoney } from "@/lib/utils";
+import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Customers" };
 
 export default async function AdminCustomersPage({ searchParams }: SearchProps) {
+  await requirePermission("customers:manage");
   const params = await searchParams;
   const q = firstParam(params.q) ?? "";
   const segment = parseCustomerSegment(firstParam(params.segment));

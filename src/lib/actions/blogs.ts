@@ -3,7 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
-import { requireAdmin } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { sanitizeContent } from "@/lib/sanitize";
 import { uniqueSlug } from "@/lib/slug";
@@ -65,7 +65,7 @@ async function readBlog(formData: FormData) {
 }
 
 export async function createBlog(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
+  await requirePermission("content:write");
   const result = await readBlog(formData);
   if (!result.ok) return result.state;
 
@@ -95,7 +95,7 @@ export async function createBlog(_prev: ActionState, formData: FormData): Promis
 }
 
 export async function updateBlog(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
+  await requirePermission("content:write");
   const id = String(formData.get("id") ?? "");
   const existing = await prisma.blog.findUnique({ where: { id } });
   if (!existing) return fail("That post no longer exists.");
@@ -128,7 +128,7 @@ export async function updateBlog(_prev: ActionState, formData: FormData): Promis
 }
 
 export async function deleteBlog(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
+  await requirePermission("content:write");
   const id = String(formData.get("id") ?? "");
   const existing = await prisma.blog.findUnique({ where: { id } });
   if (!existing) return fail("That post no longer exists.");

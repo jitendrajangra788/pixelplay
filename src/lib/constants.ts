@@ -11,14 +11,14 @@ export const primaryNav = [
 
 export const adminNav = [
   {
-    title: "Overview",
+    title: "Dashboard",
     items: [
       { href: "/admin", label: "Dashboard" },
       { href: "/admin/reports", label: "Reports" },
     ],
   },
   {
-    title: "Catalog",
+    title: "Product Catalog",
     items: [
       { href: "/admin/puzzles", label: "Products" },
       { href: "/admin/inventory", label: "Inventory" },
@@ -29,7 +29,7 @@ export const adminNav = [
     ],
   },
   {
-    title: "Sales",
+    title: "Sales & Commerce",
     items: [
       { href: "/admin/orders", label: "Orders", badge: "orders" as const },
       { href: "/admin/promos", label: "Promotions" },
@@ -39,7 +39,7 @@ export const adminNav = [
     ],
   },
   {
-    title: "Content",
+    title: "Content Studio",
     items: [
       { href: "/admin/blogs", label: "Blog posts" },
       { href: "/admin/faqs", label: "FAQ" },
@@ -47,8 +47,9 @@ export const adminNav = [
     ],
   },
   {
-    title: "Settings",
+    title: "Store Configuration",
     items: [
+      { href: "/admin/settings/homepage", label: "Homepage" },
       { href: "/admin/settings", label: "Website & branding" },
       { href: "/admin/settings/commerce", label: "Payments & shipping" },
       { href: "/admin/seo", label: "SEO" },
@@ -56,7 +57,7 @@ export const adminNav = [
     ],
   },
   {
-    title: "Team",
+    title: "Team & Security",
     items: [
       { href: "/admin/staff", label: "Staff & roles" },
       { href: "/admin/audit", label: "Activity log" },

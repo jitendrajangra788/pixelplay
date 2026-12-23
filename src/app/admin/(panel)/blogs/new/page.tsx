@@ -3,10 +3,12 @@ import Link from "next/link";
 import { BlogForm } from "@/components/admin/forms";
 import { AdminHeader } from "@/components/admin/shell";
 import { prisma } from "@/lib/db";
+import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "New post" };
 
 export default async function NewBlogPage() {
+  await requirePermission("content:write");
   const categories = await prisma.category.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } });
   return (
     <>

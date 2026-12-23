@@ -18,6 +18,7 @@ import { prisma } from "@/lib/db";
 import type { SearchProps } from "@/lib/page-types";
 import { adminToolbarButtonClass } from "@/lib/styles";
 import { firstParam, formatDate, pageCount, parsePage, withQuery } from "@/lib/utils";
+import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Enquiries" };
 
@@ -28,6 +29,7 @@ function parseFilter(raw: string): FilterId {
 }
 
 export default async function EnquiriesPage({ searchParams }: SearchProps) {
+  await requirePermission("content:write");
   const params = await searchParams;
   const filter = parseFilter(firstParam(params.filter) || "all");
   const q = firstParam(params.q);

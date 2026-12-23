@@ -11,6 +11,7 @@ import { CheckField, FormStatus, SelectField, SubmitButton, TextArea, TextField 
 import { ImageField } from "@/components/admin/image-field";
 import { LinkFields } from "@/components/admin/link-fields";
 import { AdminFormAside, AdminFormCard, AdminFormMain, AdminFormStack } from "@/components/admin/list-ui";
+import { PRODUCTION_SITE_URL } from "@/lib/utils";
 
 export { BlogForm } from "@/components/admin/blog-form";
 export { FaqForm } from "@/components/admin/faq-form";
@@ -352,7 +353,7 @@ export function SeoForm({ settings, saved }: { settings: Setting; saved?: boolea
               <div className="space-y-1 px-3.5 py-3">
                 <p className="truncate text-sm text-[#1a0dab]">{settings.seoTitle || settings.siteName || "Page title"}</p>
                 <p className="truncate text-xs text-emerald-700">
-                  {(typeof process !== "undefined" && process.env.NEXT_PUBLIC_SITE_URL) || "https://yoursite.com"}
+                  {process.env.NEXT_PUBLIC_SITE_URL || PRODUCTION_SITE_URL}
                 </p>
                 <p className="line-clamp-2 text-xs text-neutral-500">{settings.seoDescription || "Meta description preview…"}</p>
               </div>

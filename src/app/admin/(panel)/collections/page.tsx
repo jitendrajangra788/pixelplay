@@ -19,6 +19,7 @@ import { prisma } from "@/lib/db";
 import type { SearchProps } from "@/lib/page-types";
 import { buttonClass, compactGhostButtonClass } from "@/lib/styles";
 import { firstParam, pageCount, parsePage, withQuery } from "@/lib/utils";
+import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Collections" };
 
@@ -30,6 +31,7 @@ function parseFilter(raw: string): FilterId {
 }
 
 export default async function AdminCollectionsPage({ searchParams }: SearchProps) {
+  await requirePermission("catalog:write");
   const params = await searchParams;
   const q = firstParam(params.q);
   const filter = parseFilter(firstParam(params.status) || "all");

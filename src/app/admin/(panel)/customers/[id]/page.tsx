@@ -10,10 +10,12 @@ import { getAdminCustomer } from "@/lib/admin-customers";
 import type { IdProps } from "@/lib/page-types";
 import { orderCode, statusLabel } from "@/lib/order-tracking";
 import { formatDate, formatMoney } from "@/lib/utils";
+import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Customer" };
 
 export default async function AdminCustomerDetailPage({ params }: IdProps) {
+  await requirePermission("customers:manage");
   const { id } = await params;
   const data = await getAdminCustomer(id);
   if (!data) notFound();

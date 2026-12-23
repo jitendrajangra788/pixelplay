@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time: turns on every server automation for PixelPlay.
+# One-time: turns on every server automation for A3 IQ Puzzle.
 set -euo pipefail
 
 APP_DIR="/var/www/pixelplay"

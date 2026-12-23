@@ -6,6 +6,7 @@ import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
 import { logAudit } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { cleanHomeHref, homeSectionOrder, parseHomeDraft, splitList, type HomeFields } from "@/lib/home-layout";
 import { removeUpload, saveImage } from "@/lib/uploads";
 import { dollarsToCents, checked } from "@/lib/utils";
 import { commerceSchema, integrationsSchema, optionalSocial, seoSchema, websiteSchema } from "@/lib/validators";
@@ -100,6 +101,91 @@ export async function updateWebsite(_prev: ActionState, formData: FormData): Pro
   updateTag("home");
   revalidatePath("/", "layout");
   redirect("/admin/settings?saved=1");
+}
+
+export async function updateHomepage(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const actor = await requirePermission("settings:manage");
+  const text = (name: string, max: number) => String(formData.get(name) ?? "").trim().slice(0, max);
+
+  const homeTitle = text("homeTitle", 80);
+  const ctaHref = cleanHomeHref(text("homeCtaHref", 300));
+  const errors: Record<string, string> = {};
+  if (!homeTitle) errors.homeTitle = "Add a banner heading.";
+  if (ctaHref === null) errors.homeCtaHref = "Use a page path like /puzzles or a full https:// link.";
+  if (Object.keys(errors).length) return fail("Check the highlighted fields.", errors);
+
+  const order = homeSectionOrder(text("homeSections", 300));
+  const hiddenSet = new Set(splitList(text("homeHiddenSections", 300)));
+  const hidden = order.filter((id) => hiddenSet.has(id));
+
+  const requestedIds = [...new Set(splitList(text("homeFeaturedIds", 2000)))].slice(0, 8);
+  const existing = requestedIds.length
+    ? await prisma.puzzle.findMany({ where: { id: { in: requestedIds } }, select: { id: true } })
+    : [];
+  const known = new Set(existing.map((row) => row.id));
+  const featuredIds = requestedIds.filter((id) => known.has(id));
+
+  const publish = formData.get("intent") !== "draft";
+  const current = await prisma.setting.findUnique({ where: { id: "site" }, select: { homeBannerImage: true, homeDraft: true } });
+  if (!current) return fail("Site settings are missing.");
+  const liveImage = current.homeBannerImage;
+  const draftImage = parseHomeDraft(current.homeDraft)?.fields.homeBannerImage ?? liveImage;
+  let homeBannerImage = draftImage;
+  try {
+    const next = await saveImage(formData.get("homeBannerImage") as File);
+    if (next) homeBannerImage = next;
+    else if (checked(formData, "removeBannerImage")) homeBannerImage = "";
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "The banner image could not be saved.";
+    return fail(message, { homeBannerImage: message });
+  }
+
+  const fields: HomeFields = {
+    homeEyebrow: text("homeEyebrow", 60),
+    homeTitle,
+    homeTitleAccent: text("homeTitleAccent", 40),
+    homeSubtitle: text("homeSubtitle", 120),
+    homeCtaLabel: text("homeCtaLabel", 30),
+    homeCtaHref: ctaHref ?? "/puzzles",
+    homeBannerImage,
+    homeFeaturedIds: featuredIds.join(","),
+    homeSections: order.join(","),
+    homeHiddenSections: hidden.join(","),
+  };
+
+  // Drop uploads nothing points at any more; a draft must never delete the live image.
+  const orphans = new Set(publish ? [liveImage, draftImage] : [draftImage !== liveImage ? draftImage : ""]);
+  orphans.delete(homeBannerImage);
+  for (const url of orphans) if (url) await removeUpload(url);
+
+  await prisma.setting.update({
+    where: { id: "site" },
+    data: publish ? { ...fields, homeDraft: "" } : { homeDraft: JSON.stringify({ ...fields, savedAt: new Date().toISOString() }) },
+  });
+
+  await logAudit({
+    actor,
+    action: publish ? "settings.homepage" : "settings.homepage.draft",
+    entityType: "Setting",
+    entityId: "site",
+    meta: { featured: featuredIds.length, hidden: hidden.join(",") },
+  });
+  if (publish) {
+    updateTag("settings");
+    updateTag("home");
+    revalidatePath("/");
+  }
+  redirect(`/admin/settings/homepage?saved=${publish ? "1" : "draft"}`);
+}
+
+export async function discardHomepageDraft(): Promise<void> {
+  const actor = await requirePermission("settings:manage");
+  const current = await prisma.setting.findUnique({ where: { id: "site" }, select: { homeBannerImage: true, homeDraft: true } });
+  const draftImage = current ? parseHomeDraft(current.homeDraft)?.fields.homeBannerImage : undefined;
+  if (draftImage && draftImage !== current?.homeBannerImage) await removeUpload(draftImage);
+  await prisma.setting.update({ where: { id: "site" }, data: { homeDraft: "" } });
+  await logAudit({ actor, action: "settings.homepage.discard", entityType: "Setting", entityId: "site" });
+  redirect("/admin/settings/homepage?discarded=1");
 }
 
 export async function updateSeo(_prev: ActionState, formData: FormData): Promise<ActionState> {

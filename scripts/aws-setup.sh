@@ -48,10 +48,10 @@ if [ ! -f "$APP_DIR/.env" ]; then
   cat > "$APP_DIR/.env" <<EOF
 DATABASE_URL="postgresql://${DB_USER}:${DB_PASS}@127.0.0.1:5432/${DB_NAME}?schema=public"
 AUTH_SECRET="${AUTH_SECRET}"
-ADMIN_EMAIL="admin@pixelplay.in"
+ADMIN_EMAIL="a3iqpuzzle@gmail.com"
 ADMIN_NAME="A3 IQ Puzzle Admin"
 ADMIN_PASSWORD="Admin@12345"
-NEXT_PUBLIC_SITE_URL="http://${SERVER_IP}"
+NEXT_PUBLIC_SITE_URL="https://a3iqpuzzle.com"
 EOF
   chmod 600 "$APP_DIR/.env"
 fi
@@ -72,7 +72,7 @@ sudo tee /etc/nginx/sites-available/pixelplay >/dev/null <<'EOF'
 server {
     listen 80 default_server;
     listen [::]:80 default_server;
-    server_name _;
+    server_name a3iqpuzzle.com www.a3iqpuzzle.com;
 
     client_max_body_size 64M;
 
@@ -108,8 +108,8 @@ sudo systemctl reload nginx
 
 echo ""
 echo "=============================================="
-echo "  PixelPlay is LIVE!"
-echo "  Site : http://${SERVER_IP}"
-echo "  Admin: http://${SERVER_IP}/admin"
-echo "  Login: admin@pixelplay.in / Admin@12345"
+echo "  A3 IQ Puzzle is LIVE!"
+echo "  Site : https://a3iqpuzzle.com  (server ${SERVER_IP})"
+echo "  Admin: https://a3iqpuzzle.com/admin"
+echo "  Login: a3iqpuzzle@gmail.com / Admin@12345"
 echo "=============================================="

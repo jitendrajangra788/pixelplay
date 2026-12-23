@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
-import { requireAdmin } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { checked } from "@/lib/utils";
 import { faqSchema } from "@/lib/validators";
@@ -26,7 +26,7 @@ function readFaq(formData: FormData) {
 }
 
 export async function createFaq(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
+  await requirePermission("content:write");
   const result = readFaq(formData);
   if (!result.ok) return result.state;
   await prisma.faq.create({ data: result.data });
@@ -35,7 +35,7 @@ export async function createFaq(_prev: ActionState, formData: FormData): Promise
 }
 
 export async function updateFaq(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
+  await requirePermission("content:write");
   const id = String(formData.get("id") ?? "");
   const existing = await prisma.faq.findUnique({ where: { id }, select: { id: true } });
   if (!existing) return fail("That question no longer exists.");
@@ -47,7 +47,7 @@ export async function updateFaq(_prev: ActionState, formData: FormData): Promise
 }
 
 export async function deleteFaq(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
+  await requirePermission("content:write");
   const id = String(formData.get("id") ?? "");
   const existing = await prisma.faq.findUnique({ where: { id }, select: { id: true } });
   if (!existing) return fail("That question no longer exists.");
@@ -57,7 +57,7 @@ export async function deleteFaq(_prev: ActionState, formData: FormData): Promise
 }
 
 export async function toggleFaqActive(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
+  await requirePermission("content:write");
   const id = String(formData.get("id") ?? "");
   const existing = await prisma.faq.findUnique({ where: { id }, select: { id: true, active: true } });
   if (!existing) return fail("That question no longer exists.");

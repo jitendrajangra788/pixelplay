@@ -19,6 +19,7 @@ import { prisma } from "@/lib/db";
 import type { SearchProps } from "@/lib/page-types";
 import { buttonClass, compactGhostButtonClass } from "@/lib/styles";
 import { firstParam, formatDate, formatMoney, pageCount, parsePage, withQuery } from "@/lib/utils";
+import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Promotions" };
 
@@ -59,6 +60,7 @@ function badgeFor(promo: { active: boolean; startsAt: Date | null; endsAt: Date 
 }
 
 export default async function AdminPromosPage({ searchParams }: SearchProps) {
+  await requirePermission("promos:manage");
   const params = await searchParams;
   const q = firstParam(params.q);
   const filter = parseFilter(firstParam(params.status) || "all");

@@ -21,12 +21,14 @@ import { prisma } from "@/lib/db";
 import type { SearchProps } from "@/lib/page-types";
 import { buttonClass, compactGhostButtonClass, ghostButtonClass } from "@/lib/styles";
 import { firstParam, pageCount, parsePage, withQuery } from "@/lib/utils";
+import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "FAQ" };
 
 type FilterId = "all" | "active" | "hidden";
 
 export default async function AdminFaqsPage({ searchParams }: SearchProps) {
+  await requirePermission("content:write");
   const params = await searchParams;
   const q = firstParam(params.q);
   const status = (firstParam(params.status) || "all") as FilterId;

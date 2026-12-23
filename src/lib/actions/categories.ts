@@ -4,7 +4,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
-import { requireAdmin } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { wouldCreateCycle } from "@/lib/category-tree";
 import { prisma } from "@/lib/db";
 import { uniqueSlug } from "@/lib/slug";
@@ -72,7 +72,7 @@ async function readCategory(formData: FormData, categoryId?: string) {
 }
 
 export async function createCategory(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
+  await requirePermission("catalog:write");
   const result = await readCategory(formData);
   if (!result.ok) return result.state;
 
@@ -121,7 +121,7 @@ export async function createCategory(_prev: ActionState, formData: FormData): Pr
 }
 
 export async function updateCategory(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
+  await requirePermission("catalog:write");
   const id = String(formData.get("id") ?? "");
   const existing = await prisma.category.findUnique({ where: { id } });
   if (!existing) return fail("That category no longer exists.");
@@ -180,7 +180,7 @@ export async function updateCategory(_prev: ActionState, formData: FormData): Pr
 }
 
 export async function deleteCategory(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
+  await requirePermission("catalog:write");
   const id = String(formData.get("id") ?? "");
   const existing = await prisma.category.findUnique({
     where: { id },
@@ -214,7 +214,7 @@ export async function deleteCategory(_prev: ActionState, formData: FormData): Pr
 }
 
 export async function reorderCategories(formData: FormData): Promise<void> {
-  await requireAdmin();
+  await requirePermission("catalog:write");
   const orderedIds = formData.getAll("orderedId").map(String).filter(Boolean);
   const parentIdRaw = String(formData.get("parentId") ?? "").trim();
   const parentId = parentIdRaw || null;

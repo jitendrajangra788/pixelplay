@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminBadge, AdminMoney } from "@/components/admin/list-ui";
 import { SalesChart } from "@/components/admin/sales-chart";
-import { getAdminDashboard, parseDashboardRange, type DashboardRange } from "@/lib/admin-dashboard";
+import { getAdminDashboard, istDayStart, paidStatuses, parseDashboardRange, realOrderWhere, type DashboardRange } from "@/lib/admin-dashboard";
+import { pruneOrphanOrderAlerts } from "@/lib/admin-notifications";
 import { getAdminActor } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import type { SearchProps } from "@/lib/page-types";
-import { orderCode, statusLabel } from "@/lib/order-tracking";
-import { cn, firstParam, formatDate } from "@/lib/utils";
+import { can, navPermissionFor } from "@/lib/permissions";
+import { fulfillmentState, orderCode, paymentState } from "@/lib/order-tracking";
+import { cn, firstParam, formatDate, formatMoney } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -18,28 +20,8 @@ const ranges: Array<{ id: DashboardRange; label: string; full: string }> = [
   { id: "all", label: "All", full: "All time" },
 ];
 
-function statusTone(status: string): "neutral" | "ok" | "warn" | "danger" | "info" | "accent" {
-  if (status === "delivered") return "ok";
-  if (status === "cancelled") return "danger";
-  if (status === "pending") return "warn";
-  if (status === "shipped" || status === "packing") return "info";
-  if (status === "paid") return "accent";
-  return "neutral";
-}
-
-function adminStatusLabel(status: string) {
-  if (status === "delivered") return "Completed";
-  return statusLabel(status);
-}
-
 const IST_OFFSET_MS = 330 * 60 * 1000;
 const divider = { borderColor: "rgba(255,255,255,0.1)" };
-
-function istDayStart() {
-  const ist = new Date(Date.now() + IST_OFFSET_MS);
-  ist.setUTCHours(0, 0, 0, 0);
-  return new Date(ist.getTime() - IST_OFFSET_MS);
-}
 
 function istGreeting() {
   const hour = new Date(Date.now() + IST_OFFSET_MS).getUTCHours();
@@ -74,9 +56,18 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
   const denied = firstParam(params.denied) === "1";
   const range = parseDashboardRange(firstParam(params.range));
   const rangeMeta = ranges.find((item) => item.id === range) ?? ranges[1];
+  const includeTest = firstParam(params.test) === "1";
   const todayStart = istDayStart();
+  const rangeHref = (id: DashboardRange, test = includeTest) => {
+    const query = new URLSearchParams();
+    if (id !== "30d") query.set("range", id);
+    if (test) query.set("test", "1");
+    const text = query.toString();
+    return text ? `/admin?${text}` : "/admin";
+  };
+  await pruneOrphanOrderAlerts();
   const [data, unreadOrders, latestAlerts, newsletterActive, restockWaiting, actor, todayAgg, awaitingPayment] = await Promise.all([
-    getAdminDashboard(range),
+    getAdminDashboard(range, includeTest),
     prisma.adminNotification.count({ where: { type: "order.paid", readAt: null } }),
     prisma.adminNotification.findMany({
       where: { type: "order.paid" },
@@ -88,27 +79,32 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
     prisma.restockRequest.count({ where: { notifiedAt: null } }),
     getAdminActor(),
     prisma.shopOrder.aggregate({
-      where: { createdAt: { gte: todayStart }, status: { in: ["paid", "packing", "shipped", "delivered"] } },
-      _sum: { totalCents: true },
+      where: { createdAt: { gte: todayStart }, status: { in: [...paidStatuses] }, ...realOrderWhere(includeTest) },
+      _sum: { totalCents: true, refundedCents: true },
       _count: true,
     }),
     prisma.shopOrder.count({ where: { status: "pending" } }),
   ]);
 
   const firstName = actor?.name?.split(" ")[0] || "there";
+  const allowed = (href: string) => {
+    const permission = navPermissionFor(href.split("?")[0]);
+    return !permission || Boolean(actor && can(actor.role, permission));
+  };
   const lowStockCount = data.lowStock.length;
   const seoMissing = data.seo.puzzlesMissingSeo + data.seo.blogsMissingSeo;
 
-  const quickActions: Array<{ label: string; href: string; icon: IconName; badge?: number; primary?: boolean }> = [
+  const allQuickActions: Array<{ label: string; href: string; icon: IconName; badge?: number; primary?: boolean }> = [
     { label: "Fulfill orders", href: "/admin/orders?status=fulfill", icon: "box", badge: data.fulfillment.open, primary: true },
     { label: "Add product", href: "/admin/puzzles/new", icon: "plus" },
     { label: "All orders", href: "/admin/orders", icon: "receipt" },
     { label: "Enquiries", href: "/admin/enquiries", icon: "chat", badge: data.metrics.unreadEnquiries },
     { label: "New blog post", href: "/admin/blogs/new", icon: "pen" },
     { label: "Promo code", href: "/admin/promos/new", icon: "tag" },
-    { label: "Inventory", href: "/admin/inventory", icon: "layers", badge: lowStockCount },
+    { label: "Inventory", href: lowStockCount ? "/admin/inventory?status=low" : "/admin/inventory", icon: "layers", badge: lowStockCount },
     { label: "View store", href: "/", icon: "store" },
   ];
+  const quickActions = allQuickActions.filter((action) => allowed(action.href));
 
   const attention = [
     {
@@ -129,7 +125,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
       show: lowStockCount > 0,
       label: `${lowStockCount} ${lowStockCount === 1 ? "product" : "products"} low on stock`,
       hint: "Restock before they sell out",
-      href: "/admin/inventory",
+      href: "/admin/inventory?status=low",
       tone: "danger" as const,
     },
     {
@@ -146,7 +142,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
       href: "/admin/seo",
       tone: "neutral" as const,
     },
-  ].filter((item) => item.show);
+  ].filter((item) => item.show && allowed(item.href));
 
   const topMax = Math.max(...data.topSelling.map((item) => item.revenueCents), 1);
 
@@ -154,14 +150,17 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
     {
       label: "Revenue",
       value: <AdminMoney cents={data.metrics.revenueCents} size="lg" className="sm:text-[1.75rem]" />,
-      hint: `${data.metrics.paidOrders} paid orders`,
-      href: "/admin/orders",
+      hint:
+        `${data.metrics.paidOrders} paid ${data.metrics.paidOrders === 1 ? "order" : "orders"}` +
+        (data.metrics.revenueChange !== null ? ` · ${data.metrics.revenueChange >= 0 ? "▲" : "▼"} ${Math.abs(data.metrics.revenueChange)}% vs previous` : "") +
+        (data.metrics.refundedCents ? " · net of refunds" : ""),
+      href: range === "30d" ? "/admin/reports" : `/admin/reports?range=${range}`,
       accent: true,
     },
     {
       label: "Average order",
       value: <AdminMoney cents={data.metrics.aovCents} size="lg" className="sm:text-[1.75rem]" />,
-      hint: `${data.metrics.orders} total checkouts`,
+      hint: `${data.metrics.orders} ${data.metrics.orders === 1 ? "checkout" : "checkouts"} started`,
       href: "/admin/reports",
       accent: false,
     },
@@ -173,12 +172,12 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
       accent: false,
     },
     {
-      label: "Customers",
-      value: String(data.metrics.customers),
-      hint: data.metrics.unreadEnquiries ? `${data.metrics.unreadEnquiries} unread enquiries` : "Store accounts",
+      label: "Buyers",
+      value: String(data.metrics.buyers),
+      hint: `${data.metrics.accounts} ${data.metrics.accounts === 1 ? "account" : "accounts"} · ${data.metrics.newAccounts} new`,
       href: "/admin/customers",
       accent: false,
-      warn: Boolean(data.metrics.unreadEnquiries),
+      warn: false,
     },
   ];
 
@@ -267,7 +266,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
             {ranges.map((item) => (
               <Link
                 key={item.id}
-                href={item.id === "30d" ? "/admin" : `/admin?range=${item.id}`}
+                href={rangeHref(item.id)}
                   className={cn(
                     "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition",
                   range === item.id
@@ -290,7 +289,16 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
 
         <div className="relative grid grid-cols-3 border-t" style={{ borderColor: "rgba(255,255,255,0.1)" }}>
           {[
-            { label: "Sales today", value: <AdminMoney cents={todayAgg._sum.totalCents || 0} size="lg" className="!text-[#f8fafc] sm:text-2xl" /> },
+            {
+              label: "Sales today",
+              value: (
+                <AdminMoney
+                  cents={(todayAgg._sum.totalCents || 0) - (todayAgg._sum.refundedCents || 0)}
+                  size="lg"
+                  className="!text-[#f8fafc] sm:text-2xl"
+                />
+              ),
+            },
             { label: "Paid today", value: todayAgg._count },
             { label: "To pack", value: data.fulfillment.open, href: "/admin/orders?status=fulfill" },
           ].map((stat, index) => {
@@ -386,7 +394,21 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
       </section>
 
       {/* KPI cards */}
-      <h2 className="mt-6 mb-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-400">{rangeMeta.full}</h2>
+      <div className="mt-6 mb-2.5 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
+          {rangeMeta.full} · {includeTest ? "including test orders" : "real payments only"}
+        </h2>
+        {includeTest ? (
+          <Link href={rangeHref(range, false)} className="text-xs font-semibold text-[#8f7320] hover:underline">
+            Hide test orders
+          </Link>
+        ) : data.testOrders?.count ? (
+          <Link href={rangeHref(range, true)} className="text-xs text-neutral-500 hover:text-[#8f7320]">
+            {data.testOrders.count} test {data.testOrders.count === 1 ? "order" : "orders"} ({formatMoney(data.testOrders.totalCents)}) hidden ·{" "}
+            <span className="font-semibold text-[#8f7320] underline-offset-2 hover:underline">Show</span>
+          </Link>
+        ) : null}
+      </div>
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
         {metrics.map((metric) => (
           <Link
@@ -605,7 +627,8 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold text-neutral-950">{orderCode(order.id)}</span>
-                      <AdminBadge tone={statusTone(order.status)}>{adminStatusLabel(order.status)}</AdminBadge>
+                      <AdminBadge tone={paymentState(order).tone}>{paymentState(order).label}</AdminBadge>
+                      <AdminBadge tone={fulfillmentState(order.status).tone}>{fulfillmentState(order.status).label}</AdminBadge>
                     </div>
                     <p className="mt-1 truncate text-sm text-neutral-600">{order.shippingName || order.email}</p>
                     <p className="mt-0.5 text-xs text-neutral-400">{formatDate(order.createdAt)}</p>
@@ -662,7 +685,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
           <section className="rounded-2xl border border-amber-200 bg-gradient-to-b from-amber-50/80 to-white p-4 sm:p-5">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-[family-name:var(--font-syne)] text-lg font-bold tracking-tight text-neutral-950">Low stock</h2>
-              <Link href="/admin/inventory" className="text-sm font-semibold text-[#8f7320] hover:underline">
+              <Link href="/admin/inventory?status=low" className="text-sm font-semibold text-[#8f7320] hover:underline">
                 Inventory
               </Link>
             </div>

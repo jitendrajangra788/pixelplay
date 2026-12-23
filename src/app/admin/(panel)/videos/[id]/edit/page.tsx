@@ -6,10 +6,12 @@ import { AdminHeader } from "@/components/admin/shell";
 import { prisma } from "@/lib/db";
 import type { IdProps } from "@/lib/page-types";
 import { ghostButtonClass } from "@/lib/styles";
+import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Edit video" };
 
 export default async function EditVideoPage({ params }: IdProps) {
+  await requirePermission("catalog:write");
   const { id } = await params;
   const [video, categories] = await Promise.all([
     prisma.video.findUnique({ where: { id } }),

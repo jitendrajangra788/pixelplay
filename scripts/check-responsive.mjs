@@ -2,7 +2,7 @@
  * HTTP + layout checks for public pages at mobile/desktop mindsets.
  * Usage: node scripts/check-responsive.mjs [baseUrl]
  */
-const base = (process.argv[2] || "https://pixelplay-ypbz.vercel.app").replace(/\/$/, "");
+const base = (process.argv[2] || "https://a3iqpuzzle.com").replace(/\/$/, "");
 
 const pages = [
   "/",

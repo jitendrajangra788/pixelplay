@@ -1,11 +1,13 @@
 import "server-only";
 
+import type { Prisma } from "@prisma/client";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import type { CatalogCard, CatalogRef } from "@/lib/catalog";
 import { catalogKey } from "@/lib/catalog";
 import { blogLiveWhere } from "@/lib/content-visibility";
 import { prisma } from "@/lib/db";
+import { splitList, type HomeFields } from "@/lib/home-layout";
 import { ratingOf } from "@/lib/utils";
 
 type PhotoWithCategory = {
@@ -186,8 +188,39 @@ export async function getCatalogCards(refs: CatalogRef[]) {
   });
 }
 
-async function loadHomePage() {
-  const [settings, categories, solution, puzzles, posts] = await Promise.all([
+const homePuzzleSelect = {
+  id: true,
+  name: true,
+  slug: true,
+  description: true,
+  featured: true,
+  priceCents: true,
+  compareAtCents: true,
+  trackInventory: true,
+  stockQty: true,
+  allowBackorder: true,
+  lowStockAt: true,
+  category: { select: { name: true, slug: true } },
+  images: { orderBy: { sortOrder: "asc" }, take: 1, select: { imageUrl: true } },
+  reviews: { select: { rating: true }, take: 20 },
+} satisfies Prisma.PuzzleSelect;
+
+/** Products the admin picked for the homepage, in their chosen order. */
+async function pickedHomePuzzles(ids: string[]) {
+  if (!ids.length) return [];
+  const rows = await prisma.puzzle.findMany({
+    where: { id: { in: ids }, published: true, category: { active: true } },
+    select: homePuzzleSelect,
+  });
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  return ids.flatMap((id) => {
+    const row = byId.get(id);
+    return row ? [row] : [];
+  });
+}
+
+async function loadHomePage(overrides?: Partial<HomeFields>) {
+  const [baseSettings, categories, solution, puzzles, posts] = await Promise.all([
     getSettings(),
     prisma.category.findMany({
       where: { active: true },
@@ -219,22 +252,7 @@ async function loadHomePage() {
     }),
     prisma.puzzle.findMany({
       where: { published: true, category: { active: true } },
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        description: true,
-        featured: true,
-        priceCents: true,
-        compareAtCents: true,
-        trackInventory: true,
-        stockQty: true,
-        allowBackorder: true,
-        lowStockAt: true,
-        category: { select: { name: true, slug: true } },
-        images: { orderBy: { sortOrder: "asc" }, take: 1, select: { imageUrl: true } },
-        reviews: { select: { rating: true }, take: 20 },
-      },
+      select: homePuzzleSelect,
       orderBy: { createdAt: "desc" },
       take: 12,
     }),
@@ -254,9 +272,11 @@ async function loadHomePage() {
     }),
   ]);
 
+  const settings = overrides ? { ...baseSettings, ...overrides } : baseSettings;
   const puzzleCards = puzzles.map(puzzleCard);
-  const featured: CatalogCard[] = puzzles.filter((puzzle) => puzzle.featured).map(puzzleCard);
-  for (const card of puzzleCards) {
+  const picked = await pickedHomePuzzles(splitList(settings.homeFeaturedIds).slice(0, 8));
+  const featured: CatalogCard[] = picked.length ? picked.map(puzzleCard) : puzzles.filter((puzzle) => puzzle.featured).map(puzzleCard);
+  for (const card of picked.length ? [] : puzzleCards) {
     if (featured.length >= 8) break;
     if (featured.some((item) => catalogKey(item) === catalogKey(card))) continue;
     featured.push(card);
@@ -306,7 +326,14 @@ async function loadHomePage() {
   };
 }
 
-export const getHomePage = unstable_cache(loadHomePage, ["home-page-v8"], {
+export const getHomePage = unstable_cache(() => loadHomePage(), ["home-page-v9"], {
   revalidate: 60,
   tags: ["home", "settings", "blog-list"],
 });
+
+export type HomePageData = Awaited<ReturnType<typeof loadHomePage>>;
+
+/** Uncached homepage data with unpublished draft fields applied, for the admin preview. */
+export function getHomePreview(draft: Partial<HomeFields>) {
+  return loadHomePage(draft);
+}

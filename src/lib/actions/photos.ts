@@ -3,7 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
-import { requireAdmin } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { removeUpload, saveImage } from "@/lib/uploads";
 import { checked } from "@/lib/utils";
@@ -29,7 +29,7 @@ async function readPhoto(formData: FormData) {
 }
 
 export async function createPhotos(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
+  await requirePermission("catalog:write");
   const result = await readPhoto(formData);
   if (!result.ok) return result.state;
 
@@ -76,7 +76,7 @@ export async function createPhotos(_prev: ActionState, formData: FormData): Prom
 }
 
 export async function updatePhoto(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
+  await requirePermission("catalog:write");
   const id = String(formData.get("id") ?? "");
   const existing = await prisma.photo.findUnique({ where: { id } });
   if (!existing) return fail("That photo no longer exists.");
@@ -105,7 +105,7 @@ export async function updatePhoto(_prev: ActionState, formData: FormData): Promi
 }
 
 export async function deletePhoto(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
+  await requirePermission("catalog:write");
   const id = String(formData.get("id") ?? "");
   const existing = await prisma.photo.findUnique({ where: { id } });
   if (!existing) return fail("That photo no longer exists.");
@@ -119,7 +119,7 @@ export async function deletePhoto(_prev: ActionState, formData: FormData): Promi
 }
 
 export async function setPhotoPublished(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
+  await requirePermission("catalog:write");
   const id = String(formData.get("id") ?? "");
   const published = checked(formData, "published");
   const existing = await prisma.photo.findUnique({ where: { id }, select: { id: true } });
