@@ -6,6 +6,7 @@ import type { CatalogCard } from "@/lib/catalog";
 import { catalogKey } from "@/lib/catalog";
 import { CheckoutSteps } from "@/components/site/checkout-steps";
 import { Cover } from "@/components/site/cover";
+import { PriceInline } from "@/components/site/price";
 import { Stars } from "@/components/site/stars";
 import { useShop } from "@/components/site/shop-provider";
 import { freeShippingNote, shipsFreeAlways, type ShippingRates } from "@/lib/shipping";
@@ -16,10 +17,9 @@ export function SavedList({ mode }: { mode: "cart" | "wishlist" }) {
   const shop = useShop();
   const entries = mode === "cart" ? shop.cart : shop.wishlist;
   const savedKey = entries.map((item) => catalogKey(item)).join(",");
-  const qtyKey = mode === "cart" ? shop.cart.map((line) => `${catalogKey(line)}:${line.qty}`).join(",") : savedKey;
   const [items, setItems] = useState<CatalogCard[]>([]);
   const [loading, setLoading] = useState(true);
-  const [confirmed, setConfirmed] = useState(false);
+  const [confirmed, setConfirmed] = useState(true);
   const [bundleCfg, setBundleCfg] = useState<{ bundleMinQty: number; bundleDiscountPercent: number } | null>(null);
   const [rates, setRates] = useState<ShippingRates | null>(null);
   const [shareCopied, setShareCopied] = useState(false);
@@ -55,10 +55,6 @@ export function SavedList({ mode }: { mode: "cart" | "wishlist" }) {
       active = false;
     };
   }, [mode]);
-
-  useEffect(() => {
-    setConfirmed(false);
-  }, [qtyKey]);
 
   useEffect(() => {
     if (!shop.ready) return;
@@ -220,8 +216,8 @@ export function SavedList({ mode }: { mode: "cart" | "wishlist" }) {
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9a9080]">
               {itemCount} item{itemCount === 1 ? "" : "s"} · Total
             </p>
-            <p className="mt-1.5 font-[family-name:var(--font-syne)] text-3xl font-bold tracking-tight text-[#f3eee4] sm:text-4xl">
-              {formatMoney(subtotal)}
+            <p className="mt-1.5 text-[#f3eee4]">
+              <PriceInline cents={subtotal} className="text-3xl sm:text-4xl" />
             </p>
             {bundleEnabled && bundleCfg ? (
               bundleApplies ? (

@@ -49,6 +49,11 @@ export function CheckoutForm({
   const [email, setEmail] = useState(defaults?.email ?? "");
   const [country, setCountry] = useState(savedAddress?.country || "IN");
   const [state, action] = useActionState(startCheckout, initialState);
+  const [pinLookup, setPinLookup] = useState<{ status: "idle" | "loading" | "ok" | "error"; message: string; areas: string[] }>({
+    status: "idle",
+    message: "",
+    areas: [],
+  });
 
   useEffect(() => {
     if (!shop.ready) return;
@@ -130,6 +135,44 @@ export function CheckoutForm({
     }
   }
 
+  async function lookupPin(input: HTMLInputElement) {
+    const pin = input.value.replace(/\D/g, "").slice(0, 6);
+    if (input.value !== pin) input.value = pin;
+    if (country !== "IN" || pin.length !== 6) {
+      setPinLookup({ status: "idle", message: "", areas: [] });
+      return;
+    }
+    setPinLookup({ status: "loading", message: "Finding your city and state…", areas: [] });
+    try {
+      const response = await fetch(`/api/pincode?pin=${pin}`);
+      const data = await response.json();
+      if (input.value !== pin) return;
+      if (!data.ok) {
+        setPinLookup({ status: "error", message: data.message || "PIN code not found.", areas: [] });
+        return;
+      }
+      const form = input.form;
+      const city = form?.elements.namedItem("city") as HTMLInputElement | null;
+      const region = form?.elements.namedItem("region") as HTMLSelectElement | null;
+      if (city && data.city) city.value = data.city;
+      if (region && data.state) region.value = data.state;
+      setPinLookup({
+        status: "ok",
+        message: [data.city, data.state].filter(Boolean).join(", "),
+        areas: Array.isArray(data.areas) ? data.areas : [],
+      });
+    } catch {
+      setPinLookup({ status: "error", message: "Couldn't look up this PIN. Please fill city and state.", areas: [] });
+    }
+  }
+
+  function pickArea(button: HTMLButtonElement, area: string) {
+    const field = button.form?.elements.namedItem("address2") as HTMLInputElement | null;
+    if (!field) return;
+    field.value = field.value.trim() ? `${field.value.trim()}, ${area}` : area;
+    field.focus();
+  }
+
   function clearPromo() {
     setPromoInput("");
     setPromoApplied("");
@@ -187,6 +230,46 @@ export function CheckoutForm({
             <div className="sm:col-span-2">
               <Field label="Address" name="address1" defaultValue={savedAddress?.address1 || defaults?.address} autoComplete="address-line1" error={state.fieldErrors?.address1} />
             </div>
+            {country === "IN" ? (
+              <div className="grid gap-2 sm:col-span-2">
+                <Field
+                  label="PIN code"
+                  name="postalCode"
+                  defaultValue={savedAddress?.postalCode}
+                  autoComplete="postal-code"
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder="6-digit PIN — city & state fill automatically"
+                  error={state.fieldErrors?.postalCode}
+                  onChange={(event) => lookupPin(event.currentTarget)}
+                />
+                {pinLookup.message ? (
+                  <p
+                    aria-live="polite"
+                    className={`text-sm ${
+                      pinLookup.status === "ok" ? "text-emerald-400" : pinLookup.status === "error" ? "text-rose-300" : "text-[#9a9080]"
+                    }`}
+                  >
+                    {pinLookup.status === "ok" ? `✓ Delivering to ${pinLookup.message}` : pinLookup.message}
+                  </p>
+                ) : null}
+                {pinLookup.areas.length ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs text-[#8a8276]">Your area:</span>
+                    {pinLookup.areas.map((area) => (
+                      <button
+                        key={area}
+                        type="button"
+                        onClick={(event) => pickArea(event.currentTarget, area)}
+                        className="rounded-full border border-[#d4af37]/30 px-3 py-1 text-xs font-medium text-[#e8d48a] transition hover:border-[#d4af37] hover:bg-[#d4af37]/10"
+                      >
+                        {area}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
             <div className="sm:col-span-2">
               <Field label="Apartment, suite (optional)" name="address2" defaultValue={savedAddress?.address2} autoComplete="address-line2" error={state.fieldErrors?.address2} />
             </div>
@@ -216,7 +299,9 @@ export function CheckoutForm({
             ) : (
               <Field label="State or region" name="region" defaultValue={savedAddress?.region} autoComplete="address-level1" error={state.fieldErrors?.region} />
             )}
-            <Field label="Postal code" name="postalCode" defaultValue={savedAddress?.postalCode} autoComplete="postal-code" error={state.fieldErrors?.postalCode} />
+            {country !== "IN" ? (
+              <Field label="Postal code" name="postalCode" defaultValue={savedAddress?.postalCode} autoComplete="postal-code" error={state.fieldErrors?.postalCode} />
+            ) : null}
           </div>
 
           <div className="rounded-2xl border border-[#d4af37]/20 bg-[#14110e] p-4">

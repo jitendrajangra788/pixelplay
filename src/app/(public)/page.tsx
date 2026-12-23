@@ -233,11 +233,11 @@ export default async function HomePage() {
                 </Link>
               </HomeReveal>
             ))}
-            <HomeReveal delay={categories.length * 45} className={`h-full min-w-0 ${categories.length % 2 === 0 ? "col-span-2 sm:col-span-1" : ""}`}>
+            <HomeReveal delay={categories.length * 45} className={`h-full min-w-0 ${exploreSpan(categories.length + 1)}`}>
               <Link
                 href="/puzzles"
                 prefetch
-                className="group flex h-full min-h-14 items-center justify-center gap-3 rounded-2xl py-3 sm:aspect-[4/3] sm:flex-col sm:gap-2 sm:py-0 border border-[#D4AF37]/30 bg-[#151515] text-[#D4AF37] outline-none transition hover:border-[#D4AF37]/60 hover:bg-[#1a1a1a] focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+                className="group flex h-full min-h-14 items-center justify-center gap-3 rounded-2xl py-3 border border-[#D4AF37]/30 bg-[#151515] text-[#D4AF37] outline-none transition hover:border-[#D4AF37]/60 hover:bg-[#1a1a1a] focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
               >
                 <span className="grid h-10 w-10 place-items-center rounded-full border border-[#D4AF37]/50 transition group-hover:translate-x-0.5">→</span>
                 <span className="text-sm font-semibold">Explore All</span>
@@ -307,6 +307,18 @@ export default async function HomePage() {
       </section>
     </div>
   );
+}
+
+/** Stretch the "Explore All" tile over the empty slots of the last grid row (2 / 3 / 5 columns). */
+function exploreSpan(tiles: number) {
+  const fill = (cols: number) => {
+    const used = tiles % cols;
+    return used === 0 ? 1 : cols - used + 1;
+  };
+  const base = ["col-span-1", "col-span-2"][fill(2) - 1];
+  const sm = ["sm:col-span-1", "sm:col-span-2", "sm:col-span-3"][fill(3) - 1];
+  const lg = ["lg:col-span-1", "lg:col-span-2", "lg:col-span-3", "lg:col-span-4", "lg:col-span-5"][fill(5) - 1];
+  return `${base} ${sm} ${lg}`;
 }
 
 function SectionHeading({ title, text, href, action }: { title: ReactNode; text?: string; href?: string; action?: string }) {
