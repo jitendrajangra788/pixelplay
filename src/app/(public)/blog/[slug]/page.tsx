@@ -31,7 +31,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .map((item) => item.trim())
     .filter(Boolean);
   const url = `/blog/${post.slug}`;
-  const image = post.featuredImage || undefined;
 
   return {
     title,
@@ -43,7 +42,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       url,
-      images: image ? [{ url: image, alt: post.title }] : undefined,
       publishedTime: post.createdAt.toISOString(),
       modifiedTime: post.updatedAt.toISOString(),
     },
@@ -51,7 +49,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: "summary_large_image",
       title,
       description,
-      images: image ? [image] : undefined,
     },
     robots: { index: true, follow: true },
   };
@@ -139,7 +136,7 @@ export default async function BlogPostPage({ params }: Props) {
       {post.featuredImage ? (
         <div className="relative mx-auto mt-8 w-full max-w-5xl px-4 sm:mt-10 sm:px-6">
           <div className="lux-card relative aspect-[16/10] overflow-hidden rounded-2xl sm:aspect-[16/9] sm:rounded-3xl">
-            <Cover src={post.featuredImage} alt={post.title} priority quality={82} sizes="(min-width: 1024px) 64rem, 100vw" />
+            <Cover src={post.featuredImage} alt={post.title} priority quality={80} sizes="(min-width: 1024px) 64rem, 100vw" />
           </div>
         </div>
       ) : null}

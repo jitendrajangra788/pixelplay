@@ -44,14 +44,10 @@ function RatingStars({ value, size = "md" }: { value: number; size?: "sm" | "md"
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const puzzle = await prisma.puzzle.findUnique({
-    where: { slug },
-    include: { images: { orderBy: { sortOrder: "asc" }, take: 1 } },
-  });
+  const puzzle = await prisma.puzzle.findUnique({ where: { slug } });
   if (!puzzle || !puzzle.published) return { title: "Puzzle", robots: { index: false } };
   const title = puzzle.seoTitle || puzzle.name;
   const description = plainText(puzzle.seoDescription || puzzle.shortDescription || puzzle.description, 160);
-  const image = puzzle.images[0]?.imageUrl;
   const url = `/puzzles/${puzzle.slug}`;
   return {
     title,
@@ -62,13 +58,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url,
       title,
       description,
-      images: image ? [{ url: image, alt: puzzle.name }] : undefined,
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: image ? [image] : undefined,
     },
     other: puzzle.priceCents
       ? { "product:price:amount": rupees(puzzle.priceCents), "product:price:currency": "INR" }
