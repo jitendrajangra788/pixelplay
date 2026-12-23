@@ -17,10 +17,10 @@ export async function getAccount() {
   if (!session) return null;
   const user = await prisma.user.findUnique({
     where: { id: session.id },
-    select: { id: true, email: true, name: true, phone: true, address: true, passwordHash: true, disabled: true },
+    select: { id: true, email: true, name: true, phone: true, address: true, passwordHash: true, disabled: true, createdAt: true },
   });
   if (!user?.passwordHash || user.disabled) return null;
-  return { id: user.id, email: user.email, name: user.name, phone: user.phone, address: user.address };
+  return { id: user.id, email: user.email, name: user.name, phone: user.phone, address: user.address, createdAt: user.createdAt };
 }
 
 export function safeReturnPath(value: FormDataEntryValue | string | null, fallback = "/account") {
