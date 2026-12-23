@@ -8,7 +8,7 @@ import { initialState } from "@/lib/action-state";
 import { adjustInventory } from "@/lib/actions/inventory";
 import { stockFillRatio, stockLabel, stockStatus, stockStatusMeta } from "@/lib/inventory";
 import { compactButtonClass, compactGhostButtonClass, fieldClass } from "@/lib/styles";
-import { cn } from "@/lib/utils";
+import { cn, isUploadedMedia } from "@/lib/utils";
 
 export function InventoryRow({
   puzzle,
@@ -64,7 +64,7 @@ export function InventoryRow({
         <div className="flex min-w-0 flex-1 gap-3">
           <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50 sm:h-20 sm:w-20">
             {puzzle.imageUrl ? (
-              <Image src={puzzle.imageUrl} alt={puzzle.name} fill sizes="80px" className="object-cover" />
+              <Image src={puzzle.imageUrl} alt={puzzle.name} fill sizes="80px" className="object-cover" unoptimized={isUploadedMedia(puzzle.imageUrl)} />
             ) : (
               <div className="grid h-full place-items-center text-[10px] font-medium uppercase tracking-wide text-neutral-400">No image</div>
             )}

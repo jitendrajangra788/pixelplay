@@ -21,7 +21,7 @@ import { blogStatusLabel } from "@/lib/content-visibility";
 import { prisma } from "@/lib/db";
 import type { SearchProps } from "@/lib/page-types";
 import { buttonClass, compactGhostButtonClass } from "@/lib/styles";
-import { cn, firstParam, formatDate, pageCount, parsePage, withQuery } from "@/lib/utils";
+import { cn, firstParam, formatDate, isUploadedMedia, pageCount, parsePage, withQuery } from "@/lib/utils";
 import { Prisma } from "@prisma/client";
 
 export const metadata: Metadata = { title: "Blog" };
@@ -197,6 +197,7 @@ export default async function AdminBlogsPage({ searchParams }: SearchProps) {
                       fill
                       className="object-cover"
                       sizes="160px"
+                      unoptimized={isUploadedMedia(post.featuredImage)}
                     />
                   ) : (
                     <span className="grid h-full place-items-center text-xs font-medium text-neutral-400">

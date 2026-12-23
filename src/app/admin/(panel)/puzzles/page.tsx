@@ -21,7 +21,7 @@ import { prisma } from "@/lib/db";
 import { isLowStock, stockLabel, stockStatus } from "@/lib/inventory";
 import type { SearchProps } from "@/lib/page-types";
 import { buttonClass, compactGhostButtonClass, ghostButtonClass } from "@/lib/styles";
-import { firstParam, formatMoney, pageCount, parsePage, withQuery } from "@/lib/utils";
+import { firstParam, formatMoney, isUploadedMedia, pageCount, parsePage, withQuery } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Products" };
 
@@ -146,7 +146,14 @@ export default async function AdminPuzzlesPage({ searchParams }: SearchProps) {
                 <div className="flex min-w-0 flex-1 gap-3">
                   <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50 sm:h-20 sm:w-20">
                     {puzzle.images[0]?.imageUrl ? (
-                      <Image src={puzzle.images[0].imageUrl} alt={puzzle.name} fill sizes="80px" className="object-cover" />
+                      <Image
+                        src={puzzle.images[0].imageUrl}
+                        alt={puzzle.name}
+                        fill
+                        sizes="80px"
+                        className="object-cover"
+                        unoptimized={isUploadedMedia(puzzle.images[0].imageUrl)}
+                      />
                     ) : (
                       <div className="grid h-full place-items-center text-[10px] font-medium uppercase tracking-wide text-neutral-400">No image</div>
                     )}

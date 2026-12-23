@@ -80,6 +80,15 @@ export function pageCount(total: number, size: number) {
   return Math.max(1, Math.ceil(total / size));
 }
 
+/**
+ * Admin uploads are written after `next start`, so the image optimizer cannot see them
+ * (it 404s until the next restart). nginx serves /uploads directly and they are already
+ * compressed WebP, so skip optimisation for them.
+ */
+export function isUploadedMedia(src?: string | null) {
+  return Boolean(src?.startsWith("/uploads/"));
+}
+
 export function siteUrl() {
   return (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 }

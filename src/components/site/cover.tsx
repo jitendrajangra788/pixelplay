@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { isUploadedMedia } from "@/lib/utils";
 
 export function Cover({
   src,
@@ -28,6 +29,7 @@ export function Cover({
       fill
       priority={priority}
       quality={quality}
+      unoptimized={isUploadedMedia(src)}
       className={`${fit === "contain" ? "object-contain" : "object-cover"} ${className}`}
       sizes={sizes}
     />
