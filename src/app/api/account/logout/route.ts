@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { ACCOUNT_COOKIE } from "@/lib/session-token";
 
-function clearAccount(request: Request) {
-  const response = NextResponse.redirect(new URL("/", request.url), 303);
+// Relative Location: behind nginx, request.url reports the internal localhost:3000 origin.
+function clearAccount() {
+  const response = new NextResponse(null, { status: 303, headers: { Location: "/" } });
   response.cookies.set({
     name: ACCOUNT_COOKIE,
     value: "",
@@ -15,10 +16,10 @@ function clearAccount(request: Request) {
   return response;
 }
 
-export async function GET(request: Request) {
-  return clearAccount(request);
+export async function GET() {
+  return clearAccount();
 }
 
-export async function POST(request: Request) {
-  return clearAccount(request);
+export async function POST() {
+  return clearAccount();
 }

@@ -407,8 +407,9 @@ export function PuzzleForm({
       }
     } else if (state.message) {
       setSubmitIntent(null);
+      setPublished(puzzle?.published ?? false);
     }
-  }, [state]);
+  }, [state, puzzle?.published]);
 
   const onPreviewUrlsChange = useCallback((urls: string[]) => {
     setPreviewUrls((prev) => {

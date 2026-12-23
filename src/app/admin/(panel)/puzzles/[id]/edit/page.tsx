@@ -31,6 +31,7 @@ export default async function EditPuzzlePage({ params }: IdProps) {
 
   return (
     <PuzzleForm
+      key={[...puzzle.images.map((image) => image.id), puzzle.productVideoUrl, puzzle.solution?.pdfUrl ?? "", puzzle.slug].join("|")}
       action={updatePuzzle}
       categories={flattenCategoryOptions(categories)}
       puzzle={puzzle}

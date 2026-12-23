@@ -202,7 +202,7 @@ async function main() {
     const get = await req("/api/account/logout", { redirect: "manual" });
     record(
       "GET /api/account/logout → 303 /",
-      get.ok && get.status === 303 && (get.location.endsWith("/") || get.location.includes("://")),
+      get.ok && get.status === 303 && (get.location === "/" || get.location === `${base}/`),
       get.ok ? `${get.ms}ms · loc=${get.location}` : get.error,
       get.status,
     );
@@ -211,7 +211,7 @@ async function main() {
     const post = await req("/api/account/logout", { method: "POST", redirect: "manual" });
     record(
       "POST /api/account/logout → 303 /",
-      post.ok && post.status === 303,
+      post.ok && post.status === 303 && (post.location === "/" || post.location === `${base}/`),
       post.ok ? `${post.ms}ms · loc=${post.location}` : post.error,
       post.status,
     );

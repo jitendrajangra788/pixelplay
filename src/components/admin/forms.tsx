@@ -207,7 +207,7 @@ export function VideoForm({
           <AdminFormCard title="Publish">
             <div className="grid gap-2.5 [&_label]:w-full [&_label]:justify-between">
               <div className="rounded-xl border border-neutral-100 bg-[#fafafa] px-3 py-2.5">
-                <CheckField label="Published" name="published" defaultChecked={video?.published ?? false} />
+                <CheckField label="Published" name="published" defaultChecked={video?.published ?? true} />
               </div>
               <div className="rounded-xl border border-neutral-100 bg-[#fafafa] px-3 py-2.5">
                 <CheckField label="Featured" name="featured" defaultChecked={video?.featured ?? false} />

@@ -94,6 +94,15 @@ export function PuzzleImageField({
     onPreviewUrlsChange?.(urls);
   }, [previews, existingKey, kept, onPreviewUrlsChange]);
 
+  // React resets the form after every action, even a failed one; put the still-previewed files back.
+  useEffect(() => {
+    const form = inputRef.current?.form;
+    if (!form) return;
+    const restore = () => setTimeout(() => syncInputFiles(previewsRef.current), 0);
+    form.addEventListener("reset", restore);
+    return () => form.removeEventListener("reset", restore);
+  }, []);
+
   function syncInputFiles(next: PreviewItem[]) {
     const input = inputRef.current;
     if (!input) return;
