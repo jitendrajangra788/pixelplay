@@ -5,7 +5,7 @@ import { HomeReveal } from "@/components/site/home-reveal";
 import { prisma } from "@/lib/db";
 import { contentOf, parseItems } from "@/lib/page-content";
 import { getSettings } from "@/lib/queries";
-import { formatMoney } from "@/lib/utils";
+import { freeShippingNote } from "@/lib/shipping";
 
 export const metadata: Metadata = {
   title: "About",
@@ -74,8 +74,7 @@ export default async function AboutPage() {
   const ctaTitle = contentOf(settings, "aboutCtaTitle");
   const ctaText = contentOf(settings, "aboutCtaText");
   const avgRating = ratingStats._avg.rating ?? 0;
-  const shipping =
-    settings.flatShippingCents > 0 ? `Free over ${formatMoney(settings.freeShippingCents)}` : "Free on every order";
+  const shipping = freeShippingNote(settings);
 
   const stats = [
     { value: String(puzzleCount), label: "Puzzles in the catalog" },

@@ -10,8 +10,9 @@ import { ShopSortSelect } from "@/components/site/shop-sort-select";
 import { prisma } from "@/lib/db";
 import { puzzleCardInclude, puzzleWhere } from "@/lib/puzzle-query";
 import type { SearchProps } from "@/lib/page-types";
-import { getSettings } from "@/lib/queries";
-import { cn, firstParam, formatMoney, pageCount, parsePage, ratingOf, withQuery } from "@/lib/utils";
+import { getSettings, puzzleCard } from "@/lib/queries";
+import { freeShippingQualifier } from "@/lib/shipping";
+import { cn, firstParam, pageCount, parsePage, withQuery } from "@/lib/utils";
 
 export async function generateMetadata({ searchParams }: SearchProps): Promise<Metadata> {
   const params = await searchParams;
@@ -54,7 +55,7 @@ export default async function PuzzlesPage({ searchParams }: SearchProps) {
     sort: sort === "name" ? "name" : undefined,
     per: per === 48 ? "48" : undefined,
   };
-  const shippingNote = settings.flatShippingCents > 0 ? `Over ${formatMoney(settings.freeShippingCents)}` : "On Every Order";
+  const shippingNote = freeShippingQualifier(settings);
 
   return (
     <PageShell>
@@ -178,7 +179,7 @@ export default async function PuzzlesPage({ searchParams }: SearchProps) {
       </div>
 
       {cards.length ? (
-        <ul className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-4 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4">
+        <ul className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-4 md:grid-cols-3 lg:gap-5 xl:grid-cols-4">
           {cards.map((item) => (
             <li key={item.id} className="h-full min-w-0">
               <ProductCard item={item} />
@@ -229,28 +230,7 @@ const loadShop = unstable_cache(
       total,
       categories,
       showcase: showcasePuzzles.map((puzzle) => puzzle.images[0]?.imageUrl).filter((src): src is string => Boolean(src)),
-      cards: puzzles.map((puzzle) => {
-        const rating = ratingOf(puzzle.reviews);
-        return {
-          id: puzzle.id,
-          kind: "puzzle" as const,
-          title: puzzle.name,
-          href: `/puzzles/${puzzle.slug}`,
-          image: puzzle.images[0]?.imageUrl ?? "",
-          category: puzzle.category.name,
-          categorySlug: puzzle.category.slug,
-          blurb: puzzle.description,
-          featured: puzzle.featured,
-          priceCents: puzzle.priceCents,
-          compareAtCents: puzzle.compareAtCents,
-          rating: rating.rating,
-          reviewCount: rating.reviewCount,
-          trackInventory: puzzle.trackInventory,
-          stockQty: puzzle.stockQty,
-          allowBackorder: puzzle.allowBackorder,
-          lowStockAt: puzzle.lowStockAt,
-        };
-      }),
+      cards: puzzles.map(puzzleCard),
     };
   },
   ["puzzle-shop-v2"],

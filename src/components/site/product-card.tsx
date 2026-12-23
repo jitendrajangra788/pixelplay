@@ -47,7 +47,7 @@ export function ProductCard({ item }: { item: CatalogCard }) {
             src={item.image}
             alt={item.title}
             quality={75}
-            sizes="(min-width: 1280px) 290px, (min-width: 1024px) 30vw, 46vw"
+            sizes="(min-width: 1280px) 290px, (min-width: 768px) 30vw, 46vw"
             className="product-card-media transition duration-700 ease-out group-hover:scale-[1.04]"
           />
         </Link>
@@ -78,20 +78,25 @@ export function ProductCard({ item }: { item: CatalogCard }) {
         <Link
           href={item.href}
           prefetch
-          className="mt-1 line-clamp-2 min-h-[2.5rem] break-words text-[13px] font-semibold leading-snug text-[#F5F3EB] transition hover:text-[#D4AF37] sm:text-[0.95rem]"
+          className="mt-1 line-clamp-2 min-h-[2.75em] break-words text-[13px] font-semibold leading-snug text-[#F5F3EB] transition hover:text-[#D4AF37] sm:text-[0.95rem]"
         >
           {item.title}
         </Link>
 
-        <div className="mt-auto pt-2">
+        <div className="mt-auto pt-2.5">
           {priced ? (
-            <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 leading-none">
               <PriceInline cents={item.priceCents ?? 0} className="text-[15px] text-[#F5F3EB] sm:text-lg" />
-              {mrpCents ? <PriceInline cents={mrpCents} className="text-[11px] text-[#8a8276] line-through decoration-[#8a8276]/80 sm:text-xs" /> : null}
+              {mrpCents ? (
+                <span className="inline-flex items-baseline gap-1.5">
+                  <PriceInline cents={mrpCents} className="text-[11px] font-normal text-[#8a8276] line-through decoration-[#8a8276]/80 sm:text-xs" />
+                  <span className="text-[11px] font-semibold text-emerald-400/90 sm:text-xs">{off}% off</span>
+                </span>
+              ) : null}
             </div>
           ) : null}
           {item.kind === "puzzle" ? (
-            <p className={`mt-0.5 text-[11px] font-medium ${!canBuy ? "text-[#a39d92]" : low ? "text-[#e8a54b]" : "text-emerald-400/90"}`}>{stockLabel}</p>
+            <p className={`mt-1.5 text-[11px] font-medium ${!canBuy ? "text-[#a39d92]" : low ? "text-[#e8a54b]" : "text-emerald-400/90"}`}>{stockLabel}</p>
           ) : null}
         </div>
 

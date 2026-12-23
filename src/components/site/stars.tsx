@@ -10,8 +10,8 @@ export function Stars({
   compact?: boolean;
 }) {
   const rounded = Math.round(value);
-  if (!compact && !count) {
-    return <p className="text-sm text-[#9a9080]">Be the first to review this puzzle</p>;
+  if (!count || !value) {
+    return <p className={cn("text-[#9a9080]", compact ? "text-xs" : "text-sm")}>No reviews yet</p>;
   }
   return (
     <p className={cn("flex flex-wrap items-center gap-1.5 text-sm", compact && "gap-1")}>
@@ -19,18 +19,14 @@ export function Stars({
         {Array.from({ length: 5 }, (_, index) => (index < rounded ? "★" : "☆")).join("")}
       </span>
       {compact ? (
-        count ? (
-          <span className="text-xs text-[#9a9080]">{value.toFixed(1)}</span>
-        ) : null
+        <span className="text-xs text-[#9a9080]">{value.toFixed(1)}</span>
       ) : (
         <span className="text-[#c9a227]">
           {value.toFixed(1)}
-          {count != null ? (
-            <span className="text-[#9a9080]">
-              {" "}
-              · {count} {count === 1 ? "rating" : "ratings"}
-            </span>
-          ) : null}
+          <span className="text-[#9a9080]">
+            {" "}
+            · {count} {count === 1 ? "rating" : "ratings"}
+          </span>
         </span>
       )}
     </p>

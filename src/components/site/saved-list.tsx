@@ -8,6 +8,7 @@ import { CheckoutSteps } from "@/components/site/checkout-steps";
 import { Cover } from "@/components/site/cover";
 import { Stars } from "@/components/site/stars";
 import { useShop } from "@/components/site/shop-provider";
+import { freeShippingNote, shipsFreeAlways, type ShippingRates } from "@/lib/shipping";
 import { storeButtonClass, storeGhostClass } from "@/lib/styles";
 import { cn, formatMoney } from "@/lib/utils";
 
@@ -20,6 +21,7 @@ export function SavedList({ mode }: { mode: "cart" | "wishlist" }) {
   const [loading, setLoading] = useState(true);
   const [confirmed, setConfirmed] = useState(false);
   const [bundleCfg, setBundleCfg] = useState<{ bundleMinQty: number; bundleDiscountPercent: number } | null>(null);
+  const [rates, setRates] = useState<ShippingRates | null>(null);
   const [shareCopied, setShareCopied] = useState(false);
   const shareMerged = useRef(false);
 
@@ -42,7 +44,11 @@ export function SavedList({ mode }: { mode: "cart" | "wishlist" }) {
     fetch("/api/store-config")
       .then((response) => (response.ok ? response.json() : null))
       .then((data) => {
-        if (active && data) setBundleCfg({ bundleMinQty: data.bundleMinQty ?? 0, bundleDiscountPercent: data.bundleDiscountPercent ?? 0 });
+        if (!active || !data) return;
+        setBundleCfg({ bundleMinQty: data.bundleMinQty ?? 0, bundleDiscountPercent: data.bundleDiscountPercent ?? 0 });
+        if (typeof data.freeShippingCents === "number" && typeof data.flatShippingCents === "number") {
+          setRates({ freeShippingCents: data.freeShippingCents, flatShippingCents: data.flatShippingCents });
+        }
       })
       .catch(() => undefined);
     return () => {
@@ -160,7 +166,7 @@ export function SavedList({ mode }: { mode: "cart" | "wishlist" }) {
                   {item.title}
                 </Link>
                 <p className="mt-1 text-sm text-[#9a9080]">{item.category}</p>
-                {item.kind === "puzzle" ? (
+                {item.kind === "puzzle" && item.reviewCount > 0 ? (
                   <div className="mt-2">
                     <Stars value={item.rating} count={item.reviewCount} />
                   </div>
@@ -227,6 +233,15 @@ export function SavedList({ mode }: { mode: "cart" | "wishlist" }) {
                   Add {bundleCfg.bundleMinQty - pricedQty} more item{bundleCfg.bundleMinQty - pricedQty === 1 ? "" : "s"} to unlock {bundleCfg.bundleDiscountPercent}% bundle discount
                 </p>
               )
+            ) : null}
+            {rates && orderLines ? (
+              <p className="mt-2 text-xs text-[#9a9080]">
+                {shipsFreeAlways(rates)
+                  ? freeShippingNote(rates)
+                  : subtotal >= rates.freeShippingCents
+                    ? "Free shipping unlocked"
+                    : `Add ${formatMoney(rates.freeShippingCents - subtotal)} more for free shipping`}
+              </p>
             ) : null}
           </div>
 

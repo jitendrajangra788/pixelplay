@@ -1,3 +1,5 @@
+import { formatMoney } from "@/lib/utils";
+
 export const FREE_SHIPPING_CENTS = 420000;
 /** Default off — set a flat rate in Admin → Commerce when you want to charge shipping. */
 export const FLAT_SHIPPING_CENTS = 0;
@@ -64,4 +66,23 @@ export function defaultShippingRates(): ShippingRates {
 
 export function shippingFor(subtotalCents: number, rates: ShippingRates = defaultShippingRates()) {
   return subtotalCents >= rates.freeShippingCents ? 0 : rates.flatShippingCents;
+}
+
+export function shipsFreeAlways(rates: ShippingRates) {
+  return rates.flatShippingCents <= 0;
+}
+
+/** Short qualifier such as "over ₹4,200" or "on every order"; every storefront shipping message builds on this. */
+export function freeShippingQualifier(rates: ShippingRates) {
+  return shipsFreeAlways(rates) ? "on every order" : `over ${formatMoney(rates.freeShippingCents)}`;
+}
+
+export function freeShippingNote(rates: ShippingRates) {
+  return `Free shipping ${freeShippingQualifier(rates)}`;
+}
+
+export function shippingPolicySummary(rates: ShippingRates) {
+  return shipsFreeAlways(rates)
+    ? "Shipping is free on every order."
+    : `Shipping is free on orders of ${formatMoney(rates.freeShippingCents)} or more. Smaller orders include a flat ${formatMoney(rates.flatShippingCents)} fee, shown before you pay.`;
 }

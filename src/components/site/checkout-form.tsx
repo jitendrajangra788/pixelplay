@@ -10,7 +10,7 @@ import { catalogKey } from "@/lib/catalog";
 import { CheckoutSteps } from "@/components/site/checkout-steps";
 import { Cover } from "@/components/site/cover";
 import { useShop } from "@/components/site/shop-provider";
-import { COUNTRIES, INDIA_STATES, shippingFor } from "@/lib/shipping";
+import { COUNTRIES, INDIA_STATES, freeShippingNote, shippingFor } from "@/lib/shipping";
 import { storeButtonClass, storeFieldClass } from "@/lib/styles";
 import { formatMoney } from "@/lib/utils";
 
@@ -260,7 +260,7 @@ export function CheckoutForm({
         promoCode={promoApplied}
         loading={!shop.ready || loading}
         catalogError={catalogError}
-        freeShippingAt={rates.freeShippingCents}
+        shippingNote={freeShippingNote(rates)}
       />
     </div>
   );
@@ -292,7 +292,7 @@ export function OrderSummary({
   promoCode = "",
   loading,
   catalogError = false,
-  freeShippingAt,
+  shippingNote,
 }: {
   items: CatalogCard[];
   cart: CartLine[];
@@ -304,15 +304,13 @@ export function OrderSummary({
   promoCode?: string;
   loading: boolean;
   catalogError?: boolean;
-  freeShippingAt?: number;
+  shippingNote?: string;
 }) {
   const total = Math.max(0, subtotal - bundleDiscountCents - discountCents) + shipping;
   return (
     <aside className="h-fit rounded-3xl border border-[#d4af37]/20 bg-[#12100c] p-5 lg:sticky lg:top-24">
       <h2 className="text-2xl font-semibold tracking-tight text-[#f3eee4]">Order summary</h2>
-      {freeShippingAt && shipping > 0 ? (
-        <p className="mt-2 text-xs text-[#9a9080]">Free shipping from {formatMoney(freeShippingAt)}.</p>
-      ) : null}
+      {shippingNote ? <p className="mt-2 text-xs text-[#9a9080]">{shippingNote}.</p> : null}
       {loading ? <p className="mt-4 text-sm text-[#9a9080]">Loading your cart…</p> : null}
       {!loading && catalogError ? (
         <p className="mt-4 text-sm text-rose-300" role="alert">

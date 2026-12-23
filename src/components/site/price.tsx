@@ -35,11 +35,11 @@ export function PriceDisplay({
         <span className={cn("font-semibold text-[#f3eee4]", styles.symbol)}>{symbol}</span>
         <span className={cn("tabular-nums tracking-tight text-[#f3eee4]", styles.amount)}>{amount}</span>
         {off > 0 ? (
-          <span className="ml-2 text-sm font-semibold text-[#e8a54b]">-{off}%</span>
+          <span className="ml-2.5 self-center rounded-full bg-[#e8a54b]/15 px-2 py-0.5 text-xs font-semibold text-[#e8a54b]">-{off}%</span>
         ) : null}
       </div>
       {mrp ? (
-        <p className="mt-1 text-sm text-[#9a9080]">
+        <p className="mt-1.5 text-sm text-[#9a9080]">
           M.R.P.:{" "}
           <span className="line-through decoration-[#9a9080]/80">
             {mrp.symbol}

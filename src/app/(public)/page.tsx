@@ -113,7 +113,7 @@ export default async function HomePage() {
 
   return (
     <div className="relative bg-[#08090B] text-[#F5F3EB]">
-      <section className="home-hero relative isolate flex h-[72svh] min-h-[30rem] max-h-[42rem] flex-col overflow-hidden sm:h-[78svh]">
+      <section className="home-hero relative isolate flex h-[76svh] min-h-[32rem] max-h-[46rem] flex-col overflow-hidden sm:h-[82svh]">
         <div aria-hidden="true" className="absolute inset-0">
           <picture>
             <source media="(orientation: landscape), (min-width: 1024px)" srcSet={heroDesktop} sizes="100vw" />
@@ -121,19 +121,20 @@ export default async function HomePage() {
           </picture>
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_38%_at_50%_58%,rgba(8,9,11,0.85)_0%,rgba(8,9,11,0.4)_65%,rgba(8,9,11,0.1)_100%)] sm:bg-[radial-gradient(ellipse_55%_60%_at_50%_50%,rgba(8,9,11,0.82)_0%,rgba(8,9,11,0.55)_55%,rgba(8,9,11,0.25)_100%)]" />
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,9,11,0.7)_0%,transparent_28%,transparent_72%,#08090B_100%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(212,175,55,0.14),transparent_42%)]" />
           <HomeGoldStreaks variant="footer" />
         </div>
 
-        <div className="relative z-[1] mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-5 pt-16 text-center sm:px-6 sm:pt-20">
+        <div className="relative z-[1] mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-5 pb-12 pt-16 text-center sm:px-6 sm:pb-14 sm:pt-20">
           <div className="home-enter flex w-full flex-col items-center">
             <BrandSeal size="sm" />
-            <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.3em] text-[#D4AF37] sm:mt-4 sm:text-[11px]">
+            <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.3em] text-[#D4AF37] sm:mt-5 sm:text-[11px]">
               Challenge · Solve · Evolve
             </p>
-            <h1 className="mt-2 max-w-[18rem] font-[family-name:var(--font-syne)] text-[1.6rem] font-bold leading-[1.15] text-[#F5F3EB] sm:max-w-2xl sm:text-[2.6rem]">
+            <h1 className="mt-3 max-w-[19rem] font-[family-name:var(--font-syne)] text-[1.75rem] font-bold leading-[1.12] tracking-tight text-[#F5F3EB] [text-wrap:balance] sm:max-w-2xl sm:text-[2.75rem] lg:text-[3.25rem]">
               Premium Intelligence <span className="text-[#D4AF37]">Puzzles</span>
             </h1>
-            <p className="mt-3 flex items-center gap-3 text-[10px] font-medium uppercase tracking-[0.22em] text-[#d8d3c6] sm:text-xs">
+            <p className="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[10px] font-medium uppercase tracking-[0.16em] text-[#d8d3c6] sm:gap-3 sm:text-xs sm:tracking-[0.22em]">
               <span aria-hidden="true" className="hidden h-px w-10 bg-gradient-to-r from-transparent to-[#D4AF37]/70 sm:block" />
               Mechanical <span className="text-[#D4AF37]">·</span> Logical <span className="text-[#D4AF37]">·</span> Educational
               <span aria-hidden="true" className="hidden h-px w-10 bg-gradient-to-l from-transparent to-[#D4AF37]/70 sm:block" />
@@ -141,7 +142,7 @@ export default async function HomePage() {
             <Link
               href="/puzzles"
               prefetch
-              className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#D4AF37] px-8 text-sm font-bold text-[#14110a] shadow-[0_12px_30px_-12px_rgba(212,175,55,0.8)] transition hover:bg-[#e2c14f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5F3EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090B] active:scale-[0.98]"
+              className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#D4AF37] px-8 text-sm font-bold text-[#14110a] shadow-[0_12px_30px_-12px_rgba(212,175,55,0.8)] transition hover:bg-[#e2c14f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5F3EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090B] active:scale-[0.98]"
             >
               Shop Now <span aria-hidden="true">→</span>
             </Link>
@@ -177,9 +178,13 @@ export default async function HomePage() {
           action="View All Puzzles"
         />
         {showcase.length ? (
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 lg:gap-5">
             {showcase.map((item, index) => (
-              <HomeReveal key={item.id} delay={index * 50} className="h-full min-w-0">
+              <HomeReveal
+                key={item.id}
+                delay={index * 50}
+                className={`h-full min-w-0 ${showcase.length % 2 && index === showcase.length - 1 ? "hidden md:block" : ""}`}
+              >
                 <ProductCard item={item} />
               </HomeReveal>
             ))}
@@ -219,8 +224,8 @@ export default async function HomePage() {
                     className="transition duration-700 ease-out group-hover:scale-[1.05]"
                   />
                   <span className="absolute inset-0 bg-gradient-to-t from-[#08090B]/95 via-[#08090B]/30 to-transparent" />
-                  <span className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 p-3">
-                    <span className="min-w-0 truncate text-sm font-semibold text-[#F5F3EB]">{category.name}</span>
+                  <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3">
+                    <span className="line-clamp-2 min-w-0 text-[13px] font-semibold leading-tight text-[#F5F3EB] sm:text-sm">{category.name}</span>
                     <span aria-hidden="true" className="text-[#D4AF37] transition group-hover:translate-x-0.5">
                       →
                     </span>
@@ -306,22 +311,24 @@ export default async function HomePage() {
 
 function SectionHeading({ title, text, href, action }: { title: ReactNode; text?: string; href?: string; action?: string }) {
   return (
-    <HomeReveal className="flex items-end justify-between gap-4">
-      <div className="min-w-0">
-        <span aria-hidden="true" className="mb-3 block h-0.5 w-10 rounded-full bg-[#D4AF37]" />
-        <h2 className="font-[family-name:var(--font-syne)] text-2xl font-bold text-[#F5F3EB] sm:text-3xl">{title}</h2>
-        {text ? <p className="mt-1.5 text-sm text-[#bdb7aa]">{text}</p> : null}
-      </div>
-      {href && action ? (
-        <Link
-          href={href}
-          prefetch
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#D4AF37]/50 px-3.5 py-2 text-xs font-semibold text-[#D4AF37] transition hover:bg-[#D4AF37]/10 sm:px-4 sm:text-sm"
-        >
-          <span className="sm:hidden">View All</span>
-          <span className="hidden sm:inline">{action}</span>
-          <span aria-hidden="true">→</span>
-        </Link>
+    <HomeReveal>
+      <span aria-hidden="true" className="mb-3 block h-0.5 w-10 rounded-full bg-[#D4AF37]" />
+      <h2 className="font-[family-name:var(--font-syne)] text-[1.6rem] font-bold leading-tight text-[#F5F3EB] sm:text-3xl">{title}</h2>
+      {text || (href && action) ? (
+        <div className="mt-1.5 flex items-center justify-between gap-4">
+          {text ? <p className="min-w-0 text-sm text-[#bdb7aa]">{text}</p> : <span />}
+          {href && action ? (
+            <Link
+              href={href}
+              prefetch
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#D4AF37]/50 px-3.5 py-2 text-xs font-semibold text-[#D4AF37] transition hover:bg-[#D4AF37]/10 sm:px-4 sm:text-sm"
+            >
+              <span className="sm:hidden">View All</span>
+              <span className="hidden sm:inline">{action}</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          ) : null}
+        </div>
       ) : null}
     </HomeReveal>
   );

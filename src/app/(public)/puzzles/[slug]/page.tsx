@@ -12,10 +12,12 @@ import { getAccountSession } from "@/lib/account";
 import { prisma } from "@/lib/db";
 import type { SlugProps } from "@/lib/page-types";
 import { isInStock, stockLabel } from "@/lib/inventory";
-import { PriceDisplay, PriceInline } from "@/components/site/price";
+import { PriceDisplay } from "@/components/site/price";
 import { discountPercent, ratingOf } from "@/lib/utils";
 import { parseVideo } from "@/lib/video";
-import { getSettings } from "@/lib/queries";
+import { getSettings, puzzleCard } from "@/lib/queries";
+import { ProductCard } from "@/components/site/product-card";
+import { freeShippingNote } from "@/lib/shipping";
 import { whatsappLink } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "@/components/site/whatsapp-float";
 import { absoluteUrl, jsonLdHtml, oneYearFromToday, plainText, rupees } from "@/lib/seo";
@@ -251,7 +253,7 @@ export default async function PuzzlePage({ params }: Props) {
                         ) : (
                           <p className="text-lg text-[#9a9080]">Price not set</p>
                         )}
-                        <p className="mt-2 text-xs text-[#9a9080]">Inclusive of all taxes · Free shipping over ₹4,200</p>
+                        <p className="mt-2 text-xs text-[#9a9080]">Inclusive of all taxes · {freeShippingNote(settings)}</p>
                       </div>
                       {puzzle.brand || puzzle.sku ? (
                         <p className="text-xs text-[#9a9080]">
@@ -379,40 +381,11 @@ export default async function PuzzlePage({ params }: Props) {
               </Link>
             </div>
             <ul className="mt-7 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
-              {related.map((item) => {
-                const rating = ratingOf(item.reviews);
-                return (
-                  <li key={item.id}>
-                    <Link
-                      href={`/puzzles/${item.slug}`}
-                      className="group block min-w-0 overflow-hidden rounded-2xl border border-[#d4af37]/20 bg-[#12100c] transition duration-300 hover:-translate-y-1 hover:border-[#d4af37]/45 hover:shadow-[0_22px_50px_-34px_rgba(201,162,39,0.2)]"
-                    >
-                      <span className="relative block aspect-square overflow-hidden bg-[#1a1612] p-3">
-                        <span className="relative block h-full w-full">
-                          <Cover
-                            src={item.images[0]?.imageUrl}
-                            alt=""
-                            fit="contain"
-                            sizes="25vw"
-                            className="transition duration-500 group-hover:scale-105"
-                          />
-                        </span>
-                      </span>
-                      <span className="block p-3.5">
-                        <span className="block text-sm font-semibold text-[#f3eee4]">{item.name}</span>
-                        {item.priceCents ? (
-                          <span className="mt-1 block text-[#d7cfc2]">
-                            <PriceInline cents={item.priceCents} className="text-sm" />
-                          </span>
-                        ) : null}
-                        <span className="mt-1.5 block">
-                          <Stars value={rating.rating} count={rating.reviewCount} />
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
+              {related.map((item) => (
+                <li key={item.id} className="h-full min-w-0">
+                  <ProductCard item={puzzleCard(item)} />
+                </li>
+              ))}
             </ul>
             <Link
               href={`/puzzles?category=${encodeURIComponent(puzzle.category.slug)}`}
@@ -430,20 +403,27 @@ export default async function PuzzlePage({ params }: Props) {
           </h2>
           <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-6">
             <div className="h-fit rounded-2xl border border-[#D4AF37]/20 bg-[#151515] p-5 sm:p-6">
-              <div className="flex items-end gap-3">
-                <span className="font-[family-name:var(--font-display)] text-5xl font-semibold leading-none text-[#f3eee4]">
-                  {summary.reviewCount ? summary.rating.toFixed(1) : "0.0"}
-                </span>
-                <span className="pb-1 text-sm text-[#8a8276]">out of 5</span>
-              </div>
-              <div className="mt-3">
-                <RatingStars value={summary.rating} />
-              </div>
-              <p className="mt-2 text-sm text-[#bdb7aa]">
-                {summary.reviewCount
-                  ? `Based on ${summary.reviewCount} ${summary.reviewCount === 1 ? "review" : "reviews"}`
-                  : "No reviews yet"}
-              </p>
+              {summary.reviewCount ? (
+                <>
+                  <div className="flex items-end gap-3">
+                    <span className="font-[family-name:var(--font-display)] text-5xl font-semibold leading-none text-[#f3eee4]">
+                      {summary.rating.toFixed(1)}
+                    </span>
+                    <span className="pb-1 text-sm text-[#8a8276]">out of 5</span>
+                  </div>
+                  <div className="mt-3">
+                    <RatingStars value={summary.rating} />
+                  </div>
+                  <p className="mt-2 text-sm text-[#bdb7aa]">
+                    Based on {summary.reviewCount} {summary.reviewCount === 1 ? "review" : "reviews"}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="font-[family-name:var(--font-display)] text-2xl font-semibold text-[#f3eee4]">No reviews yet</p>
+                  <p className="mt-2 text-sm text-[#bdb7aa]">Bought this puzzle? Share how it went for other solvers.</p>
+                </>
+              )}
               <ul className="mt-5 space-y-2">
                 {ratingBars.map((bar) => (
                   <li key={bar.star} className="flex items-center gap-3 text-xs text-[#bdb7aa]">

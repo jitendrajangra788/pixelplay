@@ -44,7 +44,7 @@ function photoCard(photo: PhotoWithCategory): CatalogCard {
   };
 }
 
-function puzzleCard(puzzle: {
+export function puzzleCard(puzzle: {
   id: string;
   name: string;
   slug: string;

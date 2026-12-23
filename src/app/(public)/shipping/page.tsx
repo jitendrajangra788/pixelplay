@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PageHeader, PageShell, PolicyCard, StoreTrustStrip } from "@/components/site/chrome";
 import { getSettings } from "@/lib/queries";
 import { storeButtonClass, storeGhostClass } from "@/lib/styles";
-import { formatMoney } from "@/lib/utils";
+import { shippingPolicySummary } from "@/lib/shipping";
 
 export const metadata: Metadata = {
   title: "Shipping & Returns",
@@ -13,8 +13,6 @@ export const metadata: Metadata = {
 
 export default async function ShippingPage() {
   const settings = await getSettings();
-  const freeAt = formatMoney(settings.freeShippingCents);
-  const flat = formatMoney(settings.flatShippingCents);
 
   return (
     <PageShell>
@@ -47,11 +45,7 @@ export default async function ShippingPage() {
         </PolicyCard>
 
         <PolicyCard title="Shipping rates">
-          <p>
-            {settings.flatShippingCents <= 0
-              ? "Shipping is free on every order."
-              : `Shipping is free on orders of ${freeAt} or more. Smaller orders include a flat ${flat} fee, shown before you pay.`}
-          </p>
+          <p>{shippingPolicySummary(settings)}</p>
           {settings.shippingPolicy.trim() ? <p className="whitespace-pre-line">{settings.shippingPolicy}</p> : null}
         </PolicyCard>
 
