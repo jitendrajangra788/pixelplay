@@ -31,7 +31,7 @@ const photo = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit
 async function main() {
   const email = (process.env.ADMIN_EMAIL || "admin@nexora.gg").toLowerCase();
   const password = process.env.ADMIN_PASSWORD || "Admin@12345";
-  const name = process.env.ADMIN_NAME || "Nexora Admin";
+  const name = process.env.ADMIN_NAME || "A3 IQ Puzzle Admin";
   const existingAdmin = await prisma.admin.findUnique({ where: { email } });
   if (!existingAdmin) {
     await prisma.admin.create({

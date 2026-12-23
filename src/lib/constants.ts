@@ -47,14 +47,19 @@ export const adminNav = [
     ],
   },
   {
-    title: "Store",
+    title: "Settings",
     items: [
-      { href: "/admin/settings", label: "Website" },
-      { href: "/admin/settings/commerce", label: "Commerce" },
-      { href: "/admin/integrations", label: "Integrations" },
+      { href: "/admin/settings", label: "Website & branding" },
+      { href: "/admin/settings/commerce", label: "Payments & shipping" },
       { href: "/admin/seo", label: "SEO" },
-      { href: "/admin/staff", label: "Staff" },
-      { href: "/admin/audit", label: "Audit log" },
+      { href: "/admin/integrations", label: "Integrations" },
+    ],
+  },
+  {
+    title: "Team",
+    items: [
+      { href: "/admin/staff", label: "Staff & roles" },
+      { href: "/admin/audit", label: "Activity log" },
     ],
   },
 ] as const;

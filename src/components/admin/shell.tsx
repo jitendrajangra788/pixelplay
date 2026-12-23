@@ -32,10 +32,20 @@ const groupIcons: Record<string, React.ReactNode> = {
       <path d="M15 4v4h4 M9 13h6 M9 17h4" strokeLinecap="round" strokeLinejoin="round" />
     </>
   ),
-  Store: (
+  Settings: (
     <>
-      <circle cx="12" cy="12" r="8" />
-      <path d="M3 12h18 M12 4a14 14 0 0 1 0 16 M12 4a14 14 0 0 0 0 16" strokeLinecap="round" />
+      <circle cx="12" cy="12" r="3" />
+      <path
+        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  Team: (
+    <>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20a6.5 6.5 0 0 1 13 0 M16 4.6a3.5 3.5 0 0 1 0 6.8 M18 14.5a6.5 6.5 0 0 1 3.5 5.5" strokeLinecap="round" strokeLinejoin="round" />
     </>
   ),
 };
@@ -198,7 +208,7 @@ export function AdminShell({
                       }}
                       className={cn(
                         "relative mx-auto grid h-10 w-10 place-items-center rounded-xl transition",
-                        groupActive ? "bg-[#c9a227] text-[#1c1f26]" : "bg-white/[0.04] text-white/65 hover:bg-white/[0.08] hover:text-white",
+                        groupActive ? "bg-[#c9a227]/20 text-[#e6cf8a] ring-1 ring-[#c9a227]/30" : "bg-white/[0.04] text-white/65 hover:bg-white/[0.08] hover:text-white",
                       )}
                     >
                       <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
@@ -224,7 +234,7 @@ export function AdminShell({
                     <span
                       className={cn(
                         "grid h-8 w-8 shrink-0 place-items-center rounded-lg transition",
-                        groupActive || isOpen ? "bg-[#c9a227] text-[#1c1f26]" : "bg-white/[0.05] text-white/55",
+                        groupActive || isOpen ? "bg-[#c9a227]/20 text-[#e6cf8a]" : "bg-white/[0.05] text-white/55",
                       )}
                     >
                       <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -259,13 +269,13 @@ export function AdminShell({
                               onClick={() => setOpen(false)}
                               className={cn(
                                 "relative flex items-center gap-2 rounded-lg px-2.5 py-[0.4rem] text-[12.5px] leading-snug transition",
-                                isActive ? "bg-[#c9a227] font-semibold text-[#1c1f26] shadow-[0_6px_16px_-10px_rgba(201,162,39,0.9)]" : "text-white/55 hover:bg-white/[0.05] hover:text-white",
+                                isActive ? "bg-[#c9a227]/[0.14] font-semibold text-[#ecd9a0] ring-1 ring-inset ring-[#c9a227]/25" : "text-white/55 hover:bg-white/[0.05] hover:text-white",
                               )}
                             >
                               <span
                                 className={cn(
                                   "absolute -left-[0.95rem] top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full",
-                                  isActive ? "bg-[#c9a227] ring-2 ring-[#16181e]" : "bg-white/25",
+                                  isActive ? "bg-[#d9bf72] ring-2 ring-[#16181e]" : "bg-white/25",
                                 )}
                               />
                               <span className="truncate">{item.label}</span>
@@ -273,7 +283,7 @@ export function AdminShell({
                                 <span
                                   className={cn(
                                     "ml-auto rounded-full px-1.5 py-0.5 text-[9px] font-semibold",
-                                    isActive ? "bg-[#1c1f26] text-[#c9a227]" : "bg-[#c9a227]/20 text-[#e4c65a]",
+                                    isActive ? "bg-[#c9a227]/25 text-[#ecd9a0]" : "bg-[#c9a227]/20 text-[#e4c65a]",
                                   )}
                                 >
                                   {badgeCount}
@@ -448,6 +458,8 @@ export function AdminHeader({
 }
 
 const allNavLinks: { href: string; label: string }[] = adminNav.flatMap((group) => group.items.map(({ href, label }) => ({ href, label })));
+/** Settings pages are siblings even though /admin/settings/commerce sits under /admin/settings. */
+const siblingRoots = new Set(["/admin/settings"]);
 const extraPages: Record<string, string> = {
   "/admin/password": "Account security",
   "/admin/customers/campaign": "Email campaign",
@@ -467,7 +479,9 @@ function adminTrail(pathname: string): { crumbs: Crumb[]; back: { href: string; 
   if (path === "/admin" || !path.startsWith("/admin/")) return null;
   const dashboard = { href: "/admin", label: "Dashboard" };
   const ancestors = allNavLinks
-    .filter((link) => link.href !== "/admin" && (path === link.href || path.startsWith(`${link.href}/`)))
+    .filter(
+      (link) => link.href !== "/admin" && (path === link.href || (path.startsWith(`${link.href}/`) && !siblingRoots.has(link.href))),
+    )
     .sort((a, b) => a.href.length - b.href.length);
   const section = ancestors[ancestors.length - 1];
 

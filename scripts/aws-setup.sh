@@ -49,7 +49,7 @@ if [ ! -f "$APP_DIR/.env" ]; then
 DATABASE_URL="postgresql://${DB_USER}:${DB_PASS}@127.0.0.1:5432/${DB_NAME}?schema=public"
 AUTH_SECRET="${AUTH_SECRET}"
 ADMIN_EMAIL="admin@pixelplay.in"
-ADMIN_NAME="PixelPlay Admin"
+ADMIN_NAME="A3 IQ Puzzle Admin"
 ADMIN_PASSWORD="Admin@12345"
 NEXT_PUBLIC_SITE_URL="http://${SERVER_IP}"
 EOF

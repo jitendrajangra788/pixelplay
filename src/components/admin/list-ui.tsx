@@ -148,8 +148,8 @@ export function AdminSearchBar({
 
 export function AdminSettingsTabs({ active }: { active: "website" | "commerce" | "seo" | "integrations" }) {
   const tabs = [
-    { id: "website" as const, href: "/admin/settings", label: "Website", hint: "Brand · About · Contact" },
-    { id: "commerce" as const, href: "/admin/settings/commerce", label: "Commerce", hint: "Shipping · Tax · Pay" },
+    { id: "website" as const, href: "/admin/settings", label: "Website & branding", hint: "Brand · About · Contact" },
+    { id: "commerce" as const, href: "/admin/settings/commerce", label: "Payments & shipping", hint: "Shipping · Tax · Pay" },
     { id: "seo" as const, href: "/admin/seo", label: "SEO", hint: "Titles · Meta" },
     { id: "integrations" as const, href: "/admin/integrations", label: "Integrations", hint: "Keys · Gateways" },
   ];
