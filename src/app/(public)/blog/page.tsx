@@ -221,7 +221,7 @@ export default async function BlogPage({ searchParams }: SearchProps) {
 const chipClass =
   "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e4c65a]/60";
 const chipIdle = "border-[#d4af37]/30 bg-[#12100c] text-[#e8e2d6] hover:border-[#d4af37]/60 hover:text-[#e8d48a]";
-const chipActive = "border-transparent bg-gradient-to-b from-[#e4c65a] to-[#b8962e] text-[#1a1408] [&>span]:bg-black/15 [&>span]:text-[#1a1408]";
+const chipActive = "border-transparent bg-gradient-to-b from-[#e4c65a] to-[#b8962e] text-[#1a1408] [&>span]:bg-[#1a1408]/15 [&>span]:text-[#1a1408]";
 const countClass = "rounded-full bg-[#d4af37]/12 px-1.5 text-[11px] font-semibold text-[#d4af37]";
 
 const loadPosts = unstable_cache(
