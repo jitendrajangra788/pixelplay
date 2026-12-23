@@ -130,8 +130,8 @@ export default async function AccountPage({ searchParams }: SearchProps) {
         {stats.map((stat) => (
           <div key={stat.label} className={`${cardClass} p-4 sm:p-5`}>
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9a9080]">{stat.label}</p>
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-[#d4af37]/10 text-[#e8d48a]">
+              <p className="min-w-0 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#9a9080] sm:text-[11px] sm:tracking-[0.16em]">{stat.label}</p>
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#d4af37]/10 text-[#e8d48a]">
                 <Icon d={stat.icon} className="h-4 w-4" />
               </span>
             </div>

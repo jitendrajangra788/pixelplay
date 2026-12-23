@@ -146,7 +146,16 @@ export default async function ContactPage() {
                   {channel.icon}
                 </span>
                 <span className="mt-3 text-sm font-semibold text-[#F5F3EB] sm:mt-4 sm:text-base">{channel.title}</span>
-                <span className="mt-0.5 break-words text-xs leading-5 text-[#9a9080] sm:text-sm">{channel.value}</span>
+                <span className="mt-0.5 break-words text-xs leading-5 text-[#9a9080] sm:text-sm">
+                  {channel.value.includes("@") ? (
+                    <>
+                      {channel.value.split("@")[0]}@<wbr />
+                      {channel.value.split("@").slice(1).join("@")}
+                    </>
+                  ) : (
+                    channel.value
+                  )}
+                </span>
                 <span className="mt-auto inline-flex items-center gap-1 pt-3 text-xs font-semibold text-[#D4AF37] sm:text-sm">
                   {channel.action}
                   <span aria-hidden="true" className="transition group-hover:translate-x-0.5">

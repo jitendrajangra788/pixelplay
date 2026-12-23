@@ -40,7 +40,7 @@ export function OrderInvoice({
   const code = orderCode(order.id);
 
   return (
-    <div className="mx-auto w-full max-w-3xl bg-white p-6 text-neutral-900 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.5)] sm:p-10 print:p-0 print:shadow-none">
+    <div className="mx-auto w-full max-w-3xl bg-white p-4 text-neutral-900 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.5)] sm:p-10 print:p-0 print:shadow-none">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-neutral-900 pb-6">
         <div>
           <p className="font-[family-name:var(--font-syne)] text-2xl font-bold tracking-tight">{siteName}</p>
@@ -84,20 +84,20 @@ export function OrderInvoice({
 
       <table className="w-full border-collapse text-sm">
         <thead>
-          <tr className="border-y border-neutral-200 text-left text-xs uppercase tracking-[0.12em] text-neutral-400">
-            <th className="py-3 pr-4 font-semibold">Item</th>
-            <th className="px-4 py-3 text-right font-semibold">Qty</th>
-            <th className="px-4 py-3 text-right font-semibold">Rate</th>
-            <th className="py-3 pl-4 text-right font-semibold">Amount</th>
+          <tr className="whitespace-nowrap border-y border-neutral-200 text-left text-[11px] uppercase tracking-wide text-neutral-400 sm:text-xs sm:tracking-[0.12em]">
+            <th className="py-3 pr-2 font-semibold sm:pr-4">Item</th>
+            <th className="px-2 py-3 text-right font-semibold sm:px-4">Qty</th>
+            <th className="px-2 py-3 text-right font-semibold sm:px-4">Rate</th>
+            <th className="py-3 pl-2 text-right font-semibold sm:pl-4">Amount</th>
           </tr>
         </thead>
         <tbody>
           {order.items.map((item, index) => (
-            <tr key={index} className="border-b border-neutral-100">
-              <td className="py-3 pr-4 font-medium">{item.title}</td>
-              <td className="px-4 py-3 text-right tabular-nums">{item.quantity}</td>
-              <td className="px-4 py-3 text-right tabular-nums">{formatMoney(item.priceCents)}</td>
-              <td className="py-3 pl-4 text-right tabular-nums">{formatMoney(item.priceCents * item.quantity)}</td>
+            <tr key={index} className="border-b border-neutral-100 align-top">
+              <td className="break-words py-3 pr-2 font-medium sm:pr-4">{item.title}</td>
+              <td className="whitespace-nowrap px-2 py-3 text-right tabular-nums sm:px-4">{item.quantity}</td>
+              <td className="whitespace-nowrap px-2 py-3 text-right tabular-nums sm:px-4">{formatMoney(item.priceCents)}</td>
+              <td className="whitespace-nowrap py-3 pl-2 text-right tabular-nums sm:pl-4">{formatMoney(item.priceCents * item.quantity)}</td>
             </tr>
           ))}
         </tbody>

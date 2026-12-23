@@ -150,7 +150,7 @@ export default async function AboutPage() {
                 index === 2 ? "lg:border-l" : ""
               }`}
             >
-              <p className="lux-gold-text font-[family-name:var(--font-syne)] text-[1.6rem] font-bold leading-tight sm:text-3xl">{stat.value}</p>
+              <p className="lux-gold-text whitespace-nowrap font-[family-name:var(--font-syne)] text-[1.35rem] font-bold leading-tight min-[380px]:text-[1.6rem] sm:text-3xl">{stat.value}</p>
               <p className="mt-1 text-[11px] leading-4 text-[#bdb7aa] sm:text-sm sm:leading-5">{stat.label}</p>
             </li>
           ))}
