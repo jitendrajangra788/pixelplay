@@ -196,7 +196,7 @@ export default async function ContactPage() {
                 rel="noreferrer"
                 className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[#D4AF37] hover:underline"
               >
-                Open in Google Maps <span aria-hidden="true">↗</span>
+                View in Google Maps <span aria-hidden="true">↗</span>
               </a>
             </div>
           </div>

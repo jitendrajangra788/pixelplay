@@ -128,7 +128,7 @@ export default async function AdminCustomersPage({ searchParams }: SearchProps) 
                   <p className="mt-0.5 font-semibold tabular-nums text-neutral-950">{formatMoney(customer.lifetimeCents)}</p>
                 </div>
                 <Link href={`/admin/customers/${customer.id}`} className={compactGhostButtonClass}>
-                  Open
+                  View
                 </Link>
               </div>
             </div>

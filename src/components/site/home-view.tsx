@@ -223,7 +223,7 @@ export function HomeView({ data }: { data: HomePageData }) {
           <div className="mt-6 rounded-2xl border border-dashed border-[#D4AF37]/30 bg-[#151515] px-5 py-8 text-center">
             <p className="text-sm text-[#bdb7aa]">No puzzles published yet.</p>
             <Link href="/puzzles" className="mt-3 inline-flex rounded-full bg-[#D4AF37] px-5 py-2.5 text-xs font-bold text-[#14110a]">
-              Open shop
+              View shop
             </Link>
           </div>
         )}

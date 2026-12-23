@@ -91,13 +91,15 @@ export function AdminShell({
     return visibleNav[0]?.title ?? "";
   }, [visibleNav, pathname, navHrefs]);
 
-  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const [openGroup, setOpenGroup] = useState<string | null>(activeGroupTitle || null);
+  const [syncedGroupTitle, setSyncedGroupTitle] = useState(activeGroupTitle);
 
-  useEffect(() => {
+  if (syncedGroupTitle !== activeGroupTitle) {
+    setSyncedGroupTitle(activeGroupTitle);
     if (activeGroupTitle) setOpenGroup(activeGroupTitle);
-  }, [activeGroupTitle]);
+  }
 
-  const currentOpen = openGroup ?? activeGroupTitle;
+  const currentOpen = openGroup;
 
   function toggleGroup(title: string) {
     setOpenGroup((current) => (current === title ? null : title));
@@ -156,7 +158,7 @@ export function AdminShell({
           </button>
         ) : null}
 
-        <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 py-3" aria-label="Admin">
+        <nav className="min-h-0 flex-1 [scrollbar-color:transparent_transparent] [scrollbar-width:thin] hover:[scrollbar-color:rgb(255_255_255/0.16)_transparent] overflow-y-auto overscroll-contain px-2.5 py-3" aria-label="Admin">
           <div className="flex flex-col gap-1">
             {visibleNav.map((group) => {
               const isOpen = currentOpen === group.title;

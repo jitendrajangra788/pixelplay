@@ -28,7 +28,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
               type="button"
               className="group relative block aspect-[4/3] w-full overflow-hidden rounded-xl border border-white/10 text-left sm:rounded-2xl"
               onClick={() => setIndex(itemIndex)}
-              aria-label={`Open photo: ${item.title}`}
+              aria-label={`View photo: ${item.title}`}
             >
               <Cover src={item.imageUrl} alt={item.title} className="transition duration-500 group-hover:scale-105" />
               <span className="media-label absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/90 to-transparent p-2 pt-8 sm:p-3 sm:pt-10">

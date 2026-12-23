@@ -66,7 +66,7 @@ export function HomepageForm({
         <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-medium text-emerald-800" role="status">
           Published — the homepage is live now.{" "}
           <Link href="/" target="_blank" className="font-semibold underline underline-offset-2">
-            Open homepage ↗
+            View homepage ↗
           </Link>
         </p>
       ) : notice === "discarded" ? (
@@ -409,7 +409,7 @@ function HomePreview({ version, hasDraft }: { version: string; hasDraft: boolean
       </div>
       <div className="flex justify-end">
         <Link href="/preview/homepage" target="_blank" className={cn(ghostButtonClass, "text-xs")}>
-          Open full preview ↗
+          View full preview ↗
         </Link>
       </div>
     </AdminFormCard>

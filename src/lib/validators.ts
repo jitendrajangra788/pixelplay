@@ -204,7 +204,7 @@ export const puzzleSchema = z.object({
   published: z.boolean(),
   seoTitle: optionalText(120),
   seoDescription: optionalText(320),
-  focusKeyword: optionalText(80),
+  focusKeyword: optionalText(160),
   videoUrl: z.string().trim().max(300).optional().or(z.literal("")),
   summary: optionalText(2000),
   steps: optionalText(8000),

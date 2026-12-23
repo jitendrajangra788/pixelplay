@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FormStatus } from "@/components/admin/fields";
 import { initialState } from "@/lib/action-state";
 import { updateOrderStatus } from "@/lib/actions/orders-admin";
 import { ORDER_STATUSES, normalizeStatus, statusLabel } from "@/lib/order-tracking";
 import { compactButtonClass, compactGhostButtonClass, fieldClass } from "@/lib/styles";
+import { useDismissible } from "@/lib/use-dismissible";
 import { cn } from "@/lib/utils";
 
 const FLOW = ["paid", "packing", "shipped", "delivered"] as const;
@@ -41,11 +42,14 @@ export function OrderStatusForm({
   packedAt,
   paidAt,
   compact = false,
+  row = false,
 }: {
   orderId: string;
   status: string;
   showRestock?: boolean;
   compact?: boolean;
+  /** One-line list-row control: next-step button plus a menu with the full status picker. */
+  row?: boolean;
   deliveredAt?: Date | string | null;
   shippedAt?: Date | string | null;
   packedAt?: Date | string | null;
@@ -60,9 +64,65 @@ export function OrderStatusForm({
   const feedback = state.message || quickState.message ? (state.message ? state : quickState) : state;
   const flowIndex = FLOW.indexOf(current as (typeof FLOW)[number]);
 
+  const menuRef = useRef<HTMLDivElement>(null);
+  const closeMenu = useCallback(() => setAdvanced(false), []);
+  useDismissible(row && advanced, closeMenu, menuRef);
+
   useEffect(() => {
     if (state.ok || quickState.ok) router.refresh();
   }, [state.ok, state.message, quickState.ok, quickState.message, router]);
+
+  if (row) {
+    const idle = current === "pending" ? "Awaiting payment" : current === "delivered" ? "Completed" : "Closed";
+    return (
+      <div ref={menuRef} className="relative">
+        <div className="flex items-center gap-1.5">
+          {next ? (
+            <form action={quickAction}>
+              <input type="hidden" name="orderId" value={orderId} />
+              <input type="hidden" name="status" value={next} />
+              <button type="submit" className={cn(compactButtonClass, "whitespace-nowrap")}>
+                {stepMeta(next).action}
+              </button>
+            </form>
+          ) : (
+            <span className="whitespace-nowrap text-xs text-neutral-500">{idle}</span>
+          )}
+          <button
+            type="button"
+            aria-label={current === "pending" ? "Mark paid manually" : "Change status"}
+            aria-expanded={advanced}
+            title={current === "pending" ? "Mark paid manually" : "Change status"}
+            onClick={() => setAdvanced((v) => !v)}
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-neutral-200 text-neutral-500 transition hover:border-neutral-300 hover:bg-neutral-50 hover:text-neutral-900"
+          >
+            <span aria-hidden="true" className="text-base leading-none">⋯</span>
+          </button>
+        </div>
+        {advanced ? (
+          <div className="absolute right-0 top-full z-30 mt-1.5 w-max max-w-[19rem] rounded-xl border border-neutral-200 bg-white p-3 shadow-[0_16px_40px_-16px_rgba(15,23,42,0.35)]">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
+              {current === "pending" ? "Mark paid manually" : "Change status"}
+            </p>
+            <StatusSelectForm
+              orderId={orderId}
+              status={status}
+              showRestock={showRestock}
+              action={(formData) => {
+                setAdvanced(false);
+                action(formData);
+              }}
+            />
+          </div>
+        ) : null}
+        {feedback.message && !feedback.ok ? (
+          <div className="mt-1.5">
+            <FormStatus state={feedback} />
+          </div>
+        ) : null}
+      </div>
+    );
+  }
 
   if (compact) {
     const doneIndex = flowIndex + 1;

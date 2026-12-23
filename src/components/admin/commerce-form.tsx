@@ -204,7 +204,7 @@ export function CommerceForm({
           >
             {notifyConfigured ? "Notify email is set." : "No notify email yet."}{" "}
             <Link href="/admin/integrations" className="font-semibold text-[#8f7320] hover:underline">
-              Open Integrations →
+              View Integrations →
             </Link>
           </div>
 

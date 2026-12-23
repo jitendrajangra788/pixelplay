@@ -24,7 +24,6 @@ html {
 html.scroll-locked {
   scroll-behavior: auto;
 }
-
 body {
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;

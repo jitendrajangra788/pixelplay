@@ -22,6 +22,7 @@ import { whatsappLink } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "@/components/site/whatsapp-float";
 import { absoluteUrl, jsonLdHtml, oneYearFromToday, plainText, rupees } from "@/lib/seo";
 import { siteUrl } from "@/lib/utils";
+import { parseSpecs, productDetailRows } from "@/lib/specs";
 
 type Props = SlugProps;
 
@@ -46,14 +47,30 @@ function RatingStars({ value, size = "md" }: { value: number; size?: "sm" | "md"
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const puzzle = await prisma.puzzle.findUnique({ where: { slug } });
+  const puzzle = await prisma.puzzle.findUnique({ where: { slug }, include: { category: { select: { name: true } } } });
   if (!puzzle || !puzzle.published) return { title: "Puzzle", robots: { index: false } };
+  const { siteName } = await getSettings();
   const title = puzzle.seoTitle || puzzle.name;
+  const hasSiteName = title.toLowerCase().includes(siteName.toLowerCase());
   const description = plainText(puzzle.seoDescription || puzzle.shortDescription || puzzle.description, 160);
   const url = `/puzzles/${puzzle.slug}`;
+  const brand = puzzle.brand || "A3 IQ Puzzle";
+  const puzzleType = parseSpecs(puzzle.specsText).rows.find((row) => /^(puzzle )?type$/i.test(row.label))?.value;
+  const keywords = [
+    ...puzzle.focusKeyword.split(","),
+    puzzle.name,
+    puzzleType ? `${puzzleType} puzzle` : "",
+    puzzle.category.name,
+    brand,
+    "wooden IQ puzzle",
+    "brain teaser",
+  ]
+    .map((keyword) => keyword.trim())
+    .filter((keyword, index, all) => keyword && all.findIndex((other) => other.toLowerCase() === keyword.toLowerCase()) === index);
   return {
-    title,
+    title: hasSiteName ? { absolute: title } : title,
     description,
+    keywords,
     alternates: { canonical: url },
     openGraph: {
       type: "website",
@@ -66,9 +83,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
     },
-    other: puzzle.priceCents
-      ? { "product:price:amount": rupees(puzzle.priceCents), "product:price:currency": "INR" }
-      : undefined,
+    other: {
+      "product:brand": brand,
+      "product:availability": isInStock(puzzle) ? "in stock" : "out of stock",
+      "product:condition": "new",
+      "product:category": puzzle.category.name,
+      "product:retailer_item_id": puzzle.sku || puzzle.slug,
+      ...(puzzle.priceCents ? { "product:price:amount": rupees(puzzle.priceCents), "product:price:currency": "INR" } : {}),
+    },
   };
 }
 
@@ -104,8 +126,11 @@ export default async function PuzzlePage({ params }: Props) {
   const mine = account ? puzzle.reviews.find((review) => review.user.id === account.id) : undefined;
   const available = isInStock(puzzle);
   const productVideo = puzzle.productVideoUrl ? parseVideo(puzzle.productVideoUrl) : null;
+  const details = productDetailRows(puzzle);
+  const keyDetails = details.rows.filter((row) => row.label !== "SKU").slice(0, 6);
+  const material = details.rows.find((row) => /^material$/i.test(row.label))?.value;
+  const color = details.rows.find((row) => /^colou?r$/i.test(row.label))?.value;
   const detailBlocks = [
-    { title: "Specifications", body: puzzle.specsText },
     { title: "Features", body: puzzle.featuresText },
     { title: "Benefits", body: puzzle.benefitsText },
     { title: "Warranty", body: puzzle.warrantyText },
@@ -128,6 +153,15 @@ export default async function PuzzlePage({ params }: Props) {
         mpn: puzzle.sku || undefined,
         category: puzzle.category.name,
         brand: { "@type": "Brand", name: puzzle.brand || "A3 IQ Puzzle" },
+        material: material || undefined,
+        color: color || undefined,
+        weight: puzzle.weightGrams ? { "@type": "QuantitativeValue", value: puzzle.weightGrams, unitCode: "GRM" } : undefined,
+        depth: puzzle.lengthMm ? { "@type": "QuantitativeValue", value: puzzle.lengthMm, unitCode: "MMT" } : undefined,
+        width: puzzle.widthMm ? { "@type": "QuantitativeValue", value: puzzle.widthMm, unitCode: "MMT" } : undefined,
+        height: puzzle.heightMm ? { "@type": "QuantitativeValue", value: puzzle.heightMm, unitCode: "MMT" } : undefined,
+        additionalProperty: details.rows
+          .filter((row) => !["Brand", "Category", "SKU"].includes(row.label))
+          .map((row) => ({ "@type": "PropertyValue", name: row.label, value: row.value })),
         offers: puzzle.priceCents
           ? {
               "@type": "Offer",
@@ -296,6 +330,30 @@ export default async function PuzzlePage({ params }: Props) {
               }
             />
 
+            {keyDetails.length ? (
+              <section className="mt-6 border-t border-[#d4af37]/15 pt-5" aria-labelledby="key-details-title">
+                <h2 id="key-details-title" className="text-sm font-semibold tracking-wide text-[#f3eee4]">
+                  Key specifications
+                </h2>
+                <dl className="mt-3 grid grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)]">
+                  {keyDetails.map((row, index) => (
+                    <div key={`${row.label}-${index}`} className="contents">
+                      <dt className="font-semibold text-[#e9e2d4]">{row.label}</dt>
+                      <dd className="min-w-0 break-words text-[#b7aea0]">{row.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {details.rows.length > keyDetails.length || details.notes.length ? (
+                  <a
+                    href="#product-details"
+                    className="mt-3 inline-flex text-xs font-semibold text-[#e8d48a] underline decoration-[#c9a227]/50 underline-offset-4 hover:decoration-[#c9a227]"
+                  >
+                    See all specifications ↓
+                  </a>
+                ) : null}
+              </section>
+            ) : null}
+
             {detailBlocks.length ? (
               <div className="mt-2 divide-y divide-[#d4af37]/15 border-b border-[#d4af37]/15">
                 {detailBlocks.map((block) => (
@@ -311,6 +369,46 @@ export default async function PuzzlePage({ params }: Props) {
             ) : null}
           </div>
         </div>
+
+        {details.rows.length ? (
+          <section id="product-details" className="mt-16 scroll-mt-24 sm:mt-20" aria-labelledby="product-details-title">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">Specifications</p>
+            <h2
+              id="product-details-title"
+              className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-[#f3eee4] sm:text-3xl"
+            >
+              Product information
+            </h2>
+            <div className="mt-6 grid gap-5 lg:grid-cols-2 lg:gap-6">
+              {[details.rows.slice(0, Math.ceil(details.rows.length / 2)), details.rows.slice(Math.ceil(details.rows.length / 2))]
+                .filter((half) => half.length)
+                .map((half, column) => (
+                  <table key={column} className="w-full overflow-hidden rounded-2xl border border-[#D4AF37]/20 bg-[#151515] text-sm">
+                    <tbody className="divide-y divide-[#D4AF37]/10">
+                      {half.map((row, index) => (
+                        <tr key={`${row.label}-${index}`} className="align-top">
+                          <th scope="row" className="w-[42%] bg-[#1b1a17] px-4 py-3 text-left font-semibold text-[#e9e2d4] sm:px-5">
+                            {row.label}
+                          </th>
+                          <td className="break-words px-4 py-3 text-[#b7aea0] sm:px-5">{row.value}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ))}
+            </div>
+            {details.notes.length ? (
+              <ul className="mt-5 grid gap-2 rounded-2xl border border-[#D4AF37]/15 bg-[#151515] p-5 text-sm leading-6 text-[#b7aea0] sm:p-6">
+                {details.notes.map((note, index) => (
+                  <li key={index} className="flex gap-2.5">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D4AF37]" aria-hidden="true" />
+                    <span className="min-w-0 break-words">{note}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </section>
+        ) : null}
 
         {faqs.length ? (
           <section id="faq" className="mt-16 scroll-mt-24 sm:mt-20">

@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { AdminPagination } from "@/components/admin/list-ui";
+import { AdminFilterChips, AdminPagination, AdminSearchBar } from "@/components/admin/list-ui";
 import { AdminHeader } from "@/components/admin/shell";
 import { listAuditLogs } from "@/lib/admin-audit";
 import { requirePermission } from "@/lib/auth";
 import type { SearchProps } from "@/lib/page-types";
-import { fieldClass, ghostButtonClass } from "@/lib/styles";
 import { firstParam, formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Audit log" };
@@ -37,39 +35,23 @@ export default async function AuditPage({ searchParams }: SearchProps) {
     <>
       <AdminHeader title="Audit log" description="Staff changes to settings, orders, catalog & accounts." />
 
-      <form className="flex gap-2">
-        {action ? <input type="hidden" name="action" value={action} /> : null}
-        {entityType ? <input type="hidden" name="entityType" value={entityType} /> : null}
-        <input name="q" defaultValue={q} placeholder="Search actor, action, entity…" className={`${fieldClass} min-w-0 flex-1`} />
-        <button className={`${ghostButtonClass} shrink-0`}>Search</button>
-      </form>
+      <AdminSearchBar action="/admin/audit" q={q} placeholder="Search actor, action, entity…" hidden={{ action, entityType }} />
 
       {data.entityTypes.length ? (
-        <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden [&>*]:shrink-0">
-          <Link
-            href={hrefFor({ entityType: "", page: 1 })}
-            className={`rounded-full border px-3 py-1.5 text-xs ${!entityType ? "border-[#c9a227] bg-[#c9a227]/12 font-medium text-[#8f7320]" : "border-neutral-300 text-neutral-600 hover:border-[#c9a227] hover:text-[#8f7320]"}`}
-          >
-            All entities
-          </Link>
-          {data.entityTypes.map((type) => (
-            <Link
-              key={type}
-              href={hrefFor({ entityType: type, page: 1 })}
-              className={`rounded-full border px-3 py-1.5 text-xs ${
-                entityType === type ? "border-[#c9a227] bg-[#c9a227]/12 font-medium text-[#8f7320]" : "border-neutral-300 text-neutral-600 hover:border-[#c9a227] hover:text-[#8f7320]"
-              }`}
-            >
-              {type}
-            </Link>
-          ))}
-        </div>
+        <AdminFilterChips
+          pathname="/admin/audit"
+          param="entityType"
+          active={entityType || "all"}
+          q={q}
+          extra={{ action }}
+          items={[{ id: "all", label: "All entities" }, ...data.entityTypes.map((type) => ({ id: type, label: type }))]}
+        />
       ) : null}
 
-      <div className="mt-6 overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+      <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         <div className="overflow-x-auto">
         <table className="w-full min-w-[36rem] text-left text-sm">
-          <thead className="border-b border-neutral-200 text-xs uppercase tracking-wide text-muted">
+          <thead className="border-b border-neutral-100 bg-[#fafafa] text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500">
             <tr>
               <th className="px-4 py-3">When</th>
               <th className="px-4 py-3">Actor</th>
@@ -86,7 +68,7 @@ export default async function AuditPage({ searchParams }: SearchProps) {
               </tr>
             ) : (
               data.rows.map((row) => (
-                <tr key={row.id} className="border-b border-neutral-100 align-top last:border-0">
+                <tr key={row.id} className="border-b border-neutral-100 align-top transition-colors last:border-0 hover:bg-[#fcfbf7]">
                   <td className="px-4 py-3 text-muted">{formatDate(row.createdAt)}</td>
                   <td className="px-4 py-3">{row.actorEmail || "—"}</td>
                   <td className="px-4 py-3 font-medium text-neutral-950">{row.action}</td>

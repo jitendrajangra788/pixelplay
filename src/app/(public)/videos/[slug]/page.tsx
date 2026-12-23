@@ -69,7 +69,7 @@ export default async function VideoPage({ params }: Props) {
         <p className="mt-3 max-w-3xl text-sm leading-7 text-[#b7aea0] sm:text-base sm:leading-8">{video.description}</p>
         <div className="mt-5 flex flex-wrap gap-3">
           <a href={video.videoUrl} target="_blank" rel="noopener noreferrer" className={storeButtonClass}>
-            Open original
+            View original
           </a>
           <Link href="/videos" className={storeGhostClass}>
             Browse more videos

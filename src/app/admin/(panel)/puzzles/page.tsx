@@ -122,7 +122,7 @@ export default async function AdminPuzzlesPage({ searchParams }: SearchProps) {
           description="Drafts, low stock, or out-of-stock items that may need a quick pass."
           action={
             <Link href={withQuery("/admin/inventory", { status: "low" })} className="text-xs font-semibold text-[#8f7320] hover:underline">
-              Open inventory
+              View inventory
             </Link>
           }
         >

@@ -170,7 +170,7 @@ export default async function AdminCustomerDetailPage({ params }: IdProps) {
             </ul>
             {!enquiries.length ? <p className="text-sm text-neutral-500">No enquiries.</p> : null}
             <Link href="/admin/enquiries" className="text-xs font-medium text-[#9a7b1f] hover:underline">
-              Open inbox →
+              View inbox →
             </Link>
           </AdminFormCard>
           <AdminFormCard title="Solution downloads">

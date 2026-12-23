@@ -13,7 +13,7 @@ export const adminNav = [
   {
     title: "Dashboard",
     items: [
-      { href: "/admin", label: "Dashboard" },
+      { href: "/admin", label: "Overview" },
       { href: "/admin/reports", label: "Reports" },
     ],
   },
@@ -34,24 +34,24 @@ export const adminNav = [
       { href: "/admin/orders", label: "Orders", badge: "orders" as const },
       { href: "/admin/promos", label: "Promotions" },
       { href: "/admin/customers", label: "Customers" },
-      { href: "/admin/newsletter", label: "Newsletter" },
-      { href: "/admin/downloads", label: "Solution downloads" },
+      { href: "/admin/enquiries", label: "Enquiries", badge: "enquiries" as const },
+      { href: "/admin/downloads", label: "Download Activity" },
     ],
   },
   {
     title: "Content Studio",
     items: [
-      { href: "/admin/blogs", label: "Blog posts" },
+      { href: "/admin/settings/homepage", label: "Homepage" },
+      { href: "/admin/blogs", label: "Blog Posts" },
       { href: "/admin/faqs", label: "FAQ" },
-      { href: "/admin/enquiries", label: "Enquiries", badge: "enquiries" as const },
+      { href: "/admin/newsletter", label: "Newsletter" },
     ],
   },
   {
     title: "Store Configuration",
     items: [
-      { href: "/admin/settings/homepage", label: "Homepage" },
-      { href: "/admin/settings", label: "Website & branding" },
-      { href: "/admin/settings/commerce", label: "Payments & shipping" },
+      { href: "/admin/settings", label: "Website & Branding" },
+      { href: "/admin/settings/commerce", label: "Payments & Shipping" },
       { href: "/admin/seo", label: "SEO" },
       { href: "/admin/integrations", label: "Integrations" },
     ],
@@ -59,8 +59,8 @@ export const adminNav = [
   {
     title: "Team & Security",
     items: [
-      { href: "/admin/staff", label: "Staff & roles" },
-      { href: "/admin/audit", label: "Activity log" },
+      { href: "/admin/staff", label: "Staff & Roles" },
+      { href: "/admin/audit", label: "Activity Log" },
     ],
   },
 ] as const;

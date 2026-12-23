@@ -95,21 +95,21 @@ export function WebsiteForm({ settings, saved }: { settings: Setting; saved?: bo
           detail={settings.aboutTitle || "About title missing"}
           ok={aboutOk}
           href="/about"
-          hrefLabel="Open /about"
+          hrefLabel="View /about"
         />
         <ConnectionTile
           title="Contact"
           detail={settings.contactEmail || "Email missing"}
           ok={contactOk}
           href="/contact"
-          hrefLabel="Open /contact"
+          hrefLabel="View /contact"
         />
         <ConnectionTile
           title="Social"
           detail={socialCount ? `${socialCount} link${socialCount === 1 ? "" : "s"}` : "No social links yet"}
           ok={socialCount > 0}
           href="/contact"
-          hrefLabel="Open socials"
+          hrefLabel="View socials"
         />
       </div>
 

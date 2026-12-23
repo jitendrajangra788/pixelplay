@@ -1,10 +1,5 @@
 import Link from "next/link";
-import {
-  adminFilterChipActiveClass,
-  adminFilterChipClass,
-  fieldClass,
-  ghostButtonClass,
-} from "@/lib/styles";
+import { adminFilterChipActiveClass, adminFilterChipClass } from "@/lib/styles";
 import { cn, moneyParts, withQuery } from "@/lib/utils";
 
 /** ₹ + amount with gap — Syne/display fonts overlap the rupee glyph when glued. */
@@ -48,42 +43,33 @@ export function AdminStat({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-2xl border px-3.5 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]",
-        tone === "danger"
-          ? "border-rose-200 bg-rose-50/70"
-          : tone === "warn"
-            ? "border-amber-200 bg-amber-50/70"
-            : tone === "ok"
-              ? "border-emerald-200 bg-emerald-50/60"
-              : tone === "accent"
-                ? "border-[#e8d48a] bg-gradient-to-b from-[#fffbeb] to-white"
-                : tone === "info"
-                  ? "border-sky-200 bg-sky-50/60"
-                  : "border-neutral-200 bg-white",
+        "admin-stat relative h-full overflow-hidden rounded-2xl border border-neutral-200 bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition",
         className,
       )}
     >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "absolute inset-x-0 top-0 h-1",
-          tone === "danger"
-            ? "bg-rose-400"
-            : tone === "warn"
-              ? "bg-amber-400"
-              : tone === "ok"
-                ? "bg-emerald-400"
-                : tone === "accent"
-                  ? "bg-[#c9a227]"
-                  : tone === "info"
-                    ? "bg-sky-400"
-                    : "bg-neutral-200",
-        )}
-      />
-      <p className="truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">{label}</p>
+      <p className="flex items-center gap-1.5 truncate text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
+        {tone !== "neutral" ? (
+          <span
+            aria-hidden="true"
+            className={cn(
+              "h-1.5 w-1.5 shrink-0 rounded-full",
+              tone === "danger"
+                ? "bg-rose-500"
+                : tone === "warn"
+                  ? "bg-amber-500"
+                  : tone === "ok"
+                    ? "bg-emerald-500"
+                    : tone === "accent"
+                      ? "bg-[#c9a227]"
+                      : "bg-sky-500",
+            )}
+          />
+        ) : null}
+        {label}
+      </p>
       <p
         className={cn(
-          "mt-1.5 truncate text-lg font-semibold tabular-nums sm:text-xl",
+          "mt-1.5 truncate text-xl font-bold tabular-nums sm:text-2xl",
           tone === "danger"
             ? "text-rose-700"
             : tone === "warn"
@@ -99,18 +85,26 @@ export function AdminStat({
       >
         {value}
       </p>
-      {hint ? <p className="mt-1 truncate text-[10px] text-neutral-500">{hint}</p> : null}
+      {hint ? <p className="mt-0.5 truncate text-[11px] text-neutral-500">{hint}</p> : null}
     </div>
   );
 }
 
+/** Stat cards scroll as a row on phones and join into one divided strip from sm up. */
 export function AdminStatGrid({ children, cols = 4 }: { children: React.ReactNode; cols?: 3 | 4 | 5 }) {
   return (
     <div
       className={cn(
-        "-mx-4 mb-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:gap-3 sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden",
-        "max-sm:[&>*]:min-w-[8.25rem] max-sm:[&>*]:shrink-0 max-sm:[&>*]:snap-start",
-        cols === 3 ? "sm:grid-cols-3" : cols === 5 ? "sm:grid-cols-3 lg:grid-cols-5" : "sm:grid-cols-4",
+        "mb-4 flex snap-x gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        "max-sm:[&>*]:min-w-[9.5rem] max-sm:[&>*]:shrink-0 max-sm:[&>*]:snap-start",
+        "sm:grid sm:gap-px sm:overflow-hidden sm:rounded-2xl sm:border sm:border-neutral-200 sm:bg-neutral-200 sm:pb-0 sm:shadow-[0_1px_2px_rgba(15,23,42,0.04)]",
+        "sm:[&_.admin-stat]:rounded-none sm:[&_.admin-stat]:border-0 sm:[&_.admin-stat]:shadow-none",
+        "[&>a:hover_.admin-stat]:bg-[#fffdf6]",
+        cols === 3
+          ? "sm:grid-cols-3"
+          : cols === 5
+            ? "sm:grid-cols-3 lg:grid-cols-5 sm:max-lg:[&>*:last-child]:col-span-2"
+            : "sm:grid-cols-2 lg:grid-cols-4",
       )}
     >
       {children}
@@ -129,35 +123,57 @@ export function AdminSearchBar({
   placeholder: string;
   hidden?: Record<string, string | undefined>;
 }) {
+  const clearHref = withQuery(action, hidden ?? {});
   return (
     <form
       method="get"
       action={action}
-      className="mb-4 flex w-full items-center gap-2 rounded-2xl border border-neutral-200 bg-white p-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-3"
+      className={cn(
+        "admin-searchbar mb-4 flex w-full items-center gap-2 rounded-2xl border border-neutral-200 bg-white px-3 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]",
+        "[&:has(+.admin-tabs)]:mb-0 [&:has(+.admin-tabs)]:rounded-b-none [&:has(+.admin-tabs)]:border-b-0 [&:has(+.admin-tabs)]:shadow-none",
+      )}
     >
       {hidden
         ? Object.entries(hidden).map(([key, value]) =>
             value ? <input key={key} type="hidden" name={key} value={value} /> : null,
           )
         : null}
-      <input name="q" defaultValue={q} placeholder={placeholder} className={cn(fieldClass, "min-w-0 flex-1 border-neutral-200 py-2.5 text-sm")} />
-      <button className={`${ghostButtonClass} shrink-0 px-3.5 py-2.5 text-xs`}>Search</button>
+      <label className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-neutral-200 bg-[#fafafa] px-2.5 transition focus-within:border-[#c9a227] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#c9a227]/15">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4 shrink-0 text-neutral-400">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" strokeLinecap="round" />
+        </svg>
+        <input
+          name="q"
+          defaultValue={q}
+          placeholder={placeholder}
+          aria-label={placeholder}
+          className="min-w-0 flex-1 bg-transparent py-2 text-sm text-neutral-900 outline-none placeholder:text-neutral-400"
+        />
+      </label>
+      <button className="shrink-0 rounded-lg border border-neutral-200 px-3 py-2 text-xs font-semibold text-neutral-800 transition hover:bg-neutral-50">
+        Search
+      </button>
+      {q ? (
+        <Link href={clearHref} className="shrink-0 text-xs font-medium text-neutral-500 hover:text-neutral-900 hover:underline">
+          Clear
+        </Link>
+      ) : null}
     </form>
   );
 }
 
-export function AdminSettingsTabs({ active }: { active: "homepage" | "website" | "commerce" | "seo" | "integrations" }) {
+export function AdminSettingsTabs({ active }: { active: "website" | "commerce" | "seo" | "integrations" }) {
   const tabs = [
-    { id: "homepage" as const, href: "/admin/settings/homepage", label: "Homepage", hint: "Banner · Featured · Sections" },
-    { id: "website" as const, href: "/admin/settings", label: "Website & branding", hint: "Brand · About · Contact" },
-    { id: "commerce" as const, href: "/admin/settings/commerce", label: "Payments & shipping", hint: "Shipping · Tax · Pay" },
+    { id: "website" as const, href: "/admin/settings", label: "Website & Branding", hint: "Brand · About · Contact" },
+    { id: "commerce" as const, href: "/admin/settings/commerce", label: "Payments & Shipping", hint: "Shipping · Tax · Pay" },
     { id: "seo" as const, href: "/admin/seo", label: "SEO", hint: "Titles · Meta" },
     { id: "integrations" as const, href: "/admin/integrations", label: "Integrations", hint: "Keys · Gateways" },
   ];
   return (
     <div className="mb-5 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 bg-[#fafafa] px-3.5 py-2.5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">Store settings</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">Store configuration</p>
         <p className="text-[11px] text-neutral-400">Changes sync to the live storefront</p>
       </div>
       <div className="-mx-px flex gap-1.5 overflow-x-auto p-1.5 [scrollbar-width:none] sm:flex-wrap [&::-webkit-scrollbar]:hidden">
@@ -189,29 +205,52 @@ export function AdminFilterChips({
   items,
   q,
   param = "status",
+  extra,
 }: {
   pathname: string;
   active: string;
   items: Array<{ id: string; label: string; count?: number }>;
   q?: string;
   param?: string;
+  /** Other query params to keep when switching tabs. */
+  extra?: Record<string, string | undefined>;
 }) {
   return (
-    <div className="-mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden">
+    <nav
+      aria-label="Filters"
+      className={cn(
+        "admin-tabs mb-4 flex gap-1 overflow-x-auto rounded-2xl border border-neutral-200 bg-white px-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        "[.admin-searchbar+&]:rounded-t-none",
+      )}
+    >
       {items.map((item) => {
         const isActive = active === item.id || (!active && item.id === "all");
         return (
           <Link
             key={item.id}
-            href={withQuery(pathname, { q, [param]: item.id === "all" ? "" : item.id })}
-            className={cn("shrink-0", isActive ? adminFilterChipActiveClass : adminFilterChipClass)}
+            href={withQuery(pathname, { ...extra, q, [param]: item.id === "all" ? "" : item.id })}
+            aria-current={isActive ? "page" : undefined}
+            className={cn(
+              "relative inline-flex shrink-0 items-center gap-1.5 px-2.5 py-3 text-[13px] font-medium transition",
+              isActive ? "text-neutral-950" : "text-neutral-500 hover:text-neutral-900",
+            )}
           >
             {item.label}
-            {item.count != null ? ` · ${item.count}` : ""}
+            {item.count != null ? (
+              <span
+                className={cn(
+                  "rounded-full px-1.5 py-px text-[10px] font-semibold tabular-nums",
+                  isActive ? "bg-[#1c1f26] text-[#e4c65a]" : "bg-neutral-100 text-neutral-500",
+                )}
+              >
+                {item.count}
+              </span>
+            ) : null}
+            {isActive ? <span aria-hidden="true" className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-[#c9a227]" /> : null}
           </Link>
         );
       })}
-    </div>
+    </nav>
   );
 }
 
@@ -244,8 +283,13 @@ export function AdminResultMeta({
 
 export function AdminEmpty({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-dashed border-neutral-200 bg-gradient-to-b from-[#fafafa] to-white px-4 py-10 text-center text-sm text-neutral-500">
-      {children}
+    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-neutral-300 bg-white px-4 py-12 text-center text-sm text-neutral-500">
+      <span aria-hidden="true" className="grid h-11 w-11 place-items-center rounded-full bg-[#fffbeb] text-[#c9a227] ring-1 ring-[#e8d48a]">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
+          <path d="M4 7h16M4 12h10M4 17h7" strokeLinecap="round" />
+        </svg>
+      </span>
+      <div className="max-w-sm leading-6">{children}</div>
     </div>
   );
 }
@@ -308,7 +352,9 @@ export function AdminListCard({ children, className }: { children: React.ReactNo
   return (
     <article
       className={cn(
-        "rounded-2xl border border-neutral-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-neutral-300 hover:shadow-[0_14px_32px_-28px_rgba(15,23,42,0.35)] sm:p-4",
+        "admin-row rounded-2xl border border-neutral-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:bg-[#fcfbf7] sm:px-4 sm:py-3.5",
+        "[.admin-row+&]:!mt-0 [.admin-row+&]:rounded-t-none [.admin-row+&]:border-t-neutral-100",
+        "[&:has(+.admin-row)]:!mb-0 [&:has(+.admin-row)]:rounded-b-none [&:has(+.admin-row)]:border-b-0 [&:has(+.admin-row)]:shadow-none",
         className,
       )}
     >

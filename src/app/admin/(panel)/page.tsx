@@ -432,7 +432,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
             />
             <div className="flex items-start justify-between gap-2">
               <p className="truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400 sm:text-[11px] sm:tracking-[0.14em]">{metric.label}</p>
-              <span className="hidden text-[11px] font-medium text-neutral-300 transition group-hover:text-[#8f7320] sm:inline">Open →</span>
+              <span className="hidden text-[11px] font-medium text-neutral-300 transition group-hover:text-[#8f7320] sm:inline">View →</span>
             </div>
             <div className="mt-2 truncate font-sans text-xl font-bold tabular-nums tracking-tight text-neutral-950 sm:mt-3 sm:text-[1.75rem]">
               {metric.value}
@@ -587,7 +587,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
                         <p className="text-sm font-medium text-neutral-900">{alert.title}</p>
-                        <span className="shrink-0 text-[11px] font-semibold text-[#8f7320]">Open</span>
+                        <span className="shrink-0 text-[11px] font-semibold text-[#8f7320]">View</span>
                       </div>
                       {alert.body ? <p className="mt-0.5 line-clamp-2 text-xs text-neutral-500">{alert.body}</p> : null}
                       <p className="mt-1 text-[11px] text-neutral-400">{formatDate(alert.createdAt)}</p>
@@ -770,7 +770,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-[family-name:var(--font-syne)] text-lg font-bold tracking-tight text-neutral-950">SEO health</h2>
             <Link href="/admin/seo" className="text-sm font-semibold text-[#8f7320] hover:underline">
-              Open
+              View
             </Link>
           </div>
           <div className="mt-4 flex items-center gap-4">

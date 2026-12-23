@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { HomepageForm } from "@/components/admin/homepage-form";
-import { AdminSettingsTabs } from "@/components/admin/list-ui";
 import { AdminHeader } from "@/components/admin/shell";
 import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -38,7 +37,6 @@ export default async function HomepageSettingsPage({ searchParams }: SearchProps
   return (
     <>
       <AdminHeader title="Homepage" description="Banner, featured products and section order. Save a draft, preview it on desktop and mobile, then publish." />
-      <AdminSettingsTabs active="homepage" />
       <HomepageForm
         key={draft?.savedAt ?? "live"}
         settings={{ ...live, ...draft?.fields }}
