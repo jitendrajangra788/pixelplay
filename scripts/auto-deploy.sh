@@ -32,6 +32,11 @@ REMOTE="$(git rev-parse origin/main)"
   [ -d .next/cache ] && mkdir -p .next-build && cp -a .next/cache .next-build/cache
 
   if NEXT_DIST_DIR=.next-build npm run build; then
+    # Tabs opened before this deploy still request the previous build's CSS/JS chunks.
+    # next start only serves static files present at boot, so carry recent ones over before the reload.
+    if [ -d .next/static ]; then
+      (cd .next/static && find . -type f -mtime -7 -print0 | xargs -0 -r cp -a --parents --update=none -t "$APP_DIR/.next-build/static/")
+    fi
     rm -rf .next-old
     [ -d .next ] && mv .next .next-old
     mv .next-build .next
