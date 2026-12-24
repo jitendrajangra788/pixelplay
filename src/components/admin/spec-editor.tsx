@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ArrowUp, Trash2 } from "lucide-react";
 import { FieldError } from "@/components/admin/fields";
 import { SPEC_PRESETS, parseSpecs, serializeSpecs, type SpecRow } from "@/lib/specs";
 import { fieldClass } from "@/lib/styles";
@@ -90,7 +91,7 @@ export function SpecEditor({
                     className="grid h-7 w-7 place-items-center rounded-md border border-neutral-200 text-xs text-neutral-500 hover:border-[#c9a227] disabled:opacity-30"
                     aria-label="Move up"
                   >
-                    ↑
+                    <ArrowUp className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
                   </button>
                   <button
                     type="button"
@@ -98,7 +99,7 @@ export function SpecEditor({
                     className="grid h-7 w-7 place-items-center rounded-md border border-neutral-200 text-xs text-neutral-500 hover:border-rose-300 hover:text-rose-600"
                     aria-label={`Remove ${row.label || "row"}`}
                   >
-                    ✕
+                    <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                   </button>
                 </div>
               </li>

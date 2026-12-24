@@ -16,7 +16,7 @@ import { ADMIN_PAGE_SIZE } from "@/lib/constants";
 import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import type { SearchProps } from "@/lib/page-types";
-import { ADMIN_ROLES, normalizeRole, roleLabel } from "@/lib/permissions";
+import { ACCESS_GROUPS, ADMIN_ROLES, normalizeRole, parsePermissions, permissionsFor, roleLabel } from "@/lib/permissions";
 import { adminFilterChipActiveClass, adminFilterChipClass, buttonClass, compactGhostButtonClass } from "@/lib/styles";
 import { cn, firstParam, formatDate, pageCount, parsePage, withQuery } from "@/lib/utils";
 
@@ -48,6 +48,8 @@ export default async function StaffPage({ searchParams }: SearchProps) {
       name: true,
       email: true,
       role: true,
+      customAccess: true,
+      permissions: true,
       active: true,
       totpEnabled: true,
       lastLoginAt: true,
@@ -56,11 +58,20 @@ export default async function StaffPage({ searchParams }: SearchProps) {
     },
   });
 
-  const normalized = rows.map((row) => ({
-    ...row,
-    role: normalizeRole(row.role),
-    roleLabel: roleLabel(normalizeRole(row.role)),
-  }));
+  const normalized = rows.map((row) => {
+    const rowRole = normalizeRole(row.role);
+    const access = permissionsFor({ role: rowRole, permissions: row.customAccess ? parsePermissions(row.permissions) : null });
+    return {
+      ...row,
+      role: rowRole,
+      roleLabel: roleLabel(rowRole),
+      custom: row.customAccess && rowRole !== "owner",
+      accessLabels:
+        rowRole === "owner"
+          ? ["Everything"]
+          : ACCESS_GROUPS.flatMap((group) => group.items).filter((item) => access.includes(item.permission)).map((item) => item.label),
+    };
+  });
 
   const active = normalized.filter((r) => r.active);
   const inactive = normalized.filter((r) => !r.active);
@@ -164,9 +175,22 @@ export default async function StaffPage({ searchParams }: SearchProps) {
                   </Link>
                   <AdminBadge tone={row.active ? "ok" : "danger"}>{row.active ? "Active" : "Inactive"}</AdminBadge>
                   <AdminBadge tone="info">{row.roleLabel}</AdminBadge>
+                  {row.custom ? <AdminBadge tone="accent">Custom access</AdminBadge> : null}
                   <AdminBadge tone={row.totpEnabled ? "ok" : "warn"}>{row.totpEnabled ? "2-step on" : "No 2-step"}</AdminBadge>
                 </div>
                 <p className="mt-1 text-sm text-muted">{row.email}</p>
+                <p className="mt-1.5 flex flex-wrap items-center gap-1 text-xs text-neutral-500">
+                  <span className="font-medium text-neutral-600">Can open:</span>
+                  {row.accessLabels.length ? (
+                    row.accessLabels.map((label) => (
+                      <span key={label} className="rounded-md border border-neutral-200 bg-[#fafafa] px-1.5 py-0.5 text-[11px] text-neutral-700">
+                        {label}
+                      </span>
+                    ))
+                  ) : (
+                    <span>Overview only</span>
+                  )}
+                </p>
                 <p className="mt-1 text-xs text-neutral-500">Last login {row.lastLoginAt ? formatDate(row.lastLoginAt) : "—"}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2 sm:justify-end">

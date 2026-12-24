@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ArrowUpRight, Truck } from "lucide-react";
 import { OrderTrackingForm } from "@/components/admin/order-fulfillment-forms";
 
 export function TrackingEditor({
@@ -26,8 +27,10 @@ export function TrackingEditor({
           <p className="mt-0.5 text-xs text-neutral-500">{carrier || "Carrier not set"}</p>
           <div className="mt-2.5 flex flex-wrap gap-3">
             {trackHref ? (
-              <a href={trackHref} target="_blank" rel="noreferrer" className="text-xs font-semibold text-[#8f7320] hover:underline">
-                Track parcel ↗
+              <a href={trackHref} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-[#8f7320] hover:underline">
+                <Truck className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                Track parcel
+                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
               </a>
             ) : null}
             <button type="button" onClick={() => setEditing(true)} className="text-xs font-semibold text-neutral-600 hover:text-neutral-900">

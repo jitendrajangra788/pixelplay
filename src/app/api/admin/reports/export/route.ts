@@ -16,7 +16,7 @@ import { orderCode } from "@/lib/order-tracking";
 
 export async function GET(request: Request) {
   const actor = await getAdminActor();
-  if (!actor || !can(actor.role, "reports:view")) {
+  if (!actor || !can(actor, "reports:view")) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ChevronRight, Inbox } from "lucide-react";
 import { CustomerDisableForm, CustomerNoteForm, CustomerTagsForm } from "@/components/admin/customer-forms";
 import { AdminBadge, AdminFormCard, AdminStat, AdminStatGrid } from "@/components/admin/list-ui";
 import { compactGhostButtonClass } from "@/lib/styles";
@@ -169,8 +170,10 @@ export default async function AdminCustomerDetailPage({ params }: IdProps) {
               ))}
             </ul>
             {!enquiries.length ? <p className="text-sm text-neutral-500">No enquiries.</p> : null}
-            <Link href="/admin/enquiries" className="text-xs font-medium text-[#9a7b1f] hover:underline">
-              View inbox →
+            <Link href="/admin/enquiries" className="inline-flex items-center gap-1 text-xs font-medium text-[#9a7b1f] hover:underline">
+              <Inbox className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              View inbox
+              <ChevronRight className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
             </Link>
           </AdminFormCard>
           <AdminFormCard title="Solution downloads">

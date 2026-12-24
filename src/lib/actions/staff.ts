@@ -7,7 +7,7 @@ import { fail, fieldErrors, type ActionState } from "@/lib/action-state";
 import { logAudit } from "@/lib/audit";
 import { requirePermission, type AdminActor } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { normalizeRole } from "@/lib/permissions";
+import { normalizeRole, parsePermissions, rolePermissions, samePermissions, type AdminRole } from "@/lib/permissions";
 import { checked } from "@/lib/utils";
 import { staffCreateSchema, staffUpdateSchema } from "@/lib/validators";
 
@@ -15,6 +15,19 @@ function revalidateStaff(id?: string) {
   revalidatePath("/admin/staff");
   if (id) revalidatePath(`/admin/staff/${id}`);
   revalidatePath("/admin/audit");
+}
+
+/** Owners always have everything; a list equal to the role preset is stored as "follow the role". */
+function accessFromForm(role: AdminRole, formData: FormData) {
+  if (role === "owner") return { customAccess: false, permissions: [] as string[] };
+  const picked = parsePermissions(formData.getAll("permissions"));
+  if (samePermissions(picked, rolePermissions(role))) return { customAccess: false, permissions: [] as string[] };
+  return { customAccess: true, permissions: picked as string[] };
+}
+
+function effectiveAccess(role: AdminRole, access: { customAccess: boolean; permissions: string[] }) {
+  if (role === "owner") return "all";
+  return access.customAccess ? access.permissions : rolePermissions(role);
 }
 
 async function ownerCount(excludeId?: string) {
@@ -58,6 +71,7 @@ export async function createStaff(_prev: ActionState, formData: FormData): Promi
   const clash = await prisma.admin.findUnique({ where: { email }, select: { id: true } });
   if (clash) return fail("That email is already used.", { email: "Choose another email." });
 
+  const access = accessFromForm(parsed.data.role, formData);
   const created = await prisma.admin.create({
     data: {
       name: parsed.data.name,
@@ -65,6 +79,7 @@ export async function createStaff(_prev: ActionState, formData: FormData): Promi
       passwordHash: await bcrypt.hash(parsed.data.password, 12),
       role: parsed.data.role,
       active: parsed.data.active,
+      ...access,
     },
   });
 
@@ -73,7 +88,7 @@ export async function createStaff(_prev: ActionState, formData: FormData): Promi
     action: "staff.create",
     entityType: "Admin",
     entityId: created.id,
-    meta: { email: created.email, role: created.role, active: created.active },
+    meta: { email: created.email, role: created.role, active: created.active, access: effectiveAccess(parsed.data.role, access) },
   });
 
   revalidateStaff(created.id);
@@ -98,6 +113,12 @@ export async function updateStaff(_prev: ActionState, formData: FormData): Promi
   const blocked = await guardLastOwner(actor, existing, { role: parsed.data.role, active: parsed.data.active });
   if (blocked) return blocked;
 
+  const access = accessFromForm(parsed.data.role, formData);
+  const nextAccess = effectiveAccess(parsed.data.role, access);
+  if (existing.id === actor.id && nextAccess !== "all" && !nextAccess.includes("staff:manage")) {
+    return fail("You cannot remove your own Staff & roles access.");
+  }
+
   const email = parsed.data.email.toLowerCase();
   const clash = await prisma.admin.findFirst({
     where: { email, id: { not: existing.id } },
@@ -117,6 +138,7 @@ export async function updateStaff(_prev: ActionState, formData: FormData): Promi
       email,
       role: parsed.data.role,
       active: parsed.data.active,
+      ...access,
       ...(password ? { passwordHash: await bcrypt.hash(password, 12) } : {}),
     },
   });
@@ -130,6 +152,7 @@ export async function updateStaff(_prev: ActionState, formData: FormData): Promi
       email: updated.email,
       role: updated.role,
       active: updated.active,
+      access: nextAccess,
       passwordChanged: Boolean(password),
     },
   });

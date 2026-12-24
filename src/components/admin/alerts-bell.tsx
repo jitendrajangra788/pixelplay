@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Bell } from "lucide-react";
 import { isNotifyAudioUnlocked, playNotifyChime, unlockNotifyAudio } from "@/lib/notify-sound";
 import { useDismissible } from "@/lib/use-dismissible";
 import { cn } from "@/lib/utils";
@@ -347,9 +348,6 @@ function formatRelative(iso: string) {
 
 function BellIcon() {
   return (
-    <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-      <path d="M10 2.5a4.5 4.5 0 0 1 4.5 4.5v1.2c0 .9.3 1.7.8 2.4l.7 1H4l.7-1c.5-.7.8-1.5.8-2.4V7A4.5 4.5 0 0 1 10 2.5Z" strokeLinejoin="round" />
-      <path d="M8 15.5a2 2 0 0 0 4 0" strokeLinecap="round" />
-    </svg>
+    <Bell className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
   );
 }

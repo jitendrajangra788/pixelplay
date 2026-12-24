@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowUp, ArrowUpRight, Eye } from "lucide-react";
 import { FormStatus, MobileSaveBar, SubmitButton, TextField } from "@/components/admin/fields";
 import { ImageField } from "@/components/admin/image-field";
 import { AdminFormCard } from "@/components/admin/list-ui";
@@ -65,8 +66,9 @@ export function HomepageForm({
       {notice === "published" ? (
         <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-medium text-emerald-800" role="status">
           Published — the homepage is live now.{" "}
-          <Link href="/" target="_blank" className="font-semibold underline underline-offset-2">
-            View homepage ↗
+          <Link href="/" target="_blank" className="inline-flex items-center gap-0.5 font-semibold underline underline-offset-2">
+            View homepage
+            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
           </Link>
         </p>
       ) : notice === "discarded" ? (
@@ -408,8 +410,10 @@ function HomePreview({ version, hasDraft }: { version: string; hasDraft: boolean
         </div>
       </div>
       <div className="flex justify-end">
-        <Link href="/preview/homepage" target="_blank" className={cn(ghostButtonClass, "text-xs")}>
-          View full preview ↗
+        <Link href="/preview/homepage" target="_blank" className={cn(ghostButtonClass, "inline-flex items-center gap-1.5 text-xs")}>
+          <Eye className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+          View full preview
+          <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
         </Link>
       </div>
     </AdminFormCard>
@@ -434,10 +438,10 @@ function OrderButtons({
   return (
     <span className="flex shrink-0 gap-1">
       <button type="button" aria-label={`Move ${label} up`} disabled={first} onClick={onUp} className={base}>
-        ↑
+        <ArrowUp className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
       </button>
       <button type="button" aria-label={`Move ${label} down`} disabled={last} onClick={onDown} className={base}>
-        ↓
+        <ArrowDown className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
       </button>
     </span>
   );

@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { getAdminActor } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { can, type AdminRole } from "@/lib/permissions";
+import { can, type AccessSubject } from "@/lib/permissions";
 
-function alertTypesFor(role: AdminRole) {
+function alertTypesFor(role: AccessSubject) {
   const types: string[] = [];
   if (can(role, "orders:manage")) types.push("order.paid");
   if (can(role, "content:write")) types.push("enquiry.new");
@@ -15,9 +15,9 @@ export async function GET() {
   const actor = await getAdminActor();
   if (!actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const canOrders = can(actor.role, "orders:manage");
-  const canEnquiries = can(actor.role, "content:write");
-  const types = alertTypesFor(actor.role);
+  const canOrders = can(actor, "orders:manage");
+  const canEnquiries = can(actor, "content:write");
+  const types = alertTypesFor(actor);
   const [unreadOrders, unreadEnquiries, latest, newestPaid] = await Promise.all([
     canOrders
       ? prisma.adminNotification.count({ where: { type: "order.paid", readAt: null } })
@@ -74,7 +74,7 @@ export async function POST(request: Request) {
 
   const body = (await request.json().catch(() => ({}))) as { ids?: string[]; all?: boolean; type?: string };
   const now = new Date();
-  const types = alertTypesFor(actor.role);
+  const types = alertTypesFor(actor);
 
   if (body.all) {
     const type = body.type;

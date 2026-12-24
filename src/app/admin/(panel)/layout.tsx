@@ -9,7 +9,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     prisma.adminNotification.count({ where: { type: "order.paid", readAt: null } }),
   ]);
   return (
-    <AdminShell name={admin.name} email={admin.email} role={admin.role} unread={unread} unreadOrders={unreadOrders}>
+    <AdminShell
+      name={admin.name}
+      email={admin.email}
+      role={admin.role}
+      permissions={admin.permissions}
+      unread={unread}
+      unreadOrders={unreadOrders}
+    >
       {children}
     </AdminShell>
   );

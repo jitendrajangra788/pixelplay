@@ -2,10 +2,19 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CornerDownLeft, FileText, LoaderCircle, Package, Receipt, Search, SearchX, User, Zap, type LucideIcon } from "lucide-react";
 import { useDismissible } from "@/lib/use-dismissible";
 import { cn } from "@/lib/utils";
 
 type Hit = { href: string; label: string; detail: string; section: string };
+
+const SECTION_ICONS: Record<string, { icon: LucideIcon; tint: string }> = {
+  Order: { icon: Receipt, tint: "bg-amber-50 text-amber-700" },
+  Product: { icon: Package, tint: "bg-sky-50 text-sky-700" },
+  Customer: { icon: User, tint: "bg-violet-50 text-violet-700" },
+  Action: { icon: Zap, tint: "bg-[#fffbeb] text-[#8f7320]" },
+  Page: { icon: FileText, tint: "bg-neutral-100 text-neutral-600" },
+};
 type Remote = { query: string; hits: Hit[] };
 
 const QUICK_ACTIONS: Hit[] = [
@@ -101,6 +110,11 @@ export function AdminCommandSearch({
       <label className="sr-only" htmlFor="admin-global-search">
         Search admin
       </label>
+      <Search
+        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400 sm:left-3.5"
+        strokeWidth={2}
+        aria-hidden="true"
+      />
       <input
         ref={inputRef}
         id="admin-global-search"
@@ -127,7 +141,7 @@ export function AdminCommandSearch({
           }
         }}
         placeholder="Search orders, products, customers…"
-        className="h-10 w-full min-w-0 rounded-xl border border-neutral-200 bg-[#f8f8f9] px-3 py-2 pr-14 text-sm text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-400 focus:bg-white sm:px-4 sm:py-2.5 sm:pr-16"
+        className="h-10 w-full min-w-0 rounded-xl border border-neutral-200 bg-[#f8f8f9] py-2 pl-9 pr-14 text-sm text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-400 focus:bg-white sm:py-2.5 sm:pl-10 sm:pr-16"
         aria-label="Search pages, products, orders"
       />
       <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded-md border border-neutral-200 bg-white px-1.5 py-0.5 font-sans text-[10px] font-semibold text-neutral-400 sm:block">
@@ -135,26 +149,43 @@ export function AdminCommandSearch({
       </kbd>
       {q ? (
         <div className="absolute left-0 right-0 top-[calc(100%+0.4rem)] z-30 max-h-[70vh] overflow-y-auto rounded-xl border border-neutral-200 bg-white shadow-lg sm:min-w-[26rem]">
-          {hits.map((hit, index) => (
-            <button
-              key={`${hit.section}-${hit.href}`}
-              type="button"
-              onMouseEnter={() => setActive(index)}
-              onClick={() => go(hit)}
-              className={cn(
-                "flex w-full items-center gap-3 border-b border-neutral-100 px-3.5 py-2.5 text-left last:border-0",
-                index === safeActive ? "bg-[#fffbeb]" : "hover:bg-neutral-50",
-              )}
-            >
-              <span className="w-16 shrink-0 text-[10px] font-semibold uppercase tracking-wide text-neutral-400">{hit.section}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium text-neutral-900">{hit.label}</span>
-                <span className="block truncate text-[11px] text-neutral-500">{hit.detail}</span>
-              </span>
-            </button>
-          ))}
+          {hits.map((hit, index) => {
+            const meta = SECTION_ICONS[hit.section] ?? SECTION_ICONS.Page;
+            const Icon = meta.icon;
+            const isActive = index === safeActive;
+            return (
+              <button
+                key={`${hit.section}-${hit.href}`}
+                type="button"
+                onMouseEnter={() => setActive(index)}
+                onClick={() => go(hit)}
+                className={cn(
+                  "flex w-full items-center gap-3 border-b border-neutral-100 px-3.5 py-2.5 text-left last:border-0",
+                  isActive ? "bg-[#fffbeb]" : "hover:bg-neutral-50",
+                )}
+              >
+                <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-lg", meta.tint)}>
+                  <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-neutral-900">{hit.label}</span>
+                  <span className="block truncate text-[11px] text-neutral-500">
+                    {hit.section} · {hit.detail}
+                  </span>
+                </span>
+                {isActive ? <CornerDownLeft className="h-3.5 w-3.5 shrink-0 text-neutral-400" strokeWidth={2} aria-hidden="true" /> : null}
+              </button>
+            );
+          })}
           {!hits.length ? (
-            <p className="px-4 py-3 text-sm text-neutral-500">{loading ? "Searching…" : "No matches."}</p>
+            <p className="flex items-center gap-2 px-4 py-3 text-sm text-neutral-500">
+              {loading ? (
+                <LoaderCircle className="h-4 w-4 animate-spin text-neutral-400" strokeWidth={2} aria-hidden="true" />
+              ) : (
+                <SearchX className="h-4 w-4 text-neutral-400" strokeWidth={2} aria-hidden="true" />
+              )}
+              {loading ? "Searching…" : "No matches."}
+            </p>
           ) : null}
           <p className="hidden border-t border-neutral-100 bg-[#fafafa] px-3.5 py-1.5 text-[10px] text-neutral-400 sm:block">
             ↑ ↓ to move · Enter to open · Esc to close

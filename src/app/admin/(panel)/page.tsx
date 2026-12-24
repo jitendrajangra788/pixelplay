@@ -1,5 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Boxes,
+  Check,
+  ChevronRight,
+  CircleAlert,
+  CircleCheck,
+  CirclePlus,
+  MessagesSquare,
+  PackageCheck,
+  PenLine,
+  Receipt,
+  Store,
+  TicketPercent,
+  type LucideIcon,
+} from "lucide-react";
 import { AdminBadge, AdminMoney } from "@/components/admin/list-ui";
 import { SalesChart } from "@/components/admin/sales-chart";
 import { getAdminDashboard, istDayStart, paidStatuses, parseDashboardRange, realOrderWhere, type DashboardRange } from "@/lib/admin-dashboard";
@@ -30,25 +47,22 @@ function istGreeting() {
   return "Good evening";
 }
 
-type IconName = "box" | "plus" | "receipt" | "chat" | "pen" | "tag" | "layers" | "store";
+const actionIcons = {
+  box: PackageCheck,
+  plus: CirclePlus,
+  receipt: Receipt,
+  chat: MessagesSquare,
+  pen: PenLine,
+  tag: TicketPercent,
+  layers: Boxes,
+  store: Store,
+} satisfies Record<string, LucideIcon>;
 
-const iconPaths: Record<IconName, string> = {
-  box: "M3.5 6.5 10 3l6.5 3.5v7L10 17l-6.5-3.5v-7ZM3.5 6.5 10 10m0 0 6.5-3.5M10 10v7",
-  plus: "M10 4v12M4 10h12",
-  receipt: "M5 2.5h10v15l-2.5-1.5L10 17.5 7.5 16 5 17.5v-15ZM7.5 7h5M7.5 10h5M7.5 13h3",
-  chat: "M4 4.5h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1Z",
-  pen: "m12.5 3.5 4 4L7 17H3v-4l9.5-9.5Z",
-  tag: "M3 3h6.5l7.5 7.5-6.5 6.5L3 9.5V3Zm3.5 3.5h.01",
-  layers: "M10 3 2.5 7 10 11l7.5-4L10 3ZM2.5 10.5 10 14.5l7.5-4M2.5 14 10 18l7.5-4",
-  store: "M3 7.5 4.5 3h11L17 7.5M3 7.5h14M3 7.5a2.3 2.3 0 0 0 4.7 0 2.3 2.3 0 0 0 4.6 0 2.3 2.3 0 0 0 4.7 0M4.5 9.5V17h11V9.5M8 17v-4h4v4",
-};
+type IconName = keyof typeof actionIcons;
 
 function ActionIcon({ name }: { name: IconName }) {
-  return (
-    <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={iconPaths[name]} />
-    </svg>
-  );
+  const Icon = actionIcons[name];
+  return <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />;
 }
 
 export default async function DashboardPage({ searchParams }: SearchProps) {
@@ -89,7 +103,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
   const firstName = actor?.name?.split(" ")[0] || "there";
   const allowed = (href: string) => {
     const permission = navPermissionFor(href.split("?")[0]);
-    return !permission || Boolean(actor && can(actor.role, permission));
+    return !permission || Boolean(actor && can(actor, permission));
   };
   const lowStockCount = data.lowStock.length;
   const seoMissing = data.seo.puzzlesMissingSeo + data.seo.blogsMissingSeo;
@@ -280,9 +294,10 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
             </div>
             <Link
               href={range === "30d" ? "/admin/reports" : `/admin/reports?range=${range}`}
-              className="text-xs font-semibold text-[#e8d48a] transition hover:text-[#f8e9b0]"
+              className="group inline-flex items-center gap-1 text-xs font-semibold text-[#e8d48a] transition hover:text-[#f8e9b0]"
             >
-              Full reports →
+              Full reports
+              <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" strokeWidth={2} aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -379,16 +394,14 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
                     <span className="block truncate text-sm font-semibold text-neutral-900">{item.label}</span>
                     <span className="block truncate text-xs text-neutral-500">{item.hint}</span>
                   </span>
-                  <span className="shrink-0 text-neutral-300 transition group-hover:translate-x-0.5 group-hover:text-[#8f7320]" aria-hidden="true">
-                    →
-                  </span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-neutral-300 transition group-hover:translate-x-0.5 group-hover:text-[#8f7320]" strokeWidth={2} aria-hidden="true" />
                 </Link>
               </li>
             ))}
           </ul>
         ) : (
           <p className="mt-3 flex items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50/70 px-3 py-3 text-sm font-medium text-emerald-800">
-            <span aria-hidden="true">✓</span> All caught up — nothing needs action right now.
+            <CircleCheck className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" /> All caught up — nothing needs action right now.
           </p>
         )}
       </section>
@@ -432,7 +445,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
             />
             <div className="flex items-start justify-between gap-2">
               <p className="truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400 sm:text-[11px] sm:tracking-[0.14em]">{metric.label}</p>
-              <span className="hidden text-[11px] font-medium text-neutral-300 transition group-hover:text-[#8f7320] sm:inline">View →</span>
+              <ArrowUpRight className="hidden h-4 w-4 shrink-0 text-neutral-300 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#8f7320] sm:block" strokeWidth={2} aria-hidden="true" />
             </div>
             <div className="mt-2 truncate font-sans text-xl font-bold tabular-nums tracking-tight text-neutral-950 sm:mt-3 sm:text-[1.75rem]">
               {metric.value}
@@ -457,11 +470,14 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
           <Link
             key={item.label}
             href={item.href}
-            className="min-w-0 rounded-2xl border border-neutral-200 bg-white p-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-[#c9a227]/45 sm:p-5"
+            className="group min-w-0 rounded-2xl border border-neutral-200 bg-white p-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-[#c9a227]/45 sm:p-5"
           >
             <p className="truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400 sm:text-[11px]">{item.label}</p>
             <p className="mt-1.5 truncate font-sans text-lg font-bold tabular-nums text-neutral-950 sm:text-2xl">{item.value}</p>
-            <p className="mt-0.5 hidden truncate text-xs text-neutral-500 sm:block">{item.hint} →</p>
+            <p className="mt-0.5 hidden items-center gap-1 text-xs text-neutral-500 sm:flex">
+              <span className="truncate">{item.hint}</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0 text-neutral-300 transition group-hover:translate-x-0.5 group-hover:text-[#8f7320]" strokeWidth={2} aria-hidden="true" />
+            </p>
           </Link>
         ))}
       </div>
@@ -498,12 +514,11 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
                 )}
               >
                 {index < pipeline.length - 1 ? (
-                  <span
+                  <ChevronRight
                     aria-hidden="true"
-                    className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 text-neutral-300 xl:block"
-                  >
-                    →
-                  </span>
+                    strokeWidth={2}
+                    className="pointer-events-none absolute right-1.5 top-1/2 hidden h-4 w-4 -translate-y-1/2 text-neutral-300 xl:block"
+                  />
                 ) : null}
                 <p
                   className={cn(
@@ -796,13 +811,17 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
               <li
                 key={check.label}
                 className={cn(
-                  "rounded-full border px-2.5 py-1 text-[11px] font-semibold",
+                  "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold",
                   check.ok
                     ? "border-emerald-200 bg-emerald-50 text-emerald-700"
                     : "border-amber-200 bg-amber-50 text-amber-800",
                 )}
               >
-                {check.ok ? "✓ " : "· "}
+                {check.ok ? (
+                  <Check className="h-3 w-3" strokeWidth={2.5} aria-hidden="true" />
+                ) : (
+                  <CircleAlert className="h-3 w-3" strokeWidth={2.25} aria-hidden="true" />
+                )}
                 {check.label}
               </li>
             ))}

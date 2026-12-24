@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useMemo, useState } from "react";
+import { ChevronRight } from "lucide-react";
 import { initialState } from "@/lib/action-state";
 import { updateCommerce } from "@/lib/actions/settings";
 import { CheckField, FormStatus, MobileSaveBar, SelectField, SubmitButton, TextArea, TextField } from "@/components/admin/fields";
@@ -203,8 +204,9 @@ export function CommerceForm({
             )}
           >
             {notifyConfigured ? "Notify email is set." : "No notify email yet."}{" "}
-            <Link href="/admin/integrations" className="font-semibold text-[#8f7320] hover:underline">
-              View Integrations →
+            <Link href="/admin/integrations" className="inline-flex items-center gap-0.5 font-semibold text-[#8f7320] hover:underline">
+              View Integrations
+              <ChevronRight className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
             </Link>
           </div>
 

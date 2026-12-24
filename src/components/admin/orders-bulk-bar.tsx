@@ -144,36 +144,29 @@ export function OrdersBulkBar({ toolbar = true }: { toolbar?: boolean }) {
             Notify
           </label>
           <input type="hidden" name="notify" value={notify ? "on" : "off"} form={BULK_FORM_ID} />
-          {[
-            { status: "packing", label: "Packing" },
-            { status: "shipped", label: "Shipped" },
-            { status: "delivered", label: "Delivered" },
-          ].map((item) => (
-            <button
-              key={item.status}
-              type="submit"
-              form={BULK_FORM_ID}
-              name="status"
-              value={item.status}
-              disabled={pending}
-              className="rounded-full bg-[linear-gradient(180deg,#e8d48a_0%,#c9a227_100%)] px-3 py-1.5 text-xs font-semibold text-[#1c1f26] disabled:opacity-60"
-            >
-              {item.label}
-            </button>
-          ))}
           <a
             href={`/admin/orders/slips?ids=${ids}`}
             target="_blank"
             rel="noreferrer"
-            className="rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold hover:bg-white/10"
+            className="rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-[#e4c65a]"
           >
-            Slips
+            Print labels
           </a>
+          <button
+            type="submit"
+            form={BULK_FORM_ID}
+            name="status"
+            value="packing"
+            disabled={pending}
+            className="rounded-full bg-[linear-gradient(180deg,#e8d48a_0%,#c9a227_100%)] px-3 py-1.5 text-xs font-semibold text-[#1c1f26] outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-60"
+          >
+            Mark packed
+          </button>
           <a
             href={`/api/admin/orders/export?ids=${ids}`}
-            className="rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold hover:bg-white/10"
+            className="rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-[#e4c65a]"
           >
-            CSV
+            Export
           </a>
         </div>
       ) : null}

@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
+import { ArrowRight } from "lucide-react";
 import { FormStatus } from "@/components/admin/fields";
 import { login } from "@/lib/actions/auth";
 import { initialState } from "@/lib/action-state";
@@ -31,9 +32,7 @@ function Submit() {
       ) : (
         <>
           Sign in
-          <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
-            →
-          </span>
+          <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2.25} />
         </>
       )}
     </button>

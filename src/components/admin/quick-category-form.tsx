@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
+import { ChevronRight } from "lucide-react";
 import { FieldError, FormStatus } from "@/components/admin/fields";
 import { initialState } from "@/lib/action-state";
 import { createCategory } from "@/lib/actions/categories";
@@ -31,8 +32,9 @@ export function QuickCategoryForm() {
           <p className="font-[family-name:var(--font-syne)] text-sm font-bold tracking-tight text-neutral-950">Quick add category</p>
           <p className="mt-0.5 text-xs text-neutral-500">Name + short description — for a full studio, use Add category.</p>
         </div>
-        <Link href="/admin/categories/new" className="text-xs font-medium text-neutral-500 underline-offset-2 hover:text-neutral-800 hover:underline">
-          Full form →
+        <Link href="/admin/categories/new" className="inline-flex items-center gap-0.5 text-xs font-medium text-neutral-500 underline-offset-2 hover:text-neutral-800 hover:underline">
+          Full form
+          <ChevronRight className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
         </Link>
       </div>
       <div className="mt-3">

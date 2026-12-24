@@ -2,6 +2,7 @@
 
 import { useActionState, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ArrowRight, Check, Ellipsis, PackageCheck } from "lucide-react";
 import { FormStatus } from "@/components/admin/fields";
 import { initialState } from "@/lib/action-state";
 import { updateOrderStatus } from "@/lib/actions/orders-admin";
@@ -96,7 +97,7 @@ export function OrderStatusForm({
             onClick={() => setAdvanced((v) => !v)}
             className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-neutral-200 text-neutral-500 transition hover:border-neutral-300 hover:bg-neutral-50 hover:text-neutral-900"
           >
-            <span aria-hidden="true" className="text-base leading-none">⋯</span>
+            <Ellipsis className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
         {advanced ? (
@@ -159,8 +160,9 @@ export function OrderStatusForm({
             <form action={quickAction}>
               <input type="hidden" name="orderId" value={orderId} />
               <input type="hidden" name="status" value={next} />
-              <button type="submit" className={compactButtonClass}>
-                {stepMeta(next).action} →
+              <button type="submit" className={cn(compactButtonClass, "inline-flex items-center gap-1.5")}>
+                {stepMeta(next).action}
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
               </button>
             </form>
           ) : null}
@@ -190,8 +192,8 @@ export function OrderStatusForm({
       <div className="space-y-3">
         <div className="overflow-hidden rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white">
           <div className="flex items-start gap-3 px-4 py-4">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-600 text-lg font-bold text-white shadow-sm">
-              ✓
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-600 text-white shadow-sm">
+              <PackageCheck className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
             </span>
             <div className="min-w-0">
               <p className="text-base font-semibold text-emerald-950">Order completed</p>
@@ -213,7 +215,10 @@ export function OrderStatusForm({
         <ol className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
           {FLOW.map((step) => (
             <li key={step} className="rounded-lg border border-emerald-200 bg-emerald-50 px-1.5 py-2 text-center">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-emerald-700">✓ {stepMeta(step).short}</p>
+              <p className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-emerald-700">
+                <Check className="h-3 w-3" strokeWidth={2.75} aria-hidden="true" />
+                {stepMeta(step).short}
+              </p>
             </li>
           ))}
         </ol>
@@ -282,11 +287,11 @@ export function OrderStatusForm({
             >
               <p
                 className={cn(
-                  "text-[10px] font-semibold uppercase tracking-[0.08em]",
+                  "inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.08em]",
                   past ? "text-emerald-700" : active ? "text-[#8f7320]" : "text-neutral-400",
                 )}
               >
-                {past ? "✓ " : `${index + 1}. `}
+                {past ? <Check className="h-3 w-3" strokeWidth={2.75} aria-hidden="true" /> : `${index + 1}. `}
                 {stepMeta(step).short}
               </p>
             </li>
@@ -332,7 +337,7 @@ function formatShort(value?: Date | string | null) {
   return date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }
 
-function StatusSelectForm({
+export function StatusSelectForm({
   orderId,
   status,
   showRestock,

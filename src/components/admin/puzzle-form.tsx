@@ -4,7 +4,7 @@ import { useActionState, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useScrollLock } from "@/lib/use-scroll-lock";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
-import { BookOpen, FileText, ImageIcon, IndianRupee, ListChecks, Search, Tag, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, BookOpen, Check, ChevronRight, FileText, ImageIcon, IndianRupee, ListChecks, Search, Tag, type LucideIcon } from "lucide-react";
 import type { ActionState } from "@/lib/action-state";
 import { initialState } from "@/lib/action-state";
 import { CheckField, FieldError, FormStatus, SelectField, TextArea, TextField } from "@/components/admin/fields";
@@ -587,9 +587,10 @@ export function PuzzleForm({
                 <Link
                   href={`/puzzles/${puzzle.slug}`}
                   target="_blank"
-                  className="px-2 text-xs font-semibold text-neutral-600 underline-offset-4 hover:text-[#8f7320] hover:underline"
+                  className="inline-flex items-center gap-1 px-2 text-xs font-semibold text-neutral-600 underline-offset-4 hover:text-[#8f7320] hover:underline"
                 >
-                  View on store ↗
+                  View on store
+                  <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
                 </Link>
               ) : null}
               {dirty && puzzle ? (
@@ -1166,15 +1167,20 @@ export function PuzzleForm({
                   >
                     <span
                       className={cn(
-                        "grid h-4 w-4 shrink-0 place-items-center rounded-full text-[9px] font-bold",
+                        "grid h-4 w-4 shrink-0 place-items-center rounded-full",
                         item.done ? "bg-emerald-500 text-white" : "border border-neutral-300 text-transparent",
                       )}
                       aria-hidden="true"
                     >
-                      ✓
+                      <Check className="h-2.5 w-2.5" strokeWidth={3.5} />
                     </span>
                     <span className={cn("flex-1", item.done && "text-neutral-500")}>{item.label}</span>
-                    {item.done ? null : <span className="text-[10px] font-semibold text-[#8f7320]">Fix →</span>}
+                    {item.done ? null : (
+                      <span className="inline-flex items-center text-[10px] font-semibold text-[#8f7320]">
+                        Fix
+                        <ChevronRight className="h-3 w-3" strokeWidth={2.5} aria-hidden="true" />
+                      </span>
+                    )}
                   </a>
                 </li>
               ))}
@@ -1182,8 +1188,9 @@ export function PuzzleForm({
           </SideCard>
 
           {puzzle?.slug ? (
-            <Link href={`/puzzles/${puzzle.slug}`} target="_blank" className={`${ghostButtonClass} order-last w-full text-center text-xs`}>
-              View on store ↗
+            <Link href={`/puzzles/${puzzle.slug}`} target="_blank" className={`${ghostButtonClass} order-last inline-flex w-full items-center justify-center gap-1.5 text-xs`}>
+              View on store
+              <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
             </Link>
           ) : null}
         </aside>

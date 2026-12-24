@@ -118,17 +118,20 @@ export function orderCode(id: string) {
   return id.slice(-8).toUpperCase();
 }
 
+export function paymentMethodName(paymentMethod: string) {
+  return paymentMethod === "upi"
+    ? "UPI"
+    : paymentMethod === "netbanking"
+      ? "Netbanking"
+      : paymentMethod === "wallet"
+        ? "Wallet"
+        : paymentMethod === "card"
+          ? "Card"
+          : "Payment";
+}
+
 export function paymentLabel(order: Pick<TrackableOrder, "paymentMethod" | "paymentBrand" | "paymentLast4">) {
-  const method =
-    order.paymentMethod === "upi"
-      ? "UPI"
-      : order.paymentMethod === "netbanking"
-        ? "Netbanking"
-        : order.paymentMethod === "wallet"
-          ? "Wallet"
-          : order.paymentMethod === "card"
-            ? "Card"
-            : "Payment";
+  const method = paymentMethodName(order.paymentMethod);
   const tail =
     order.paymentLast4 && !["NB01", "WALL"].includes(order.paymentLast4) ? ` · ${order.paymentLast4}` : "";
   return `${method}${order.paymentBrand ? ` · ${order.paymentBrand}` : ""}${tail}`;

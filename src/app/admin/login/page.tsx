@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/admin/login-form";
 import { getAdminActor, safeNextPath } from "@/lib/auth";
@@ -47,9 +48,10 @@ export default async function LoginPage({ searchParams }: SearchProps) {
         </Link>
         <Link
           href="/"
-          className="text-xs font-medium text-[#9a9080] transition hover:text-[#e8d48a]"
+          className="group inline-flex items-center gap-1 text-xs font-medium text-[#9a9080] transition hover:text-[#e8d48a]"
         >
-          ← Storefront
+          <ArrowLeft className="h-3.5 w-3.5 transition group-hover:-translate-x-0.5" strokeWidth={2} aria-hidden="true" />
+          Storefront
         </Link>
       </header>
 

@@ -3,12 +3,52 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { LayoutDashboard, Package, PenSquare, ShieldCheck, ShoppingBag, Store, type LucideIcon } from "lucide-react";
+import {
+  ArrowLeft,
+  Boxes,
+  ChartColumn,
+  ChevronDown,
+  ChevronRight,
+  CircleQuestionMark,
+  Clapperboard,
+  CreditCard,
+  Download,
+  ExternalLink,
+  FolderTree,
+  History,
+  House,
+  Images,
+  KeyRound,
+  Layers,
+  LayoutDashboard,
+  LogOut,
+  Mail,
+  Menu,
+  MessagesSquare,
+  Newspaper,
+  Package,
+  Palette,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelsTopLeft,
+  PenSquare,
+  Plug,
+  Receipt,
+  SearchCheck,
+  Settings,
+  ShieldCheck,
+  ShoppingBag,
+  Store,
+  TicketPercent,
+  UserCog,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { AdminAlertsBell } from "@/components/admin/alerts-bell";
 import { AdminCommandSearch } from "@/components/admin/command-search";
 import { logout } from "@/lib/actions/auth";
 import { adminNav } from "@/lib/constants";
-import { can, navPermissionFor, roleLabel, type AdminRole } from "@/lib/permissions";
+import { can, navPermissionFor, roleLabel, type AdminRole, type Permission } from "@/lib/permissions";
 import { ghostButtonClass } from "@/lib/styles";
 import { useDismissible } from "@/lib/use-dismissible";
 import { useScrollLock } from "@/lib/use-scroll-lock";
@@ -23,10 +63,37 @@ const groupIcons: Record<string, LucideIcon> = {
   "Team & Security": ShieldCheck,
 };
 
+const itemIcons: Record<string, LucideIcon> = {
+  "/admin": House,
+  "/admin/reports": ChartColumn,
+  "/admin/puzzles": Package,
+  "/admin/inventory": Boxes,
+  "/admin/categories": FolderTree,
+  "/admin/collections": Layers,
+  "/admin/photos": Images,
+  "/admin/videos": Clapperboard,
+  "/admin/orders": Receipt,
+  "/admin/promos": TicketPercent,
+  "/admin/customers": Users,
+  "/admin/enquiries": MessagesSquare,
+  "/admin/downloads": Download,
+  "/admin/settings/homepage": PanelsTopLeft,
+  "/admin/blogs": Newspaper,
+  "/admin/faqs": CircleQuestionMark,
+  "/admin/newsletter": Mail,
+  "/admin/settings": Palette,
+  "/admin/settings/commerce": CreditCard,
+  "/admin/seo": SearchCheck,
+  "/admin/integrations": Plug,
+  "/admin/staff": UserCog,
+  "/admin/audit": History,
+};
+
 export function AdminShell({
   name,
   email,
   role,
+  permissions = null,
   unread,
   unreadOrders = 0,
   children,
@@ -34,6 +101,7 @@ export function AdminShell({
   name: string;
   email: string;
   role: AdminRole;
+  permissions?: Permission[] | null;
   unread: number;
   unreadOrders?: number;
   children: React.ReactNode;
@@ -61,11 +129,11 @@ export function AdminShell({
           ...group,
           items: group.items.filter((item) => {
             const perm = navPermissionFor(item.href);
-            return !perm || can(role, perm);
+            return !perm || can({ role, permissions }, perm);
           }),
         }))
         .filter((group) => group.items.length > 0),
-    [role],
+    [role, permissions],
   );
 
   const navHrefs = useMemo(
@@ -226,28 +294,35 @@ export function AdminShell({
                     )}
                   >
                     <div className="overflow-hidden">
-                      <div className="relative ml-[1.15rem] mt-1 space-y-0.5 border-l border-white/10 pb-1.5 pl-3.5">
+                      <div className="relative ml-[1.15rem] mt-1 space-y-0.5 border-l border-white/10 pb-1.5 pl-2">
                         {group.items.map((item) => {
                           const isActive = active(item.href);
                           const enquiryBadge = "badge" in item && item.badge === "enquiries" && unread > 0;
                           const orderBadge = "badge" in item && item.badge === "orders" && unreadOrders > 0;
                           const badgeCount = enquiryBadge ? unread : orderBadge ? unreadOrders : 0;
+                          const ItemIcon = itemIcons[item.href] ?? LayoutDashboard;
                           return (
                             <Link
                               key={item.href}
                               href={item.href}
                               title={item.label}
+                              aria-current={isActive ? "page" : undefined}
                               onClick={() => setOpen(false)}
                               className={cn(
-                                "relative flex items-center gap-2 rounded-lg px-2.5 py-[0.4rem] text-[12.5px] leading-snug transition",
-                                isActive ? "bg-[#c9a227]/[0.14] font-semibold text-[#ecd9a0] ring-1 ring-inset ring-[#c9a227]/25" : "text-white/55 hover:bg-white/[0.05] hover:text-white",
+                                "group/item relative flex items-center gap-2.5 rounded-lg px-2 py-[0.4rem] text-[12.5px] leading-snug transition",
+                                isActive ? "bg-[#c9a227]/[0.14] font-semibold text-[#ecd9a0] ring-1 ring-inset ring-[#c9a227]/25" : "text-white/60 hover:bg-white/[0.05] hover:text-white",
                               )}
                             >
-                              <span
+                              {isActive ? (
+                                <span aria-hidden="true" className="absolute -left-[0.55rem] top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-full bg-[#d9bf72]" />
+                              ) : null}
+                              <ItemIcon
                                 className={cn(
-                                  "absolute -left-[0.95rem] top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full",
-                                  isActive ? "bg-[#d9bf72] ring-2 ring-[#16181e]" : "bg-white/25",
+                                  "h-[15px] w-[15px] shrink-0 transition",
+                                  isActive ? "text-[#e6cf8a]" : "text-white/40 group-hover/item:text-white/80",
                                 )}
+                                strokeWidth={1.75}
+                                aria-hidden="true"
                               />
                               <span className="truncate">{item.label}</span>
                               {badgeCount ? (
@@ -289,7 +364,8 @@ export function AdminShell({
                   {roleLabel(role)}
                 </span>
                 <form action={logout}>
-                  <button type="submit" className="text-[11px] font-medium text-white/45 transition hover:text-rose-300">
+                  <button type="submit" className="inline-flex items-center gap-1 text-[11px] font-medium text-white/45 transition hover:text-rose-300">
+                    <LogOut className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                     Log out
                   </button>
                 </form>
@@ -297,8 +373,13 @@ export function AdminShell({
             </div>
           ) : (
             <form action={logout} className="hidden lg:flex lg:justify-center">
-              <button type="submit" title="Log out" className="grid h-9 w-9 place-items-center rounded-xl bg-white/[0.04] text-[10px] font-semibold text-white/55 hover:bg-white/[0.08] hover:text-white">
-                Out
+              <button
+                type="submit"
+                title="Log out"
+                aria-label="Log out"
+                className="grid h-9 w-9 place-items-center rounded-xl bg-white/[0.04] text-white/55 hover:bg-rose-500/15 hover:text-rose-300"
+              >
+                <LogOut className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </form>
           )}
@@ -314,15 +395,15 @@ export function AdminShell({
               className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-neutral-200 text-neutral-700 transition hover:border-neutral-400 lg:hidden"
               onClick={() => setOpen(true)}
             >
-              <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                <path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" strokeLinecap="round" />
-              </svg>
+              <Menu className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </button>
 
             <AdminCommandSearch links={flatLinks} onOpen={closeProfile} />
 
-            <Link href="/" className={cn(ghostButtonClass, "px-3 py-2 max-sm:hidden")}>
+            <Link href="/" target="_blank" className={cn(ghostButtonClass, "inline-flex items-center gap-1.5 px-3 py-2 max-sm:hidden")}>
+              <Store className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               View site
+              <ExternalLink className="h-3.5 w-3.5 text-neutral-400" strokeWidth={1.75} aria-hidden="true" />
             </Link>
 
             <AdminAlertsBell initialUnreadEnquiries={unread} initialUnreadOrders={unreadOrders} />
@@ -350,24 +431,29 @@ export function AdminShell({
                     <p className="truncate text-xs text-neutral-500">{email}</p>
                     <p className="mt-0.5 text-[11px] text-neutral-400">{roleLabel(role)}</p>
                   </div>
-                  <Link href="/" onClick={() => setProfileOpen(false)} className="block px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50 sm:hidden">
+                  <Link href="/" target="_blank" onClick={() => setProfileOpen(false)} className={cn(profileItemClass, "sm:hidden")}>
+                    <Store className={profileIconClass} strokeWidth={1.75} aria-hidden="true" />
                     View site
                   </Link>
-                  {can(role, "settings:manage") ? (
-                    <Link href="/admin/settings" onClick={() => setProfileOpen(false)} className="block px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">
+                  {can({ role, permissions }, "settings:manage") ? (
+                    <Link href="/admin/settings" onClick={() => setProfileOpen(false)} className={profileItemClass}>
+                      <Settings className={profileIconClass} strokeWidth={1.75} aria-hidden="true" />
                       Store settings
                     </Link>
                   ) : null}
-                  {can(role, "staff:manage") ? (
-                    <Link href="/admin/staff" onClick={() => setProfileOpen(false)} className="block px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">
+                  {can({ role, permissions }, "staff:manage") ? (
+                    <Link href="/admin/staff" onClick={() => setProfileOpen(false)} className={profileItemClass}>
+                      <UserCog className={profileIconClass} strokeWidth={1.75} aria-hidden="true" />
                       Staff
                     </Link>
                   ) : null}
-                  <Link href="/admin/password" onClick={() => setProfileOpen(false)} className="block px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">
+                  <Link href="/admin/password" onClick={() => setProfileOpen(false)} className={profileItemClass}>
+                    <KeyRound className={profileIconClass} strokeWidth={1.75} aria-hidden="true" />
                     Security & 2-step login
                   </Link>
-                  <form action={logout}>
-                    <button type="submit" className="block w-full px-3 py-2 text-left text-sm text-rose-600 hover:bg-rose-50">
+                  <form action={logout} className="border-t border-neutral-100">
+                    <button type="submit" className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-rose-600 hover:bg-rose-50">
+                      <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       Log out
                     </button>
                   </form>
@@ -496,9 +582,7 @@ function AdminBackBar({ pathname }: { pathname: string }) {
         href={trail.back.href}
         className="group inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-neutral-200 bg-white pl-2.5 pr-3.5 text-sm font-medium text-neutral-800 shadow-sm transition hover:border-[#c9a227] hover:text-[#8f7320]"
       >
-        <svg viewBox="0 0 20 20" className="h-4 w-4 transition group-hover:-translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-          <path d="M12.5 4.5 7 10l5.5 5.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <ArrowLeft className="h-4 w-4 transition group-hover:-translate-x-0.5" strokeWidth={1.9} aria-hidden="true" />
         <span className="truncate">Back to {trail.back.label}</span>
       </Link>
       <ol className="flex min-w-0 flex-wrap items-center gap-1 text-xs text-neutral-500 max-sm:hidden">
@@ -507,9 +591,7 @@ function AdminBackBar({ pathname }: { pathname: string }) {
           return (
             <li key={`${crumb.label}-${index}`} className="flex min-w-0 items-center gap-1">
               {index > 0 ? (
-                <svg viewBox="0 0 20 20" className="h-3 w-3 shrink-0 text-neutral-300" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <path d="m7.5 5 5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                <ChevronRight className="h-3 w-3 shrink-0 text-neutral-300" strokeWidth={2} aria-hidden="true" />
               ) : null}
               {crumb.href && !last ? (
                 <Link href={crumb.href} className="truncate rounded px-1 py-0.5 transition hover:bg-neutral-200/60 hover:text-neutral-900">
@@ -528,33 +610,23 @@ function AdminBackBar({ pathname }: { pathname: string }) {
   );
 }
 
+const profileItemClass = "flex items-center gap-2.5 px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50";
+const profileIconClass = "h-4 w-4 shrink-0 text-neutral-400";
+
 function ChevronIcon({ open }: { open: boolean }) {
   return (
-    <svg
-      viewBox="0 0 20 20"
+    <ChevronDown
       className={cn("h-3.5 w-3.5 shrink-0 text-white/35 transition-transform duration-200", open && "rotate-180")}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
+      strokeWidth={1.8}
       aria-hidden="true"
-    >
-      <path d="M5 7.5 10 12.5 15 7.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    />
   );
 }
 
 function CollapseIcon() {
-  return (
-    <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-      <path d="M12 5 7 10l5 5 M13.5 10H17" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
+  return <PanelLeftClose className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />;
 }
 
 function ExpandIcon() {
-  return (
-    <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-      <path d="m8 5 5 5-5 5 M3 10h7.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
+  return <PanelLeftOpen className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />;
 }

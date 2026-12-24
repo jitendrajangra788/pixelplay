@@ -13,6 +13,8 @@ model Admin {
   passwordHash String
   name         String
   role         String    @default("owner")
+  customAccess Boolean   @default(false)
+  permissions  String[]  @default([])
   active       Boolean   @default(true)
   totpSecret   String    @default("")
   totpEnabled  Boolean   @default(false)

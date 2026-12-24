@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useMemo, useState } from "react";
 import type { Setting } from "@prisma/client";
+import { ArrowUpRight } from "lucide-react";
 import { FormStatus, MobileSaveBar, SubmitButton, TextArea, TextField } from "@/components/admin/fields";
 import { ImageField } from "@/components/admin/image-field";
 import { AdminBadge, AdminFormCard, AdminFormStack } from "@/components/admin/list-ui";
@@ -19,7 +20,7 @@ function LiveLink({ href, label }: { href: string; label: string }) {
       className="inline-flex items-center gap-1 text-xs font-semibold text-[#8f7320] hover:underline"
     >
       {label}
-      <span aria-hidden="true">↗</span>
+      <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
     </Link>
   );
 }

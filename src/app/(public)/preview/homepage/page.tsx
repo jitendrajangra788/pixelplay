@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default async function HomepagePreviewPage() {
   const actor = await getAdminActor();
-  if (!actor || !can(actor.role, "settings:manage")) notFound();
+  if (!actor || !can(actor, "settings:manage")) notFound();
   const row = await prisma.setting.findUnique({ where: { id: "site" }, select: { homeDraft: true } });
   const draft = parseHomeDraft(row?.homeDraft ?? "");
   return <HomeView data={await getHomePreview(draft?.fields ?? {})} />;

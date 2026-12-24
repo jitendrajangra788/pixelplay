@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Inbox, Search } from "lucide-react";
 import { adminFilterChipActiveClass, adminFilterChipClass } from "@/lib/styles";
 import { cn, moneyParts, withQuery } from "@/lib/utils";
 
@@ -139,10 +140,7 @@ export function AdminSearchBar({
           )
         : null}
       <label className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-neutral-200 bg-[#fafafa] px-2.5 transition focus-within:border-[#c9a227] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#c9a227]/15">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4 shrink-0 text-neutral-400">
-          <circle cx="11" cy="11" r="7" />
-          <path d="m20 20-3.5-3.5" strokeLinecap="round" />
-        </svg>
+        <Search aria-hidden="true" strokeWidth={2} className="h-4 w-4 shrink-0 text-neutral-400" />
         <input
           name="q"
           defaultValue={q}
@@ -285,9 +283,7 @@ export function AdminEmpty({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-neutral-300 bg-white px-4 py-12 text-center text-sm text-neutral-500">
       <span aria-hidden="true" className="grid h-11 w-11 place-items-center rounded-full bg-[#fffbeb] text-[#c9a227] ring-1 ring-[#e8d48a]">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
-          <path d="M4 7h16M4 12h10M4 17h7" strokeLinecap="round" />
-        </svg>
+        <Inbox strokeWidth={1.75} className="h-5 w-5" />
       </span>
       <div className="max-w-sm leading-6">{children}</div>
     </div>

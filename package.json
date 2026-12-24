@@ -10,6 +10,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:links": "node scripts/check-public-admin-link.mjs",
+    "test:unit": "node --import tsx --test src/lib/format.test.ts src/lib/permissions.test.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",

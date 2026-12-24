@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
   const code = q.replace(/^#/, "").toLowerCase();
 
   const [orders, products, customers] = await Promise.all([
-    can(actor.role, "orders:manage")
+    can(actor, "orders:manage")
       ? prisma.shopOrder.findMany({
           where: {
             OR: [
@@ -35,14 +35,14 @@ export async function GET(request: NextRequest) {
           take: 5,
         })
       : Promise.resolve([]),
-    can(actor.role, "catalog:write") || can(actor.role, "inventory:write")
+    can(actor, "catalog:write") || can(actor, "inventory:write")
       ? prisma.puzzle.findMany({
           where: { OR: [{ name: contains }, { sku: contains }, { slug: contains }] },
           select: { id: true, name: true, sku: true, stockQty: true, trackInventory: true, priceCents: true },
           take: 5,
         })
       : Promise.resolve([]),
-    can(actor.role, "customers:manage")
+    can(actor, "customers:manage")
       ? prisma.user.findMany({
           where: { OR: [{ name: contains }, { email: contains }, { phone: contains }] },
           select: { id: true, name: true, email: true },

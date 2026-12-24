@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { FieldError } from "@/components/admin/fields";
 import { cn } from "@/lib/utils";
 
@@ -409,11 +410,11 @@ function PhotoTile({
       </div>
       {children ? <div className="hidden border-t border-neutral-100 px-1.5 py-1 sm:block">{children}</div> : null}
       <div className="flex items-center gap-0.5 border-t border-neutral-100 px-1 py-1">
-        <button type="button" className="rounded px-1 py-0.5 text-[10px] font-semibold text-neutral-600 hover:bg-neutral-100 disabled:opacity-30" disabled={!onMoveLeft} onClick={onMoveLeft} aria-label="Move earlier">
-          ←
+        <button type="button" className="grid h-6 w-6 place-items-center rounded text-neutral-600 hover:bg-neutral-100 disabled:opacity-30" disabled={!onMoveLeft} onClick={onMoveLeft} aria-label="Move earlier">
+          <ChevronLeft className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
         </button>
-        <button type="button" className="rounded px-1 py-0.5 text-[10px] font-semibold text-neutral-600 hover:bg-neutral-100 disabled:opacity-30" disabled={!onMoveRight} onClick={onMoveRight} aria-label="Move later">
-          →
+        <button type="button" className="grid h-6 w-6 place-items-center rounded text-neutral-600 hover:bg-neutral-100 disabled:opacity-30" disabled={!onMoveRight} onClick={onMoveRight} aria-label="Move later">
+          <ChevronRight className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
         </button>
         <button
           type="button"

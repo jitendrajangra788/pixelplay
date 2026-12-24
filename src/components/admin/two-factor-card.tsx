@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { ShieldCheck } from "lucide-react";
 import { CopyButton } from "@/components/admin/copy-button";
 import { FormStatus, SubmitButton, TextField } from "@/components/admin/fields";
 import { initialState } from "@/lib/action-state";
@@ -25,7 +26,8 @@ export function TwoFactorCard({
     return (
       <div className="grid gap-3">
         <p className="inline-flex w-fit items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
-          ✓ 2-step login is on
+          <ShieldCheck className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+          2-step login is on
         </p>
         <p className="text-sm text-neutral-600">Every sign-in needs your password plus the 6-digit code from your authenticator app.</p>
         <form action={disableAction} className="grid gap-2.5 sm:max-w-xs">

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowUpRight, Eye } from "lucide-react";
 import { VideoForm } from "@/components/admin/forms";
 import { AdminHeader } from "@/components/admin/shell";
 import { prisma } from "@/lib/db";
@@ -26,8 +27,10 @@ export default async function EditVideoPage({ params }: IdProps) {
         action={
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
             {video.published ? (
-              <Link href={`/videos/${video.slug}`} target="_blank" className={ghostButtonClass}>
-                View live →
+              <Link href={`/videos/${video.slug}`} target="_blank" className={`${ghostButtonClass} gap-1.5`}>
+                <Eye className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                View live
+                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
               </Link>
             ) : (
               <span className="self-center text-xs text-[#9a9080]">Draft — not published</span>

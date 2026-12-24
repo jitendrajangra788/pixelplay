@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowRight, Check, Mail, MessageCircle, Phone, Sparkles, UserRound } from "lucide-react";
 import { OrderNoteForm, RefundOrderForm, RestockOrderButton, ShiprocketPanel } from "@/components/admin/order-fulfillment-forms";
 import { CopyButton } from "@/components/admin/copy-button";
 import { OrderStatusForm } from "@/components/admin/order-status-form";
@@ -128,16 +129,22 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
         </div>
         <div className="flex flex-wrap gap-1.5 border-t border-neutral-100 bg-[#fafafa] px-4 py-3 sm:px-5">
           {whatsapp ? (
-            <a href={whatsapp} target="_blank" rel="noreferrer" className={compactGhostButtonClass}>
+            <a href={whatsapp} target="_blank" rel="noreferrer" className={cn(compactGhostButtonClass, "inline-flex items-center gap-1.5")}>
+              <MessageCircle className="h-3.5 w-3.5 text-emerald-600" strokeWidth={1.75} aria-hidden="true" />
               WhatsApp customer
             </a>
           ) : null}
           {order.phone ? (
-            <a href={`tel:${order.phone.replace(/[^\d+]/g, "")}`} className={compactGhostButtonClass}>
+            <a href={`tel:${order.phone.replace(/[^\d+]/g, "")}`} className={cn(compactGhostButtonClass, "inline-flex items-center gap-1.5")}>
+              <Phone className="h-3.5 w-3.5 text-sky-600" strokeWidth={1.75} aria-hidden="true" />
               Call
             </a>
           ) : null}
-          <a href={`mailto:${order.email}?subject=${encodeURIComponent(`Your A3 IQ Puzzle order #${code}`)}`} className={compactGhostButtonClass}>
+          <a
+            href={`mailto:${order.email}?subject=${encodeURIComponent(`Your A3 IQ Puzzle order #${code}`)}`}
+            className={cn(compactGhostButtonClass, "inline-flex items-center gap-1.5")}
+          >
+            <Mail className="h-3.5 w-3.5 text-violet-600" strokeWidth={1.75} aria-hidden="true" />
             Email
           </a>
           <CopyButton text={fullAddress} label="Copy address" />
@@ -147,8 +154,8 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
 
       {next ? (
         <div className="mb-4 flex items-start gap-3 rounded-2xl border border-[#c9a227]/35 bg-[#fffbeb] px-4 py-3">
-          <span aria-hidden="true" className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#c9a227] text-xs font-bold text-white">
-            →
+          <span aria-hidden="true" className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#c9a227] text-white">
+            <Sparkles className="h-3.5 w-3.5" strokeWidth={2} />
           </span>
           <div className="min-w-0">
             <p className="text-sm font-semibold text-neutral-950">Next: {next.title}</p>
@@ -258,7 +265,7 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
                             : "border-neutral-300 bg-white text-neutral-400",
                       )}
                     >
-                      {step.state === "done" ? "✓" : index + 1}
+                      {step.state === "done" ? <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" /> : index + 1}
                     </span>
                     <div className="min-w-0 flex-1 pt-0.5 sm:flex sm:items-start sm:justify-between sm:gap-3">
                       <div>
@@ -298,8 +305,10 @@ export default async function AdminOrderDetailPage({ params }: IdProps) {
               <InfoRow label="Phone" value={order.phone || "—"} href={order.phone ? `tel:${order.phone}` : undefined} />
               <InfoRow label="Email" value={order.email} href={`mailto:${order.email}`} />
               {customerHref ? (
-                <Link href={customerHref} className="inline-flex text-xs font-semibold text-[#8f7320] hover:underline">
-                  Customer profile →
+                <Link href={customerHref} className="inline-flex items-center gap-1 text-xs font-semibold text-[#8f7320] hover:underline">
+                  <UserRound className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+                  Customer profile
+                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
                 </Link>
               ) : (
                 <p className="text-xs text-neutral-500">Guest checkout</p>

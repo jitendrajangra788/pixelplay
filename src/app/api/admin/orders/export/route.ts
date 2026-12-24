@@ -12,7 +12,7 @@ function csvCell(value: string | number) {
 
 export async function GET(request: NextRequest) {
   const actor = await getAdminActor();
-  if (!actor || !can(actor.role, "orders:manage")) {
+  if (!actor || !can(actor, "orders:manage")) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
