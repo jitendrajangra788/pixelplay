@@ -127,7 +127,7 @@ export default async function PuzzlePage({ params }: Props) {
   const available = isInStock(puzzle);
   const productVideo = puzzle.productVideoUrl ? parseVideo(puzzle.productVideoUrl) : null;
   const details = productDetailRows(puzzle);
-  const keyDetails = details.rows.filter((row) => row.label !== "SKU").slice(0, 6);
+  const keyDetails = details.rows.filter((row) => !/^(sku|brand|category)$/i.test(row.label)).slice(0, 6);
   const material = details.rows.find((row) => /^material$/i.test(row.label))?.value;
   const color = details.rows.find((row) => /^colou?r$/i.test(row.label))?.value;
   const detailBlocks = [

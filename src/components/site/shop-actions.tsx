@@ -76,12 +76,12 @@ export function ShopActions({
 
   function addToCart() {
     shop.addCart(ref, qty);
-    setAdded(true);
+    if (shop.loggedIn) setAdded(true);
   }
 
   function buyNow() {
     shop.addCart(ref, qty);
-    router.push("/checkout");
+    if (shop.loggedIn) router.push("/checkout");
   }
 
   return (

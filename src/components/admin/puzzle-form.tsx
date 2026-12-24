@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useActionState, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useScrollLock } from "@/lib/use-scroll-lock";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
@@ -123,6 +123,37 @@ function variantsText(variants: VariantItem[] | undefined) {
     .join("\n");
 }
 
+const DRAFT_KEY = "a3-puzzle-studio-draft";
+
+const autoSeoTitle = (name: string) => name.trim().slice(0, 60);
+const autoKeyword = (name: string) => name.trim().split(/\s+/).slice(0, 3).join(" ").toLowerCase();
+const autoShortLine = (name: string) => `Premium wooden IQ puzzle — ${name.trim()}.`.slice(0, 500);
+function autoSeoDescription(name: string, short: string) {
+  const base = short.trim() || (name.trim() ? `Buy ${name.trim()} — wooden IQ puzzle with clear photos and easy checkout.` : "");
+  return base.slice(0, 155);
+}
+
+function subscribeStorage(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
+function readDraft() {
+  try {
+    return localStorage.getItem(DRAFT_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function AutoBadge({ show }: { show: boolean }) {
+  if (!show) return null;
+  return (
+    <span className="ml-1 rounded bg-[#fffbeb] px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-[#8f7320]">
+      Auto
+    </span>
+  );
+}
+
 function PendingLabel({ idle, busy, active }: { idle: string; busy: string; active?: boolean }) {
   const { pending } = useFormStatus();
   return <>{pending && active ? busy : idle}</>;
@@ -204,18 +235,33 @@ export function PuzzleForm({
     return current.parentId;
   }, [categories, puzzle?.categoryId]);
 
-  const [name, setName] = useState(puzzle?.name ?? "");
-  const [slug, setSlug] = useState(puzzle?.slug ?? "");
+  const initialName = puzzle?.name ?? "";
+  const hasInitialName = Boolean(initialName.trim());
+  const initialShort = puzzle?.shortDescription?.trim() ? puzzle.shortDescription : hasInitialName ? autoShortLine(initialName) : (puzzle?.shortDescription ?? "");
+  const firstParent = puzzle ? initialParent : (initialParent || roots[0]?.id || "");
+  const firstChildren = categories.filter((item) => item.parentId === firstParent);
+
+  const [name, setName] = useState(initialName);
+  const [slug, setSlug] = useState(puzzle?.slug || slugify(initialName));
   const [slugTouched, setSlugTouched] = useState(Boolean(puzzle?.slug));
-  const [shortDescription, setShortDescription] = useState(puzzle?.shortDescription ?? "");
+  const [shortDescription, setShortDescription] = useState(initialShort);
   const [shortTouched, setShortTouched] = useState(Boolean(puzzle?.shortDescription?.trim()));
-  const [brand, setBrand] = useState(puzzle?.brand ?? "");
+  const [brand, setBrand] = useState(puzzle?.brand?.trim() ? puzzle.brand : hasInitialName ? "A3 IQ Puzzle" : (puzzle?.brand ?? ""));
   const [brandTouched, setBrandTouched] = useState(Boolean(puzzle?.brand?.trim()));
-  const [parentCategoryId, setParentCategoryId] = useState(initialParent);
-  const [categoryId, setCategoryId] = useState(puzzle?.categoryId ?? "");
-  const [seoTitle, setSeoTitle] = useState(puzzle?.seoTitle ?? "");
-  const [seoDescription, setSeoDescription] = useState(puzzle?.seoDescription ?? "");
-  const [focusKeyword, setFocusKeyword] = useState(puzzle?.focusKeyword ?? "");
+  const [parentCategoryId, setParentCategoryId] = useState(firstParent);
+  const [categoryId, setCategoryId] = useState(() => {
+    const current = puzzle?.categoryId ?? "";
+    if (!firstParent) return current;
+    if (firstChildren.length === 0) return firstParent;
+    return firstChildren.some((item) => item.id === current) || current === firstParent ? current : (firstChildren[0]?.id ?? firstParent);
+  });
+  const [seoTitle, setSeoTitle] = useState(puzzle?.seoTitle?.trim() ? puzzle.seoTitle : hasInitialName ? autoSeoTitle(initialName) : (puzzle?.seoTitle ?? ""));
+  const [seoDescription, setSeoDescription] = useState(
+    puzzle?.seoDescription?.trim() ? puzzle.seoDescription : autoSeoDescription(initialName, initialShort) || (puzzle?.seoDescription ?? ""),
+  );
+  const [focusKeyword, setFocusKeyword] = useState(
+    puzzle?.focusKeyword?.trim() ? puzzle.focusKeyword : hasInitialName ? autoKeyword(initialName) : (puzzle?.focusKeyword ?? ""),
+  );
   const [seoTitleTouched, setSeoTitleTouched] = useState(Boolean(puzzle?.seoTitle?.trim()));
   const [seoDescTouched, setSeoDescTouched] = useState(Boolean(puzzle?.seoDescription?.trim()));
   const [keywordTouched, setKeywordTouched] = useState(Boolean(puzzle?.focusKeyword?.trim()));
@@ -253,8 +299,7 @@ export function PuzzleForm({
     if (!(Number.isFinite(mrp) && mrp > 0)) {
       setMrpInput(String(effectiveMrp));
     }
-    const offer = Math.round(effectiveMrp * (1 - clamped / 100) * 100) / 100;
-    setPriceInput(Number.isInteger(offer) ? String(offer) : offer.toFixed(2));
+    setPriceInput(String(Math.round(effectiveMrp * (1 - clamped / 100))));
   }
 
   function handleMrpChange(nextMrp: string) {
@@ -262,8 +307,7 @@ export function PuzzleForm({
     const mrp = Number(nextMrp);
     const pct = Number(discountInput);
     if (Number.isFinite(mrp) && mrp > 0 && Number.isFinite(pct) && pct > 0 && pct < 100) {
-      const offer = Math.round(mrp * (1 - pct / 100) * 100) / 100;
-      setPriceInput(Number.isInteger(offer) ? String(offer) : offer.toFixed(2));
+      setPriceInput(String(Math.round(mrp * (1 - pct / 100))));
     } else if (Number.isFinite(mrp) && mrp > 0) {
       const price = Number(priceInput);
       if (Number.isFinite(price) && price > 0 && mrp > price) {
@@ -300,7 +344,91 @@ export function PuzzleForm({
   const [showPreview, setShowPreview] = useState(false);
   useScrollLock(showPreview);
   const [submitIntent, setSubmitIntent] = useState<"draft" | "publish" | null>(null);
-  const [autoNote, setAutoNote] = useState("");
+  const autoNote = name.trim() ? "Auto: slug · SEO · brand · short line (edit anytime)" : "";
+  const storedDraft = useSyncExternalStore(subscribeStorage, readDraft, () => null);
+  const [draftDecided, setDraftDecided] = useState(false);
+  const showDraftBanner = !puzzle && Boolean(storedDraft) && !draftDecided && !dirty;
+  const [seenState, setSeenState] = useState(state);
+  if (state !== seenState) {
+    setSeenState(state);
+    if (state.ok) {
+      setDirty(false);
+      setSubmitIntent(null);
+      setDraftDecided(true);
+    } else if (state.message) {
+      setSubmitIntent(null);
+      setPublished(puzzle?.published ?? false);
+    }
+  }
+
+  function changeName(value: string) {
+    setName(value);
+    if (!slugTouched) setSlug(slugify(value));
+    let nextShort = shortDescription;
+    if (value.trim()) {
+      if (!seoTitleTouched) setSeoTitle(autoSeoTitle(value));
+      if (!keywordTouched) setFocusKeyword(autoKeyword(value));
+      if (!brandTouched) setBrand("A3 IQ Puzzle");
+      if (!shortTouched) {
+        nextShort = autoShortLine(value);
+        setShortDescription(nextShort);
+      }
+    }
+    if (!seoDescTouched) {
+      const meta = autoSeoDescription(value, nextShort);
+      if (meta) setSeoDescription(meta);
+    }
+  }
+
+  function changeShortDescription(value: string) {
+    setShortTouched(true);
+    setShortDescription(value);
+    if (!seoDescTouched) {
+      const meta = autoSeoDescription(name, value);
+      if (meta) setSeoDescription(meta);
+    }
+  }
+
+  function changeParentCategory(id: string) {
+    setParentCategoryId(id);
+    if (!id) return;
+    const kids = categories.filter((item) => item.parentId === id);
+    setCategoryId(kids[0]?.id ?? id);
+  }
+
+  function restoreDraft() {
+    setDraftDecided(true);
+    if (!storedDraft) return;
+    try {
+      const data = JSON.parse(storedDraft) as Record<string, string | boolean>;
+      if (typeof data.name === "string" && data.name) setName(data.name);
+      if (typeof data.slug === "string" && data.slug) {
+        setSlug(data.slug);
+        setSlugTouched(true);
+      }
+      if (typeof data.shortDescription === "string") setShortDescription(data.shortDescription);
+      if (typeof data.brand === "string") setBrand(data.brand);
+      if (typeof data.parentCategoryId === "string") setParentCategoryId(data.parentCategoryId);
+      if (typeof data.categoryId === "string") setCategoryId(data.categoryId);
+      if (typeof data.seoTitle === "string") setSeoTitle(data.seoTitle);
+      if (typeof data.seoDescription === "string") setSeoDescription(data.seoDescription);
+      if (typeof data.focusKeyword === "string") setFocusKeyword(data.focusKeyword);
+      if (typeof data.published === "boolean") setPublished(data.published);
+      if (typeof data.featured === "boolean") setFeatured(data.featured);
+      setDirty(true);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  function discardDraft() {
+    setDraftDecided(true);
+    try {
+      localStorage.removeItem(DRAFT_KEY);
+    } catch {
+      /* ignore */
+    }
+  }
 
   const children = useMemo(
     () => categories.filter((item) => item.parentId === parentCategoryId),
@@ -332,54 +460,9 @@ export function PuzzleForm({
   ];
   const healthScore = Math.round((checklist.filter((item) => item.done).length / checklist.length) * 100);
 
+  // Local draft autosave for new puzzles only, once the client has typed something
   useEffect(() => {
-    if (!slugTouched) setSlug(slugify(name));
-  }, [name, slugTouched]);
-
-  // Auto-fill from product name until the client edits those fields.
-  useEffect(() => {
-    const trimmed = name.trim();
-    if (!trimmed) {
-      setAutoNote("");
-      return;
-    }
-    if (!seoTitleTouched) setSeoTitle(trimmed.slice(0, 60));
-    if (!keywordTouched) setFocusKeyword(trimmed.split(/\s+/).slice(0, 3).join(" ").toLowerCase());
-    if (!brandTouched) setBrand("A3 IQ Puzzle");
-    if (!shortTouched) setShortDescription(`Premium wooden IQ puzzle — ${trimmed}.`.slice(0, 500));
-    setAutoNote("Auto: slug · SEO · brand · short line (edit anytime)");
-  }, [name, seoTitleTouched, keywordTouched, brandTouched, shortTouched]);
-
-  useEffect(() => {
-    if (seoDescTouched) return;
-    const trimmed = name.trim();
-    const base =
-      shortDescription.trim() ||
-      (trimmed ? `Buy ${trimmed} — wooden IQ puzzle with clear photos and easy checkout.` : "");
-    if (base) setSeoDescription(base.slice(0, 155));
-  }, [name, shortDescription, seoDescTouched]);
-
-  useEffect(() => {
-    if (!parentCategoryId) return;
-    if (children.length === 0) {
-      setCategoryId(parentCategoryId);
-      return;
-    }
-    const stillValid = children.some((item) => item.id === categoryId) || categoryId === parentCategoryId;
-    if (!stillValid) setCategoryId(children[0]?.id ?? parentCategoryId);
-  }, [parentCategoryId, children, categoryId]);
-
-  // New product: auto-select first category
-  useEffect(() => {
-    if (puzzle || parentCategoryId) return;
-    const first = roots[0];
-    if (first) setParentCategoryId(first.id);
-  }, [puzzle, parentCategoryId, roots]);
-
-  // Local draft autosave for new puzzles only
-  useEffect(() => {
-    if (puzzle) return;
-    const key = "a3-puzzle-studio-draft";
+    if (puzzle || !dirty) return;
     const timer = window.setTimeout(() => {
       const payload = {
         name,
@@ -395,7 +478,7 @@ export function PuzzleForm({
         featured,
       };
       try {
-        localStorage.setItem(key, JSON.stringify(payload));
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
         setDraftNote("Draft autosaved locally");
       } catch {
         setDraftNote("");
@@ -404,6 +487,7 @@ export function PuzzleForm({
     return () => window.clearTimeout(timer);
   }, [
     puzzle,
+    dirty,
     name,
     slug,
     shortDescription,
@@ -416,31 +500,6 @@ export function PuzzleForm({
     published,
     featured,
   ]);
-
-  useEffect(() => {
-    if (puzzle) return;
-    try {
-      const raw = localStorage.getItem("a3-puzzle-studio-draft");
-      if (!raw) return;
-      const data = JSON.parse(raw) as Record<string, string | boolean>;
-      if (typeof data.name === "string" && data.name) setName(data.name);
-      if (typeof data.slug === "string" && data.slug) {
-        setSlug(data.slug);
-        setSlugTouched(true);
-      }
-      if (typeof data.shortDescription === "string") setShortDescription(data.shortDescription);
-      if (typeof data.brand === "string") setBrand(data.brand);
-      if (typeof data.parentCategoryId === "string") setParentCategoryId(data.parentCategoryId);
-      if (typeof data.categoryId === "string") setCategoryId(data.categoryId);
-      if (typeof data.seoTitle === "string") setSeoTitle(data.seoTitle);
-      if (typeof data.seoDescription === "string") setSeoDescription(data.seoDescription);
-      if (typeof data.focusKeyword === "string") setFocusKeyword(data.focusKeyword);
-      if (typeof data.published === "boolean") setPublished(data.published);
-      if (typeof data.featured === "boolean") setFeatured(data.featured);
-    } catch {
-      /* ignore */
-    }
-  }, [puzzle]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -467,19 +526,13 @@ export function PuzzleForm({
   }, [dirty, submitIntent]);
 
   useEffect(() => {
-    if (state.ok) {
-      setDirty(false);
-      setSubmitIntent(null);
-      try {
-        localStorage.removeItem("a3-puzzle-studio-draft");
-      } catch {
-        /* ignore */
-      }
-    } else if (state.message) {
-      setSubmitIntent(null);
-      setPublished(puzzle?.published ?? false);
+    if (state === initialState || !state.ok) return;
+    try {
+      localStorage.removeItem(DRAFT_KEY);
+    } catch {
+      /* ignore */
     }
-  }, [state, puzzle?.published]);
+  }, [state]);
 
   const onPreviewUrlsChange = useCallback((urls: string[]) => {
     setPreviewUrls((prev) => {
@@ -500,15 +553,6 @@ export function PuzzleForm({
       setSeoDescription(meta.slice(0, 155));
       setSeoDescTouched(false);
     }
-  }
-
-  function AutoBadge({ show }: { show: boolean }) {
-    if (!show) return null;
-    return (
-      <span className="ml-1 rounded bg-[#fffbeb] px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-[#8f7320]">
-        Auto
-      </span>
-    );
   }
 
   function submitAs(intent: "draft" | "publish") {
@@ -643,6 +687,22 @@ export function PuzzleForm({
 
       <FormStatus state={state} className="mb-3" />
 
+      {showDraftBanner ? (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#c9a227]/40 bg-[#fffbeb] px-4 py-3 text-sm text-[#5c4a12]">
+          <p>
+            <span className="font-semibold">Unsaved draft found.</span> Pick up where you left off?
+          </p>
+          <div className="flex gap-2">
+            <button type="button" className={ghostButtonClass} onClick={discardDraft}>
+              Discard
+            </button>
+            <button type="button" className={accentButtonClass} onClick={restoreDraft}>
+              Restore draft
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start xl:gap-5">
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 pb-24 sm:pb-10">
           <Section
@@ -666,7 +726,7 @@ export function PuzzleForm({
               label="Product name"
               name="name"
               value={name}
-              onChange={(event) => setName(event.target.value)}
+              onChange={(event) => changeName(event.target.value)}
               error={errors.name}
               required
               maxLength={140}
@@ -684,10 +744,7 @@ export function PuzzleForm({
                 name="shortDescription"
                 rows={2}
                 value={shortDescription}
-                onChange={(event) => {
-                  setShortTouched(true);
-                  setShortDescription(event.target.value);
-                }}
+                onChange={(event) => changeShortDescription(event.target.value)}
                 error={errors.shortDescription}
                 maxLength={500}
               />
@@ -1085,7 +1142,7 @@ export function PuzzleForm({
                   label="Category"
                   name="parentCategory"
                   value={parentCategoryId}
-                  onChange={(event) => setParentCategoryId(event.target.value)}
+                  onChange={(event) => changeParentCategory(event.target.value)}
                 >
                   <option value="">Choose…</option>
                   {(roots.length ? roots : categories.filter((c) => !c.parentId)).map((category) => (

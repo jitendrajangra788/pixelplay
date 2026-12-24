@@ -70,8 +70,8 @@ export function OrderStatusForm({
   useDismissible(row && advanced, closeMenu, menuRef);
 
   useEffect(() => {
-    if (state.ok || quickState.ok) router.refresh();
-  }, [state.ok, state.message, quickState.ok, quickState.message, router]);
+    if ((state !== initialState && state.ok) || (quickState !== initialState && quickState.ok)) router.refresh();
+  }, [state, quickState, router]);
 
   if (row) {
     const idle = current === "pending" ? "Awaiting payment" : current === "delivered" ? "Completed" : "Closed";

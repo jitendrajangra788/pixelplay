@@ -17,8 +17,10 @@ export function SavedList({ mode }: { mode: "cart" | "wishlist" }) {
   const shop = useShop();
   const entries = mode === "cart" ? shop.cart : shop.wishlist;
   const savedKey = entries.map((item) => catalogKey(item)).join(",");
-  const [items, setItems] = useState<CatalogCard[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [fetched, setFetched] = useState<{ key: string; items: CatalogCard[] } | null>(null);
+  const liveKeys = new Set(entries.map((item) => catalogKey(item)));
+  const items = savedKey ? (fetched?.items ?? []).filter((item) => liveKeys.has(catalogKey(item))) : [];
+  const loading = Boolean(savedKey) && !fetched;
   const [confirmed, setConfirmed] = useState(true);
   const [bundleCfg, setBundleCfg] = useState<{ bundleMinQty: number; bundleDiscountPercent: number } | null>(null);
   const [rates, setRates] = useState<ShippingRates | null>(null);
@@ -57,27 +59,18 @@ export function SavedList({ mode }: { mode: "cart" | "wishlist" }) {
   }, [mode]);
 
   useEffect(() => {
-    if (!shop.ready) return;
-    if (!savedKey) {
-      setItems([]);
-      setLoading(false);
-      return;
-    }
+    if (!shop.ready || !savedKey) return;
     let active = true;
-    setLoading(true);
     fetch(`/api/catalog?items=${encodeURIComponent(savedKey)}`)
       .then((response) => {
         if (!response.ok) throw new Error("catalog");
         return response.json();
       })
       .then((data: CatalogCard[]) => {
-        if (active) setItems(Array.isArray(data) ? data : []);
+        if (active) setFetched({ key: savedKey, items: Array.isArray(data) ? data : [] });
       })
       .catch(() => {
-        if (active) setItems([]);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+        if (active) setFetched({ key: savedKey, items: [] });
       });
     return () => {
       active = false;

@@ -15,8 +15,8 @@ export function ProfileForm({
   const [state, action] = useActionState(updateProfile, initialState);
 
   useEffect(() => {
-    if (state.ok) router.refresh();
-  }, [state.ok, state.message, router]);
+    if (state !== initialState && state.ok) router.refresh();
+  }, [state, router]);
 
   return (
     <form action={action} className="grid max-w-xl gap-4 rounded-2xl border border-[#d4af37]/20 bg-[#12100c] p-5">

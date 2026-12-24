@@ -34,9 +34,11 @@ export default async function NewsletterAdminPage({ searchParams }: SearchProps)
         description="Subscribers who signed up in the footer. Export the list any time for your mail tool."
         action={
           <div className="flex flex-wrap gap-2">
-            <a href="/api/admin/newsletter/export" className={compactGhostButtonClass}>
-              Export CSV
-            </a>
+            <form action="/api/admin/newsletter/export" method="get">
+              <button type="submit" className={compactGhostButtonClass}>
+                Export CSV
+              </button>
+            </form>
             <Link href="/admin/inventory" className={compactGhostButtonClass}>
               Restock waitlist ({pendingRestock} waiting)
             </Link>

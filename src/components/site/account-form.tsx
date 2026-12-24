@@ -62,16 +62,17 @@ export function AccountForm({ mode, next }: { mode: "login" | "register"; next: 
           {state.fieldErrors?.email ? <span className="text-rose-300">{state.fieldErrors.email}</span> : null}
         </label>
       )}
-      <label className="grid gap-1 text-sm font-medium text-[#f3eee4]">
-        <span className="flex items-center justify-between">
-          Password
+      <div className="grid gap-1 text-sm font-medium text-[#f3eee4]">
+        <div className="flex items-center justify-between">
+          <label htmlFor="account-password">Password</label>
           {mode === "login" ? (
             <Link href="/contact?topic=password" className="text-xs font-medium text-[#c9a227] hover:text-[#e8d48a] hover:underline">
               Forgot password?
             </Link>
           ) : null}
-        </span>
+        </div>
         <PasswordField
+          id="account-password"
           name="password"
           required
           minLength={8}
@@ -79,7 +80,7 @@ export function AccountForm({ mode, next }: { mode: "login" | "register"; next: 
           placeholder={mode === "login" ? "Your password" : "At least 8 characters"}
         />
         {state.fieldErrors?.password ? <span className="text-rose-300">{state.fieldErrors.password}</span> : null}
-      </label>
+      </div>
       {mode === "register" ? (
         <label className="grid gap-1 text-sm font-medium text-[#f3eee4]">
           Confirm password

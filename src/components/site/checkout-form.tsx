@@ -38,9 +38,11 @@ export function CheckoutForm({
 }) {
   const shop = useShop();
   const savedKey = shop.cart.map((item) => catalogKey(item)).join(",");
-  const [items, setItems] = useState<CatalogCard[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [catalogError, setCatalogError] = useState(false);
+  const [fetched, setFetched] = useState<{ key: string; items: CatalogCard[]; error: boolean } | null>(null);
+  const liveKeys = new Set(shop.cart.map((item) => catalogKey(item)));
+  const items = savedKey ? (fetched?.items ?? []).filter((item) => liveKeys.has(catalogKey(item))) : [];
+  const loading = Boolean(savedKey) && !fetched;
+  const catalogError = Boolean(savedKey) && Boolean(fetched?.error);
   const [promoInput, setPromoInput] = useState("");
   const [promoApplied, setPromoApplied] = useState("");
   const [promoMessage, setPromoMessage] = useState("");
@@ -56,31 +58,18 @@ export function CheckoutForm({
   });
 
   useEffect(() => {
-    if (!shop.ready) return;
-    if (!savedKey) {
-      setItems([]);
-      setCatalogError(false);
-      setLoading(false);
-      return;
-    }
+    if (!shop.ready || !savedKey) return;
     let active = true;
-    setCatalogError(false);
     fetch(`/api/catalog?items=${encodeURIComponent(savedKey)}`)
       .then(async (response) => {
         if (!response.ok) throw new Error("catalog");
         return response.json() as Promise<CatalogCard[]>;
       })
       .then((data) => {
-        if (active) setItems(Array.isArray(data) ? data : []);
+        if (active) setFetched({ key: savedKey, items: Array.isArray(data) ? data : [], error: false });
       })
       .catch(() => {
-        if (active) {
-          setItems([]);
-          setCatalogError(true);
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+        if (active) setFetched({ key: savedKey, items: [], error: true });
       });
     return () => {
       active = false;

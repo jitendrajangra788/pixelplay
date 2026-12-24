@@ -297,10 +297,13 @@ export function BlogImageEditor({
     [brightness, contrast, saturate, warmth, filterId],
   );
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const objectUrls: string[] = [];
-    let cancelled = false;
+  const [openedFor, setOpenedFor] = useState<{ source: typeof source; initialWidth: string; initialAlt: string } | null>(null);
+  if (!open && openedFor) setOpenedFor(null);
+  if (
+    open &&
+    (!openedFor || openedFor.source !== source || openedFor.initialWidth !== initialWidth || openedFor.initialAlt !== initialAlt)
+  ) {
+    setOpenedFor({ source, initialWidth, initialAlt });
     setError("");
     setTab("crop");
     setZoom(1);
@@ -317,6 +320,17 @@ export function BlogImageEditor({
     setWarmth(0);
     setFilterId("original");
     setQuality(0.92);
+  }
+
+  function chooseAspect(id: (typeof ASPECTS)[number]["id"]) {
+    setAspectId(id);
+    if (img) setCrop(defaultCrop(img.naturalWidth, img.naturalHeight, ASPECTS.find((a) => a.id === id)?.value ?? null));
+  }
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const objectUrls: string[] = [];
+    let cancelled = false;
 
     void (async () => {
       try {
@@ -342,7 +356,7 @@ export function BlogImageEditor({
       cancelled = true;
       objectUrls.forEach((url) => URL.revokeObjectURL(url));
     };
-  }, [open, source, initialWidth, initialAlt]);
+  }, [open, source]);
 
   useEffect(() => {
     if (!open || !stageRef.current) return undefined;
@@ -354,11 +368,6 @@ export function BlogImageEditor({
     ro.observe(el);
     return () => ro.disconnect();
   }, [open, img]);
-
-  useEffect(() => {
-    if (!img) return;
-    setCrop(defaultCrop(img.naturalWidth, img.naturalHeight, aspect));
-  }, [aspect, img]);
 
   const layout = useMemo(() => {
     if (!img || !crop) return null;
@@ -626,7 +635,7 @@ export function BlogImageEditor({
                   <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-400">Aspect</p>
                   <div className="flex flex-wrap gap-1.5">
                     {ASPECTS.map((item) => (
-                      <button key={item.id} type="button" className={chipClass(aspectId === item.id)} onClick={() => setAspectId(item.id)}>
+                      <button key={item.id} type="button" className={chipClass(aspectId === item.id)} onClick={() => chooseAspect(item.id)}>
                         {item.label}
                       </button>
                     ))}

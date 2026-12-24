@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { fileFieldClass, labelClass } from "@/lib/styles";
 import { FieldError } from "@/components/admin/fields";
@@ -66,7 +67,7 @@ export function ImageField({
             <div key={preview.key} className="relative aspect-video overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50">
               {preview.src ? (
                 // blob and local previews are not passed through the image optimizer
-                <img src={preview.src} alt="" className="h-full w-full object-cover" />
+                <Image src={preview.src} alt="" fill unoptimized sizes="200px" className="object-cover" />
               ) : (
                 <div className="flex h-full flex-col items-center justify-center gap-1 px-2 text-center">
                   <p className="w-full truncate text-[11px] font-medium text-neutral-800">{preview.name}</p>

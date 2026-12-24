@@ -151,16 +151,19 @@ export function AuthModal({
                 {state.fieldErrors?.email ? <span className="mt-1 block text-sm text-rose-400">{state.fieldErrors.email}</span> : null}
               </label>
             )}
-            <label className="block">
-              <span className="mb-1 flex items-center justify-between text-sm font-medium text-[#f3eee4]">
-                Password
+            <div>
+              <div className="mb-1 flex items-center justify-between">
+                <label htmlFor={`${titleId}-password`} className="text-sm font-medium text-[#f3eee4]">
+                  Password
+                </label>
                 {mode === "login" ? (
                   <Link href="/contact?topic=password" onClick={onClose} className="text-xs font-medium text-[#c9a227] hover:text-[#e8d48a] hover:underline">
                     Forgot password?
                   </Link>
                 ) : null}
-              </span>
+              </div>
               <PasswordField
+                id={`${titleId}-password`}
                 name="password"
                 required
                 minLength={8}
@@ -168,7 +171,7 @@ export function AuthModal({
                 placeholder={mode === "login" ? "Your password" : "At least 8 characters"}
               />
               {state.fieldErrors?.password ? <span className="mt-1 block text-sm text-rose-400">{state.fieldErrors.password}</span> : null}
-            </label>
+            </div>
             {mode === "register" ? (
               <label className="block">
                 <span className="mb-1 block text-sm font-medium text-[#f3eee4]">Confirm password</span>

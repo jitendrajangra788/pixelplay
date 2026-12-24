@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   Boxes,
@@ -115,10 +116,12 @@ export function AdminShell({
 
   useDismissible(profileOpen, closeProfile, profileRef);
 
-  useEffect(() => {
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
     setProfileOpen(false);
     setOpen(false);
-  }, [pathname]);
+  }
 
   useScrollLock(open);
 
@@ -152,12 +155,7 @@ export function AdminShell({
     return best === href;
   }
 
-  const activeGroupTitle = useMemo(() => {
-    for (const group of visibleNav) {
-      if (group.items.some((item) => active(item.href))) return group.title;
-    }
-    return visibleNav[0]?.title ?? "";
-  }, [visibleNav, pathname, navHrefs]);
+  const activeGroupTitle = visibleNav.find((group) => group.items.some((item) => active(item.href)))?.title ?? visibleNav[0]?.title ?? "";
 
   const [openGroup, setOpenGroup] = useState<string | null>(activeGroupTitle || null);
   const [syncedGroupTitle, setSyncedGroupTitle] = useState(activeGroupTitle);
@@ -193,7 +191,7 @@ export function AdminShell({
       >
         <div className={cn("flex shrink-0 items-center gap-2 border-b border-white/[0.07] px-3 py-3", collapsed ? "lg:justify-center lg:px-2" : "justify-between")}>
           <Link href="/admin" className="flex min-w-0 items-center gap-2.5" onClick={() => setOpen(false)}>
-            <img src="/brand/a3-iq-puzzles.webp" alt="" className="h-9 w-9 shrink-0 rounded-xl object-contain ring-1 ring-white/10" />
+            <Image src="/brand/a3-iq-puzzles.webp" alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-xl object-contain ring-1 ring-white/10" />
             {!collapsed ? (
               <span className="min-w-0 leading-tight">
                 <span className="block truncate text-[13px] font-semibold tracking-tight text-white">A3 IQ Puzzle</span>

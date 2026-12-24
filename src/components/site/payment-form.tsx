@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { initialState } from "@/lib/action-state";
 import { confirmPayment } from "@/lib/actions/checkout";
 import { storeButtonClass, storeFieldClass } from "@/lib/styles";
@@ -110,9 +109,11 @@ export function PaymentForm({
   const [payError, setPayError] = useState("");
   const [payBusy, setPayBusy] = useState(false);
 
-  useEffect(() => {
+  const [seenState, setSeenState] = useState(state);
+  if (state !== seenState) {
+    setSeenState(state);
     if (!state.ok && state.message) setBusy(false);
-  }, [state]);
+  }
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     const form = event.currentTarget;

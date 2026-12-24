@@ -131,8 +131,8 @@ export function AdminAlertsBell({
   }, [announce]);
 
   useEffect(() => {
-    void refresh();
     const tick = () => void refresh();
+    const first = window.setTimeout(tick, 0);
     // Faster while tab is visible so paid orders ping quickly.
     let timer = window.setInterval(tick, document.hidden ? 6000 : 2500);
     const onVisible = () => {
@@ -142,6 +142,7 @@ export function AdminAlertsBell({
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => {
+      window.clearTimeout(first);
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
       if (titleFlash.current) window.clearInterval(titleFlash.current);

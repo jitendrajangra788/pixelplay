@@ -76,8 +76,8 @@ export function ReviewForm({
   const [fileName, setFileName] = useState("");
 
   useEffect(() => {
-    if (state.ok) router.refresh();
-  }, [state.ok, state.message, router]);
+    if (state !== initialState && state.ok) router.refresh();
+  }, [state, router]);
 
   if (!signedIn) {
     const next = encodeURIComponent(`${returnPath}#reviews`);

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { CartLine, CatalogKind, CatalogRef } from "@/lib/catalog";
 import { catalogKey } from "@/lib/catalog";
 import { AuthModal } from "@/components/site/auth-modal";
@@ -33,9 +33,22 @@ function isRef(item: unknown): item is CatalogRef {
   return typeof record.id === "string" && typeof record.kind === "string" && kinds.has(record.kind as CatalogKind);
 }
 
-function readWish(): CatalogRef[] {
+const CART_KEY = "puzzle-cart";
+const WISH_KEY = "puzzle-wishlist";
+const EMPTY_CART: CartLine[] = [];
+const EMPTY_WISH: CatalogRef[] = [];
+
+function readRaw(key: string) {
   try {
-    const parsed = JSON.parse(localStorage.getItem("puzzle-wishlist") || "[]");
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function parseWish(raw: string | null): CatalogRef[] {
+  try {
+    const parsed = JSON.parse(raw || "[]");
     if (!Array.isArray(parsed)) return [];
     return parsed.filter(isRef);
   } catch {
@@ -43,9 +56,9 @@ function readWish(): CatalogRef[] {
   }
 }
 
-function readCart(): CartLine[] {
+function parseCart(raw: string | null): CartLine[] {
   try {
-    const parsed = JSON.parse(localStorage.getItem("puzzle-cart") || "[]");
+    const parsed = JSON.parse(raw || "[]");
     if (!Array.isArray(parsed)) return [];
     const lines = new Map<string, CartLine>();
     for (const item of parsed) {
@@ -61,9 +74,57 @@ function readCart(): CartLine[] {
   }
 }
 
-function write(key: string, items: unknown[]) {
-  localStorage.setItem(key, JSON.stringify(items));
+const listeners = new Set<() => void>();
+
+function emit() {
+  for (const listener of listeners) listener();
 }
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key === CART_KEY || event.key === WISH_KEY) listener();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+let cartCache: { raw: string | null; value: CartLine[] } | null = null;
+let wishCache: { raw: string | null; value: CatalogRef[] } | null = null;
+
+function cartSnapshot() {
+  const raw = readRaw(CART_KEY);
+  if (!cartCache || cartCache.raw !== raw) cartCache = { raw, value: parseCart(raw) };
+  return cartCache.value;
+}
+
+function wishSnapshot() {
+  const raw = readRaw(WISH_KEY);
+  if (!wishCache || wishCache.raw !== raw) wishCache = { raw, value: parseWish(raw) };
+  return wishCache.value;
+}
+
+function write(key: string, items: unknown[]) {
+  try {
+    localStorage.setItem(key, JSON.stringify(items));
+  } catch {
+    /* storage full or blocked */
+  }
+  emit();
+}
+
+function updateCart(change: (current: CartLine[]) => CartLine[]) {
+  write(CART_KEY, change(cartSnapshot()));
+}
+
+function updateWish(change: (current: CatalogRef[]) => CatalogRef[]) {
+  write(WISH_KEY, change(wishSnapshot()));
+}
+
+const noopSubscribe = () => () => {};
 
 function mergeCart(current: CartLine[], item: CatalogRef, qty = 1) {
   const amount = Math.min(Math.max(1, qty), 20);
@@ -76,25 +137,15 @@ function mergeCart(current: CartLine[], item: CatalogRef, qty = 1) {
 }
 
 export function ShopProvider({ children, loggedIn = false }: { children: React.ReactNode; loggedIn?: boolean }) {
-  const [cart, setCart] = useState<CartLine[]>([]);
-  const [wishlist, setWishlist] = useState<CatalogRef[]>([]);
-  const [ready, setReady] = useState(false);
+  const cart = useSyncExternalStore(subscribe, cartSnapshot, () => EMPTY_CART);
+  const wishlist = useSyncExternalStore(subscribe, wishSnapshot, () => EMPTY_WISH);
+  const ready = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>("login");
   const [pending, setPending] = useState<{ item: CatalogRef; qty: number } | null>(null);
 
-  useEffect(() => {
-    setCart(readCart());
-    setWishlist(readWish());
-    setReady(true);
-  }, []);
-
   const commitCart = useCallback((item: CatalogRef, qty = 1) => {
-    setCart((current) => {
-      const next = mergeCart(current, item, qty);
-      write("puzzle-cart", next);
-      return next;
-    });
+    updateCart((current) => mergeCart(current, item, qty));
   }, []);
 
   // After full-page login, flush any cart item queued before the auth modal.
@@ -155,14 +206,11 @@ export function ShopProvider({ children, loggedIn = false }: { children: React.R
         commitCart(item, qty);
       },
       setQty(item, qty) {
-        setCart((current) => {
-          const next =
-            qty < 1
-              ? current.filter((entry) => catalogKey(entry) !== catalogKey(item))
-              : current.map((entry) => (catalogKey(entry) === catalogKey(item) ? { ...entry, qty: Math.min(qty, 20) } : entry));
-          write("puzzle-cart", next);
-          return next;
-        });
+        updateCart((current) =>
+          qty < 1
+            ? current.filter((entry) => catalogKey(entry) !== catalogKey(item))
+            : current.map((entry) => (catalogKey(entry) === catalogKey(item) ? { ...entry, qty: Math.min(qty, 20) } : entry)),
+        );
       },
       toggleWish(item) {
         if (!loggedIn) {
@@ -171,40 +219,23 @@ export function ShopProvider({ children, loggedIn = false }: { children: React.R
           setAuthOpen(true);
           return;
         }
-        setWishlist((current) => {
-          const next = current.some((entry) => catalogKey(entry) === catalogKey(item))
+        updateWish((current) =>
+          current.some((entry) => catalogKey(entry) === catalogKey(item))
             ? current.filter((entry) => catalogKey(entry) !== catalogKey(item))
-            : [...current, item];
-          write("puzzle-wishlist", next);
-          return next;
-        });
+            : [...current, item],
+        );
       },
       addWish(item) {
-        setWishlist((current) => {
-          if (current.some((entry) => catalogKey(entry) === catalogKey(item))) return current;
-          const next = [...current, item];
-          write("puzzle-wishlist", next);
-          return next;
-        });
+        if (wishSnapshot().some((entry) => catalogKey(entry) === catalogKey(item))) return;
+        updateWish((current) => [...current, item]);
       },
       remove(list, item) {
-        if (list === "cart") {
-          setCart((current) => {
-            const next = current.filter((entry) => catalogKey(entry) !== catalogKey(item));
-            write("puzzle-cart", next);
-            return next;
-          });
-        } else {
-          setWishlist((current) => {
-            const next = current.filter((entry) => catalogKey(entry) !== catalogKey(item));
-            write("puzzle-wishlist", next);
-            return next;
-          });
-        }
+        const keep = <T extends CatalogRef>(current: T[]) => current.filter((entry) => catalogKey(entry) !== catalogKey(item));
+        if (list === "cart") updateCart(keep);
+        else updateWish(keep);
       },
       clearCart() {
-        setCart([]);
-        write("puzzle-cart", []);
+        write(CART_KEY, []);
       },
       has,
       openAuth,

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { redirect } from "next/navigation";
@@ -37,9 +38,12 @@ export default async function LoginPage({ searchParams }: SearchProps) {
 
       <header className="relative z-10 flex items-center justify-between px-5 py-5 sm:px-8">
         <Link href="/" className="group flex items-center gap-3">
-          <img
+          <Image
             src="/brand/a3-iq-puzzles.webp"
             alt=""
+            width={44}
+            height={44}
+            priority
             className="h-11 w-11 rounded-xl object-contain ring-1 ring-[#e4c65a]/35 transition group-hover:ring-[#e4c65a]/70"
           />
           <span className="font-[family-name:var(--font-syne)] text-sm font-bold uppercase tracking-[0.14em] text-[#f3eee4]">
