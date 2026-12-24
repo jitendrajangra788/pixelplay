@@ -1,47 +1,27 @@
 "use client";
 
 import { useState } from "react";
+import { LogOut } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-export function LogoutButton() {
+export function LogoutButton({ compact = false, className }: { compact?: boolean; className?: string }) {
   const [pending, setPending] = useState(false);
 
   return (
-    <form
-      action="/api/account/logout"
-      method="post"
-      onSubmit={() => setPending(true)}
-    >
+    <form action="/api/account/logout" method="post" onSubmit={() => setPending(true)} className={className}>
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-neutral-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-wait disabled:opacity-80"
+        aria-label={compact ? "Log out" : undefined}
+        title={compact ? "Log out" : undefined}
+        className={cn(
+          "inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-rose-400/20 bg-rose-500/[0.06] font-semibold text-rose-300 transition hover:border-rose-400/45 hover:bg-rose-500/15 hover:text-rose-200 disabled:cursor-wait disabled:opacity-70",
+          compact ? "h-9 w-9" : "h-10 px-4 text-[13px]",
+        )}
       >
-        <LogoutIcon />
-        {pending ? "Logging out…" : "Log out"}
+        <LogOut className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
+        {compact ? null : pending ? "Logging out…" : "Log out"}
       </button>
     </form>
-  );
-}
-
-function LogoutIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
-      <path
-        d="M10 7V5a2 2 0 0 1 2-2h7v18h-7a2 2 0 0 1-2-2v-2"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M14 12H3m0 0 3.2-3.2M3 12l3.2 3.2"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
   );
 }

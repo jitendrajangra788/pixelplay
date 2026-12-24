@@ -3,7 +3,9 @@
 import { useEffect, useId, useRef } from "react";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { PasswordField } from "@/components/site/password-field";
 import { initialState } from "@/lib/action-state";
 import { loginAccount, registerAccount } from "@/lib/actions/account";
 import { storeButtonClass, storeFieldClass } from "@/lib/styles";
@@ -12,14 +14,6 @@ import { useScrollLock } from "@/lib/use-scroll-lock";
 type Mode = "login" | "register";
 
 const successMessages = new Set(["Welcome back.", "Account created. You can keep shopping."]);
-
-export const DEMO_ACCOUNT = {
-  email: "demo@a3iq.gg",
-  password: "Demo@12345",
-  name: "Demo Customer",
-  phone: "+91 98765 43210",
-  address: "12 Puzzle Lane, Andheri West, Mumbai 400053",
-};
 
 export function AuthModal({
   open,
@@ -119,12 +113,6 @@ export function AuthModal({
             </button>
           </div>
 
-          {mode === "login" ? (
-            <p className="mx-4 mt-3 rounded-xl border border-[#d4af37]/15 bg-[#14110e] px-3 py-2 text-xs leading-5 text-[#b7aea0] sm:mx-5">
-              <span className="font-semibold text-[#f3eee4]">Demo:</span> {DEMO_ACCOUNT.email} · {DEMO_ACCOUNT.password}
-            </p>
-          ) : null}
-
           <form key={mode} action={action} className="space-y-2.5 px-4 py-3.5 sm:px-5 sm:pb-5" noValidate>
             <input type="hidden" name="modal" value="1" />
             <input type="hidden" name="next" value="/" />
@@ -159,27 +147,32 @@ export function AuthModal({
             ) : (
               <label className="block">
                 <span className="mb-1 block text-sm font-medium text-[#f3eee4]">Email</span>
-                <input name="email" type="email" autoComplete="email" required defaultValue={DEMO_ACCOUNT.email} className={storeFieldClass} />
+                <input name="email" type="email" autoComplete="email" required className={storeFieldClass} placeholder="you@email.com" />
                 {state.fieldErrors?.email ? <span className="mt-1 block text-sm text-rose-400">{state.fieldErrors.email}</span> : null}
               </label>
             )}
             <label className="block">
-              <span className="mb-1 block text-sm font-medium text-[#f3eee4]">Password</span>
-              <input
+              <span className="mb-1 flex items-center justify-between text-sm font-medium text-[#f3eee4]">
+                Password
+                {mode === "login" ? (
+                  <Link href="/contact?topic=password" onClick={onClose} className="text-xs font-medium text-[#c9a227] hover:text-[#e8d48a] hover:underline">
+                    Forgot password?
+                  </Link>
+                ) : null}
+              </span>
+              <PasswordField
                 name="password"
-                type="password"
                 required
                 minLength={8}
-                defaultValue={mode === "login" ? DEMO_ACCOUNT.password : undefined}
                 autoComplete={mode === "login" ? "current-password" : "new-password"}
-                className={storeFieldClass}
+                placeholder={mode === "login" ? "Your password" : "At least 8 characters"}
               />
               {state.fieldErrors?.password ? <span className="mt-1 block text-sm text-rose-400">{state.fieldErrors.password}</span> : null}
             </label>
             {mode === "register" ? (
               <label className="block">
                 <span className="mb-1 block text-sm font-medium text-[#f3eee4]">Confirm password</span>
-                <input name="confirm" type="password" required minLength={8} autoComplete="new-password" className={storeFieldClass} />
+                <PasswordField name="confirm" required minLength={8} autoComplete="new-password" placeholder="Type it again" />
                 {state.fieldErrors?.confirm ? <span className="mt-1 block text-sm text-rose-400">{state.fieldErrors.confirm}</span> : null}
               </label>
             ) : null}

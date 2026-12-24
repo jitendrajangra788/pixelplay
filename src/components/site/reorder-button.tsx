@@ -6,9 +6,11 @@ import { useShop } from "@/components/site/shop-provider";
 export function ReorderButton({
   items,
   className = "",
+  icon,
 }: {
   items: { puzzleId: string | null; quantity: number }[];
   className?: string;
+  icon?: React.ReactNode;
 }) {
   const shop = useShop();
   const router = useRouter();
@@ -26,6 +28,7 @@ export function ReorderButton({
         router.push("/cart");
       }}
     >
+      {icon}
       Buy again
     </button>
   );

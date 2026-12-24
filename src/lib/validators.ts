@@ -299,6 +299,15 @@ export const customerLoginSchema = z.object({
   password: z.string().min(8, "Password must be at least 8 characters.").max(200),
 });
 
+export const passwordChangeSchema = z
+  .object({
+    current: z.string().min(1, "Enter your current password."),
+    password: z.string().min(8, "Password must be at least 8 characters.").max(200),
+    confirm: z.string(),
+  })
+  .refine((value) => value.password === value.confirm, { path: ["confirm"], message: "Passwords do not match." })
+  .refine((value) => value.password !== value.current, { path: ["password"], message: "Choose a password different from your current one." });
+
 export const profileSchema = z.object({
   name: required("Name", 2, 80),
   phone: z.string().trim().min(7, "Enter a phone number.").max(20, "Phone number is too long."),

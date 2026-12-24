@@ -80,10 +80,10 @@ export default async function AccountPage({ searchParams }: SearchProps) {
   const help = whatsappLink(settings.whatsappNumber || settings.contactPhone, `Hi A3 IQ Puzzle, I need help with my account (${account.email}).`);
 
   const stats = [
-    { label: "Orders", value: String(orders.length), icon: ICON.box },
-    { label: "In progress", value: String(active.length), icon: ICON.truck },
-    { label: "Delivered", value: String(delivered.length), icon: ICON.check },
-    { label: "Total spent", value: formatMoney(spent), icon: ICON.wallet },
+    { label: "Orders", value: String(orders.length), hint: "All time", icon: ICON.box, tone: "from-[#d4af37]/25 text-[#f0d56a] ring-[#d4af37]/30" },
+    { label: "In progress", value: String(active.length), hint: active.length ? "On the way to you" : "Nothing pending", icon: ICON.truck, tone: "from-sky-400/20 text-sky-300 ring-sky-400/25" },
+    { label: "Delivered", value: String(delivered.length), hint: "Completed orders", icon: ICON.check, tone: "from-emerald-400/20 text-emerald-300 ring-emerald-400/25" },
+    { label: "Total spent", value: formatMoney(spent), hint: "Paid orders", icon: ICON.wallet, tone: "from-amber-300/20 text-amber-200 ring-amber-300/25" },
   ];
   const quickLinks = [
     { href: "/account/orders", title: "Track orders", note: active.length ? `${active.length} in progress` : "Status & invoices", icon: ICON.truck },
@@ -128,14 +128,19 @@ export default async function AccountPage({ searchParams }: SearchProps) {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map((stat) => (
-          <div key={stat.label} className={`${cardClass} p-4 sm:p-5`}>
-            <div className="flex items-center justify-between gap-2">
-              <p className="min-w-0 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#9a9080] sm:text-[11px] sm:tracking-[0.16em]">{stat.label}</p>
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#d4af37]/10 text-[#e8d48a]">
-                <Icon d={stat.icon} className="h-4 w-4" />
+          <div
+            key={stat.label}
+            className={`${cardClass} group relative overflow-hidden p-4 transition duration-300 hover:-translate-y-0.5 hover:border-[#d4af37]/45 hover:shadow-[0_18px_40px_-24px_rgba(212,175,55,0.55)] sm:p-5`}
+          >
+            <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#d4af37]/50 to-transparent opacity-0 transition group-hover:opacity-100" />
+            <div className="flex items-start justify-between gap-2">
+              <p className="min-w-0 pt-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#9a9080] sm:text-[11px] sm:tracking-[0.16em]">{stat.label}</p>
+              <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br to-transparent ring-1 ${stat.tone}`}>
+                <Icon d={stat.icon} className="h-[18px] w-[18px]" />
               </span>
             </div>
-            <p className="mt-3 font-[family-name:var(--font-syne)] text-2xl font-bold tracking-tight text-[#f5f3eb] sm:text-[1.75rem]">{stat.value}</p>
+            <p className="mt-2 whitespace-nowrap text-[1.6rem] font-semibold leading-none tracking-tight text-[#f5f3eb] tabular-nums sm:text-[1.9rem]">{stat.value}</p>
+            <p className="mt-2 truncate text-[11px] text-[#7d7466] sm:text-xs">{stat.hint}</p>
           </div>
         ))}
       </div>

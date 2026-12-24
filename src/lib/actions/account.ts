@@ -9,7 +9,7 @@ import { getAccount, safeReturnPath } from "@/lib/account";
 import { prisma } from "@/lib/db";
 import { ACCOUNT_COOKIE, signSession } from "@/lib/session-token";
 import { removeUpload, saveImage } from "@/lib/uploads";
-import { accountSchema, addressSchema, customerLoginSchema, profileSchema, reviewSchema } from "@/lib/validators";
+import { accountSchema, addressSchema, customerLoginSchema, passwordChangeSchema, profileSchema, reviewSchema } from "@/lib/validators";
 
 async function establishSession(user: { id: string; email: string; name: string }) {
   const token = await signSession({ sub: user.id, email: user.email, name: user.name });
@@ -81,7 +81,7 @@ export async function loginAccount(_prev: ActionState, formData: FormData): Prom
 
     const user = await prisma.user.findUnique({ where: { email: parsed.data.email.toLowerCase() } });
     const valid = user?.passwordHash ? await bcrypt.compare(parsed.data.password, user.passwordHash) : false;
-    if (!user || !valid) return fail("Those details do not match an account. Try demo@a3iq.gg / Demo@12345.");
+    if (!user || !valid) return fail("Incorrect email or password. Please try again.");
     if (user.disabled) return fail("This account has been disabled. Contact support if you need help.");
 
     await establishSession(user);
@@ -124,6 +124,29 @@ export async function updateProfile(_prev: ActionState, formData: FormData): Pro
   revalidatePath("/account/profile");
   revalidatePath("/", "layout");
   return { ok: true, message: "Profile saved." };
+}
+
+export async function changePassword(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const account = await getAccount();
+  if (!account) return fail("Log in to change your password.");
+
+  const parsed = passwordChangeSchema.safeParse({
+    current: formData.get("current"),
+    password: formData.get("password"),
+    confirm: formData.get("confirm"),
+  });
+  if (!parsed.success) return fail("Check the highlighted fields.", fieldErrors(parsed.error.issues));
+
+  const user = await prisma.user.findUnique({ where: { id: account.id }, select: { passwordHash: true } });
+  const valid = user?.passwordHash ? await bcrypt.compare(parsed.data.current, user.passwordHash) : false;
+  if (!valid) return fail("Password was not changed.", { current: "Your current password is not correct." });
+
+  await prisma.user.update({
+    where: { id: account.id },
+    data: { passwordHash: await bcrypt.hash(parsed.data.password, 10) },
+  });
+  await establishSession({ id: account.id, email: account.email, name: account.name });
+  return { ok: true, message: "Password changed. Use the new one next time you log in." };
 }
 
 export async function submitReview(_prev: ActionState, formData: FormData): Promise<ActionState> {

@@ -45,16 +45,16 @@ export function statusLabel(status: string) {
 export function statusTone(status: string) {
   switch (normalizeStatus(status)) {
     case "delivered":
-      return "bg-emerald-50 text-emerald-800 border-emerald-200";
+      return "bg-emerald-500/10 text-emerald-300 border-emerald-400/30";
     case "shipped":
     case "packing":
-      return "bg-sky-50 text-sky-800 border-sky-200";
+      return "bg-sky-500/10 text-sky-300 border-sky-400/30";
     case "paid":
-      return "bg-neutral-100 text-neutral-800 border-neutral-200";
+      return "bg-[#d4af37]/10 text-[#e8d48a] border-[#d4af37]/35";
     case "cancelled":
-      return "bg-rose-50 text-rose-800 border-rose-200";
+      return "bg-rose-500/10 text-rose-300 border-rose-400/30";
     default:
-      return "bg-amber-50 text-amber-900 border-amber-200";
+      return "bg-amber-500/10 text-amber-300 border-amber-400/30";
   }
 }
 

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { PasswordField } from "@/components/site/password-field";
 import { initialState } from "@/lib/action-state";
 import { loginAccount, registerAccount } from "@/lib/actions/account";
 import { storeButtonClass, storeFieldClass } from "@/lib/styles";
@@ -55,29 +56,34 @@ export function AccountForm({ mode, next }: { mode: "login" | "register"; next: 
             type="email"
             required
             autoComplete="email"
-            defaultValue="demo@a3iq.gg"
+            placeholder="you@email.com"
             className={storeFieldClass}
           />
           {state.fieldErrors?.email ? <span className="text-rose-300">{state.fieldErrors.email}</span> : null}
         </label>
       )}
       <label className="grid gap-1 text-sm font-medium text-[#f3eee4]">
-        Password
-        <input
+        <span className="flex items-center justify-between">
+          Password
+          {mode === "login" ? (
+            <Link href="/contact?topic=password" className="text-xs font-medium text-[#c9a227] hover:text-[#e8d48a] hover:underline">
+              Forgot password?
+            </Link>
+          ) : null}
+        </span>
+        <PasswordField
           name="password"
-          type="password"
           required
           minLength={8}
           autoComplete={mode === "login" ? "current-password" : "new-password"}
-          defaultValue={mode === "login" ? "Demo@12345" : undefined}
-          className={storeFieldClass}
+          placeholder={mode === "login" ? "Your password" : "At least 8 characters"}
         />
         {state.fieldErrors?.password ? <span className="text-rose-300">{state.fieldErrors.password}</span> : null}
       </label>
       {mode === "register" ? (
         <label className="grid gap-1 text-sm font-medium text-[#f3eee4]">
           Confirm password
-          <input name="confirm" type="password" required minLength={8} autoComplete="new-password" className={storeFieldClass} />
+          <PasswordField name="confirm" required minLength={8} autoComplete="new-password" placeholder="Type it again" />
           {state.fieldErrors?.confirm ? <span className="text-rose-300">{state.fieldErrors.confirm}</span> : null}
         </label>
       ) : null}

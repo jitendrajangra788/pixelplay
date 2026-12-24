@@ -21,7 +21,7 @@ export default async function PublicLayout({ children }: { children: React.React
           <NavigationProgress />
         </Suspense>
         <SoftReload />
-        <Header siteName={settings.siteName} accountName={account?.name || ""} />
+        <Header siteName={settings.siteName} accountName={account?.name || ""} accountEmail={account?.email || ""} />
         <main className="flex-1">{children}</main>
         <Footer settings={settings} />
         <WhatsAppFloat number={settings.whatsappNumber ?? ""} />

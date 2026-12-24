@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AccountMenu } from "@/components/site/account-menu";
 import { BrandLockup } from "@/components/site/brand-lockup";
 import { useShop } from "@/components/site/shop-provider";
 import { useDismissible } from "@/lib/use-dismissible";
@@ -18,7 +19,15 @@ const nav = [
   { href: "/contact", label: "Contact", match: (path: string) => path.startsWith("/contact") },
 ] as const;
 
-export function Header({ siteName, accountName = "" }: { siteName: string; accountName?: string }) {
+export function Header({
+  siteName,
+  accountName = "",
+  accountEmail = "",
+}: {
+  siteName: string;
+  accountName?: string;
+  accountEmail?: string;
+}) {
   const pathname = usePathname();
   const shop = useShop();
   const [open, setOpen] = useState(false);
@@ -28,7 +37,6 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
   const headerRef = useRef<HTMLElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const loggedIn = Boolean(accountName) || shop.loggedIn;
-  const accountLabel = accountName ? `Account, ${accountName}` : "Account";
   const isHome = pathname === "/";
   const closeMenus = useCallback(() => {
     setOpen(false);
@@ -137,18 +145,7 @@ export function Header({ siteName, accountName = "" }: { siteName: string; accou
               ) : null}
             </Link>
             {loggedIn ? (
-              <Link
-                href="/account"
-                prefetch
-                aria-label={accountLabel}
-                title={accountLabel}
-                className={cn(
-                  "grid h-9 w-9 place-items-center rounded-full text-[#d7cfc2] transition hover:bg-white/10 hover:text-[#e8d48a]",
-                  pathname.startsWith("/account") && "bg-white/10 text-[#e8d48a]",
-                )}
-              >
-                <UserIcon />
-              </Link>
+              <AccountMenu name={accountName} email={accountEmail} onOpen={closeMenus} />
             ) : (
               <button
                 type="button"
